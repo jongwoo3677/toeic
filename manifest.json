@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "토익 음성 즉답 트레이너",
+  "short_name": "토익트레이너",
+  "description": "2초 음성 인출 · SRS 복습 · 거머리 격리 토익 단어 트레이너",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070b14",
+  "theme_color": "#070b14",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
