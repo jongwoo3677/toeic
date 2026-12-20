@@ -1101,6 +1101,7 @@
 
         <div class="cta-stack">
           <button id="btnStartRecall" class="btn-main primary" type="button">🎤 2단계 음성 즉답 시작</button>
+          <button id="btnStartDayWrong" class="btn-main leech hidden" type="button">🔥 이 Day 틀린 0장 모아서 복습</button>
           <div class="cta-sub-grid">
             <button id="btnStartScan" class="btn-main scan" type="button">⚡ 1단계 스캔</button>
             <button id="btnStartAllDue" class="btn-main review" type="button">⏰ 전체 복습 (0)</button>
@@ -1325,6 +1326,21 @@
           <button id="btnToggleKoTts" class="chip eme" style="min-width:64px;" type="button">ON</button>
         </div>
 
+        <div class="set-row">
+          <span>🌍 LC 미국·영국·호주 발음 랜덤</span>
+          <button id="btnToggleAccentMix" class="chip" style="min-width:64px;" type="button">OFF</button>
+        </div>
+
+        <div class="set-row">
+          <span>🤖 Gemini AI 음성 채점 (하이브리드)</span>
+          <button id="btnToggleAiGrade" class="chip" style="min-width:64px;" type="button">OFF</button>
+        </div>
+
+        <div class="set-row col-stack">
+          <span>Gemini API 키 (이 기기 localStorage에만 저장)</span>
+          <input id="geminiApiKeyIn" class="txt-in" type="password" placeholder="AIza... (비워두면 무료 STT 사용)" />
+        </div>
+
         <div class="set-row col-stack">
           <span>영어 음성 선택</span>
           <select id="selEnVoice" class="txt-in"><option value="">자동 선택 (en-US)</option></select>
@@ -1531,6 +1547,7 @@
           <input id="editMemoIn" class="txt-in" type="text" placeholder="예: comply with + 규정 / 유의어 adhere to" />
         </div>
         <button id="btnSaveEdit" class="fb-next-btn" type="button">저장하기</button>
+        <button id="btnResetCardProg" class="chip ros hidden" style="width:100%; min-height:42px;" type="button">🔄 졸업 취소 / Lv.0 리셋</button>
       </div>
     </div>
   </div>
@@ -1549,6 +1566,9 @@
       <div id="resWrongWrap" class="hidden" style="text-align:left; margin-bottom:14px;">
         <div style="font-size:12px; font-weight:800; color:#fda4af; margin-bottom:6px;">이번 세션 오답 (<span id="resWrongCnt">0</span>)</div>
         <div id="resWrongList" class="w-list" style="max-height:160px; overflow-y:auto;"></div>
+      </div>
+      <div class="cta-stack" style="margin-top:0; margin-bottom:8px;">
+        <button id="btnResDayWrong" class="btn-main leech hidden" type="button">🔥 이 Day 틀린 0장 모아서 복습</button>
       </div>
       <div class="seg-row cols-2">
         <button id="btnResRetry" class="chip pri" style="min-height:44px;" type="button">다음 25장 도전</button>
@@ -1768,13 +1788,16 @@
           filter: 'active',
           batchSize: 25,
           blindMode: false,
-          reviewMix: true,
+          reviewMix: false,
           settings: {
-            autoNextOnWrong: 'blind',
+            autoNextOnWrong: 'always',
             btMode: false,
             strictMode: 'normal',
             synonymAssist: true,
             koTtsOnWrong: true,
+            accentMix: false,
+            aiGradingEnabled: false,
+            geminiApiKey: '',
             enVoice: '',
             rate: 1.0,
             easyMs: 2000,
@@ -2025,7 +2048,7 @@
         out.filter = local.filter || remote.filter || 'active';
         out.batchSize = local.batchSize || remote.batchSize || 25;
         out.blindMode = typeof local.blindMode === 'boolean' ? local.blindMode : !!remote.blindMode;
-        out.reviewMix = typeof local.reviewMix === 'boolean' ? local.reviewMix : (remote.reviewMix !== false);
+        out.reviewMix = typeof local.reviewMix === 'boolean' ? local.reviewMix : false;
         out.settings = Object.assign({}, out.settings, remote.settings || {}, local.settings || {});
         return out;
       }
@@ -2380,6 +2403,12 @@
         }
       }
 
+      function pickAccentLang() {
+        if (!state.settings.accentMix) return 'en-US';
+        const pool = ['en-US', 'en-GB', 'en-AU'];
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
       function speakText(text, lang, rate) {
         return new Promise((resolve) => {
           const str = String(text || '').trim();
@@ -2398,16 +2427,18 @@
           activeTtsDone = finish;
 
           try {
+            const targetLang = (lang && lang.startsWith('en') && state.settings.accentMix) ? pickAccentLang() : (lang || 'en-US');
             const u = new SpeechSynthesisUtterance(str);
-            u.lang = lang || 'en-US';
+            u.lang = targetLang;
             u.rate = Math.max(0.5, Math.min(2.0, Number(rate) || 1.0));
 
             if (!cachedVoices.length) cachedVoices = speechSynthesis.getVoices() || [];
             if (u.lang.startsWith('en')) {
               const pref = state.settings.enVoice;
-              const v = (pref && cachedVoices.find((x) => x.name === pref)) ||
+              const langPrefix = targetLang.slice(0, 5).toLowerCase();
+              const v = (!state.settings.accentMix && pref && cachedVoices.find((x) => x.name === pref)) ||
+                cachedVoices.find((x) => (x.lang || '').toLowerCase().startsWith(langPrefix)) ||
                 cachedVoices.find((x) => /Google US English/i.test(x.name)) ||
-                cachedVoices.find((x) => /^en[-_]US/i.test(x.lang)) ||
                 cachedVoices.find((x) => /^en/i.test(x.lang));
               if (v) u.voice = v;
             } else if (u.lang.startsWith('ko')) {
@@ -2837,44 +2868,63 @@
             } else if (jong === 19) {
               const r = head + mk(cho, jung, 0) + e;
               set.add(r); set.add(r + '요');
-            } else if (jong === 8) {
-              set.add(head + mk(cho, jung, 0) + '는');
-              set.add(head + mk(cho, jung, 17) + '니다');
             }
           }
         }
         return Array.from(set);
       }
 
-      function stripLeadingTildeParticle(rawTok) {
-        const t = String(rawTok || '').trim();
-        if (!/^[~～]/.test(t)) return '';
-        const noTilde = t.replace(/^[~～]+\s*/, '');
-        const mSpace = noTilde.match(/^(?:에도|에게|에서|으로|와는|과는|보다|부터|까지|처럼|같이|은|는|이|가|을|를|에|와|과|의|로)\s+(.+)$/);
-        if (mSpace) return mSpace[1].trim();
-        const mTight = noTilde.match(/^(?:에도|에게|에서|으로|와는|과는|을|를)(.+)$/);
-        if (mTight) return mTight[1].trim();
-        return '';
+      function stripLeadingTildeParticle(rawStr) {
+        const s = String(rawStr || '').trim();
+        if (!s.includes('~')) return '';
+        const stripped = s.replace(/^~\s*(을|를|은|는|이|가|에|에서|에게|으로|로|와|과|의|보다|까지|부터)?\s*/, '').trim();
+        return stripped && stripped !== s ? stripped : '';
       }
 
-      // 다어절 뜻의 중간 조사 제거 ("예산을 세우다" → "예산세우다", "자격이 있는" → "자격있는")
-      function stripMidParticles(rawTok) {
-        const parts = String(rawTok || '').replace(/^[~～]+\s*/, '').trim().split(/\s+/).filter(Boolean);
-        if (parts.length < 2) return '';
-        let changed = false;
-        const cleaned = parts.map((w, idx) => {
-          if (idx === parts.length - 1) return normKo(w);
+      function stripMidParticles(rawStr) {
+        const words = String(rawStr || '').trim().split(/\s+/).filter(Boolean);
+        if (words.length < 2) return '';
+        const cleaned = words.map((w, idx) => {
+          if (idx === words.length - 1) return normKo(w);
           const n = normKo(w);
-          const stripped = n.replace(/(?:에서|으로|에게|에도|와는|과는|까지|부터|은|는|이|가|을|를|에|의|로|와|과)$/, '');
-          if (stripped && stripped.length >= 1 && stripped !== n) {
-            changed = true;
-            return stripped;
-          }
+          if (n.length >= 2 && /[을를은는이가에와의과]$/.test(n)) return n.slice(0, -1);
           return n;
-        });
-        if (!changed) return '';
-        const joined = cleaned.join('');
-        return joined.length >= 3 ? joined : '';
+        }).join('');
+        return cleaned.length >= 2 ? cleaned : '';
+      }
+
+      function expandBracketVariants(rawStr) {
+        const s = String(rawStr || '').trim();
+        if (!s) return [];
+        const out = new Set([s]);
+
+        // A[B]C -> A...C, B...C 전개
+        const bracketRe = /([^,;/(\[]*)\[([^\]]+)\]([^,;/(\[]*)/g;
+        let m;
+        while ((m = bracketRe.exec(s)) !== null) {
+          const pre = m[1].trim(), inside = m[2].trim(), post = m[3].trim();
+          out.add((pre + post).trim());
+          inside.split(/[|,]/).forEach((part) => {
+            const p = part.trim();
+            if (!p) return;
+            out.add((pre + p + post).trim());
+            out.add((p + post).trim());
+          });
+        }
+
+        // A(B) -> A, AB 전개
+        const parenRe = /([^,;/(\[]*)\(([^)]+)\)([^,;/(\[]*)/g;
+        while ((m = parenRe.exec(s)) !== null) {
+          const pre = m[1].trim(), inside = m[2].trim(), post = m[3].trim();
+          out.add((pre + post).trim());
+          inside.split(/[|,]/).forEach((part) => {
+            const p = part.trim();
+            if (!p) return;
+            out.add((pre + p + post).trim());
+          });
+        }
+
+        return Array.from(out).filter(Boolean);
       }
 
       function buildAcceptedSet(meaningStr, includeSynonyms) {
@@ -2890,18 +2940,24 @@
             });
           }
         };
-        const toks = String(meaningStr || '').replace(/\([^)]*\)/g, '').replace(/\[[^\]]*\]/g, '').split(/[,;/]/).map((s) => s.trim()).filter(Boolean);
-        toks.forEach((t) => {
-          addVariant(normKo(t));
-          const mid = stripMidParticles(t);
-          if (mid) addVariant(mid);
-          const stripped = stripLeadingTildeParticle(t);
-          if (stripped) {
-            const sn = normKo(stripped);
-            if (sn.length >= 2) addVariant(sn);
-            const sm = stripMidParticles(stripped);
-            if (sm) addVariant(sm);
-          }
+        const rawToks = String(meaningStr || '').split(/[,;/]/).map((s) => s.trim()).filter(Boolean);
+        rawToks.forEach((rawTok) => {
+          const expanded = expandBracketVariants(rawTok);
+          const toks = expanded.length ? expanded : [rawTok];
+          toks.forEach((t) => {
+            const cleanT = t.replace(/\([^)]*\)/g, '').replace(/\[[^\]]*\]/g, '').trim();
+            if (!cleanT) return;
+            addVariant(normKo(cleanT));
+            const mid = stripMidParticles(cleanT);
+            if (mid) addVariant(mid);
+            const stripped = stripLeadingTildeParticle(cleanT);
+            if (stripped) {
+              const sn = normKo(stripped);
+              if (sn.length >= 2) addVariant(sn);
+              const sm = stripMidParticles(stripped);
+              if (sm) addVariant(sm);
+            }
+          });
         });
         return set;
       }
@@ -3111,10 +3167,141 @@
       let speechOnsetTs = 0;
       let interimHitTimer = null;
       let silenceFinalizeTimer = null;
+      let aiRecorder = null;
+      let aiChunks = [];
+      let aiRecordingBusy = false;
 
       function clearSttTimers() {
-        clearTimeout(interimHitTimer); interimHitTimer = null;
-        clearTimeout(silenceFinalizeTimer); silenceFinalizeTimer = null;
+        clearTimeout(interimHitTimer);
+        interimHitTimer = null;
+        clearTimeout(silenceFinalizeTimer);
+        silenceFinalizeTimer = null;
+      }
+
+      function setArenaOrb(mode) {
+        const orb = $('voiceOrb');
+        const ico = $('orbIco');
+        const lbl = $('orbLbl');
+        if (!orb || !ico || !lbl) return;
+        orb.className = 'v-orb' + (mode && mode !== 'idle' ? ' ' + mode : '');
+        if (mode === 'listening') {
+          ico.textContent = '🎙️';
+          lbl.textContent = '듣는 중';
+        } else if (mode === 'speaking') {
+          ico.textContent = '🔊';
+          lbl.textContent = '발음 중';
+        } else if (mode === 'ok') {
+          ico.textContent = '✓';
+          lbl.textContent = '정답!';
+        } else if (mode === 'bad') {
+          ico.textContent = '✕';
+          lbl.textContent = '오답';
+        } else {
+          ico.textContent = '🎤';
+          lbl.textContent = deviceInputMode === 'ptt' ? '누르고 말기' : '말하기';
+        }
+      }
+
+      function stopAiRecorder() {
+        aiRecordingBusy = false;
+        if (aiRecorder && aiRecorder.state !== 'inactive') {
+          try { aiRecorder.stop(); } catch (e) {}
+        }
+        aiRecorder = null;
+      }
+
+      async function gradeWithGeminiAudio(card, blob, mimeType) {
+        const apiKey = String(state.settings.geminiApiKey || '').trim();
+        if (!apiKey || !blob || blob.size < 1200) return null;
+        const base64 = await new Promise((resolve, reject) => {
+          const fr = new FileReader();
+          fr.onload = () => resolve(String(fr.result || '').split(',')[1] || '');
+          fr.onerror = reject;
+          fr.readAsDataURL(blob);
+        });
+        if (!base64) return null;
+
+        const prompt =
+          '출제 단어: ' + card.word + ' (' + card.pos + ')\n' +
+          '정답 뜻: ' + card.meaning + '\n' +
+          '첨부한 한국어 음성을 듣고 사용자가 말한 뜻이 정답과 의미상 일치하는지 채점해줘. ' +
+          '반대말이나 무관한 단어(예: 보장↔포장, 부재↔부채)는 반드시 ok:false로 판정해. ' +
+          '반드시 JSON만 출력: {"heard":"...","ok":true,"reason":"..."}';
+
+        const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=' + encodeURIComponent(apiKey);
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              role: 'user',
+              parts: [
+                { text: prompt },
+                { inlineData: { mimeType: mimeType || 'audio/webm', data: base64 } }
+              ]
+            }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        });
+        const json = await res.json();
+        const rawTxt = json && json.candidates && json.candidates[0] &&
+          json.candidates[0].content && json.candidates[0].content.parts &&
+          json.candidates[0].content.parts[0] && json.candidates[0].content.parts[0].text;
+        if (!rawTxt) return null;
+        const parsed = JSON.parse(rawTxt);
+        return {
+          ok: !!parsed.ok,
+          text: String(parsed.heard || '').trim(),
+          reason: 'Gemini AI: ' + String(parsed.reason || (parsed.ok ? '의미 일치' : '불일치'))
+        };
+      }
+
+      function startAiVoiceCapture(card) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+          startRec();
+          return;
+        }
+        stopAiRecorder();
+        aiChunks = [];
+        aiRecordingBusy = true;
+        navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+          .then((stream) => {
+            if (!aiRecordingBusy || !sess.active || sess.waitingNext) {
+              stream.getTracks().forEach((t) => t.stop());
+              return;
+            }
+            const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : 'audio/webm';
+            const mr = new MediaRecorder(stream, { mimeType: mime });
+            aiRecorder = mr;
+            mr.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) aiChunks.push(ev.data); };
+            mr.onstop = async () => {
+              stream.getTracks().forEach((t) => t.stop());
+              aiRecordingBusy = false;
+              if (!sess.active || sess.waitingNext) return;
+              const blob = new Blob(aiChunks, { type: mime });
+              $('speechBubble').textContent = '🤖 Gemini AI가 발음을 채점 중...';
+              try {
+                const aiRes = await gradeWithGeminiAudio(card, blob, mime);
+                if (aiRes && sess.active && !sess.waitingNext) {
+                  evaluateRecall([aiRes.text || ''], 'ai', aiRes);
+                  return;
+                }
+              } catch (e) {}
+              startRec();
+            };
+            mr.start();
+            setArenaOrb('listening');
+            $('speechBubble').textContent = '🤖 AI 녹음 중 — 한국어 뜻을 말씀하세요!';
+            setTimeout(() => {
+              if (aiRecorder && aiRecorder.state === 'recording') {
+                try { aiRecorder.stop(); } catch (e) {}
+              }
+            }, 3200);
+          })
+          .catch(() => {
+            aiRecordingBusy = false;
+            startRec();
+          });
       }
 
       function abortRec(useStop) {
@@ -3323,6 +3510,14 @@
               isMicTest = false;
               showToast('⚠️ 목소리가 감지되지 않았습니다. 테스트를 다시 눌러 바로 말해 보세요.', 'err', 3000);
             } else if (sess.active && !sess.waitingNext) {
+              const remMs = sess.deadlineTs ? (sess.deadlineTs - performance.now()) : 0;
+              if (deviceInputMode === 'handsfree' && !sess.paused && remMs >= 2500 && recRetryCount < 1) {
+                recRetryCount++;
+                setTimeout(() => {
+                  if (sess.active && !sess.waitingNext && !sess.paused) startRec({ isRetry: true });
+                }, 180);
+                return;
+              }
               setArenaOrb('idle');
               $('speechBubble').textContent = '목소리가 안 들렸어요. 마이크 버튼을 눌러 다시 말씀하세요.';
               $('speechBubble').style.color = '#94a3b8';
@@ -3672,6 +3867,18 @@
         $('homeSelectedMeta').textContent = unseenCnt > 0
           ? ('신규 ' + unseenCnt + ' / ' + scoped.length + '장')
           : ('출제 ' + scoped.length + '장');
+
+        const dayWrongCards = getDayWrongCards();
+        const btnDayWrong = $('btnStartDayWrong');
+        if (btnDayWrong) {
+          if (state.selectedDeck !== 'all' && dayWrongCards.length > 0) {
+            btnDayWrong.textContent = '🔥 이 Day 틀린 ' + dayWrongCards.length + '장 모아서 복습';
+            btnDayWrong.classList.remove('hidden');
+          } else {
+            btnDayWrong.classList.add('hidden');
+          }
+        }
+
         $('btnStartAllDue').textContent = '⏰ 전체 복습 (' + stats.due + ')';
         $('btnStartLeech').textContent = '🩸 거머리 시험 (' + stats.leech + ')';
 
@@ -3960,12 +4167,22 @@
         $('btnToggleKoTts').textContent = koOn ? 'ON' : 'OFF';
         $('btnToggleKoTts').className = 'chip ' + (koOn ? 'eme' : '');
 
+        const accOn = !!state.settings.accentMix;
+        $('btnToggleAccentMix').textContent = accOn ? 'ON' : 'OFF';
+        $('btnToggleAccentMix').className = 'chip ' + (accOn ? 'cya' : '');
+
+        const aiOn = !!state.settings.aiGradingEnabled;
+        $('btnToggleAiGrade').textContent = aiOn ? 'ON' : 'OFF';
+        $('btnToggleAiGrade').className = 'chip ' + (aiOn ? 'vio' : '');
+        $('geminiApiKeyIn').value = state.settings.geminiApiKey || '';
+
         const cardMap = getCardMap();
         const items = [];
-        Object.keys(state.aliases).forEach((id) => {
-          (state.aliases[id] || []).forEach((al) => {
-            const c = cardMap.get(id);
-            items.push({ id, word: c ? c.word : id, alias: al });
+        Object.keys(state.aliases || {}).forEach((id) => {
+          const card = cardMap.get(id);
+          const word = card ? card.word : (id.split('::')[1] || id);
+          (state.aliases[id] || []).forEach((alias) => {
+            items.push({ id, word, alias });
           });
         });
 
@@ -4005,6 +4222,11 @@
         $('editTitle').textContent = '📝 ' + card.word + ' (' + card.pos + ') 수정';
         $('editMeaningIn').value = card.meaning || '';
         $('editMemoIn').value = card.memo || '';
+        const p = readProg(card.id);
+        const btnReset = $('btnResetCardProg');
+        if (btnReset) {
+          btnReset.classList.toggle('hidden', !(p.grad || p.lv > 0 || p.leech || (p.lapses || 0) > 0));
+        }
         $('editModal').classList.remove('hidden');
       }
 
@@ -4169,16 +4391,12 @@
         }, 100);
       }
 
-      function setArenaOrb(st) {
-        const orb = $('voiceOrb');
-        const ico = $('orbIco');
-        const lbl = $('orbLbl');
-        orb.className = 'v-orb';
-        if (st === 'speaking') { orb.classList.add('speaking'); ico.textContent = '🔊'; lbl.textContent = '발음 듣는 중'; }
-        else if (st === 'listening') { orb.classList.add('listening'); ico.textContent = '🎙️'; lbl.textContent = deviceInputMode === 'ptt' ? '누르는 중...' : '듣는 중...'; }
-        else if (st === 'ok') { orb.classList.add('ok'); ico.textContent = '✓'; lbl.textContent = '정답!'; }
-        else if (st === 'bad') { orb.classList.add('bad'); ico.textContent = '✕'; lbl.textContent = '오답'; }
-        else { ico.textContent = deviceInputMode === 'ptt' ? '👆' : '🎤'; lbl.textContent = deviceInputMode === 'ptt' ? '꾹 누르고 말기' : '눌러서 말하기'; }
+      function getDayWrongCards() {
+        const pool = state.selectedDeck === 'all' ? getAllCards() : getDeckCards(state.selectedDeck);
+        return pool.filter((c) => {
+          const p = readProg(c.id);
+          return !p.grad && ((p.lapses || 0) > 0 || p.leech);
+        });
       }
 
       function buildRecallQueue(mode) {
@@ -4200,33 +4418,37 @@
           return { queue: shuffle(leeches.slice(0, limit)), summary: '' };
         }
 
-        // 3) 일반 학습: 겹침 없는 3단계 우선순위 출제
-        //   - 1순위: 아직 한 번도 안 본 신규 단어 (updatedAt === 0 && lv === 0) + 복습 기한 도래 단어
-        //   - 2순위: 이미 본 단어 중 가장 오래전에 본 순 (updatedAt 오름차순)
+        // 3) Day 오답 모음전: 선택된 Day(또는 전체)에서 틀린 이력 있는 단어만 모아 복습
+        if (mode === 'dayWrong') {
+          const wrongs = getDayWrongCards();
+          wrongs.sort((a, b) => (readProg(b.id).lapses || 0) - (readProg(a.id).lapses || 0));
+          return { queue: shuffle(wrongs.slice(0, limit)), summary: '🔥 Day 오답 모음전 ' + Math.min(wrongs.length, limit) + '장' };
+        }
+
+        // 4) 일반 학습: 미학습 신규 단어(newTier)를 최우선 1순위로 25장씩 출제
         const scoped = getScopedCards();
-        const dueTier = [];
         const newTier = [];
+        const dueTier = [];
         const seenTier = [];
 
         for (let i = 0; i < scoped.length; i++) {
           const c = scoped[i];
           const p = readProg(c.id);
-          if (isCardDue(p, now)) dueTier.push(c);
-          else if (!p.updatedAt && p.lv === 0) newTier.push(c);
+          if (!p.updatedAt && p.lv === 0) newTier.push(c);
+          else if (isCardDue(p, now)) dueTier.push(c);
           else seenTier.push(c);
         }
 
-        // 복습 도래는 오래 밀린 순, 신규는 무작위, 기학습은 가장 오래전에 본 순
+        const newOrdered = newTier.slice();
         dueTier.sort((a, b) => (readProg(a.id).dueAt || 0) - (readProg(b.id).dueAt || 0));
-        const newShuffled = shuffle(newTier);
         seenTier.sort((a, b) => (readProg(a.id).updatedAt || 0) - (readProg(b.id).updatedAt || 0));
 
         const picked = [];
         const takeFrom = (arr) => {
           for (let i = 0; i < arr.length && picked.length < limit; i++) picked.push(arr[i]);
         };
+        takeFrom(newOrdered);
         takeFrom(dueTier);
-        takeFrom(newShuffled);
         takeFrom(seenTier);
 
         let base = picked;
@@ -4245,8 +4467,8 @@
         let cntNew = 0, cntDue = 0, cntOld = 0;
         for (let i = 0; i < base.length; i++) {
           const p = readProg(base[i].id);
-          if (isCardDue(p, now)) cntDue++;
-          else if (!p.updatedAt && p.lv === 0) cntNew++;
+          if (!p.updatedAt && p.lv === 0) cntNew++;
+          else if (isCardDue(p, now)) cntDue++;
           else cntOld++;
         }
 
@@ -4257,7 +4479,7 @@
         if (mixedDueCnt > 0 && cntDue === 0) parts.push('복습믹스 ' + mixedDueCnt + '장');
 
         return {
-          queue: shuffle(base),
+          queue: newTier.length >= limit ? base : shuffle(base),
           summary: parts.length ? ('🎯 이번 세션: ' + parts.join(' · ')) : ''
         };
       }
@@ -4410,7 +4632,8 @@
           $('speechBubble').textContent = '🎙️ 듣는 중 — 지금 한국어 뜻을 말씀하세요!';
           $('speechBubble').style.color = '#c4b5fd';
           startCountdown(6500);
-          startRec();
+          if (state.settings.aiGradingEnabled && state.settings.geminiApiKey) startAiVoiceCapture(c);
+          else startRec();
         } else if (deviceInputMode === 'ptt') {
           sess.startTs = performance.now();
           setArenaOrb('idle');
@@ -4440,12 +4663,16 @@
           p.dueAt = now + 4 * 3600 * 1000;
           sess.sessionLapses[card.id] = (sess.sessionLapses[card.id] || 0) + 1;
           if (sess.sessionLapses[card.id] >= 2 || p.lapses >= 3) p.leech = true;
-          else sess.queue.push(card);
         } else {
+          const prevUpdated = Number(p.updatedAt) || 0;
+          const elapsedSinceLast = prevUpdated > 0 ? (now - prevUpdated) : Infinity;
+          const SIX_HOURS_MS = 6 * 3600 * 1000;
           if (grade === 4) {
             p.lv = Math.min(4, p.lv + 1);
-            p.fastStreak = (p.fastStreak || 0) + 1;
-            if (p.fastStreak >= 2) { p.grad = true; p.leech = false; }
+            if (elapsedSinceLast >= SIX_HOURS_MS) {
+              p.fastStreak = (p.fastStreak || 0) + 1;
+              if (p.fastStreak >= 2) { p.grad = true; p.leech = false; }
+            }
           } else if (grade === 3) {
             p.lv = Math.min(4, p.lv + 1);
             p.fastStreak = 0;
@@ -4468,18 +4695,20 @@
           b3.textContent = isOk ? '3 보통' : '✓ 맞음(Y)';
           b3.classList.toggle('rescue', !isOk);
         }
-        document.querySelectorAll('#srsRow .srs-btn').forEach((b) => {
-          b.classList.toggle('active', Number(b.dataset.grade) === grade);
+        document.querySelectorAll('#srsRow .srs-btn').forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.grade) === grade);
         });
       }
 
-      async function evaluateRecall(alts, source) {
+      async function evaluateRecall(alts, source, forcedRes) {
         if (sess.waitingNext || !sess.active) return;
         const c = sess.queue[sess.idx];
         if (!c) return;
 
         let res = { ok: false, otherPos: false, text: '', reason: '' };
-        if (source === 'voice' || source === 'text') {
+        if (forcedRes && source === 'ai') {
+          res = forcedRes;
+        } else if (source === 'voice' || source === 'text') {
           res = gradeCardCandidates(alts, c, source, false);
           if (res.otherPos && !sess.otherPosRetried) {
             sess.otherPosRetried = true;
@@ -4489,8 +4718,12 @@
             $('speechBubble').textContent = '🟡 "' + res.text + '" — ' + res.reason;
             $('speechBubble').style.color = '#fcd34d';
             showToast('🟡 ' + res.reason);
+            if (state.blindMode && state.settings.koTtsOnWrong) {
+              const posLabel = c.pos === 'a.' ? '형용사' : (c.pos === 'n.' ? '명사' : (c.pos === 'ad.' ? '부사' : '동사'));
+              await speakText(posLabel + ' 뜻으로', 'ko-KR', 1.08);
+            }
             if (deviceInputMode === 'handsfree') {
-              await sleep(600);
+              await sleep(450);
               if (sess.active && !sess.waitingNext) {
                 startCountdown(5000);
                 startRec();
@@ -4735,6 +4968,18 @@
         } else {
           ww.classList.add('hidden');
         }
+
+        const dayWrongCards = getDayWrongCards();
+        const btnResDayWrong = $('btnResDayWrong');
+        if (btnResDayWrong) {
+          if (dayWrongCards.length > 0) {
+            btnResDayWrong.textContent = '🔥 이 Day 틀린 ' + dayWrongCards.length + '장 모아서 복습';
+            btnResDayWrong.classList.remove('hidden');
+          } else {
+            btnResDayWrong.classList.add('hidden');
+          }
+        }
+
         $('resultModal').classList.remove('hidden');
         if (hasUnsyncedChanges && cloudCfg.url && cloudCfg.key) pushCloud(false);
       }
@@ -4856,6 +5101,7 @@
         });
 
         $('btnStartRecall').addEventListener('click', () => startRecallSession('normal'));
+        $('btnStartDayWrong').addEventListener('click', () => startRecallSession('dayWrong'));
         $('btnStartScan').addEventListener('click', startScanSession);
         $('btnStartAllDue').addEventListener('click', () => startRecallSession('allDue'));
         $('btnStartLeech').addEventListener('click', () => startRecallSession('leech'));
@@ -4997,17 +5243,40 @@
         $('selDailyGoal').addEventListener('change', (e) => { state.settings.dailyGoal = parseInt(e.target.value, 10) || 100; saveLocal(false, false); showToast('✅ 일일 목표 ' + state.settings.dailyGoal + '장 저장됨', 'ok'); });
         $('btnToggleSynonym').addEventListener('click', () => { state.settings.synonymAssist = state.settings.synonymAssist === false; invalidateGradeCache(); saveLocal(false, false); renderSettingsTab(); showToast('✅ 토익 유의어 인정: ' + (state.settings.synonymAssist ? 'ON' : 'OFF'), 'ok'); });
         $('btnToggleKoTts').addEventListener('click', () => { state.settings.koTtsOnWrong = !state.settings.koTtsOnWrong; saveLocal(false, false); renderSettingsTab(); showToast('✅ 오답 시 한국어 뜻 읽기: ' + (state.settings.koTtsOnWrong ? 'ON' : 'OFF'), 'ok'); });
-        $('btnClearAliases').addEventListener('click', () => { state.aliases = {}; invalidateGradeCache(); saveLocal(true, false); renderSettingsTab(); showToast('개인 발음 사전을 비웠습니다.'); });
+        $('btnToggleAccentMix').addEventListener('click', () => { state.settings.accentMix = !state.settings.accentMix; saveLocal(false, false); renderSettingsTab(); showToast('✅ 미국·영국·호주 발음 랜덤: ' + (state.settings.accentMix ? 'ON' : 'OFF'), 'ok'); });
+        $('btnToggleAiGrade').addEventListener('click', () => {
+          state.settings.aiGradingEnabled = !state.settings.aiGradingEnabled;
+          saveLocal(false, false);
+          renderSettingsTab();
+          showToast('✅ Gemini AI 음성 채점: ' + (state.settings.aiGradingEnabled ? 'ON' : 'OFF'), 'ok');
+        });
+        $('geminiApiKeyIn').addEventListener('change', (e) => {
+          state.settings.geminiApiKey = (e.target.value || '').trim();
+          saveLocal(false, false);
+          showToast('✅ Gemini API 키가 이 기기에 저장되었습니다.', 'ok');
+        });
+
+        $('btnClearAliases').addEventListener('click', () => {
+          if (!Object.keys(state.aliases || {}).length) { showToast('등록된 개인 발음이 없습니다.'); return; }
+          openConfirm('개인 발음 사전 비우기', '등록된 모든 개인 발음을 삭제할까요?', () => {
+            state.aliases = {};
+            invalidateGradeCache();
+            saveLocal(true, false);
+            renderSettingsTab();
+            showToast('🧹 개인 발음 사전을 비웠습니다.');
+          });
+        });
 
         $('wbSearch').addEventListener('input', debounce(() => { wbLimit = 50; renderWordbook(true); }, 180));
         $('wbDeckSel').addEventListener('change', () => { wbLimit = 50; renderWordbook(true); });
         $('wbStatusSel').addEventListener('change', () => { wbLimit = 50; renderWordbook(true); });
-        $('btnWbMore').addEventListener('click', () => { wbLimit += 50; renderWordbook(false); });
         $('btnWbHideMean').addEventListener('click', () => {
           wbHideMean = !wbHideMean;
           $('btnWbHideMean').textContent = wbHideMean ? '👁️ 뜻 보이기' : '🙈 뜻 가리기';
+          $('btnWbHideMean').classList.toggle('pri', wbHideMean);
           renderWordbook(false);
         });
+        $('btnWbMore').addEventListener('click', () => { wbLimit += 50; renderWordbook(false); });
 
         $('btnExitScan').addEventListener('click', exitScan);
         $('btnScanPause').addEventListener('click', (e) => {
@@ -5067,40 +5336,27 @@
           sess.paused = !sess.paused;
           $('btnArenaPause').textContent = sess.paused ? '▶' : '⏸';
           if (sess.paused) {
-            stopSessionTimers(); abortRec(false); stopTts();
+            stopSessionTimers(); stopAiRecorder(); abortRec(false); stopTts();
             saveResumeState();
             if (hasUnsyncedChanges && cloudCfg.url && cloudCfg.key) pushCloud(false);
-          } else if (!sess.waitingNext) loadRecallCard();
+          } else if (sess.waitingNext) {
+            nextRecallCard();
+          } else {
+            loadRecallCard();
+          }
         });
-        $('btnArenaReplay').addEventListener('click', async (e) => {
-          e.currentTarget.blur();
+        $('btnArenaReplay').addEventListener('click', () => {
           const c = sess.queue[sess.idx];
           if (!c) return;
-          cancelAutoNext(false);
-          abortRec(false); stopTts(); stopSessionTimers();
-          await speakText(cleanEnglishForTts(c.word), 'en-US', state.settings.rate || 1.0);
-          const btOn = !!state.settings.btMode;
-          await sleep(btOn ? 570 : 220);
-          if (sess.active && !sess.waitingNext) {
-            if (deviceInputMode === 'handsfree') {
-              if (!btOn) {
-                playTone('ready');
-                await sleep(160);
-              }
-              if (sess.active && !sess.waitingNext) {
-                startCountdown(6500);
-                startRec();
-              }
-            } else {
-              startCountdown(6500);
-            }
-          }
+          unlockAudio();
+          speakText(cleanEnglishForTts(c.word), 'en-US', state.settings.rate || 1.0);
         });
         $('btnArenaMaster').addEventListener('click', () => {
           const c = sess.queue[sess.idx];
           if (!c) return;
           if (sess.waitingNext) {
             regradeCurrentCard(5);
+            nextRecallCard();
             return;
           }
           const p = ensureProg(c.id);
@@ -5169,10 +5425,6 @@
         $('btnCancelAutoNext').addEventListener('click', (e) => {
           e.stopPropagation();
           cancelAutoNext(true);
-        });
-        $('fbBox').addEventListener('click', (e) => {
-          if (e.target.closest('#btnNextWord') || e.target.closest('#btnCancelAutoNext')) return;
-          if (sess.autoNextPending) cancelAutoNext(true);
         });
 
         $('btnLearnAlias').addEventListener('click', () => {
@@ -5250,6 +5502,19 @@
           showToast('✅ 뜻과 메모가 저장되었습니다.', 'ok');
         });
 
+        $('btnResetCardProg').addEventListener('click', () => {
+          if (!editingCardId) return;
+          delete state.progress[editingCardId];
+          saveLocal(true, false);
+          $('editModal').classList.add('hidden');
+          renderCurrentTab();
+          showToast('🔄 졸업 취소 및 Lv.0으로 리셋되었습니다.', 'ok');
+        });
+
+        $('btnResDayWrong').addEventListener('click', () => {
+          $('resultModal').classList.add('hidden');
+          startRecallSession('dayWrong');
+        });
         $('btnResRetry').addEventListener('click', () => { $('resultModal').classList.add('hidden'); startRecallSession(sess.mode); });
         $('btnResHome').addEventListener('click', () => { $('resultModal').classList.add('hidden'); showScreen('home'); });
         $('btnConfirmCancel').addEventListener('click', () => { $('confirmModal').classList.add('hidden'); confirmCallback = null; });
@@ -5271,7 +5536,19 @@
         });
 
         window.addEventListener('pagehide', flushCloudOnLeave);
-        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushCloudOnLeave(); });
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'hidden') {
+            if (sess.active && !sess.paused) {
+              sess.paused = true;
+              $('btnArenaPause').textContent = '▶';
+              stopSessionTimers();
+              stopAiRecorder();
+              abortRec(false);
+              stopTts();
+            }
+            flushCloudOnLeave();
+          }
+        });
       }
 
       // =========================================================================
