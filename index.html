@@ -356,6 +356,64 @@
       flex-shrink: 0;
     }
 
+    /* 15일 완성 미션 체크리스트 */
+    .plan-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .plan-step-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .plan-sub-lbl {
+      font-size: 12px;
+      font-weight: 900;
+      color: #c7d2fe;
+      margin: 10px 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .mission-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .mission-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 11px;
+      border-radius: 13px;
+      background: var(--inp);
+      border: 1px solid var(--bd);
+      flex-wrap: wrap;
+    }
+    .mission-row.done {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.08);
+    }
+    .mission-info { min-width: 150px; flex: 1; }
+    .mission-title { font-size: 13.5px; font-weight: 900; color: #fff; }
+    .mission-sub { font-size: 11.5px; color: var(--sub); margin-top: 2px; font-weight: 700; }
+    .plan-empty {
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: var(--inp);
+      border: 1px dashed var(--bd2);
+      font-size: 12px;
+      color: var(--sub);
+      font-weight: 700;
+      text-align: center;
+    }
+
     /* ===== CTA 버튼 & 옵션 ===== */
     .cta-stack { display: flex; flex-direction: column; gap: 8px; margin-top: 11px; }
     .cta-sub-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
@@ -1050,7 +1108,7 @@
     <section id="viewHome">
       <div class="daily-card">
         <div class="daily-top">
-          <span>🎯 오늘 학습 <strong id="todayDoneTxt" style="color:#67e8f9;">0</strong> / <span id="todayGoalTxt">100</span>장</span>
+          <span>🎯 오늘 학습 <strong id="todayDoneTxt" style="color:#67e8f9;">0</strong> / <span id="todayGoalTxt">100</span>장 <span id="todayAttemptsTxt" style="font-size:11px; color:var(--sub); font-weight:700;"></span></span>
           <span style="color:#fbbf24;">🔥 <strong id="streakTxt">0</strong>일 연속</span>
         </div>
         <div class="p-track"><div id="dailyBar" class="p-fill"></div></div>
@@ -1058,7 +1116,7 @@
 
       <div class="kpi-grid">
         <div class="kpi">
-          <div class="kpi-lbl">밀린 복습</div>
+          <div class="kpi-lbl">오늘 복습</div>
           <div id="kpiDue" class="kpi-val" style="color:#fcd34d;">0</div>
         </div>
         <div class="kpi">
@@ -1087,25 +1145,38 @@
         </div>
       </div>
 
-      <!-- 학습 범위 선택 & 시작 CTA -->
+      <!-- 오늘의 15일 완성 미션 체크리스트 카드 (A안: 1일 신규 2Day + [+1,+3,+7]일 전 순수 오답 복습 Cap 150장) -->
       <div class="panel">
-        <div class="sec-head">
-          <div class="sec-title">🚀 학습 범위 · 바로 시작</div>
-          <button id="btnGoDaysFromHome" class="chip cya" style="min-height:30px; padding:4px 9px; font-size:11.5px;" type="button">🗂️ Day 추가·관리</button>
+        <div class="plan-head-bar">
+          <div>
+            <div class="sec-title">📅 15일 완성 미션 · <span id="planDayBadge" style="color:#67e8f9;">1일 차</span></div>
+            <div id="planDayRangeTxt" class="sec-sub" style="margin-top:2px;">오늘 신규: DAY 1, DAY 2</div>
+          </div>
+          <div class="plan-step-ctrl">
+            <button id="btnPlanPrev" class="chip" style="min-height:32px; padding:4px 9px; font-size:11.5px;" type="button">◀ 이전</button>
+            <button id="btnPlanNextTop" class="chip" style="min-height:32px; padding:4px 9px; font-size:11.5px;" type="button">다음 ▶</button>
+            <button id="btnGoDaysFromHome" class="chip cya" style="min-height:32px; padding:4px 9px; font-size:11.5px;" type="button">🗂️ Day</button>
+          </div>
         </div>
 
-        <div class="day-pick-row">
-          <select id="homeQuickDaySel" class="txt-in" style="flex:1;"></select>
-          <span id="homeSelectedMeta" class="scope-pill">출제 0장</span>
+        <div class="plan-sub-lbl">
+          <span>① 오늘 신규 2Day (25장×4 깔끔 완주)</span>
+          <span id="planNewSummary" style="font-size:11px; color:var(--sub);"></span>
         </div>
+        <div id="planNewList" class="mission-list"></div>
+
+        <div class="plan-sub-lbl" style="margin-top:13px;">
+          <span>② 오늘 에빙하우스 복습 (+1/+3/+7일 전 · 오답만)</span>
+          <span id="planRevSummary" style="font-size:11px; color:#fcd34d;">Cap 150장</span>
+        </div>
+        <div id="planReviewList" class="mission-list"></div>
 
         <div class="cta-stack">
-          <button id="btnStartRecall" class="btn-main primary" type="button">🎤 2단계 음성 즉답 시작</button>
-          <button id="btnStartDayWrong" class="btn-main leech hidden" type="button">🔥 이 Day 틀린 0장 모아서 복습</button>
-          <div class="cta-sub-grid">
-            <button id="btnStartScan" class="btn-main scan" type="button">⚡ 1단계 스캔</button>
-            <button id="btnStartAllDue" class="btn-main review" type="button">⏰ 전체 복습 (0)</button>
+          <button id="btnStartPlanReview" class="btn-main review" type="button">⏰ 오늘 에빙하우스 복습 시작 (0장)</button>
+          <button id="btnPlanNextMain" class="btn-main primary" type="button">다음 일차로 이동 (2일 차) →</button>
+          <div class="cta-sub-grid" style="grid-template-columns:repeat(2, minmax(0, 1fr));">
             <button id="btnStartLeech" class="btn-main leech" type="button">🩸 거머리 시험 (0)</button>
+            <button id="btnStartAllWrong" class="btn-main scan" type="button">🔥 전체 오답 복습 (0)</button>
           </div>
         </div>
       </div>
@@ -1314,6 +1385,11 @@
             <option value="normal">보통 (권장 · 1~5순위+어미·안전보정)</option>
             <option value="strict">엄격 (1순위 정확 일치)</option>
           </select>
+        </div>
+
+        <div class="set-row">
+          <span>2음절 음향 유사 보정 (자동 졸업 제외)</span>
+          <button id="btnToggleFuzzy2" class="chip eme" style="min-width:64px;" type="button">ON</button>
         </div>
 
         <div class="set-row">
@@ -1666,9 +1742,43 @@
         return streak;
       }
 
-      function recordTodayCount(delta) {
+      function pruneOldDailyUnique() {
+        if (!state.dailyUnique || typeof state.dailyUnique !== 'object') {
+          state.dailyUnique = {};
+          return;
+        }
+        const keep = new Set();
+        for (let i = 0; i < 14; i++) keep.add(todayKey(-i));
+        Object.keys(state.dailyUnique).forEach((k) => {
+          if (!keep.has(k)) delete state.dailyUnique[k];
+        });
+      }
+
+      function recordTodayStudy(cardId) {
         const k = todayKey(0);
-        state.dailyStats[k] = Math.max(0, (Number(state.dailyStats[k]) || 0) + (delta || 0));
+        if (!state.dailyUnique || typeof state.dailyUnique !== 'object') state.dailyUnique = {};
+        if (!state.dailyAttempts || typeof state.dailyAttempts !== 'object') state.dailyAttempts = {};
+        if (!Array.isArray(state.dailyUnique[k])) state.dailyUnique[k] = [];
+        const addedUnique = !!(cardId && !state.dailyUnique[k].includes(cardId));
+        if (addedUnique) state.dailyUnique[k].push(cardId);
+        state.dailyAttempts[k] = (Number(state.dailyAttempts[k]) || 0) + 1;
+        state.dailyStats[k] = state.dailyUnique[k].length;
+        return addedUnique;
+      }
+
+      function undoTodayStudy(cardId, wasAddedUnique) {
+        const k = todayKey(0);
+        if (wasAddedUnique && cardId && state.dailyUnique && Array.isArray(state.dailyUnique[k])) {
+          state.dailyUnique[k] = state.dailyUnique[k].filter((id) => id !== cardId);
+        }
+        if (state.dailyAttempts) {
+          state.dailyAttempts[k] = Math.max(0, (Number(state.dailyAttempts[k]) || 0) - 1);
+        }
+        if (state.dailyUnique && Array.isArray(state.dailyUnique[k])) {
+          state.dailyStats[k] = state.dailyUnique[k].length;
+        } else {
+          state.dailyStats[k] = Math.max(0, (Number(state.dailyStats[k]) || 0) - 1);
+        }
       }
 
       function scrollTopSmooth() {
@@ -1754,6 +1864,14 @@
       const CLOUD_KEY = 'toeic_pwa_cloud_cfg_v5';
       const DEVICE_IMODE_KEY = 'toeic_pwa_imode_v5';
       const RESUME_KEY = 'toeic_pwa_resume_v6';
+      const GEMINI_KEY_STORAGE = 'toeic_gemini_key_v1';
+
+      // A안(기본 권장): 주기 [+1, +3, +7]일 전 / 일일 복습 Cap 150장 (슬롯별 75, 45, 30)
+      const PLAN_SLOTS = [
+        { offset: 1, cap: 75, label: '1일 전' },
+        { offset: 3, cap: 45, label: '3일 전' },
+        { offset: 7, cap: 30, label: '7일 전' }
+      ];
 
       const DEFAULT_SAMPLE_DECKS = [
         {
@@ -1782,6 +1900,11 @@
           overrides: {},
           aliases: {},
           dailyStats: {},
+          dailyUnique: {},
+          dailyAttempts: {},
+          planDay: 1,
+          planDayUpdatedAt: 0,
+          planChecks: {},
           scanCursor: {},
           selectedDeck: 'all',
           scope: 'all',
@@ -1793,11 +1916,11 @@
             autoNextOnWrong: 'always',
             btMode: false,
             strictMode: 'normal',
+            fuzzy2Enabled: true,
             synonymAssist: true,
             koTtsOnWrong: true,
             accentMix: false,
             aiGradingEnabled: false,
-            geminiApiKey: '',
             enVoice: '',
             rate: 1.0,
             easyMs: 2000,
@@ -1808,12 +1931,13 @@
 
       let state = createDefaultState();
       let cloudCfg = { url: '', key: '' };
+      let localGeminiApiKey = '';
       let deviceInputMode = 'handsfree';
       let lastVoiceMode = 'handsfree';
       let hasUnsyncedChanges = false;
       let syncDebounceTimer = null;
 
-      const EMPTY_PROG = Object.freeze({ lv: 0, dueAt: 0, lapses: 0, fastStreak: 0, grad: false, leech: false, updatedAt: 0 });
+      const EMPTY_PROG = Object.freeze({ lv: 0, dueAt: 0, lapses: 0, fastStreak: 0, grad: false, leech: false, updatedAt: 0, passSteps: [], lastReviewedStep: 0 });
 
       function readProg(cardId) {
         return state.progress[cardId] || EMPTY_PROG;
@@ -1821,7 +1945,9 @@
 
       function ensureProg(cardId) {
         if (!state.progress[cardId]) {
-          state.progress[cardId] = { lv: 0, dueAt: 0, lapses: 0, fastStreak: 0, grad: false, leech: false, updatedAt: 0 };
+          state.progress[cardId] = { lv: 0, dueAt: 0, lapses: 0, fastStreak: 0, grad: false, leech: false, updatedAt: 0, passSteps: [], lastReviewedStep: 0 };
+        } else if (!Array.isArray(state.progress[cardId].passSteps)) {
+          state.progress[cardId].passSteps = [];
         }
         return state.progress[cardId];
       }
@@ -1830,7 +1956,7 @@
         const prog = state.progress || {};
         Object.keys(prog).forEach((k) => {
           const p = prog[k];
-          if (!p || (!p.updatedAt && !p.lv && !p.lapses && !p.grad && !p.leech && !p.dueAt)) {
+          if (!p || (!p.updatedAt && !p.lv && !p.lapses && !p.grad && !p.leech && !p.dueAt && !(p.passSteps && p.passSteps.length))) {
             delete prog[k];
           }
         });
@@ -1857,12 +1983,20 @@
 
       function persistProgLocal() {
         try {
+          pruneOldDailyUnique();
+          const safeSettings = Object.assign({}, state.settings);
+          delete safeSettings.geminiApiKey;
           const light = {
             deckMeta: state.deckMeta,
             progress: state.progress,
             overrides: state.overrides,
             aliases: state.aliases,
             dailyStats: state.dailyStats,
+            dailyUnique: state.dailyUnique,
+            dailyAttempts: state.dailyAttempts,
+            planDay: state.planDay,
+            planDayUpdatedAt: state.planDayUpdatedAt,
+            planChecks: state.planChecks,
             scanCursor: state.scanCursor,
             selectedDeck: state.selectedDeck,
             scope: state.scope,
@@ -1870,7 +2004,7 @@
             batchSize: state.batchSize,
             blindMode: state.blindMode,
             reviewMix: state.reviewMix,
-            settings: state.settings
+            settings: safeSettings
           };
           safeStore.set(PROG_KEY, JSON.stringify(light));
         } catch (e) {}
@@ -1885,6 +2019,11 @@
           if (rawProg.overrides && typeof rawProg.overrides === 'object') base.overrides = rawProg.overrides;
           if (rawProg.aliases && typeof rawProg.aliases === 'object') base.aliases = rawProg.aliases;
           if (rawProg.dailyStats && typeof rawProg.dailyStats === 'object') base.dailyStats = rawProg.dailyStats;
+          if (rawProg.dailyUnique && typeof rawProg.dailyUnique === 'object') base.dailyUnique = rawProg.dailyUnique;
+          if (rawProg.dailyAttempts && typeof rawProg.dailyAttempts === 'object') base.dailyAttempts = rawProg.dailyAttempts;
+          if (typeof rawProg.planDay === 'number') base.planDay = Math.max(1, Math.min(15, Math.round(rawProg.planDay)));
+          if (typeof rawProg.planDayUpdatedAt === 'number') base.planDayUpdatedAt = rawProg.planDayUpdatedAt;
+          if (rawProg.planChecks && typeof rawProg.planChecks === 'object') base.planChecks = rawProg.planChecks;
           if (rawProg.scanCursor && typeof rawProg.scanCursor === 'object') base.scanCursor = rawProg.scanCursor;
           if (typeof rawProg.selectedDeck === 'string') base.selectedDeck = rawProg.selectedDeck;
           if (typeof rawProg.scope === 'string') base.scope = rawProg.scope;
@@ -1893,11 +2032,17 @@
           if (typeof rawProg.blindMode === 'boolean') base.blindMode = rawProg.blindMode;
           if (typeof rawProg.reviewMix === 'boolean') base.reviewMix = rawProg.reviewMix;
           if (rawProg.settings && typeof rawProg.settings === 'object') {
+            if (rawProg.settings.geminiApiKey && !localGeminiApiKey) {
+              localGeminiApiKey = String(rawProg.settings.geminiApiKey).trim();
+              if (localGeminiApiKey) safeStore.set(GEMINI_KEY_STORAGE, localGeminiApiKey);
+            }
             base.settings = Object.assign({}, base.settings, rawProg.settings);
+            delete base.settings.geminiApiKey;
           }
         }
         state = base;
         pruneEmptyProgress();
+        pruneOldDailyUnique();
         invalidateCardCache();
       }
 
@@ -1909,6 +2054,8 @@
             if (c && typeof c === 'object') cloudCfg = { url: String(c.url || ''), key: String(c.key || '') };
           }
         } catch (e) {}
+
+        localGeminiApiKey = String(safeStore.get(GEMINI_KEY_STORAGE) || '').trim();
 
         const im = safeStore.get(DEVICE_IMODE_KEY);
         if (['handsfree', 'ptt', 'touch', 'typing'].includes(im)) {
@@ -2003,14 +2150,20 @@
         });
         out.decks = mergedDecks;
 
-        // 3) progress 최신 updatedAt 우선 병합
+        // 3) progress 최신 updatedAt 우선 병합 (passSteps 합집합 보존)
         const prog = {};
         const pIds = new Set([...Object.keys(local.progress || {}), ...Object.keys(remote.progress || {})]);
         pIds.forEach((id) => {
           const lp = (local.progress || {})[id];
           const rp = (remote.progress || {})[id];
-          if (lp && rp) prog[id] = (rp.updatedAt || 0) > (lp.updatedAt || 0) ? rp : lp;
-          else prog[id] = lp || rp;
+          if (lp && rp) {
+            const win = (rp.updatedAt || 0) > (lp.updatedAt || 0) ? Object.assign({}, rp) : Object.assign({}, lp);
+            const steps = new Set([...(Array.isArray(lp.passSteps) ? lp.passSteps : []), ...(Array.isArray(rp.passSteps) ? rp.passSteps : [])]);
+            if (steps.size) win.passSteps = Array.from(steps);
+            prog[id] = win;
+          } else {
+            prog[id] = lp || rp;
+          }
         });
         out.progress = prog;
 
@@ -2034,13 +2187,44 @@
         });
         out.aliases = al;
 
-        // 6) dailyStats 최댓값 병합
+        // 6) dailyStats · dailyUnique · dailyAttempts 병합
+        const du = {};
+        const uKeys = new Set([...Object.keys(local.dailyUnique || {}), ...Object.keys(remote.dailyUnique || {})]);
+        uKeys.forEach((k) => {
+          const s = new Set([...((local.dailyUnique || {})[k] || []), ...((remote.dailyUnique || {})[k] || [])]);
+          if (s.size) du[k] = Array.from(s);
+        });
+        out.dailyUnique = du;
+
+        const da = {};
+        const daKeys = new Set([...Object.keys(local.dailyAttempts || {}), ...Object.keys(remote.dailyAttempts || {})]);
+        daKeys.forEach((k) => {
+          da[k] = Math.max(Number((local.dailyAttempts || {})[k]) || 0, Number((remote.dailyAttempts || {})[k]) || 0);
+        });
+        out.dailyAttempts = da;
+
         const ds = {};
-        const dKeys = new Set([...Object.keys(local.dailyStats || {}), ...Object.keys(remote.dailyStats || {})]);
+        const dKeys = new Set([...Object.keys(local.dailyStats || {}), ...Object.keys(remote.dailyStats || {}), ...Object.keys(du)]);
         dKeys.forEach((k) => {
-          ds[k] = Math.max(Number((local.dailyStats || {})[k]) || 0, Number((remote.dailyStats || {})[k]) || 0);
+          const uniqLen = Array.isArray(du[k]) ? du[k].length : 0;
+          ds[k] = uniqLen > 0 ? uniqLen : Math.max(Number((local.dailyStats || {})[k]) || 0, Number((remote.dailyStats || {})[k]) || 0);
         });
         out.dailyStats = ds;
+
+        // 7) 15일 스텝 스케줄러 병합
+        const lPlanTs = Number(local.planDayUpdatedAt) || 0;
+        const rPlanTs = Number(remote.planDayUpdatedAt) || 0;
+        if (rPlanTs > lPlanTs) {
+          out.planDay = Math.max(1, Math.min(15, Number(remote.planDay) || 1));
+          out.planDayUpdatedAt = rPlanTs;
+        } else if (lPlanTs > rPlanTs) {
+          out.planDay = Math.max(1, Math.min(15, Number(local.planDay) || 1));
+          out.planDayUpdatedAt = lPlanTs;
+        } else {
+          out.planDay = Math.max(1, Math.min(15, Math.max(Number(local.planDay) || 1, Number(remote.planDay) || 1)));
+          out.planDayUpdatedAt = Math.max(lPlanTs, rPlanTs);
+        }
+        out.planChecks = Object.assign({}, remote.planChecks || {}, local.planChecks || {});
 
         out.scanCursor = Object.assign({}, remote.scanCursor || {}, local.scanCursor || {});
         out.selectedDeck = local.selectedDeck || remote.selectedDeck || 'all';
@@ -2050,6 +2234,7 @@
         out.blindMode = typeof local.blindMode === 'boolean' ? local.blindMode : !!remote.blindMode;
         out.reviewMix = typeof local.reviewMix === 'boolean' ? local.reviewMix : false;
         out.settings = Object.assign({}, out.settings, remote.settings || {}, local.settings || {});
+        delete out.settings.geminiApiKey;
         return out;
       }
 
@@ -2060,6 +2245,7 @@
           if (nextIdx >= sess.queue.length) { clearResumeState(); return; }
           const payload = {
             mode: sess.mode,
+            planSlotOffset: sess.planSlotOffset || 0,
             queueIds: sess.queue.map((c) => c.id),
             idx: nextIdx,
             combo: sess.combo,
@@ -2655,6 +2841,7 @@
         new Set([0, 1, 15]),    // ㄱ, ㄲ, ㅋ
         new Set([3, 4, 16]),    // ㄷ, ㄸ, ㅌ
         new Set([7, 8, 17]),    // ㅂ, ㅃ, ㅍ
+        new Set([3, 7]),        // ㄷ ↔ ㅂ (예: 배열↔대열)
         new Set([12, 13, 14]),  // ㅈ, ㅉ, ㅊ
         new Set([9, 10])        // ㅅ, ㅆ
       ];
@@ -2686,11 +2873,15 @@
       }
 
       // 오통과 차단 안전 자모 보정:
-      // 1) 3음절 이상 핵심 어근(2음절 한자어 '포장/보장', '유지/유치' 등은 완전 제외)
-      // 2) 전체 음절 수 동일 + 발음 기준 자모 오차 정확히 1개
-      // 3) 부정/극성 첫 음절 교체 차단 + 3음절 어근은 음향 유사군 내에서만 인정
+      // 1) 전체 음절 수 동일 + 발음 기준 자모 오차 정확히 1개
+      // 2) 부정/극성 첫 음절(POLARITY_FIRST_CHARS) 교체 절대 금지
+      // 3) 2음절 어근은 설정(fuzzy2Enabled) ON일 때 음향 유사군 내 1자모 허용 (자동 졸업 제외)
+      // 4) 3음절 어근은 음향 유사군 내 1자모 허용
+      // 5) 4음절 이상 긴 어근은 극성 첫 음절이 아니면 첫 글자(dIdx === 0)라도 1자모 허용 (예: 흩뿌리다↔횃불이다)
       function isSafeFuzzyMatch(candNorm, fuzzyTargets) {
-        if (!fuzzyTargets || !fuzzyTargets.length || candNorm.length < 3) return false;
+        const allow2 = state.settings.fuzzy2Enabled !== false;
+        const minLen = allow2 ? 2 : 3;
+        if (!fuzzyTargets || !fuzzyTargets.length || candNorm.length < minLen) return false;
         const candPhon = toKoPhonetic(candNorm);
         const cj = decomposeHangulJamos(candPhon);
         if (!cj) return false;
@@ -2699,6 +2890,7 @@
         for (let i = 0; i < fuzzyTargets.length; i++) {
           const t = fuzzyTargets[i];
           if (t.len !== cj.length) continue;
+          if (t.stemLen === 2 && !allow2) continue;
 
           let diffs = 0;
           let dIdx = -1, dSlot = -1, dA = -1, dB = -1;
@@ -2720,11 +2912,11 @@
             continue;
           }
 
-          if (t.stemLen === 3) {
+          if (t.stemLen <= 3) {
             if (isAcousticJamoPair(dSlot, dA, dB)) return true;
           } else {
-            // 4음절 이상 긴 핵심 어근 (12자모 중 11자모 이상 일치 = 92%+)
-            if (dIdx >= 1 || isAcousticJamoPair(dSlot, dA, dB)) return true;
+            // 4음절 이상 긴 핵심 어근: 극성 첫 음절이 아니면 dIdx === 0 포함 1자모 오차 허용
+            return true;
           }
         }
         return false;
@@ -2972,8 +3164,9 @@
 
       function getGradeDataForCard(card) {
         const useSyn = state.settings.synonymAssist !== false;
+        const useFuzzy2 = state.settings.fuzzy2Enabled !== false;
         const aliases = state.aliases[card.id] || [];
-        const key = card.id + '|' + card.meaning + '|' + (useSyn ? '1' : '0') + '|' + aliases.join(',');
+        const key = card.id + '|' + card.meaning + '|' + (useSyn ? '1' : '0') + '|' + (useFuzzy2 ? '1' : '0') + '|' + aliases.join(',');
         if (gradeCacheKey === key && gradeCacheVal) return gradeCacheVal;
 
         const accepted = buildAcceptedSet(card.meaning, useSyn);
@@ -2981,6 +3174,7 @@
         const pkSet = new Set();
         const fuzzyTargets = [];
         const fuzzySeen = new Set();
+        const minStem = useFuzzy2 ? 2 : 3;
 
         accepted.forEach((a) => {
           if (a.length === 1) {
@@ -2989,7 +3183,7 @@
             const phon = toKoPhonetic(a);
             pkSet.add(phon + '|' + a.length);
             const stemLen = getCoreStemLen(a);
-            if (a.length >= 3 && stemLen >= 3 && !fuzzySeen.has(phon)) {
+            if (a.length >= minStem && stemLen >= minStem && !fuzzySeen.has(phon)) {
               const jamos = decomposeHangulJamos(phon);
               if (jamos) {
                 fuzzySeen.add(phon);
@@ -3120,11 +3314,11 @@
           const r = gradeSingleKo(t, gd.accepted, gd.singleAllowed, gd.pkSet, gd.aliasSet, strict, source, exactOnly);
           if (r.ok) {
             const rankTag = i > 0 ? (r.reason + ' (' + (i + 1) + '순위)') : r.reason;
-            return { ok: true, otherPos: false, text: t, reason: rankTag, corrected: r.corrected, rank: i + 1 };
+            return { ok: true, otherPos: false, text: t, reason: rankTag, corrected: r.corrected, fuzzyMatch: false, rank: i + 1 };
           }
         }
 
-        // 2차 패스: 오통과 차단 안전 자모 보정 (음성 + 보통 모드 + 최종 판정 + 상위 1~3순위 + 3음절 이상 핵심 어근만)
+        // 2차 패스: 자모 유사 보정 (음성 + 보통 모드 + 최종 판정 + 상위 1~3순위 · 자동 졸업 카운트 제외)
         if (source === 'voice' && !strict && !exactOnly && gd.fuzzyTargets && gd.fuzzyTargets.length) {
           const fuzzyLimit = Math.min(uniqueAlts.length, 3);
           for (let i = 0; i < fuzzyLimit; i++) {
@@ -3132,7 +3326,7 @@
             const cands = buildInputCandidates(t, gd.singleAllowed);
             for (let j = 0; j < cands.length; j++) {
               if (isSafeFuzzyMatch(cands[j], gd.fuzzyTargets)) {
-                return { ok: true, otherPos: false, text: t, reason: '안전 자모 보정', corrected: true, rank: i + 1 };
+                return { ok: true, otherPos: false, text: t, reason: '음향 자모 보정 (졸업 제외)', corrected: true, fuzzyMatch: true, rank: i + 1 };
               }
             }
           }
@@ -3211,7 +3405,7 @@
       }
 
       async function gradeWithGeminiAudio(card, blob, mimeType) {
-        const apiKey = String(state.settings.geminiApiKey || '').trim();
+        const apiKey = String(localGeminiApiKey || '').trim();
         if (!apiKey || !blob || blob.size < 1200) return null;
         const base64 = await new Promise((resolve, reject) => {
           const fr = new FileReader();
@@ -3511,11 +3705,13 @@
               showToast('⚠️ 목소리가 감지되지 않았습니다. 테스트를 다시 눌러 바로 말해 보세요.', 'err', 3000);
             } else if (sess.active && !sess.waitingNext) {
               const remMs = sess.deadlineTs ? (sess.deadlineTs - performance.now()) : 0;
-              if (deviceInputMode === 'handsfree' && !sess.paused && remMs >= 2500 && recRetryCount < 1) {
-                recRetryCount++;
+              if (deviceInputMode === 'handsfree' && !sess.paused && remMs >= 1500) {
                 setTimeout(() => {
-                  if (sess.active && !sess.waitingNext && !sess.paused) startRec({ isRetry: true });
-                }, 180);
+                  if (sess.active && !sess.waitingNext && !sess.paused && deviceInputMode === 'handsfree') {
+                    const curRem = sess.deadlineTs ? (sess.deadlineTs - performance.now()) : 0;
+                    if (curRem >= 1500) startRec({ isRetry: true });
+                  }
+                }, 200);
                 return;
               }
               setArenaOrb('idle');
@@ -3665,7 +3861,11 @@
       async function pushCloud(isPageLeave) {
         if (!cloudCfg.url || !cloudCfg.key) return;
         pruneEmptyProgress();
-        const bodyStr = JSON.stringify({ key: cloudCfg.key, data: state });
+        pruneOldDailyUnique();
+        const safeSettings = Object.assign({}, state.settings);
+        delete safeSettings.geminiApiKey;
+        const safeData = Object.assign({}, state, { settings: safeSettings });
+        const bodyStr = JSON.stringify({ key: cloudCfg.key, data: safeData });
         const canKeepalive = isPageLeave && (bodyStr.length < 60000);
         try {
           const res = await fetch(cloudCfg.url, {
@@ -3677,12 +3877,10 @@
           if (!isPageLeave) {
             const json = await res.json();
             if (!json || !json.ok) throw new Error((json && json.error) || '저장 실패');
-            hasUnsyncedChanges = false;
-            updateCloudBtnUI('ok');
-          } else if (canKeepalive) {
-            hasUnsyncedChanges = false;
           }
-        } catch (e) {
+          hasUnsyncedChanges = false;
+          updateCloudBtnUI('ok');
+        } catch (err) {
           if (!isPageLeave) updateCloudBtnUI('err');
         }
       }
@@ -3690,7 +3888,6 @@
       function flushCloudOnLeave() {
         if (sess.active) saveResumeState();
         if (hasUnsyncedChanges && cloudCfg.url && cloudCfg.key) {
-          clearTimeout(syncDebounceTimer);
           pushCloud(true);
         }
       }
@@ -3699,132 +3896,211 @@
         try {
           const h = window.location.hash || '';
           if (!h.startsWith('#sync=')) return;
-          const parsed = JSON.parse(decodeURIComponent(atob(h.slice(6))));
-          if (parsed && parsed.u && parsed.k) {
-            cloudCfg = { url: String(parsed.u), key: String(parsed.k) };
+          const raw = h.slice(6);
+          const decoded = JSON.parse(decodeURIComponent(atob(raw)));
+          if (decoded && decoded.u && decoded.k) {
+            cloudCfg = { url: String(decoded.u).trim(), key: String(decoded.k).trim() };
             safeStore.set(CLOUD_KEY, JSON.stringify(cloudCfg));
-            history.replaceState(null, '', window.location.pathname + window.location.search);
-            showToast('🔗 자동 연결 완료! 구글 드라이브에서 최신 진도를 불러옵니다...', 'ok');
+            try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
+            showToast('🔗 자동 연결 완료! 구글 드라이브에서 최신 진도를 불러옵니다...', 'ok', 3000);
             syncWithCloud(true);
           }
         } catch (e) {}
       }
 
       // =========================================================================
-      // 8. 5개 탭 · 모달 UI 렌더링 & 스마트폰 뒤로가기 방어 (History API)
+      // 8. 화면 전환 · 뒤로가기 4단계 방어 · 15일 완성 홈 & 탭 렌더링
       // =========================================================================
-      let currentScreen = 'home';
+      let currentTab = 'home';
       let wbLimit = 50;
       let wbHideMean = false;
       let wbDeckSig = '';
       let editingCardId = null;
-      let lastBackExitTs = 0;
-
-      function pushBackGuard() {
-        try {
-          history.pushState({ app: 'toeic', guard: true }, '', window.location.pathname + window.location.search);
-        } catch (e) {}
-      }
+      let backExitArmedUntil = 0;
 
       function initBackGuard() {
         try {
-          history.replaceState({ app: 'toeic', base: true }, '', window.location.pathname + window.location.search);
-          pushBackGuard();
-          window.addEventListener('popstate', handleMobileBack);
+          if (!history.state || !history.state.__toeicGuard) {
+            history.pushState({ __toeicGuard: true }, '');
+          }
+          window.addEventListener('popstate', () => {
+            const modals = ['confirmModal', 'editModal', 'resultModal'];
+            for (let i = 0; i < modals.length; i++) {
+              const m = $(modals[i]);
+              if (m && !m.classList.contains('hidden')) {
+                m.classList.add('hidden');
+                if (modals[i] === 'confirmModal') confirmCallback = null;
+                history.pushState({ __toeicGuard: true }, '');
+                return;
+              }
+            }
+            if (sess.active) {
+              exitArena();
+              history.pushState({ __toeicGuard: true }, '');
+              return;
+            }
+            if (scan.active) {
+              exitScan();
+              history.pushState({ __toeicGuard: true }, '');
+              return;
+            }
+            if (currentTab !== 'home') {
+              showScreen('home');
+              history.pushState({ __toeicGuard: true }, '');
+              return;
+            }
+            const now = Date.now();
+            if (now < backExitArmedUntil) {
+              history.back();
+              return;
+            }
+            backExitArmedUntil = now + 2000;
+            showToast('뒤로가기를 한 번 더 누르면 종료됩니다.', '', 2000);
+            history.pushState({ __toeicGuard: true }, '');
+          });
         } catch (e) {}
       }
 
-      function handleMobileBack() {
-        if (!$('confirmModal').classList.contains('hidden')) {
-          $('confirmModal').classList.add('hidden');
-          confirmCallback = null;
-          pushBackGuard();
-          return;
-        }
-        if (!$('editModal').classList.contains('hidden')) {
-          $('editModal').classList.add('hidden');
-          pushBackGuard();
-          return;
-        }
-        if (!$('resultModal').classList.contains('hidden')) {
-          $('resultModal').classList.add('hidden');
-          showScreen('home');
-          pushBackGuard();
-          return;
-        }
-
-        if (currentScreen === 'arena') {
-          exitArena();
-          showToast('🏠 진행 상황을 저장하고 홈으로 돌아왔습니다.');
-          pushBackGuard();
-          return;
-        }
-        if (currentScreen === 'scan') {
-          exitScan();
-          showToast('🏠 스캔을 종료하고 홈으로 돌아왔습니다.');
-          pushBackGuard();
-          return;
-        }
-
-        if (currentScreen !== 'home') {
-          showScreen('home');
-          pushBackGuard();
-          return;
-        }
-
-        const now = Date.now();
-        if (now - lastBackExitTs < 2000) {
-          flushCloudOnLeave();
-          try { history.back(); } catch (e) {}
-          return;
-        }
-        lastBackExitTs = now;
-        showToast('◀ 뒤로가기를 한 번 더 누르면 앱이 종료됩니다.', '', 2000);
-        pushBackGuard();
-      }
-
-      function showScreen(name) {
-        currentScreen = name;
-        const views = ['home', 'days', 'wordbook', 'sync', 'settings', 'scan', 'arena'];
-        const idMap = {
-          home: 'viewHome', days: 'viewDays', wordbook: 'viewWordbook',
-          sync: 'viewSync', settings: 'viewSettings', scan: 'viewScan', arena: 'viewArena'
+      function showScreen(tab) {
+        currentTab = tab || 'home';
+        const views = {
+          home: 'viewHome',
+          days: 'viewDays',
+          wordbook: 'viewWordbook',
+          sync: 'viewSync',
+          settings: 'viewSettings',
+          scan: 'viewScan',
+          arena: 'viewArena'
         };
-        views.forEach((v) => $(idMap[v]).classList.toggle('hidden', v !== name));
-        document.body.classList.toggle('screen-wordbook', name === 'wordbook');
-
-        const inTraining = (name === 'scan' || name === 'arena');
-        $('topNav').classList.toggle('hidden', inTraining);
-        $('bottomNav').classList.toggle('hidden', inTraining);
-
-        document.querySelectorAll('[data-tab]').forEach((b) => {
-          b.classList.toggle('active', b.dataset.tab === name);
+        Object.keys(views).forEach((k) => {
+          const el = $(views[k]);
+          if (el) el.classList.toggle('hidden', k !== currentTab);
         });
 
-        renderCurrentTab();
-        scrollTopSmooth();
+        const isSession = (currentTab === 'scan' || currentTab === 'arena');
+        if ($('topNav')) $('topNav').classList.toggle('hidden', isSession);
+        if ($('bottomNav')) $('bottomNav').classList.toggle('hidden', isSession);
+        document.body.classList.toggle('screen-wordbook', currentTab === 'wordbook');
+
+        document.querySelectorAll('[data-tab]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.tab === currentTab);
+        });
+
+        if (!isSession) {
+          renderCurrentTab();
+          scrollTopSmooth();
+        }
       }
 
       function renderCurrentTab() {
-        if (currentScreen === 'home') renderHome();
-        else if (currentScreen === 'days') renderDaysTab();
-        else if (currentScreen === 'wordbook') renderWordbook(false);
-        else if (currentScreen === 'sync') renderSyncTab();
-        else if (currentScreen === 'settings') renderSettingsTab();
+        if (currentTab === 'home') renderHome();
+        else if (currentTab === 'days') renderDaysTab();
+        else if (currentTab === 'wordbook') renderWordbook(false);
+        else if (currentTab === 'sync') renderSyncTab();
+        else if (currentTab === 'settings') renderSettingsTab();
+      }
+
+      function findDeckByDayNum(dayNum) {
+        const exactId = 'day' + dayNum;
+        let found = (state.decks || []).find((d) => String(d.deckId || '').toLowerCase() === exactId);
+        if (found) return found;
+        found = (state.decks || []).find((d) => {
+          const id = String(d.deckId || '').toLowerCase();
+          if (id.startsWith('sample')) return false;
+          const m = id.match(/\d+/);
+          return m && parseInt(m[0], 10) === dayNum;
+        });
+        return found || null;
+      }
+
+      function getPlanNewDayNums(planDay) {
+        const d = Math.max(1, Math.min(15, Number(planDay) || 1));
+        return [(d - 1) * 2 + 1, (d - 1) * 2 + 2];
+      }
+
+      function getPlanSlotReviewCards(planDay, slot) {
+        const targetStep = (Number(planDay) || 1) - slot.offset;
+        if (targetStep < 1) return { targetStep: 0, dayNums: [], cards: [], totalMatched: 0 };
+        const dayNums = getPlanNewDayNums(targetStep);
+        const raw = [];
+        dayNums.forEach((dn) => {
+          const deck = findDeckByDayNum(dn);
+          if (!deck) return;
+          getDeckCards(deck.deckId).forEach((c) => {
+            const p = readProg(c.id);
+            // A안: 순수 오답만 복습 (미졸업 && 오답/거머리 이력 && 현재 일차에서 아직 복습 통과 안 함)
+            if (p.grad) return;
+            if ((p.lapses || 0) <= 0 && !p.leech) return;
+            if (p.lastReviewedStep === planDay) return;
+            if (Array.isArray(p.passSteps) && p.passSteps.includes(planDay)) return;
+            raw.push(c);
+          });
+        });
+
+        // 슬롯 Cap 초과 시 우선순위: ① 거머리 → ② 누적 오답 많은 순 → ③ 가장 오래전에 본 순
+        raw.sort((a, b) => {
+          const pa = readProg(a.id), pb = readProg(b.id);
+          const leechDiff = (pb.leech ? 1 : 0) - (pa.leech ? 1 : 0);
+          if (leechDiff !== 0) return leechDiff;
+          const lapDiff = (pb.lapses || 0) - (pa.lapses || 0);
+          if (lapDiff !== 0) return lapDiff;
+          return (pa.updatedAt || 0) - (pb.updatedAt || 0);
+        });
+
+        return {
+          targetStep,
+          dayNums,
+          totalMatched: raw.length,
+          cards: raw.slice(0, slot.cap)
+        };
+      }
+
+      function getAllPlanReviewCards(planDay) {
+        const seen = new Set();
+        const combined = [];
+        const slotsInfo = [];
+        PLAN_SLOTS.forEach((slot) => {
+          const res = getPlanSlotReviewCards(planDay, slot);
+          slotsInfo.push(Object.assign({ slot }, res));
+          res.cards.forEach((c) => {
+            if (!seen.has(c.id)) {
+              seen.add(c.id);
+              combined.push(c);
+            }
+          });
+        });
+        return { cards: combined.slice(0, 150), slotsInfo };
+      }
+
+      function setPlanDay(nextDay) {
+        const clamped = Math.max(1, Math.min(15, Number(nextDay) || 1));
+        state.planDay = clamped;
+        state.planDayUpdatedAt = Date.now();
+        saveLocal(true, false);
+        renderHome();
+        showToast('📅 ' + clamped + '일 차 미션으로 이동했습니다.', 'ok');
       }
 
       function renderHome() {
         const stats = computeStats();
-        const todayDone = state.dailyStats[todayKey(0)] || 0;
+        const tk = todayKey(0);
+        const uniqList = state.dailyUnique && Array.isArray(state.dailyUnique[tk]) ? state.dailyUnique[tk] : null;
+        const todayDone = uniqList ? uniqList.length : (state.dailyStats[tk] || 0);
+        const todayAttempts = (state.dailyAttempts && Number(state.dailyAttempts[tk])) || 0;
         const goal = state.settings.dailyGoal || 100;
         const pct = Math.min(100, Math.round((todayDone / goal) * 100));
 
         $('todayDoneTxt').textContent = String(todayDone);
         $('todayGoalTxt').textContent = String(goal);
+        $('todayAttemptsTxt').textContent = todayAttempts > todayDone ? ('(총 ' + todayAttempts + '회 풀이)') : '';
         $('streakTxt').textContent = String(calcStreak());
         $('dailyBar').style.width = pct + '%';
 
-        $('kpiDue').textContent = String(stats.due);
+        const planDay = Math.max(1, Math.min(15, Number(state.planDay) || 1));
+        const newDayNums = getPlanNewDayNums(planDay);
+        const planRev = getAllPlanReviewCards(planDay);
+
+        $('kpiDue').textContent = String(planRev.cards.length);
         $('kpiLeech').textContent = String(stats.leech);
         $('kpiGrad').textContent = String(stats.grad);
         $('kpiTotal').textContent = String(stats.total);
@@ -3832,55 +4108,188 @@
         const resObj = loadResumeState();
         const resCard = $('resumeCard');
         if (resObj && resCard) {
-          const modeTxt = resObj.mode === 'allDue' ? '전체 복습' : (resObj.mode === 'leech' ? '거머리 시험' : '즉답 훈련');
+          const modeTxt = resObj.mode === 'planReview' ? '에빙하우스 복습'
+            : (resObj.mode === 'planSlot' ? (resObj.planSlotOffset + '일 전 복습')
+              : (resObj.mode === 'allDue' ? '전체 복습' : (resObj.mode === 'leech' ? '거머리 시험' : '즉답 훈련')));
           $('resumeInfoTxt').textContent = modeTxt + ' · ' + (resObj.idx + 1) + ' / ' + resObj.queue.length + '장째 (정답 ' + resObj.correct + '/' + resObj.answered + ')';
           resCard.classList.remove('hidden');
         } else if (resCard) {
           resCard.classList.add('hidden');
         }
 
-        const sel = $('homeQuickDaySel');
-        sel.innerHTML = '';
-        const optAll = document.createElement('option');
-        optAll.value = 'all';
-        optAll.textContent = '📚 전체 Day (' + stats.total + '장)';
-        sel.appendChild(optAll);
+        // 15일 완성 미션 헤더
+        $('planDayBadge').textContent = planDay + ' / 15일 차';
+        $('planDayRangeTxt').textContent = '오늘 신규: DAY ' + newDayNums[0] + ', DAY ' + newDayNums[1];
+        $('btnPlanPrev').disabled = planDay <= 1;
+        $('btnPlanNextTop').disabled = planDay >= 15;
+        $('btnPlanNextMain').textContent = planDay < 15
+          ? ('다음 일차로 이동 (' + (planDay + 1) + '일 차) →')
+          : '🎉 15일 코스 완주! (1일 차로 리셋)';
 
-        for (let i = 0; i < state.decks.length; i++) {
-          const d = state.decks[i];
-          const opt = document.createElement('option');
-          opt.value = d.deckId;
-          opt.textContent = d.title + ' (' + getDeckCards(d.deckId).length + '장)';
-          sel.appendChild(opt);
-        }
-        if (state.selectedDeck !== 'all' && !state.decks.some((d) => d.deckId === state.selectedDeck)) {
-          state.selectedDeck = 'all';
-        }
-        sel.value = state.selectedDeck;
+        // ① 오늘 신규 2Day 체크리스트
+        const newList = $('planNewList');
+        newList.innerHTML = '';
+        let totalNewUnseen = 0;
+        let totalNewCards = 0;
+        let hasMatchedDayDeck = false;
 
-        const scoped = getScopedCards();
-        let unseenCnt = 0;
-        for (let i = 0; i < scoped.length; i++) {
-          const p = readProg(scoped[i].id);
-          if (!p.updatedAt && p.lv === 0) unseenCnt++;
-        }
-        $('homeSelectedMeta').textContent = unseenCnt > 0
-          ? ('신규 ' + unseenCnt + ' / ' + scoped.length + '장')
-          : ('출제 ' + scoped.length + '장');
+        newDayNums.forEach((dn) => {
+          const deck = findDeckByDayNum(dn);
+          const checkKey = 'p' + planDay + '_d' + dn;
+          const row = document.createElement('div');
 
-        const dayWrongCards = getDayWrongCards();
-        const btnDayWrong = $('btnStartDayWrong');
-        if (btnDayWrong) {
-          if (state.selectedDeck !== 'all' && dayWrongCards.length > 0) {
-            btnDayWrong.textContent = '🔥 이 Day 틀린 ' + dayWrongCards.length + '장 모아서 복습';
-            btnDayWrong.classList.remove('hidden');
-          } else {
-            btnDayWrong.classList.add('hidden');
+          if (!deck) {
+            row.className = 'mission-row';
+            row.innerHTML =
+              '<div class="mission-info">' +
+                '<div class="mission-title">DAY ' + dn + ' <span style="font-size:11px;color:var(--mut);">(미등록)</span></div>' +
+                '<div class="mission-sub">🗂️ Day 탭에서 DAY ' + dn + ' JSON 단어팩을 올려주세요</div>' +
+              '</div>';
+            newList.appendChild(row);
+            return;
           }
+
+          hasMatchedDayDeck = true;
+          const cards = getDeckCards(deck.deckId);
+          let unseen = 0, grad = 0, wrong = 0;
+          cards.forEach((c) => {
+            const p = readProg(c.id);
+            if (p.grad) grad++;
+            else {
+              if (!p.updatedAt && p.lv === 0) unseen++;
+              if ((p.lapses || 0) > 0 || p.leech) wrong++;
+            }
+          });
+          totalNewUnseen += unseen;
+          totalNewCards += cards.length;
+          const isDone = (cards.length > 0 && unseen === 0) || !!state.planChecks[checkKey];
+          row.className = 'mission-row' + (isDone ? ' done' : '');
+
+          const info = document.createElement('div');
+          info.className = 'mission-info';
+          info.innerHTML =
+            '<div class="mission-title">' + (isDone ? '✅ ' : '⬜ ') + escapeHtml(deck.title) + '</div>' +
+            '<div class="mission-sub">미학습 ' + unseen + ' / ' + cards.length + '장 · 졸업 ' + grad + '장' + (wrong > 0 ? (' · 오답 ' + wrong + '장') : '') + '</div>';
+
+          const acts = document.createElement('div');
+          acts.className = 'btn-row';
+
+          const btnGo = document.createElement('button');
+          btnGo.type = 'button';
+          btnGo.className = 'chip pri';
+          btnGo.style.minHeight = '34px';
+          btnGo.textContent = unseen > 0 ? ('🎤 ' + Math.min(state.batchSize, unseen) + '장 즉답') : '🎤 재복습';
+          btnGo.addEventListener('click', () => {
+            state.selectedDeck = deck.deckId;
+            saveLocal(false, false);
+            startRecallSession('normal');
+          });
+
+          const btnSc = document.createElement('button');
+          btnSc.type = 'button';
+          btnSc.className = 'chip cya';
+          btnSc.style.minHeight = '34px';
+          btnSc.style.padding = '4px 9px';
+          btnSc.textContent = '⚡ 스캔';
+          btnSc.addEventListener('click', () => {
+            state.selectedDeck = deck.deckId;
+            saveLocal(false, false);
+            startScanSession();
+          });
+
+          acts.appendChild(btnGo);
+          acts.appendChild(btnSc);
+
+          if (wrong > 0) {
+            const btnW = document.createElement('button');
+            btnW.type = 'button';
+            btnW.className = 'chip ros';
+            btnW.style.minHeight = '34px';
+            btnW.style.padding = '4px 9px';
+            btnW.textContent = '🔥 오답 ' + wrong;
+            btnW.addEventListener('click', () => {
+              state.selectedDeck = deck.deckId;
+              saveLocal(false, false);
+              startRecallSession('dayWrong');
+            });
+            acts.appendChild(btnW);
+          }
+
+          row.appendChild(info);
+          row.appendChild(acts);
+          newList.appendChild(row);
+        });
+
+        // 샘플 덱만 있는 초기 체험 상태 지원
+        if (!hasMatchedDayDeck && state.decks.length > 0) {
+          const fallbackDeck = state.decks[0];
+          const row = document.createElement('div');
+          row.className = 'mission-row';
+          row.innerHTML =
+            '<div class="mission-info">' +
+              '<div class="mission-title">🧪 ' + escapeHtml(fallbackDeck.title) + '</div>' +
+              '<div class="mission-sub">DAY 1~30 업로드 전 체험용 단어팩으로 먼저 테스트할 수 있습니다</div>' +
+            '</div>';
+          const btnTry = document.createElement('button');
+          btnTry.type = 'button';
+          btnTry.className = 'chip pri';
+          btnTry.textContent = '🎤 체험 시작';
+          btnTry.addEventListener('click', () => {
+            state.selectedDeck = fallbackDeck.deckId;
+            saveLocal(false, false);
+            startRecallSession('normal');
+          });
+          row.appendChild(btnTry);
+          newList.appendChild(row);
         }
 
-        $('btnStartAllDue').textContent = '⏰ 전체 복습 (' + stats.due + ')';
+        $('planNewSummary').textContent = totalNewCards > 0 ? ('남은 신규 ' + totalNewUnseen + ' / ' + totalNewCards + '장') : '';
+
+        // ② 오늘 에빙하우스 복습 슬롯 (+1, +3, +7일 전)
+        const revList = $('planReviewList');
+        revList.innerHTML = '';
+        const activeSlots = planRev.slotsInfo.filter((s) => s.targetStep >= 1);
+        if (!activeSlots.length) {
+          revList.innerHTML = '<div class="plan-empty">1일 차에는 복습 슬롯이 없습니다. 오늘 신규 2Day에 집중하세요!</div>';
+        } else {
+          activeSlots.forEach((info) => {
+            const cnt = info.cards.length;
+            const cappedNote = info.totalMatched > info.slot.cap ? (' (초과 ' + (info.totalMatched - info.slot.cap) + '장 Cap 제외)') : '';
+            const row = document.createElement('div');
+            row.className = 'mission-row' + (cnt === 0 ? ' done' : '');
+
+            const left = document.createElement('div');
+            left.className = 'mission-info';
+            left.innerHTML =
+              '<div class="mission-title">' + (cnt === 0 ? '✅ ' : '⏰ ') + info.slot.label + ' 복습 (DAY ' + info.dayNums[0] + '·' + info.dayNums[1] + ')</div>' +
+              '<div class="mission-sub">' + (cnt === 0 ? '오늘 복습 완료!' : ('대상 ' + cnt + '장 / Cap ' + info.slot.cap + '장' + cappedNote)) + '</div>';
+
+            row.appendChild(left);
+            if (cnt > 0) {
+              const btnSlot = document.createElement('button');
+              btnSlot.type = 'button';
+              btnSlot.className = 'chip amb';
+              btnSlot.style.minHeight = '34px';
+              btnSlot.textContent = '복습 ' + cnt + '장';
+              btnSlot.addEventListener('click', () => startRecallSession('planSlot', info.slot.offset));
+              row.appendChild(btnSlot);
+            }
+            revList.appendChild(row);
+          });
+        }
+
+        $('planRevSummary').textContent = '남은 복습 ' + planRev.cards.length + ' / Cap 150장';
+        const btnPlanRev = $('btnStartPlanReview');
+        btnPlanRev.textContent = planRev.cards.length > 0
+          ? ('⏰ 오늘 에빙하우스 복습 시작 (' + planRev.cards.length + '장)')
+          : '✅ 오늘 에빙하우스 복습 완료 (0장)';
+
+        const allWrongCnt = getAllCards().filter((c) => {
+          const p = readProg(c.id);
+          return !p.grad && ((p.lapses || 0) > 0 || p.leech);
+        }).length;
         $('btnStartLeech').textContent = '🩸 거머리 시험 (' + stats.leech + ')';
+        $('btnStartAllWrong').textContent = '🔥 전체 오답 복습 (' + allWrongCnt + ')';
 
         const modeNames = {
           handsfree: '🎤 핸즈프리 ⚙️', ptt: '👆 누르고말기 ⚙️',
@@ -4159,6 +4568,10 @@
         $('selDailyGoal').value = String(state.settings.dailyGoal || 100);
         if (state.settings.enVoice) $('selEnVoice').value = state.settings.enVoice;
 
+        const fz2On = state.settings.fuzzy2Enabled !== false;
+        $('btnToggleFuzzy2').textContent = fz2On ? 'ON' : 'OFF';
+        $('btnToggleFuzzy2').className = 'chip ' + (fz2On ? 'eme' : '');
+
         const synOn = state.settings.synonymAssist !== false;
         $('btnToggleSynonym').textContent = synOn ? 'ON' : 'OFF';
         $('btnToggleSynonym').className = 'chip ' + (synOn ? 'eme' : '');
@@ -4174,7 +4587,7 @@
         const aiOn = !!state.settings.aiGradingEnabled;
         $('btnToggleAiGrade').textContent = aiOn ? 'ON' : 'OFF';
         $('btnToggleAiGrade').className = 'chip ' + (aiOn ? 'vio' : '');
-        $('geminiApiKeyIn').value = state.settings.geminiApiKey || '';
+        $('geminiApiKeyIn').value = localGeminiApiKey || '';
 
         const cardMap = getCardMap();
         const items = [];
@@ -4309,6 +4722,7 @@
       const sess = {
         active: false,
         mode: 'normal',
+        planSlotOffset: 0,
         queue: [],
         idx: 0,
         paused: false,
@@ -4330,51 +4744,52 @@
         lastCorrect: false,
         lastRecognized: '',
         lastGrade: 3,
+        lastFuzzyMatch: false,
         lastSnapshot: null,
         otherPosRetried: false
       };
 
-      function stopSessionTimers() {
-        if (sess.timerIv) { clearInterval(sess.timerIv); sess.timerIv = null; }
-        if (sess.autoTimer) { clearTimeout(sess.autoTimer); sess.autoTimer = null; }
-        sess.autoNextPending = false;
-        const ab = $('fbAutoBar');
-        if (ab) ab.classList.add('hidden');
-      }
-
-      function cancelAutoNext(notify) {
-        if (!sess.autoNextPending && !sess.autoTimer) return false;
-        if (sess.autoTimer) { clearTimeout(sess.autoTimer); sess.autoTimer = null; }
-        sess.autoNextPending = false;
-        sess.token++;
-        const ab = $('fbAutoBar');
-        if (ab) ab.classList.add('hidden');
-        if (notify) showToast('⏸ 자동 넘김 멈춤 — 구제·메모 수정 후 직접 넘기세요.');
-        return true;
-      }
-
       function setTimerBarRatio(ratio) {
         const bar = $('timerBar');
-        if (bar) bar.style.transform = 'scaleX(' + Math.max(0, Math.min(1, ratio)).toFixed(3) + ')';
+        if (!bar) return;
+        const clamped = Math.max(0, Math.min(1, Number(ratio) || 0));
+        bar.style.transform = 'scaleX(' + clamped + ')';
       }
 
-      function extendCountdownIfNeeded(extraMs) {
-        if (!sess.active || sess.waitingNext || !sess.deadlineTs) return;
-        const remain = sess.deadlineTs - performance.now();
-        if (remain < extraMs) sess.deadlineTs = performance.now() + extraMs;
+      function stopSessionTimers() {
+        clearInterval(sess.timerIv);
+        sess.timerIv = null;
+        clearTimeout(sess.autoTimer);
+        sess.autoTimer = null;
+        sess.autoNextPending = false;
+        $('fbAutoBar').classList.add('hidden');
+      }
+
+      function cancelAutoNext(showNotice) {
+        if (!sess.autoNextPending && !sess.autoTimer) return;
+        clearTimeout(sess.autoTimer);
+        sess.autoTimer = null;
+        sess.autoNextPending = false;
+        $('fbAutoBar').classList.add('hidden');
+        if (showNotice) showToast('⏸ 자동 넘김을 멈췄습니다. 구제하거나 다음 버튼을 누르세요.');
+      }
+
+      function extendCountdownIfNeeded(minRemainMs) {
+        if (!sess.active || sess.waitingNext || !sess.timerIv) return;
+        const now = performance.now();
+        if (sess.deadlineTs - now < minRemainMs) {
+          sess.deadlineTs = now + minRemainMs;
+          if (sess.totalLimitMs < minRemainMs) sess.totalLimitMs = minRemainMs;
+        }
       }
 
       function startCountdown(limitMs) {
-        stopSessionTimers();
+        clearInterval(sess.timerIv);
         sess.totalLimitMs = limitMs;
         sess.deadlineTs = performance.now() + limitMs;
         setTimerBarRatio(1);
-
         sess.timerIv = setInterval(() => {
-          if (!sess.active || sess.waitingNext || sess.paused) {
-            stopSessionTimers();
-            return;
-          }
+          if (!sess.active || sess.paused || sess.waitingNext) return;
           const rem = Math.max(0, sess.deadlineTs - performance.now());
           setTimerBarRatio(rem / sess.totalLimitMs);
           if (rem <= 0) {
@@ -4399,10 +4814,33 @@
         });
       }
 
-      function buildRecallQueue(mode) {
+      function buildRecallQueue(mode, extraParam) {
         const all = getAllCards();
         const now = Date.now();
         const limit = state.batchSize;
+        const planDay = Math.max(1, Math.min(15, Number(state.planDay) || 1));
+
+        // 0-A) 오늘 에빙하우스 전체 복습 (A안: +1/+3/+7일 전 순수 오답 · 슬롯 Cap 75/45/30 합 최대 150장)
+        if (mode === 'planReview') {
+          const rev = getAllPlanReviewCards(planDay).cards;
+          const batch = rev.slice(0, limit);
+          return {
+            queue: shuffle(batch),
+            summary: batch.length ? ('⏰ ' + planDay + '일 차 에빙하우스 복습 ' + batch.length + '장 (남은 ' + rev.length + '장)') : ''
+          };
+        }
+
+        // 0-B) 오늘 에빙하우스 특정 슬롯 복습 (+1 / +3 / +7일 전)
+        if (mode === 'planSlot') {
+          const offset = Number(extraParam) || 1;
+          const slot = PLAN_SLOTS.find((s) => s.offset === offset) || PLAN_SLOTS[0];
+          const rev = getPlanSlotReviewCards(planDay, slot).cards;
+          const batch = rev.slice(0, limit);
+          return {
+            queue: shuffle(batch),
+            summary: batch.length ? ('⏰ ' + slot.label + ' 복습 ' + batch.length + '장 (남은 ' + rev.length + '장)') : ''
+          };
+        }
 
         // 1) 전체 복습: 복습 기한이 더 오래 밀린 단어 우선 추출 후 셔플
         if (mode === 'allDue') {
@@ -4422,7 +4860,8 @@
         if (mode === 'dayWrong') {
           const wrongs = getDayWrongCards();
           wrongs.sort((a, b) => (readProg(b.id).lapses || 0) - (readProg(a.id).lapses || 0));
-          return { queue: shuffle(wrongs.slice(0, limit)), summary: '🔥 Day 오답 모음전 ' + Math.min(wrongs.length, limit) + '장' };
+          const titleTag = state.selectedDeck === 'all' ? '🔥 전체 오답 모음전 ' : '🔥 Day 오답 모음전 ';
+          return { queue: shuffle(wrongs.slice(0, limit)), summary: titleTag + Math.min(wrongs.length, limit) + '장' };
         }
 
         // 4) 일반 학습: 미학습 신규 단어(newTier)를 최우선 1순위로 25장씩 출제
@@ -4478,24 +4917,27 @@
         if (cntOld > 0) parts.push('재출제 ' + cntOld + '장');
         if (mixedDueCnt > 0 && cntDue === 0) parts.push('복습믹스 ' + mixedDueCnt + '장');
 
-        return {
-          queue: newTier.length >= limit ? base : shuffle(base),
-          summary: parts.length ? ('🎯 이번 세션: ' + parts.join(' · ')) : ''
-        };
+        return { queue: shuffle(base), summary: parts.join(' · ') };
       }
 
-      function startRecallSession(mode) {
+      function startRecallSession(mode, extraParam) {
         unlockAudio();
-        const built = buildRecallQueue(mode || 'normal');
+        const built = buildRecallQueue(mode || 'normal', extraParam);
         const q = built.queue;
         if (!q.length) {
-          showToast(mode === 'allDue' ? '🎉 오늘 밀린 복습이 없습니다!' : (mode === 'leech' ? '🎉 거머리 단어가 없습니다!' : '출제할 단어가 없습니다. Day나 필터를 확인하세요.'), 'ok');
+          const emptyMsg = mode === 'planReview' || mode === 'planSlot'
+            ? '🎉 오늘 에빙하우스 복습을 모두 마쳤습니다!'
+            : (mode === 'allDue' ? '🎉 오늘 밀린 복습이 없습니다!'
+              : (mode === 'leech' ? '🎉 거머리 단어가 없습니다!'
+                : (mode === 'dayWrong' ? '🎉 틀린 단어가 없습니다!' : '출제할 단어가 없습니다. Day나 필터를 확인하세요.')));
+          showToast(emptyMsg, 'ok');
           return;
         }
         clearResumeState();
         showMicDiag('');
         sess.active = true;
         sess.mode = mode || 'normal';
+        sess.planSlotOffset = mode === 'planSlot' ? (Number(extraParam) || 1) : 0;
         sess.queue = q;
         sess.idx = 0;
         sess.paused = false;
@@ -4526,6 +4968,7 @@
         showMicDiag('');
         sess.active = true;
         sess.mode = d.mode || 'normal';
+        sess.planSlotOffset = Number(d.planSlotOffset) || 0;
         sess.queue = d.queue;
         sess.idx = d.idx;
         sess.paused = false;
@@ -4632,54 +5075,69 @@
           $('speechBubble').textContent = '🎙️ 듣는 중 — 지금 한국어 뜻을 말씀하세요!';
           $('speechBubble').style.color = '#c4b5fd';
           startCountdown(6500);
-          if (state.settings.aiGradingEnabled && state.settings.geminiApiKey) startAiVoiceCapture(c);
+          if (state.settings.aiGradingEnabled && localGeminiApiKey) startAiVoiceCapture(c);
           else startRec();
         } else if (deviceInputMode === 'ptt') {
-          sess.startTs = performance.now();
           setArenaOrb('idle');
+          sess.startTs = performance.now();
           $('speechBubble').textContent = '👆 마이크 버튼을 꾹 누른 채 뜻을 말하세요.';
           $('speechBubble').style.color = '#94a3b8';
+        } else if (deviceInputMode === 'touch') {
+          sess.startTs = performance.now();
         } else if (deviceInputMode === 'typing') {
           sess.startTs = performance.now();
-          setArenaOrb('idle');
-          $('typeInput').focus();
-        } else {
-          sess.startTs = performance.now();
-          setArenaOrb('idle');
+          try { $('typeInput').focus(); } catch (e) {}
         }
       }
 
-      function applySrs(card, grade) {
+      function applySrs(card, grade, opts) {
         const p = ensureProg(card.id);
         const now = Date.now();
+        const wasGrad = !!p.grad;
+        const isFuzzy = !!(opts && opts.fuzzyMatch);
+        const planDay = Math.max(1, Math.min(15, Number(state.planDay) || 1));
+        if (!Array.isArray(p.passSteps)) p.passSteps = [];
+
         if (grade === 5) {
           p.grad = true; p.leech = false; p.lv = 4; p.dueAt = 0; p.updatedAt = now;
-          return;
+          return { autoGraduated: false };
         }
         if (grade === 1) {
           p.lv = Math.max(0, p.lv - 1);
           p.fastStreak = 0;
           p.lapses = (p.lapses || 0) + 1;
           p.dueAt = now + 4 * 3600 * 1000;
+          p.passSteps = p.passSteps.filter((st) => st !== planDay);
+          p.lastReviewedStep = 0;
           sess.sessionLapses[card.id] = (sess.sessionLapses[card.id] || 0) + 1;
           if (sess.sessionLapses[card.id] >= 2 || p.lapses >= 3) p.leech = true;
         } else {
-          const prevUpdated = Number(p.updatedAt) || 0;
-          const elapsedSinceLast = prevUpdated > 0 ? (now - prevUpdated) : Infinity;
-          const SIX_HOURS_MS = 6 * 3600 * 1000;
+          // 복습 세션에서 오늘 일차 처리 완료 표시 (fuzzy 보정이어도 당일 무한 루프 방지)
+          p.lastReviewedStep = planDay;
+
           if (grade === 4) {
             p.lv = Math.min(4, p.lv + 1);
-            if (elapsedSinceLast >= SIX_HOURS_MS) {
+            if (!isFuzzy) {
               p.fastStreak = (p.fastStreak || 0) + 1;
-              if (p.fastStreak >= 2) { p.grad = true; p.leech = false; }
             }
           } else if (grade === 3) {
             p.lv = Math.min(4, p.lv + 1);
-            p.fastStreak = 0;
+            if (!isFuzzy) p.fastStreak = 0;
           } else {
             p.lv = p.lv <= 1 ? Math.min(2, p.lv + 1) : p.lv;
-            p.fastStreak = 0;
+            if (!isFuzzy) p.fastStreak = 0;
           }
+
+          // A안 자동 졸업 판정: 자모 유사 보정(fuzzyMatch)은 자동 졸업 카운트에서 반드시 제외
+          // 서로 다른 2개 차수(또는 신규 즉답 + 복습 1회) 통과 시 자동 졸업
+          if (!isFuzzy) {
+            if (!p.passSteps.includes(planDay)) p.passSteps.push(planDay);
+            if (p.passSteps.length >= 2) {
+              p.grad = true;
+              p.leech = false;
+            }
+          }
+
           if (sess.mode === 'leech' && p.leech) {
             p.leech = false;
             p.lapses = Math.max(0, (p.lapses || 1) - 2);
@@ -4687,6 +5145,7 @@
           p.dueAt = p.grad ? 0 : (now + (SRS_HOURS[p.lv] || 24) * 3600 * 1000);
         }
         p.updatedAt = now;
+        return { autoGraduated: !wasGrad && !!p.grad };
       }
 
       function updateSrsRowUI(grade, isOk) {
@@ -4744,6 +5203,7 @@
         sess.waitingNext = true;
         const fbTk = ++sess.token;
         stopSessionTimers();
+        stopAiRecorder();
         abortRec(false);
 
         const refEnd = (source === 'voice' && speechOnsetTs > sess.startTs) ? speechOnsetTs : performance.now();
@@ -4755,6 +5215,7 @@
         if (res.ok) grade = elapsedMs <= easyMs ? 4 : (elapsedMs <= easyMs + 1800 ? 3 : 2);
 
         const existedBefore = !!state.progress[c.id];
+        const addedTodayUnique = recordTodayStudy(c.id);
         sess.lastSnapshot = {
           cardId: c.id,
           existed: existedBefore,
@@ -4765,13 +5226,15 @@
           answered: sess.answered,
           queueLen: sess.queue.length,
           hadWrong: sess.wrongMap.has(c.id),
-          sessionLapse: sess.sessionLapses[c.id] || 0
+          sessionLapse: sess.sessionLapses[c.id] || 0,
+          addedTodayUnique
         };
 
         sess.answered++;
         sess.lastCorrect = res.ok;
         sess.lastRecognized = res.text || '';
         sess.lastGrade = grade;
+        sess.lastFuzzyMatch = !!res.fuzzyMatch;
         if (res.ok) {
           sess.correct++;
           sess.combo++;
@@ -4782,8 +5245,7 @@
           sess.wrongMap.set(c.id, c);
         }
 
-        applySrs(c, grade);
-        recordTodayCount(1);
+        const srsRes = applySrs(c, grade, { fuzzyMatch: !!res.fuzzyMatch });
         saveLocal(true, true);
         saveResumeState();
 
@@ -4795,9 +5257,14 @@
         $('wordCard').className = 'w-card fb-open ' + (res.ok ? 'ok' : 'bad');
         $('fbBox').className = 'fb-box ' + (res.ok ? 'ok' : 'bad');
         $('fbTag').className = 'fb-tag ' + (res.ok ? 'ok' : 'bad');
-        $('fbTag').textContent = res.ok
-          ? (grade === 4 ? '⚡ 2초 즉답 정답!' : '✓ 정답')
-          : (source === 'timeout' ? '⏰ 시간 초과' : (source === 'pass' ? '⏭ 패스' : '✕ 오답'));
+        $('fbTag').textContent = srsRes.autoGraduated
+          ? '🎓 자동 졸업!'
+          : (res.ok
+            ? (grade === 4 ? (res.fuzzyMatch ? '✓ 정답 (음향 보정)' : '⚡ 2초 즉답 정답!') : '✓ 정답')
+            : (source === 'timeout' ? '⏰ 시간 초과' : (source === 'pass' ? '⏭ 패스' : '✕ 오답')));
+        if (srsRes.autoGraduated) {
+          showToast('🎓 "' + c.word + '" 자동 졸업!', 'ok', 2500);
+        }
         $('fbMean').textContent = c.pos + ' ' + c.meaning;
         $('fbMemo').textContent = c.memo ? '💡 메모: ' + c.memo : '';
         $('fbMemo').classList.toggle('hidden', !c.memo);
@@ -4888,19 +5355,20 @@
           sess.combo = 0;
           sess.wrongMap.set(c.id, c);
         }
-
-        applySrs(c, newGrade);
+        const srsRes = applySrs(c, newGrade, { fuzzyMatch: false });
         saveLocal(true, true);
         saveResumeState();
 
         $('wordCard').className = 'w-card fb-open ' + (isOk ? 'ok' : 'bad');
         $('fbBox').className = 'fb-box ' + (isOk ? 'ok' : 'bad');
         $('fbTag').className = 'fb-tag ' + (isOk ? 'ok' : 'bad');
-        $('fbTag').textContent = newGrade === 5 ? '🎓 졸업 처리됨' : (isOk ? '✓ 정답으로 변경됨' : '✕ 다시 학습');
+        $('fbTag').textContent = newGrade === 5
+          ? '🎓 졸업 처리됨'
+          : (srsRes.autoGraduated ? '🎓 자동 졸업!' : (isOk ? '✓ 정답으로 변경됨' : '✕ 다시 학습'));
         $('hudAcc').textContent = Math.round((sess.correct / sess.answered) * 100) + '%';
         $('hudCombo').textContent = '🔥 ' + sess.combo;
         updateSrsRowUI(newGrade, isOk);
-        showToast('✅ 판정이 변경되었습니다.', 'ok');
+        showToast(srsRes.autoGraduated ? ('🎓 "' + c.word + '" 자동 졸업!') : '✅ 판정이 변경되었습니다.', 'ok');
       }
 
       function undoLastStep() {
@@ -4915,7 +5383,7 @@
         sess.correct = snap.correct;
         sess.answered = snap.answered;
         if (!snap.hadWrong) sess.wrongMap.delete(snap.cardId);
-        recordTodayCount(-1);
+        undoTodayStudy(snap.cardId, !!snap.addedTodayUnique);
         saveLocal(true, true);
         saveResumeState();
         showToast('↩ 방금 채점을 되돌리고 다시 출제합니다.');
@@ -4973,7 +5441,7 @@
         const btnResDayWrong = $('btnResDayWrong');
         if (btnResDayWrong) {
           if (dayWrongCards.length > 0) {
-            btnResDayWrong.textContent = '🔥 이 Day 틀린 ' + dayWrongCards.length + '장 모아서 복습';
+            btnResDayWrong.textContent = (state.selectedDeck === 'all' ? '🔥 전체 틀린 ' : '🔥 이 Day 틀린 ') + dayWrongCards.length + '장 모아서 복습';
             btnResDayWrong.classList.remove('hidden');
           } else {
             btnResDayWrong.classList.add('hidden');
@@ -5046,10 +5514,27 @@
 
         $('btnGoDaysFromHome').addEventListener('click', () => showScreen('days'));
         $('btnModeChipHome').addEventListener('click', () => showScreen('settings'));
-        $('homeQuickDaySel').addEventListener('change', (e) => {
-          state.selectedDeck = e.target.value;
+
+        $('btnPlanPrev').addEventListener('click', () => {
+          if ((state.planDay || 1) > 1) setPlanDay((state.planDay || 1) - 1);
+        });
+        $('btnPlanNextTop').addEventListener('click', () => {
+          if ((state.planDay || 1) < 15) setPlanDay((state.planDay || 1) + 1);
+        });
+        $('btnPlanNextMain').addEventListener('click', () => {
+          const cur = Math.max(1, Math.min(15, Number(state.planDay) || 1));
+          if (cur < 15) {
+            setPlanDay(cur + 1);
+          } else {
+            openConfirm('15일 코스 1일 차로 이동', '15일 코스를 완주했습니다! 1일 차로 다시 돌아갈까요? (학습 기록은 유지됩니다)', () => setPlanDay(1));
+          }
+        });
+        $('btnStartPlanReview').addEventListener('click', () => startRecallSession('planReview'));
+        $('btnStartLeech').addEventListener('click', () => startRecallSession('leech'));
+        $('btnStartAllWrong').addEventListener('click', () => {
+          state.selectedDeck = 'all';
           saveLocal(false, false);
-          renderHome();
+          startRecallSession('dayWrong');
         });
 
         document.querySelectorAll('[data-scope]').forEach((b) => b.addEventListener('click', () => { state.scope = b.dataset.scope; saveLocal(false, false); renderHome(); }));
@@ -5099,12 +5584,6 @@
             saveLocal(true, false); renderHome(); showToast('🎓 ' + cards.length + '장 일괄 졸업 완료!', 'ok');
           });
         });
-
-        $('btnStartRecall').addEventListener('click', () => startRecallSession('normal'));
-        $('btnStartDayWrong').addEventListener('click', () => startRecallSession('dayWrong'));
-        $('btnStartScan').addEventListener('click', startScanSession);
-        $('btnStartAllDue').addEventListener('click', () => startRecallSession('allDue'));
-        $('btnStartLeech').addEventListener('click', () => startRecallSession('leech'));
 
         $('daySearchIn').addEventListener('input', debounce(renderDaysTab, 180));
         $('jsonFileInput').addEventListener('change', async (e) => {
@@ -5190,7 +5669,11 @@
 
         $('btnExportBackup').addEventListener('click', () => {
           pruneEmptyProgress();
-          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          pruneOldDailyUnique();
+          const safeSettings = Object.assign({}, state.settings);
+          delete safeSettings.geminiApiKey;
+          const safeExport = Object.assign({}, state, { settings: safeSettings });
+          const blob = new Blob([JSON.stringify(safeExport, null, 2)], { type: 'application/json' });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
@@ -5217,9 +5700,14 @@
         });
 
         $('btnOpenReset').addEventListener('click', () => {
-          openConfirm('전체 학습 진도 초기화', 'SRS 레벨, 졸업, 거머리, 일일 기록이 모두 초기화됩니다. (올린 단어장은 유지)', () => {
+          openConfirm('전체 학습 진도 초기화', 'SRS 레벨, 졸업, 거머리, 15일 일차, 일일 기록이 모두 초기화됩니다. (올린 단어장은 유지)', () => {
             state.progress = {};
             state.dailyStats = {};
+            state.dailyUnique = {};
+            state.dailyAttempts = {};
+            state.planDay = 1;
+            state.planDayUpdatedAt = Date.now();
+            state.planChecks = {};
             state.scanCursor = {};
             clearResumeState();
             saveLocal(true, false);
@@ -5241,6 +5729,13 @@
         $('selRate').addEventListener('change', (e) => { state.settings.rate = parseFloat(e.target.value) || 1.0; saveLocal(false, false); showToast('✅ 발음 속도 ' + state.settings.rate + 'x 저장됨', 'ok'); });
         $('selEasyMs').addEventListener('change', (e) => { state.settings.easyMs = parseInt(e.target.value, 10) || 2000; saveLocal(false, false); showToast('✅ 즉답 기준 시간 저장됨', 'ok'); });
         $('selDailyGoal').addEventListener('change', (e) => { state.settings.dailyGoal = parseInt(e.target.value, 10) || 100; saveLocal(false, false); showToast('✅ 일일 목표 ' + state.settings.dailyGoal + '장 저장됨', 'ok'); });
+        $('btnToggleFuzzy2').addEventListener('click', () => {
+          state.settings.fuzzy2Enabled = state.settings.fuzzy2Enabled === false;
+          invalidateGradeCache();
+          saveLocal(false, false);
+          renderSettingsTab();
+          showToast('✅ 2음절 음향 유사 보정: ' + (state.settings.fuzzy2Enabled ? 'ON (자동 졸업 제외)' : 'OFF'), 'ok');
+        });
         $('btnToggleSynonym').addEventListener('click', () => { state.settings.synonymAssist = state.settings.synonymAssist === false; invalidateGradeCache(); saveLocal(false, false); renderSettingsTab(); showToast('✅ 토익 유의어 인정: ' + (state.settings.synonymAssist ? 'ON' : 'OFF'), 'ok'); });
         $('btnToggleKoTts').addEventListener('click', () => { state.settings.koTtsOnWrong = !state.settings.koTtsOnWrong; saveLocal(false, false); renderSettingsTab(); showToast('✅ 오답 시 한국어 뜻 읽기: ' + (state.settings.koTtsOnWrong ? 'ON' : 'OFF'), 'ok'); });
         $('btnToggleAccentMix').addEventListener('click', () => { state.settings.accentMix = !state.settings.accentMix; saveLocal(false, false); renderSettingsTab(); showToast('✅ 미국·영국·호주 발음 랜덤: ' + (state.settings.accentMix ? 'ON' : 'OFF'), 'ok'); });
@@ -5251,9 +5746,10 @@
           showToast('✅ Gemini AI 음성 채점: ' + (state.settings.aiGradingEnabled ? 'ON' : 'OFF'), 'ok');
         });
         $('geminiApiKeyIn').addEventListener('change', (e) => {
-          state.settings.geminiApiKey = (e.target.value || '').trim();
-          saveLocal(false, false);
-          showToast('✅ Gemini API 키가 이 기기에 저장되었습니다.', 'ok');
+          localGeminiApiKey = (e.target.value || '').trim();
+          if (localGeminiApiKey) safeStore.set(GEMINI_KEY_STORAGE, localGeminiApiKey);
+          else safeStore.remove(GEMINI_KEY_STORAGE);
+          showToast('✅ Gemini API 키가 이 기기 로컬에만 안전하게 저장되었습니다.', 'ok');
         });
 
         $('btnClearAliases').addEventListener('click', () => {
@@ -5515,7 +6011,7 @@
           $('resultModal').classList.add('hidden');
           startRecallSession('dayWrong');
         });
-        $('btnResRetry').addEventListener('click', () => { $('resultModal').classList.add('hidden'); startRecallSession(sess.mode); });
+        $('btnResRetry').addEventListener('click', () => { $('resultModal').classList.add('hidden'); startRecallSession(sess.mode, sess.planSlotOffset); });
         $('btnResHome').addEventListener('click', () => { $('resultModal').classList.add('hidden'); showScreen('home'); });
         $('btnConfirmCancel').addEventListener('click', () => { $('confirmModal').classList.add('hidden'); confirmCallback = null; });
         $('btnConfirmOk').addEventListener('click', () => { $('confirmModal').classList.add('hidden'); if (confirmCallback) confirmCallback(); confirmCallback = null; });
