@@ -2773,7 +2773,7 @@
               if (cur.jong === 27) cur.jong = 0;
               else if (cur.jong === 6) cur.jong = 4;
               else if (cur.jong === 15) cur.jong = 8;
-              else if (DBL[cur.jong]) { cur.jong = DBL[cur.jong][0]; next.cho = DBL[cur.jong][1]; }
+              else if (DBL[cur.jong]) { const pair = DBL[cur.jong]; cur.jong = pair[0]; next.cho = pair[1]; }
               else if (J2C[cur.jong] !== undefined) { next.cho = J2C[cur.jong]; cur.jong = 0; }
               continue;
             }
