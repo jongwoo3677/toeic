@@ -2394,8 +2394,11 @@
           const deckCards = [];
           const wordGroupMap = new Map();
 
-          (deck.items || []).forEach((it) => {
+(deck.items || []).forEach((it) => {
             if (!it || !it.word || !it.meaning) return;
+            const rawW = String(it.word).trim().toLowerCase();
+            const rawM = String(it.meaning).trim().toLowerCase();
+            if (rawW === 'word' && (rawM === 'meaning' || rawM === '뜻')) return;
             const entries = [{ pos: normPos(it.pos), meaning: String(it.meaning).trim() }];
             if (it.extraPos && typeof it.extraPos === 'object') {
               Object.keys(it.extraPos).forEach((ep) => {
@@ -3728,19 +3731,27 @@
             return;
           }
 
-          if (sess.active && !sess.waitingNext) {
+         if (sess.active && !sess.waitingNext) {
             if (latestTrans.trim()) {
               const cap = latestAlts.length ? latestAlts.slice() : [latestTrans.trim()];
               latestTrans = ''; latestAlts = [];
               evaluateRecall(cap, 'voice');
-            } else if (deviceInputMode === 'handsfree' && livedMs > 0 && livedMs < 480 && recRetryCount < 1) {
-              recRetryCount++;
-              setTimeout(() => {
-                if (sess.active && !sess.waitingNext && !sess.paused) startRec({ isRetry: true });
-              }, 300);
+            } else if (deviceInputMode === 'handsfree' && !sess.paused && recRetryCount < 2) {
+              const remMs = sess.deadlineTs ? (sess.deadlineTs - performance.now()) : 0;
+              if (remMs >= 1500) {
+                recRetryCount++;
+                setTimeout(() => {
+                  if (sess.active && !sess.waitingNext && !sess.paused && deviceInputMode === 'handsfree') {
+                    startRec({ isRetry: true });
+                  }
+                }, 250);
+              } else {
+                setArenaOrb('idle');
+              }
             } else {
               setArenaOrb('idle');
             }
+          }
           }
         };
 
@@ -4968,6 +4979,7 @@ function getDayWrongCards() {
         getGradeDataForCard(c);
 
         sess.waitingNext = false;
+        sess.cardLoadedAt = performance.now();
         sess.otherPosRetried = false;
         sess.lastSnapshot = null;
         latestTrans = ''; latestAlts = []; speechOnsetTs = 0;
@@ -5934,7 +5946,11 @@ function getDayWrongCards() {
           abortRec(false);
           evaluateRecall([v], 'text');
         });
-        const onPassCard = () => { if (sess.active && !sess.waitingNext) evaluateRecall([], 'pass'); };
+        const onPassCard = () => {
+          if (!sess.active || sess.waitingNext) return;
+          if (performance.now() - (sess.cardLoadedAt || 0) < 500) return;
+          evaluateRecall([], 'pass');
+        };
         $('btnPassCard').addEventListener('click', onPassCard);
         $('btnPassVoice').addEventListener('click', onPassCard);
 
