@@ -4834,16 +4834,7 @@ const scan = { active: false, queue: [], idx: 0, cursorKey: '', baseOffset: 0, p
         b.classList.toggle('cya', scan.delayReveal);
       }
 
-      function saveScanCursor(finishedAll) {
-        if (!scan.cursorKey) return;
-        const poolLen = Math.max(1, Number(scan.poolLen) || scan.queue.length || 1);
-        const absPos = (Number(scan.baseOffset) || 0) + (Number(scan.idx) || 0);
-        const nextCursor = finishedAll ? 0 : (absPos >= poolLen ? 0 : absPos);
-        if (!state.scanCursor || typeof state.scanCursor !== 'object') state.scanCursor = {};
-        state.scanCursor[scan.cursorKey] = nextCursor;
-        // 커서는 로컬에 즉시 저장하고, 클라우드 동기화는 지연/종료 시 반영
-        persistProgLocal();
-      }
+    
 
        function saveScanCursor(finishedAll) {
       if (!scan.cursorKey) return;
