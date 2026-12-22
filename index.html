@@ -1440,7 +1440,10 @@
           <span id="scanProg" class="m-chip">1 / 25</span>
           <span id="scanSpeedBadge" class="m-chip" style="color:#67e8f9;">1.0x</span>
         </div>
-        <button id="btnScanPause" class="chip amb" type="button">⏸ 일시정지</button>
+        <div class="btn-row">
+          <button id="btnScanRestart" class="chip" style="padding:5px 8px; font-size:11.5px;" type="button" title="1번부터 다시 스캔">↺ 처음</button>
+          <button id="btnScanPause" class="chip amb" type="button">⏸ 일시정지</button>
+        </div>
       </div>
 
       <div class="w-card">
@@ -1898,6 +1901,7 @@
           planDayUpdatedAt: 0,
           planChecks: {},
           scanCursor: {},
+          scanStates: {},
           selectedDeck: 'all',
           scope: 'all',
           filter: 'active',
@@ -1991,6 +1995,7 @@
             planDayUpdatedAt: state.planDayUpdatedAt,
             planChecks: state.planChecks,
             scanCursor: state.scanCursor,
+            scanStates: state.scanStates,
             selectedDeck: state.selectedDeck,
             scope: state.scope,
             filter: state.filter,
@@ -2018,6 +2023,7 @@
           if (typeof rawProg.planDayUpdatedAt === 'number') base.planDayUpdatedAt = rawProg.planDayUpdatedAt;
           if (rawProg.planChecks && typeof rawProg.planChecks === 'object') base.planChecks = rawProg.planChecks;
           if (rawProg.scanCursor && typeof rawProg.scanCursor === 'object') base.scanCursor = rawProg.scanCursor;
+          if (rawProg.scanStates && typeof rawProg.scanStates === 'object') base.scanStates = rawProg.scanStates;
           if (typeof rawProg.selectedDeck === 'string') base.selectedDeck = rawProg.selectedDeck;
           if (typeof rawProg.scope === 'string') base.scope = rawProg.scope;
           if (typeof rawProg.filter === 'string') base.filter = rawProg.filter;
@@ -2222,6 +2228,18 @@
         out.planChecks = Object.assign({}, remote.planChecks || {}, local.planChecks || {});
 
         out.scanCursor = Object.assign({}, remote.scanCursor || {}, local.scanCursor || {});
+        const mergedScanStates = {};
+        const ssKeys = new Set([
+          ...Object.keys(local.scanStates || {}),
+          ...Object.keys(remote.scanStates || {})
+        ]);
+        ssKeys.forEach((k) => {
+          const ls = (local.scanStates || {})[k];
+          const rs = (remote.scanStates || {})[k];
+          if (ls && rs) mergedScanStates[k] = (Number(rs.savedAt) || 0) > (Number(ls.savedAt) || 0) ? rs : ls;
+          else if (ls || rs) mergedScanStates[k] = ls || rs;
+        });
+        out.scanStates = mergedScanStates;
         out.selectedDeck = local.selectedDeck || remote.selectedDeck || 'all';
         out.scope = local.scope || remote.scope || 'all';
         out.filter = local.filter || remote.filter || 'active';
@@ -2559,6 +2577,7 @@
       let ttsSeq = 0;
       const nativeAudioCache = new Map();
       const nativeAudioPending = new Map();
+      const preloadedAudioMap = new Map();
 
       function loadVoices() {
         if (!('speechSynthesis' in window)) return;
@@ -2583,14 +2602,19 @@
         activeTtsTimer = null;
         if (activeAudio) {
           try {
+            activeAudio.onplaying = null;
             activeAudio.onended = null;
             activeAudio.onerror = null;
             activeAudio.pause();
-            activeAudio.src = '';
+            activeAudio.currentTime = 0;
           } catch (e) {}
           activeAudio = null;
         }
-        try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
+        try {
+          if ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending)) {
+            speechSynthesis.cancel();
+          }
+        } catch (e) {}
         if (activeTtsDone) {
           const done = activeTtsDone;
           activeTtsDone = null;
@@ -2604,9 +2628,30 @@
         return pool[Math.floor(Math.random() * pool.length)];
       }
 
+      function pickNativeUrl(urls, targetLang) {
+        if (!urls) return '';
+        if (targetLang === 'en-GB') return urls.uk || urls.any;
+        if (targetLang === 'en-AU') return urls.au || urls.uk || urls.any;
+        return urls.us || urls.any;
+      }
+
+      function warmAudioUrl(url) {
+        if (!url || preloadedAudioMap.has(url)) return;
+        try {
+          const a = new Audio();
+          a.preload = 'auto';
+          a.src = url;
+          a.load();
+          preloadedAudioMap.set(url, a);
+          if (preloadedAudioMap.size > 40) {
+            const firstKey = preloadedAudioMap.keys().next().value;
+            preloadedAudioMap.delete(firstKey);
+          }
+        } catch (e) {}
+      }
+
       function fetchNativeAudioUrls(rawWord) {
         const clean = cleanEnglishForTts(rawWord).toLowerCase();
-        // 단일 영어 단어만 사전 MP3 조회 (숙어/구는 지연 없이 바로 Neural TTS)
         if (!clean || !/^[a-z]+(?:-[a-z]+)?$/.test(clean)) return Promise.resolve(null);
         if (nativeAudioCache.has(clean)) return Promise.resolve(nativeAudioCache.get(clean));
         if (nativeAudioPending.has(clean)) return nativeAudioPending.get(clean);
@@ -2652,22 +2697,35 @@
 
       function prefetchNativeAudio(word) {
         if (state.settings.nativeAudio === false) return;
-        fetchNativeAudioUrls(word);
+        fetchNativeAudioUrls(word).then((urls) => {
+          if (!urls) return;
+          if (state.settings.accentMix) {
+            [urls.us, urls.uk, urls.au, urls.any].forEach((u) => { if (u) warmAudioUrl(u); });
+          } else {
+            warmAudioUrl(urls.us || urls.any);
+          }
+        });
       }
 
       function playMp3Url(url, rate) {
         return new Promise((resolve) => {
           stopTts(true);
           let settled = false;
+          let startTimer = null;
           const finish = (ok) => {
             if (settled) return;
             settled = true;
+            clearTimeout(startTimer);
             clearTimeout(activeTtsTimer);
             activeTtsTimer = null;
             if (activeTtsDone === onStop) activeTtsDone = null;
             if (activeAudio) {
+              activeAudio.onplaying = null;
               activeAudio.onended = null;
               activeAudio.onerror = null;
+              if (!ok) {
+                try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (e) {}
+              }
               activeAudio = null;
             }
             resolve(!!ok);
@@ -2676,12 +2734,20 @@
           activeTtsDone = onStop;
 
           try {
-            const audio = new Audio(url);
-            audio.preload = 'auto';
+            let audio = preloadedAudioMap.get(url);
+            if (!audio) {
+              audio = new Audio(url);
+              audio.preload = 'auto';
+              preloadedAudioMap.set(url, audio);
+            }
+            try { audio.pause(); audio.currentTime = 0; } catch (e) {}
             audio.playbackRate = Math.max(0.75, Math.min(1.5, Number(rate) || 1.0));
             activeAudio = audio;
+            audio.onplaying = () => { clearTimeout(startTimer); };
             audio.onended = () => finish(true);
             audio.onerror = () => finish(false);
+            // 650ms 안에 재생이 안 시작되면 즉시 TTS 폴백
+            startTimer = setTimeout(() => finish(false), 650);
             activeTtsTimer = setTimeout(() => finish(false), 4500);
             const playPromise = audio.play();
             if (playPromise && typeof playPromise.catch === 'function') {
@@ -2718,7 +2784,6 @@
       function speakBrowserTts(str, targetLang, rate) {
         return new Promise((resolve) => {
           if (!str || !('speechSynthesis' in window)) { resolve(); return; }
-    
           stopTts(true);
           let settled = false;
           const finish = () => {
@@ -2758,27 +2823,31 @@
         });
       }
 
-       async function speakText(text, lang, rate) {
+      async function speakText(text, lang, rate) {
         const str = String(text || '').trim();
         if (!str) return;
         const mySeq = ++ttsSeq;
         const isEn = !lang || String(lang).startsWith('en');
         const targetLang = (isEn && state.settings.accentMix) ? pickAccentLang() : (lang || 'en-US');
 
-        // 1순위: 영어 단일 단어 & 원어민 사전 MP3 ON일 때 실제 원어민 녹음 재생
         if (isEn && state.settings.nativeAudio !== false) {
-          const urls = await fetchNativeAudioUrls(str);
+          const clean = cleanEnglishForTts(str).toLowerCase();
+          const urls = nativeAudioCache.has(clean)
+            ? nativeAudioCache.get(clean)
+            : await Promise.race([fetchNativeAudioUrls(str), sleep(450).then(() => null)]);
           if (mySeq !== ttsSeq) return;
           if (urls) {
-            let pick = urls.us || urls.any;
-            if (targetLang === 'en-GB') pick = urls.uk || urls.any;
-            else if (targetLang === 'en-AU') pick = urls.au || urls.uk || urls.any;
+            const pick = pickNativeUrl(urls, targetLang);
             if (pick) {
               const played = await playMp3Url(pick, rate);
               if (played || mySeq !== ttsSeq) return;
             }
           }
         }
+
+        if (mySeq !== ttsSeq) return;
+        await speakBrowserTts(str, targetLang, rate);
+      }
 
         if (mySeq !== ttsSeq) return;
         // 2순위: 숙어·오프라인·미등록 단어는 Neural/Google TTS 자동 폴백
@@ -4038,7 +4107,7 @@
 
       function flushCloudOnLeave() {
         if (sess.active) saveResumeState();
-        if (scan.active) saveScanResumeState();
+        if (scan.active && !scan.finished) saveScanResumeState(false);
         if (hasUnsyncedChanges && cloudCfg.url && cloudCfg.key) {
           pushCloud(true);
         }
@@ -4719,7 +4788,7 @@
           b.classList.toggle('active', b.dataset.scope === state.scope);
         });
 
-        $('selAutoNextWrong').value = state.settings.autoNextOnWrong || 'blind';
+        $('selAutoNextWrong').value = state.settings.autoNextOnWrong || 'always';
 
         
 
@@ -4817,66 +4886,106 @@
       // =========================================================================
       // 9. 1단계 초단기 스캔 세션 (다음 묶음 자동 이어보기 지원)
       // =========================================================================
-      const scan = { active: false, queue: [], idx: 0, paused: false, speed: 1.0, delayReveal: true, token: 0 };
+      const scan = {
+        active: false,
+        key: '',
+        deckId: 'all',
+        scope: 'all',
+        queue: [],
+        idx: 0,
+        paused: false,
+        finished: false,
+        speed: 1.0,
+        delayReveal: true,
+        token: 0
+      };
 
-      // 스캔 중인 단어 목록과 현재 위치를 기기에 저장해 앱을 다시 열어도 이어서 진행합니다.
-      function saveScanResumeState() {
+      function getScanKey(deckId, scope) {
+        const d = deckId != null ? deckId : (state.selectedDeck || 'all');
+        const s = scope != null ? scope : (state.scope || 'all');
+        return String(d) + '|' + String(s);
+      }
+
+      function saveScanResumeState(dirtyCloud) {
         try {
-          if (!scan.active || !scan.queue || !scan.queue.length) return;
-          if (scan.idx >= scan.queue.length) {
-            clearScanResumeState();
-            return;
-          }
-          const payload = {
-            selectedDeck: state.selectedDeck,
-            scope: state.scope,
+          if (!scan.active || !scan.queue || !scan.queue.length || scan.finished) return;
+          const key = scan.key || getScanKey();
+          if (!state.scanStates || typeof state.scanStates !== 'object') state.scanStates = {};
+          const clampedIdx = Math.max(0, Math.min(scan.queue.length - 1, Number(scan.idx) || 0));
+          state.scanStates[key] = {
+            selectedDeck: scan.deckId || state.selectedDeck,
+            scope: scan.scope || state.scope,
             queueIds: scan.queue.map((c) => c.id),
-            idx: Math.max(0, Number(scan.idx) || 0),
+            idx: clampedIdx,
             speed: scan.speed,
             delayReveal: scan.delayReveal,
             savedAt: Date.now()
           };
-          safeStore.set(SCAN_RESUME_KEY, JSON.stringify(payload));
+          saveLocal(!!dirtyCloud, true);
         } catch (e) {}
       }
 
-      function loadScanResumeState() {
-        try {
-          const raw = safeStore.get(SCAN_RESUME_KEY);
-          if (!raw) return null;
-          const d = JSON.parse(raw);
-          if (!d || !Array.isArray(d.queueIds) || !d.queueIds.length) return null;
-          const ids = d.queueIds;
-          const map = getCardMap();
-          const queue = ids.map((id) => map.get(id));
-          const idx = Math.max(0, Number(d.idx) || 0);
-          // 단어팩이 삭제·교체되어 원래 순서를 복원할 수 없으면 오래된 저장 정보를 버립니다.
-          if (queue.some((c) => !c) || idx >= queue.length) {
-            clearScanResumeState();
-            return null;
-          }
-          return Object.assign({}, d, { queue, idx });
-        } catch (e) {
-          clearScanResumeState();
-          return null;
-        }
+      function clearScanResumeState(key) {
+        const k = key || scan.key || getScanKey();
+        if (!state.scanStates || typeof state.scanStates !== 'object') state.scanStates = {};
+        state.scanStates[k] = { queueIds: [], idx: 0, savedAt: Date.now() };
+        safeStore.remove(SCAN_RESUME_KEY);
+        saveLocal(true, true);
       }
 
-      function clearScanResumeState() {
-        safeStore.remove(SCAN_RESUME_KEY);
+      function loadScanResumeState(deckId, scope) {
+        try {
+          const key = getScanKey(deckId, scope);
+          let d = state.scanStates && state.scanStates[key];
+          if (!d) {
+            const legacyRaw = safeStore.get(SCAN_RESUME_KEY);
+            if (legacyRaw) {
+              const leg = JSON.parse(legacyRaw);
+              if (leg && getScanKey(leg.selectedDeck, leg.scope) === key) d = leg;
+            }
+          }
+          if (!d || !Array.isArray(d.queueIds) || !d.queueIds.length) return null;
+
+          const map = getCardMap();
+          const rawIdx = Math.max(0, Number(d.idx) || 0);
+          const queue = [];
+          let adjustedIdx = 0;
+
+          for (let i = 0; i < d.queueIds.length; i++) {
+            const c = map.get(d.queueIds[i]);
+            if (!c || readProg(c.id).grad) continue;
+            if (i < rawIdx) adjustedIdx++;
+            queue.push(c);
+          }
+
+          if (!queue.length || adjustedIdx >= queue.length) {
+            clearScanResumeState(key);
+            return null;
+          }
+          return Object.assign({}, d, { key, queue, idx: adjustedIdx });
+        } catch (e) {
+          return null;
+        }
       }
 
       function resumeScanSession(saved) {
         unlockAudio();
         scan.active = true;
+        scan.key = saved.key || getScanKey();
+        scan.deckId = saved.selectedDeck || state.selectedDeck;
+        scan.scope = saved.scope || state.scope;
         scan.queue = saved.queue;
         scan.idx = saved.idx;
         scan.paused = false;
+        scan.finished = false;
         scan.speed = Number(saved.speed) || 1.0;
         scan.delayReveal = typeof saved.delayReveal === 'boolean'
           ? saved.delayReveal
           : state.settings.scanDelayReveal !== false;
         scan.token++;
+        for (let k = 0; k < 3; k++) {
+          if (scan.queue[scan.idx + k]) prefetchNativeAudio(scan.queue[scan.idx + k].word);
+        }
         $('btnScanPause').textContent = '⏸ 일시정지';
         $('scanSpeedBadge').textContent = scan.speed.toFixed(1) + 'x';
         updateScanDelayUI();
@@ -4895,16 +5004,11 @@
 
       function startScanSession() {
         unlockAudio();
-        const savedScan = loadScanResumeState();
+        const key = getScanKey(state.selectedDeck, state.scope);
+        const savedScan = loadScanResumeState(state.selectedDeck, state.scope);
         if (savedScan) {
-          const sameDeck = String(savedScan.selectedDeck || 'all') === String(state.selectedDeck || 'all');
-          const sameScope = String(savedScan.scope || 'all') === String(state.scope || 'all');
-          if (sameDeck && sameScope) {
-            resumeScanSession(savedScan);
-            return;
-          }
-          // 다른 Day 또는 범위로 새 스캔을 시작하면 이전 스캔 이어하기 정보는 교체합니다.
-          clearScanResumeState();
+          resumeScanSession(savedScan);
+          return;
         }
 
         const pool = getScopedCards();
@@ -4916,10 +5020,25 @@
         let batch = [];
         let toastMsg = '';
         if (unseenPool.length > 0) {
-          batch = unseenPool.slice(0, limit);
-          toastMsg = '⚡ 미학습 신규 ' + batch.length + '장 스캔 시작 (남은 미학습 ' + unseenPool.length + '장)';
+          const uKey = key + '|unseen';
+          const prev = state.scanCursor[uKey];
+          const samePool = prev && typeof prev === 'object' && prev.poolLen === unseenPool.length && prev.firstId === unseenPool[0].id;
+          let offset = samePool ? (Number(prev.offset) || 0) : 0;
+          if (offset >= unseenPool.length || offset < 0) offset = 0;
+          batch = unseenPool.slice(offset, offset + limit);
+          const startNo = offset + 1;
+          const endNo = offset + batch.length;
+          state.scanCursor[uKey] = {
+            offset: endNo >= unseenPool.length ? 0 : endNo,
+            poolLen: unseenPool.length,
+            firstId: unseenPool[0].id
+          };
+          saveLocal(false, false);
+          toastMsg = unseenPool.length > batch.length
+            ? ('⚡ 미학습 스캔 ' + startNo + '~' + endNo + '번 (남은 미학습 ' + unseenPool.length + '장)')
+            : ('⚡ 미학습 신규 ' + batch.length + '장 스캔 시작');
         } else {
-          const cKey = state.selectedDeck + '|' + state.scope + '|all';
+          const cKey = key + '|all';
           let offset = Number(state.scanCursor[cKey]) || 0;
           if (offset >= pool.length || offset < 0) offset = 0;
           batch = pool.slice(offset, offset + limit);
@@ -4931,34 +5050,41 @@
         }
 
         scan.active = true;
+        scan.key = key;
+        scan.deckId = state.selectedDeck;
+        scan.scope = state.scope;
         scan.queue = batch;
         scan.idx = 0;
         scan.paused = false;
+        scan.finished = false;
         scan.speed = 1.0;
         scan.delayReveal = state.settings.scanDelayReveal !== false;
         scan.token++;
+        for (let k = 0; k < 3; k++) {
+          if (scan.queue[k]) prefetchNativeAudio(scan.queue[k].word);
+        }
         $('btnScanPause').textContent = '⏸ 일시정지';
         $('scanSpeedBadge').textContent = '1.0x';
         updateScanDelayUI();
         showScreen('scan');
         requestWakeLock();
-        saveScanResumeState();
+        saveScanResumeState(false);
         if (toastMsg) showToast(toastMsg, 'ok', 2200);
         runScanCard();
       }
 
       async function runScanCard() {
         if (!scan.active || scan.paused) return;
-        if (scan.idx >= scan.queue.length) {
-          clearScanResumeState();
-          showToast('⚡ 초단기 스캔 완료! 바로 2단계 즉답으로 넘어가세요.', 'ok');
-          return;
-        }
+        if (!scan.queue.length) return;
+        if (scan.idx >= scan.queue.length) scan.idx = scan.queue.length - 1;
+
         const tk = ++scan.token;
         const c = scan.queue[scan.idx];
-        saveScanResumeState();
+        scan.finished = false;
+        saveScanResumeState(false);
         if (scan.queue[scan.idx + 1]) prefetchNativeAudio(scan.queue[scan.idx + 1].word);
         if (scan.queue[scan.idx + 2]) prefetchNativeAudio(scan.queue[scan.idx + 2].word);
+
         $('scanProg').textContent = (scan.idx + 1) + ' / ' + scan.queue.length;
         $('scanDeckTag').textContent = c.deckTitle;
         $('scanPosTag').textContent = c.pos;
@@ -4994,17 +5120,27 @@
         if (!scan.active || scan.paused || scan.token !== tk) return;
         await sleep(Math.round(700 / scan.speed));
         if (!scan.active || scan.paused || scan.token !== tk) return;
+
+        if (scan.idx + 1 >= scan.queue.length) {
+          scan.finished = true;
+          scan.paused = true;
+          $('btnScanPause').textContent = '▶ 처음부터';
+          clearScanResumeState(scan.key);
+          showToast('⚡ 초단기 스캔 완료! 바로 2단계 즉답으로 넘어가세요.', 'ok', 3000);
+          return;
+        }
         scan.idx++;
-        saveScanResumeState();
+        saveScanResumeState(false);
         runScanCard();
       }
 
       function exitScan() {
-        saveScanResumeState();
+        if (!scan.finished) saveScanResumeState(true);
         scan.active = false;
         scan.token++;
         stopTts();
         releaseWakeLock();
+        if (hasUnsyncedChanges && cloudCfg.url && cloudCfg.key) pushCloud(false);
         showScreen('home');
       }
 
@@ -5028,6 +5164,7 @@
         sessionLapses: {},
         times: [],
         startTs: 0,
+        touchRevealTs: 0,
         deadlineTs: 0,
         totalLimitMs: 6500,
         timerIv: null,
@@ -5109,7 +5246,14 @@ function getDayWrongCards() {
         const now = Date.now();
         const limit = state.batchSize;
         const planDay = Math.max(1, Math.min(29, Number(state.planDay) || 1));
-
+// 0-0) 스캔 직후 방금 본 묶음 그대로 즉답 출제
+        if (mode === 'scanBatch' && Array.isArray(extraParam)) {
+          const activeCards = extraParam.filter((c) => c && !readProg(c.id).grad);
+          return {
+            queue: shuffle(activeCards),
+            summary: activeCards.length ? ('⚡ 방금 스캔한 ' + activeCards.length + '장 즉답 시작') : ''
+          };
+        }
         // 0-A) 오늘 에빙하우스 전체 복습 (+1/+3/+7/+14일 전 · Cap 없음 · 미졸업 전체)
         if (mode === 'planReview') {
           const rev = getAllPlanReviewCards(planDay).cards;
@@ -5207,6 +5351,9 @@ function getDayWrongCards() {
         showScreen('arena');
         requestWakeLock();
         if (built.summary) showToast(built.summary, 'ok', 2200);
+        for (let k = 0; k < 3; k++) {
+          if (sess.queue[sess.idx + k]) prefetchNativeAudio(sess.queue[sess.idx + k].word);
+        }
         loadRecallCard();
       }
 
@@ -5243,6 +5390,9 @@ function getDayWrongCards() {
         showScreen('arena');
         requestWakeLock();
         showToast('▶️ ' + (sess.idx + 1) + ' / ' + sess.queue.length + '장부터 이어서 시작합니다!', 'ok');
+        for (let k = 0; k < 3; k++) {
+          if (sess.queue[sess.idx + k]) prefetchNativeAudio(sess.queue[sess.idx + k].word);
+        }
         loadRecallCard();
       }
 
@@ -5278,6 +5428,7 @@ function getDayWrongCards() {
 
 
         sess.waitingNext = false;
+        sess.touchRevealTs = 0;
         sess.cardLoadedAt = performance.now();
         sess.otherPosRetried = false;
         sess.lastSnapshot = null;
@@ -5314,7 +5465,7 @@ function getDayWrongCards() {
         $('speechBubble').textContent = '🔊 영어 발음을 들려드리는 중...';
         $('speechBubble').style.color = '#818cf8';
 
-        await sleep(160);
+        await sleep(30);
         if (!sess.active || sess.token !== tk || sess.paused) return;
         await speakText(cleanEnglishForTts(c.word), 'en-US', state.settings.rate || 1.0);
         if (!sess.active || sess.token !== tk || sess.paused || sess.waitingNext) return;
@@ -5537,7 +5688,7 @@ function getDayWrongCards() {
             ? (grade === 4 ? (res.fuzzyMatch ? '✓ 정답 (음향 보정)' : '⚡ 2초 즉답 정답!') : '✓ 정답')
             : (source === 'timeout' ? '⏰ 시간 초과' : (source === 'pass' ? '⏭ 패스' : '✕ 오답')));
         if (srsRes.autoGraduated) {
-          showToast('🎓 "' + c.word + '" 1·3일 즉답 통과로 자동 졸업!', 'ok', 2600);
+          showToast('🎓 "' + c.word + '" 복습 2회 즉답 통과로 자동 졸업!', 'ok', 2600);
         }
         $('fbMean').textContent = c.pos + ' ' + c.meaning;
         $('fbMemo').textContent = c.memo ? '💡 메모: ' + c.memo : '';
