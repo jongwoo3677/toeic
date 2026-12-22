@@ -2849,11 +2849,6 @@
         await speakBrowserTts(str, targetLang, rate);
       }
 
-        if (mySeq !== ttsSeq) return;
-        // 2순위: 숙어·오프라인·미등록 단어는 Neural/Google TTS 자동 폴백
-        await speakBrowserTts(str, targetLang, rate);
-      }
-
       // =========================================================================
       // 5. 한국어 음운론 · 불규칙 활용 · 토익 유의어 · 안전 자모 보정 채점 엔진
       // =========================================================================
@@ -4409,12 +4404,15 @@
             startRecallSession('normal');
           });
 
+          const savedSc = loadScanResumeState(deck.deckId, state.scope);
           const btnSc = document.createElement('button');
           btnSc.type = 'button';
-          btnSc.className = 'chip cya';
+          btnSc.className = savedSc ? 'chip amb' : 'chip cya';
           btnSc.style.minHeight = '34px';
           btnSc.style.padding = '4px 9px';
-          btnSc.textContent = '⚡ 스캔';
+          btnSc.textContent = savedSc
+            ? ('⚡ 이어스캔 ' + (savedSc.idx + 1) + '/' + savedSc.queue.length)
+            : '⚡ 스캔';
           btnSc.addEventListener('click', () => {
             state.selectedDeck = deck.deckId;
             saveLocal(false, false);
@@ -4600,10 +4598,13 @@
             startRecallSession('normal');
           });
 
+          const savedSc = loadScanResumeState(d.deckId, state.scope);
           const btnScan = document.createElement('button');
           btnScan.type = 'button';
-          btnScan.className = 'chip cya';
-          btnScan.textContent = '⚡ 스캔';
+          btnScan.className = savedSc ? 'chip amb' : 'chip cya';
+          btnScan.textContent = savedSc
+            ? ('⚡ 이어스캔 ' + (savedSc.idx + 1) + '/' + savedSc.queue.length)
+            : '⚡ 스캔';
           btnScan.addEventListener('click', () => {
             state.selectedDeck = d.deckId;
             saveLocal(false, false);
@@ -5539,16 +5540,16 @@ function getDayWrongCards() {
             if (!isFuzzy) p.fastStreak = 0;
           }
 
-          // 자동 졸업 규칙: 누적 오답 0회 + 음향 자모 보정 제외 + (+1일, +3일) 모두 2초 즉답 통과 시 자동 졸업
+          // 자동 졸업 규칙: 누적 오답 0회 + 음향 자모 보정 제외 + (+1/+3/+7/+14일 중) 서로 다른 2회 이상 2초 즉답 통과 시 자동 졸업
           if (!isFuzzy && grade === 4 && (p.lapses || 0) === 0) {
             const dn = getDeckDayNum(card.deckId);
             if (dn > 0) {
               const homeStep = Math.ceil(dn / 2);
               const offset = planDay - homeStep;
-              if (offset === 1 || offset === 3) {
+              if ([1, 3, 7, 14].includes(offset)) {
                 if (!p.fastOffsets.includes(offset)) p.fastOffsets.push(offset);
               }
-              if (p.fastOffsets.includes(1) && p.fastOffsets.includes(3)) {
+              if (p.fastOffsets.length >= 2) {
                 p.grad = true;
                 p.leech = false;
               }
@@ -5631,7 +5632,11 @@ function getDayWrongCards() {
         stopAiRecorder();
         abortRec(false);
 
-        const refEnd = (source === 'voice' && speechOnsetTs > sess.startTs) ? speechOnsetTs : performance.now();
+        const refEnd = (source === 'voice' && speechOnsetTs > sess.startTs)
+          ? speechOnsetTs
+          : ((source === 'touch-ok' || source === 'touch-bad') && sess.touchRevealTs > sess.startTs
+            ? sess.touchRevealTs
+            : performance.now());
         const elapsedMs = sess.startTs ? Math.max(150, refEnd - sess.startTs) : 0;
         const elapsedSec = elapsedMs / 1000;
         const easyMs = state.settings.easyMs || 2000;
@@ -5866,7 +5871,7 @@ function getDayWrongCards() {
           const remSlot = getPlanSlotReviewCards(planDay, slot).cards.length;
           if (remSlot > 0) btnRetry.textContent = '다음 ' + Math.min(state.batchSize, remSlot) + '장 복습 계속 (남은 ' + remSlot + ')';
           else btnRetry.classList.add('hidden');
-        } else if (sess.mode === 'normal') {
+        } else if (sess.mode === 'normal' || sess.mode === 'scanBatch') {
           btnRetry.textContent = '다음 ' + (state.batchSize >= 999 ? '세션' : state.batchSize + '장') + ' 도전';
         } else {
           btnRetry.textContent = '다시 도전';
@@ -5889,7 +5894,7 @@ function getDayWrongCards() {
           ww.classList.add('hidden');
         }
 
-         const isDayContext = (sess.mode === 'normal' || sess.mode === 'dayWrong');
+        const isDayContext = (sess.mode === 'normal' || sess.mode === 'dayWrong' || sess.mode === 'scanBatch');
         const dayWrongCards = isDayContext ? getDayWrongCards() : [];
         const btnResDayWrong = $('btnResDayWrong');
         if (btnResDayWrong) {
@@ -6162,6 +6167,8 @@ function getDayWrongCards() {
             state.planDayUpdatedAt = Date.now();
             state.planChecks = {};
             state.scanCursor = {};
+            state.scanStates = {};
+            safeStore.remove(SCAN_RESUME_KEY);
             clearResumeState();
             saveLocal(true, false);
             renderCurrentTab();
@@ -6229,17 +6236,38 @@ function getDayWrongCards() {
         $('btnWbMore').addEventListener('click', () => { wbLimit += 50; renderWordbook(false); });
 
         $('btnExitScan').addEventListener('click', exitScan);
+        $('btnScanRestart').addEventListener('click', () => {
+          if (!scan.active || !scan.queue.length) return;
+          scan.token++;
+          stopTts();
+          scan.finished = false;
+          scan.paused = false;
+          scan.idx = 0;
+          $('btnScanPause').textContent = '⏸ 일시정지';
+          saveScanResumeState(false);
+          showToast('↺ 1번 단어부터 다시 스캔합니다.', 'ok', 1800);
+          runScanCard();
+        });
         $('btnScanPause').addEventListener('click', (e) => {
           e.currentTarget.blur();
+          if (scan.finished) {
+            scan.finished = false;
+            scan.idx = 0;
+            scan.paused = false;
+            $('btnScanPause').textContent = '⏸ 일시정지';
+            saveScanResumeState(false);
+            runScanCard();
+            return;
+          }
           scan.paused = !scan.paused;
           $('btnScanPause').textContent = scan.paused ? '▶ 재개' : '⏸ 일시정지';
-          if (scan.paused) { scan.token++; stopTts(); saveScanResumeState(); } else runScanCard();
+          if (scan.paused) { scan.token++; stopTts(); saveScanResumeState(true); } else runScanCard();
         });
         $('btnScanDelay').addEventListener('click', () => {
           scan.delayReveal = !scan.delayReveal;
           state.settings.scanDelayReveal = scan.delayReveal;
           saveLocal(false, false);
-          saveScanResumeState();
+          saveScanResumeState(false);
           updateScanDelayUI();
           showToast(scan.delayReveal ? '⏱️ 1초 뜻 지연 공개 ON (암기 모드)' : '⚡ 영어·뜻 즉시 표시 모드', 'ok');
         });
@@ -6257,19 +6285,51 @@ function getDayWrongCards() {
           showToast('🎓 "' + c.word + '" 스캔 중 즉시 졸업!', 'ok');
           scan.token++;
           stopTts();
+          if (scan.idx + 1 >= scan.queue.length) {
+            scan.finished = true;
+            scan.paused = true;
+            $('btnScanPause').textContent = '▶ 처음부터';
+            clearScanResumeState(scan.key);
+            showToast('⚡ 마지막 단어까지 완료! 바로 즉답으로 넘어가세요.', 'ok', 2800);
+            return;
+          }
           scan.idx++;
-          saveScanResumeState();
+          saveScanResumeState(false);
           if (!scan.paused) runScanCard();
         });
 
-        $('btnScanPrev').addEventListener('click', () => { scan.idx = Math.max(0, scan.idx - 1); scan.paused = false; $('btnScanPause').textContent = '⏸ 일시정지'; saveScanResumeState(); runScanCard(); });
-        $('btnScanNext').addEventListener('click', () => { scan.idx = Math.min(scan.queue.length - 1, scan.idx + 1); scan.paused = false; $('btnScanPause').textContent = '⏸ 일시정지'; saveScanResumeState(); runScanCard(); });
+        $('btnScanPrev').addEventListener('click', () => {
+          if (!scan.active || !scan.queue.length) return;
+          scan.finished = false;
+          scan.idx = Math.max(0, scan.idx - 1);
+          scan.paused = false;
+          $('btnScanPause').textContent = '⏸ 일시정지';
+          saveScanResumeState(false);
+          runScanCard();
+        });
+        $('btnScanNext').addEventListener('click', () => {
+          if (!scan.active || !scan.queue.length) return;
+          scan.finished = false;
+          scan.idx = Math.min(scan.queue.length - 1, scan.idx + 1);
+          scan.paused = false;
+          $('btnScanPause').textContent = '⏸ 일시정지';
+          saveScanResumeState(false);
+          runScanCard();
+        });
         $('btnScanSpeed').addEventListener('click', () => {
           scan.speed = scan.speed === 1.0 ? 1.2 : (scan.speed === 1.2 ? 0.85 : 1.0);
           $('scanSpeedBadge').textContent = scan.speed.toFixed(1) + 'x';
-          saveScanResumeState();
+          saveScanResumeState(false);
         });
-        $('btnScanToRecall').addEventListener('click', () => { clearScanResumeState(); scan.active = false; scan.token++; stopTts(); startRecallSession('normal'); });
+        $('btnScanToRecall').addEventListener('click', () => {
+          const scannedBatch = scan.queue.filter((c) => !readProg(c.id).grad);
+          clearScanResumeState(scan.key);
+          scan.active = false;
+          scan.token++;
+          stopTts();
+          if (scannedBatch.length) startRecallSession('scanBatch', scannedBatch);
+          else startRecallSession('normal');
+        });
 
         $('btnExitArena').addEventListener('click', exitArena);
         $('btnArenaQuickMode').addEventListener('click', (e) => {
@@ -6388,6 +6448,7 @@ function getDayWrongCards() {
           e.currentTarget.blur();
           const c = sess.queue[sess.idx];
           if (!c) return;
+          sess.touchRevealTs = performance.now();
           $('cardEn').textContent = c.word;
           $('cardEn').classList.remove('hidden');
           $('cardBlind').classList.add('hidden');
@@ -6504,7 +6565,10 @@ function getDayWrongCards() {
           $('resultModal').classList.add('hidden');
           startRecallSession('dayWrong');
         });
-        $('btnResRetry').addEventListener('click', () => { $('resultModal').classList.add('hidden'); startRecallSession(sess.mode, sess.planSlotOffset); });
+        $('btnResRetry').addEventListener('click', () => {
+          $('resultModal').classList.add('hidden');
+          startRecallSession(sess.mode === 'scanBatch' ? 'normal' : sess.mode, sess.planSlotOffset);
+        });
         $('btnResHome').addEventListener('click', () => { $('resultModal').classList.add('hidden'); showScreen('home'); });
         $('btnConfirmCancel').addEventListener('click', () => { $('confirmModal').classList.add('hidden'); confirmCallback = null; });
         $('btnConfirmOk').addEventListener('click', () => { $('confirmModal').classList.add('hidden'); if (confirmCallback) confirmCallback(); confirmCallback = null; });
@@ -6540,7 +6604,7 @@ function getDayWrongCards() {
               scan.token++;
               $('btnScanPause').textContent = '▶ 재개';
               stopTts();
-              saveScanResumeState();
+              if (!scan.finished) saveScanResumeState(true);
             }
             flushCloudOnLeave();
           } else if (document.visibilityState === 'visible') {
