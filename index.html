@@ -781,6 +781,79 @@
     }
     .pos-tag { padding: 2px 7px; border-radius: 6px; background: rgba(99, 102, 241, 0.2); color: #c7d2fe; font-weight: 900; }
     .lv-tag { padding: 2px 7px; border-radius: 6px; background: var(--elev); color: #67e8f9; }
+    .acc-tag { padding: 2px 7px; border-radius: 6px; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35); color: #6ee7b7; font-weight: 800; font-size: 11px; }
+    .acc-tag.fb { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.4); color: #fcd34d; }
+
+    /* ===== OLED 포켓 잠금 오버레이 (순수 검정 #000000) ===== */
+    .pocket-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .pocket-peek {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      text-align: center;
+      padding: 24px;
+      opacity: 0;
+      transition: opacity 0.28s ease;
+      pointer-events: none;
+    }
+    .pocket-peek.visible { opacity: 1; }
+    .pocket-ring-wrap {
+      position: relative;
+      width: 104px;
+      height: 104px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pocket-ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 104px;
+      height: 104px;
+      transform: rotate(-90deg);
+    }
+    .pocket-ring-bg {
+      fill: none;
+      stroke: #111827;
+      stroke-width: 4;
+    }
+    .pocket-ring-fg {
+      fill: none;
+      stroke: #334155;
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-dasharray: 263.89;
+      stroke-dashoffset: 263.89;
+    }
+    .pocket-lock-ico {
+      font-size: 26px;
+      opacity: 0.45;
+      line-height: 1;
+    }
+    .pocket-status {
+      font-size: 13px;
+      font-weight: 800;
+      color: #475569;
+    }
+    .pocket-sub {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #334155;
+    }
 
     .w-en-wrap {
       min-height: 62px;
@@ -1377,11 +1450,14 @@
           <button id="btnToggleKoTts" class="chip eme" style="min-width:64px;" type="button">ON</button>
         </div>
 <div class="set-row">
-          <span>🎙️ 원어민 사전 발음 MP3 우선 (무료)</span>
+          <div style="min-width:0;">
+            <div>🎙️ 원어민 발음 MP3 우선 (로컬팩 · 사전)</div>
+            <div id="localAudioPackTxt" style="font-size:11px; color:var(--mut); font-weight:700; margin-top:2px;">로컬 MP3 팩 미감지 (사전 MP3 · TTS 자동 사용)</div>
+          </div>
           <button id="btnToggleNativeAudio" class="chip eme" style="min-width:64px;" type="button">ON</button>
         </div>
         <div class="set-row">
-          <span>🌍 LC 미국·영국·호주 발음 랜덤</span>
+          <span>🌍 LC 미·영·호·캐 4개국 발음 랜덤</span>
           <button id="btnToggleAccentMix" class="chip" style="min-width:64px;" type="button">OFF</button>
         </div>
 
@@ -1452,6 +1528,7 @@
           <span id="scanSpeedBadge" class="m-chip" style="color:#67e8f9;">1.0x</span>
         </div>
         <div class="btn-row">
+          <button id="btnScanPocket" class="chip" style="padding:5px 8px; font-size:11.5px;" type="button" title="OLED 검정 포켓 잠금">🔒</button>
           <button id="btnScanRestart" class="chip" style="padding:5px 8px; font-size:11.5px;" type="button" title="1번부터 다시 스캔">↺ 처음</button>
           <button id="btnScanPause" class="chip amb" type="button">⏸ 일시정지</button>
         </div>
@@ -1462,6 +1539,7 @@
           <div class="c-meta">
             <span id="scanDeckTag">DAY</span>
             <span id="scanPosTag" class="pos-tag">v.</span>
+            <span id="scanAccentTag" class="acc-tag hidden"></span>
           </div>
           <div class="btn-row">
             <button id="btnScanDelay" class="chip cya" type="button">⏱️ 1초 지연 ON</button>
@@ -1495,6 +1573,7 @@
           <span id="hudCombo" class="m-chip" style="color:#fcd34d;">🔥 0</span>
         </div>
         <div class="btn-row">
+          <button id="btnArenaPocket" class="chip" style="padding:5px 8px; font-size:11.5px;" type="button" title="OLED 검정 포켓 잠금">🔒</button>
           <button id="btnArenaQuickMode" class="chip vio" style="padding:5px 8px; font-size:11.5px;" type="button" title="음성 / 무음 터치 즉시 전환">🎤 음성</button>
           <button id="btnArenaPause" class="chip" type="button">⏸</button>
         </div>
@@ -1508,6 +1587,7 @@
             <span id="cardDeck">DAY</span>
             <span id="cardPos" class="pos-tag">v.</span>
             <span id="cardLv" class="lv-tag">Lv.0</span>
+            <span id="cardAccentTag" class="acc-tag hidden"></span>
           </div>
           <div class="btn-row">
             <button id="btnArenaReplay" class="chip pri" type="button">🔊 듣기</button>
@@ -1654,6 +1734,21 @@
         <button id="btnConfirmCancel" class="chip" style="min-height:42px;" type="button">취소</button>
         <button id="btnConfirmOk" class="chip ros" style="min-height:42px;" type="button">확인</button>
       </div>
+    </div>
+  </div>
+
+  <!-- OLED 포켓 잠금 오버레이 (1.8초 길게 눌러 해제) -->
+  <div id="pocketOverlay" class="pocket-overlay hidden" aria-hidden="true">
+    <div id="pocketPeek" class="pocket-peek">
+      <div class="pocket-ring-wrap">
+        <svg class="pocket-ring-svg" viewBox="0 0 104 104">
+          <circle class="pocket-ring-bg" cx="52" cy="52" r="42"></circle>
+          <circle id="pocketRingFg" class="pocket-ring-fg" cx="52" cy="52" r="42"></circle>
+        </svg>
+        <span class="pocket-lock-ico">🔒</span>
+      </div>
+      <div id="pocketStatusTxt" class="pocket-status">🎧 포켓 잠금 중</div>
+      <div id="pocketSubTxt" class="pocket-sub">아무 곳이나 1.8초 꾹 눌러 해제</div>
     </div>
   </div>
 
@@ -2601,6 +2696,80 @@
       const nativeAudioCache = new Map();
       const nativeAudioPending = new Map();
       const preloadedAudioMap = new Map();
+      let localAudioMap = new Map();
+      let localAudioBase = './audio';
+      let localAudioExt = '.mp3';
+      let localAudioCount = 0;
+
+      const ACCENT_META = {
+        us: { code: 'us', lang: 'en-US', short: 'US', flag: '🇺🇸' },
+        uk: { code: 'uk', lang: 'en-GB', short: 'UK', flag: '🇬🇧' },
+        au: { code: 'au', lang: 'en-AU', short: 'AU', flag: '🇦🇺' },
+        ca: { code: 'ca', lang: 'en-CA', short: 'CA', flag: '🇨🇦' }
+      };
+
+      function langToAccentCode(lang) {
+        const s = String(lang || '').toLowerCase().replace('_', '-');
+        if (s.startsWith('en-gb') || s === 'uk') return 'uk';
+        if (s.startsWith('en-au') || s === 'au') return 'au';
+        if (s.startsWith('en-ca') || s === 'ca') return 'ca';
+        return 'us';
+      }
+
+      function slugifyWordForAudio(rawWord) {
+        return cleanEnglishForTts(rawWord)
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '_')
+          .replace(/^_+|_+$/g, '');
+      }
+
+      function updateLocalAudioPackUI() {
+        const el = $('localAudioPackTxt');
+        if (!el) return;
+        if (localAudioCount > 0) {
+          el.textContent = '✅ 로컬 MP3 팩 로드됨 (' + localAudioCount.toLocaleString() + '단어 · 최우선 재생)';
+          el.style.color = '#6ee7b7';
+        } else {
+          el.textContent = '로컬 MP3 팩 미감지 (사전 MP3 · TTS 자동 사용)';
+          el.style.color = 'var(--mut)';
+        }
+      }
+
+      async function loadLocalAudioIndex() {
+        try {
+          const res = await fetch('./audio/index.json', { cache: 'no-cache' });
+          if (!res.ok) return;
+          const json = await res.json();
+          if (!json || typeof json !== 'object') return;
+          const rawMap = (json.map && typeof json.map === 'object') ? json.map : json;
+          if (typeof json.base === 'string' && json.base.trim()) localAudioBase = json.base.replace(/\/+$/, '');
+          if (typeof json.ext === 'string' && json.ext.trim()) localAudioExt = json.ext;
+          const next = new Map();
+          Object.keys(rawMap).forEach((slug) => {
+            const val = rawMap[slug];
+            let arr = [];
+            if (Array.isArray(val)) arr = val.map((x) => String(x).trim().toLowerCase()).filter(Boolean);
+            else if (typeof val === 'string') arr = val.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
+            if (arr.length) next.set(String(slug).toLowerCase(), arr);
+          });
+          localAudioMap = next;
+          localAudioCount = next.size;
+          updateLocalAudioPackUI();
+        } catch (e) {}
+      }
+
+      function setAccentBadge(elId, meta) {
+        const el = $(elId);
+        if (!el) return;
+        if (!meta) {
+          el.textContent = '';
+          el.className = 'acc-tag hidden';
+          return;
+        }
+        const info = ACCENT_META[meta.code] || ACCENT_META.us;
+        el.textContent = info.flag + ' ' + info.short + '·' + meta.source;
+        el.className = 'acc-tag' + (meta.fallback ? ' fb' : '');
+      }
 
       function loadVoices() {
         if (!('speechSynthesis' in window)) return;
@@ -2647,15 +2816,37 @@
 
       function pickAccentLang() {
         if (!state.settings.accentMix) return 'en-US';
-        const pool = ['en-US', 'en-GB', 'en-AU'];
+        const pool = ['en-US', 'en-GB', 'en-AU', 'en-CA'];
         return pool[Math.floor(Math.random() * pool.length)];
       }
 
-      function pickNativeUrl(urls, targetLang) {
-        if (!urls) return '';
-        if (targetLang === 'en-GB') return urls.uk || urls.any;
-        if (targetLang === 'en-AU') return urls.au || urls.uk || urls.any;
-        return urls.us || urls.any;
+      function pickLocalAudioEntry(rawWord, targetLang) {
+        if (!localAudioCount) return null;
+        const slug = slugifyWordForAudio(rawWord);
+        if (!slug || !localAudioMap.has(slug)) return null;
+        const avail = localAudioMap.get(slug);
+        if (!avail || !avail.length) return null;
+        const reqCode = langToAccentCode(targetLang);
+        let picked = '';
+        if (avail.includes(reqCode)) {
+          picked = reqCode;
+        } else if (state.settings.accentMix) {
+          picked = avail[Math.floor(Math.random() * avail.length)];
+        } else {
+          picked = avail.includes('us') ? 'us' : avail[0];
+        }
+        return {
+          code: picked,
+          url: localAudioBase + '/' + picked + '/' + slug + localAudioExt,
+          exact: picked === reqCode
+        };
+      }
+
+      function detectUrlAccentCode(url) {
+        if (/-uk\.mp3/i.test(url)) return 'uk';
+        if (/-au\.mp3/i.test(url)) return 'au';
+        if (/-ca\.mp3/i.test(url)) return 'ca';
+        return 'us';
       }
 
       function warmAudioUrl(url) {
@@ -2688,7 +2879,7 @@
         })
           .then((res) => (res.ok ? res.json() : null))
           .then((data) => {
-            const urls = { us: '', uk: '', au: '', any: '' };
+            const urls = { us: '', uk: '', au: '', ca: '', any: '' };
             if (Array.isArray(data)) {
               for (let i = 0; i < data.length; i++) {
                 const phs = (data[i] && Array.isArray(data[i].phonetics)) ? data[i].phonetics : [];
@@ -2701,6 +2892,7 @@
                   if (/-us\.mp3/i.test(a) && !urls.us) urls.us = a;
                   else if (/-uk\.mp3/i.test(a) && !urls.uk) urls.uk = a;
                   else if (/-au\.mp3/i.test(a) && !urls.au) urls.au = a;
+                  else if (/-ca\.mp3/i.test(a) && !urls.ca) urls.ca = a;
                 }
               }
             }
@@ -2720,10 +2912,21 @@
 
       function prefetchNativeAudio(word) {
         if (state.settings.nativeAudio === false) return;
+        const slug = slugifyWordForAudio(word);
+        if (slug && localAudioMap.has(slug)) {
+          const avail = localAudioMap.get(slug);
+          if (state.settings.accentMix) {
+            avail.slice(0, 2).forEach((acc) => warmAudioUrl(localAudioBase + '/' + acc + '/' + slug + localAudioExt));
+          } else {
+            const pick = avail.includes('us') ? 'us' : avail[0];
+            warmAudioUrl(localAudioBase + '/' + pick + '/' + slug + localAudioExt);
+          }
+          return;
+        }
         fetchNativeAudioUrls(word).then((urls) => {
           if (!urls) return;
           if (state.settings.accentMix) {
-            [urls.us, urls.uk, urls.au, urls.any].forEach((u) => { if (u) warmAudioUrl(u); });
+            [urls.us, urls.uk, urls.au, urls.ca, urls.any].forEach((u) => { if (u) warmAudioUrl(u); });
           } else {
             warmAudioUrl(urls.us || urls.any);
           }
@@ -2782,6 +2985,18 @@
         });
       }
 
+      function findRegionEnVoice(targetLang) {
+        if (!cachedVoices.length && 'speechSynthesis' in window) {
+          cachedVoices = speechSynthesis.getVoices() || [];
+        }
+        const prefix = String(targetLang || 'en-US').slice(0, 5).toLowerCase();
+        const sameRegion = cachedVoices.filter((x) => (x.lang || '').toLowerCase().replace('_', '-').startsWith(prefix));
+        if (!sameRegion.length) return null;
+        return sameRegion.find((x) => /Natural|Neural/i.test(x.name)) ||
+          sameRegion.find((x) => /Google/i.test(x.name)) ||
+          sameRegion[0];
+      }
+
       function pickBestEnVoice(targetLang) {
         if (!cachedVoices.length && 'speechSynthesis' in window) {
           cachedVoices = speechSynthesis.getVoices() || [];
@@ -2791,20 +3006,13 @@
           const exact = cachedVoices.find((x) => x.name === pref);
           if (exact) return exact;
         }
-        const prefix = String(targetLang || 'en-US').slice(0, 5).toLowerCase();
-        const sameRegion = cachedVoices.filter((x) => (x.lang || '').toLowerCase().replace('_', '-').startsWith(prefix));
-        const findHighQuality = (list) =>
-          list.find((x) => /Natural|Neural/i.test(x.name)) ||
-          list.find((x) => /Google/i.test(x.name)) ||
-          list[0] || null;
-
-        return findHighQuality(sameRegion) ||
+        return findRegionEnVoice(targetLang) ||
           cachedVoices.find((x) => /^en/i.test(x.lang) && /Natural|Neural/i.test(x.name)) ||
           cachedVoices.find((x) => /Google US English/i.test(x.name)) ||
           cachedVoices.find((x) => /^en/i.test(x.lang)) || null;
       }
 
-      function speakBrowserTts(str, targetLang, rate) {
+      function speakBrowserTts(str, targetLang, rate, onVoicePicked) {
         return new Promise((resolve) => {
           if (!str || !('speechSynthesis' in window)) { resolve(); return; }
           stopTts(true);
@@ -2828,6 +3036,15 @@
             if (u.lang.startsWith('en')) {
               const v = pickBestEnVoice(u.lang);
               if (v) u.voice = v;
+              if (typeof onVoicePicked === 'function') {
+                const actualCode = v && v.lang ? langToAccentCode(v.lang) : langToAccentCode(u.lang);
+                const reqCode = langToAccentCode(u.lang);
+                onVoicePicked({
+                  code: actualCode,
+                  source: actualCode === reqCode ? 'TTS' : 'TTS대체',
+                  fallback: actualCode !== reqCode
+                });
+              }
             } else if (u.lang.startsWith('ko')) {
               const kv = cachedVoices.find((x) => /^ko/i.test(x.lang) && /Natural|Neural/i.test(x.name)) ||
                 cachedVoices.find((x) => /Google 한국의/i.test(x.name)) ||
@@ -2846,30 +3063,60 @@
         });
       }
 
-      async function speakText(text, lang, rate) {
+      async function speakText(text, lang, rate, opts) {
         const str = String(text || '').trim();
         if (!str) return;
         const mySeq = ++ttsSeq;
         const isEn = !lang || String(lang).startsWith('en');
-        const targetLang = (isEn && state.settings.accentMix) ? pickAccentLang() : (lang || 'en-US');
+        const onMeta = opts && typeof opts.onMeta === 'function' ? opts.onMeta : null;
+        const targetLang = isEn
+          ? ((opts && opts.fixedLang) || (state.settings.accentMix ? pickAccentLang() : (lang || 'en-US')))
+          : (lang || 'ko-KR');
+        const reqCode = isEn ? langToAccentCode(targetLang) : '';
 
         if (isEn && state.settings.nativeAudio !== false) {
+          // 1순위: 로컬 edge-tts MP3 팩 (./audio/index.json)
+          const localHit = pickLocalAudioEntry(str, targetLang);
+          if (localHit) {
+            if (onMeta) onMeta({ code: localHit.code, source: '로컬', fallback: !localHit.exact && !state.settings.accentMix });
+            const played = await playMp3Url(localHit.url, rate);
+            if (played || mySeq !== ttsSeq) return;
+          }
+
+          // 2순위: 무료 사전 MP3 (요청 억양 정확 매칭 우선)
           const clean = cleanEnglishForTts(str).toLowerCase();
           const urls = nativeAudioCache.has(clean)
             ? nativeAudioCache.get(clean)
             : await Promise.race([fetchNativeAudioUrls(str), sleep(450).then(() => null)]);
           if (mySeq !== ttsSeq) return;
+
+          if (urls && urls[reqCode]) {
+            if (onMeta) onMeta({ code: reqCode, source: '사전', fallback: false });
+            const played = await playMp3Url(urls[reqCode], rate);
+            if (played || mySeq !== ttsSeq) return;
+          }
+
+          // 3순위: LC 4개국 랜덤 ON + 기기에 해당 지역(예: en-CA, en-AU) TTS 음성이 있으면 정확 억양 TTS 우선
+          if (state.settings.accentMix && findRegionEnVoice(targetLang)) {
+            await speakBrowserTts(str, targetLang, rate, onMeta);
+            return;
+          }
+
+          // 4순위: 사전 MP3 대체 억양 폴백 (실제 재생 억양을 정직하게 배지 표시)
           if (urls) {
-            const pick = pickNativeUrl(urls, targetLang);
-            if (pick) {
-              const played = await playMp3Url(pick, rate);
+            const altUrl = reqCode === 'au' ? (urls.uk || urls.any) : (urls.us || urls.any);
+            if (altUrl) {
+              const actualCode = detectUrlAccentCode(altUrl);
+              if (onMeta) onMeta({ code: actualCode, source: actualCode === reqCode ? '사전' : '대체', fallback: actualCode !== reqCode });
+              const played = await playMp3Url(altUrl, rate);
               if (played || mySeq !== ttsSeq) return;
             }
           }
         }
 
         if (mySeq !== ttsSeq) return;
-        await speakBrowserTts(str, targetLang, rate);
+        // 5순위: 브라우저 Neural/Google TTS 폴백
+        await speakBrowserTts(str, targetLang, rate, isEn ? onMeta : null);
       }
 
       // =========================================================================
@@ -4157,12 +4404,119 @@
       let editingCardId = null;
       let backExitArmedUntil = 0;
 
+      // ===== OLED 포켓 잠금 컨트롤러 (순수 검정 #000000 + 1.8초 롱프레스 진동 해제) =====
+      const POCKET_HOLD_MS = 1800;
+      const POCKET_RING_CIRC = 263.89;
+      let pocketLocked = false;
+      let pocketPeekTimer = null;
+      let pocketHoldTimer = null;
+      let pocketHoldStart = 0;
+      let pocketStartX = 0;
+      let pocketStartY = 0;
+      let pocketHolding = false;
+      let pocketVibeStage = 0;
+
+      function updatePocketStatusText() {
+        const st = $('pocketStatusTxt');
+        if (!st) return;
+        if (sess.active) {
+          const prefix = state.blindMode ? '🎧 블라인드 즉답' : '🎤 즉답 훈련';
+          st.textContent = prefix + ' · ' + (sess.idx + 1) + ' / ' + sess.queue.length;
+        } else if (scan.active) {
+          st.textContent = '⚡ 초단기 스캔 · ' + (scan.idx + 1) + ' / ' + scan.queue.length;
+        } else {
+          st.textContent = '🔒 포켓 잠금 중';
+        }
+      }
+
+      function setPocketRingProgress(ratio) {
+        const fg = $('pocketRingFg');
+        if (!fg) return;
+        const r = Math.max(0, Math.min(1, Number(ratio) || 0));
+        fg.style.strokeDashoffset = String((POCKET_RING_CIRC * (1 - r)).toFixed(2));
+        fg.style.stroke = r > 0.02 ? '#64748b' : '#334155';
+      }
+
+      function peekPocketOverlay(customSub, ms) {
+        if (!pocketLocked) return;
+        const pk = $('pocketPeek');
+        if (!pk) return;
+        updatePocketStatusText();
+        if (customSub && $('pocketSubTxt')) $('pocketSubTxt').textContent = customSub;
+        pk.classList.add('visible');
+        clearTimeout(pocketPeekTimer);
+        pocketPeekTimer = setTimeout(() => {
+          if (!pocketHolding && pk) pk.classList.remove('visible');
+        }, ms || 2200);
+      }
+
+      function cancelPocketHold(isShortTap) {
+        if (!pocketHolding) return;
+        pocketHolding = false;
+        clearInterval(pocketHoldTimer);
+        pocketHoldTimer = null;
+        pocketVibeStage = 0;
+        setPocketRingProgress(0);
+        if (isShortTap && pocketLocked) {
+          peekPocketOverlay('아무 곳이나 1.8초 꾹 눌러 해제', 2200);
+        } else {
+          clearTimeout(pocketPeekTimer);
+          pocketPeekTimer = setTimeout(() => {
+            const pk = $('pocketPeek');
+            if (!pocketHolding && pk) pk.classList.remove('visible');
+          }, 500);
+        }
+      }
+
+      function enterPocketLock() {
+        if (!sess.active && !scan.active) return;
+        pocketLocked = true;
+        pocketHolding = false;
+        setPocketRingProgress(0);
+        const ov = $('pocketOverlay');
+        if (ov) {
+          ov.classList.remove('hidden');
+          ov.setAttribute('aria-hidden', 'false');
+        }
+        requestWakeLock();
+        vibrate(35);
+        peekPocketOverlay('화면 꺼짐 방지 ON · 1.8초 꾹 눌러 해제', 2500);
+      }
+
+      function exitPocketLock(byUser) {
+        if (!pocketLocked) return;
+        pocketLocked = false;
+        pocketHolding = false;
+        clearInterval(pocketHoldTimer);
+        pocketHoldTimer = null;
+        clearTimeout(pocketPeekTimer);
+        pocketPeekTimer = null;
+        setPocketRingProgress(0);
+        const ov = $('pocketOverlay');
+        if (ov) {
+          ov.classList.add('hidden');
+          ov.setAttribute('aria-hidden', 'true');
+        }
+        const pk = $('pocketPeek');
+        if (pk) pk.classList.remove('visible');
+        if (byUser) {
+          vibrate([40, 50, 40]);
+          showToast('🔓 포켓 잠금이 해제되었습니다.', 'ok', 1800);
+        }
+      }
+
       function initBackGuard() {
         try {
           if (!history.state || !history.state.__toeicGuard) {
             history.pushState({ __toeicGuard: true }, '');
           }
           window.addEventListener('popstate', () => {
+            if (pocketLocked) {
+              vibrate([20, 30, 20]);
+              peekPocketOverlay('🔒 잠금 중 · 1.8초 꾹 눌러 먼저 해제하세요', 2200);
+              history.pushState({ __toeicGuard: true }, '');
+              return;
+            }
             const modals = ['confirmModal', 'editModal', 'resultModal'];
             for (let i = 0; i < modals.length; i++) {
               const m = $(modals[i]);
@@ -4893,6 +5247,7 @@
           $('btnToggleNativeAudio').className = 'chip ' + (natOn ? 'eme' : '');
         }
 
+        updateLocalAudioPackUI();
         const accOn = !!state.settings.accentMix;
         $('btnToggleAccentMix').textContent = accOn ? 'ON' : 'OFF';
         $('btnToggleAccentMix').className = 'chip ' + (accOn ? 'cya' : '');
@@ -4970,6 +5325,7 @@
         finished: false,
         speed: 1.0,
         delayReveal: true,
+        cardAccent: 'en-US',
         token: 0
       };
 
@@ -5158,10 +5514,13 @@
         if (scan.queue[scan.idx + 1]) prefetchNativeAudio(scan.queue[scan.idx + 1].word);
         if (scan.queue[scan.idx + 2]) prefetchNativeAudio(scan.queue[scan.idx + 2].word);
 
+        scan.cardAccent = state.settings.accentMix ? pickAccentLang() : 'en-US';
+        setAccentBadge('scanAccentTag', null);
         $('scanProg').textContent = (scan.idx + 1) + ' / ' + scan.queue.length;
         $('scanDeckTag').textContent = c.deckTitle;
         $('scanPosTag').textContent = c.pos;
         $('scanWordEn').textContent = c.word;
+        if (pocketLocked) updatePocketStatusText();
 
         const meanEl = $('scanMeanKo');
         if (scan.delayReveal) {
@@ -5176,7 +5535,10 @@
           $('scanMemoTxt').textContent = c.memo ? '💡 ' + c.memo : '';
         }
 
-        await speakText(cleanEnglishForTts(c.word), 'en-US', (state.settings.rate || 1.0) * scan.speed);
+        await speakText(cleanEnglishForTts(c.word), 'en-US', (state.settings.rate || 1.0) * scan.speed, {
+          fixedLang: scan.cardAccent,
+          onMeta: (m) => setAccentBadge('scanAccentTag', m)
+        });
         if (!scan.active || scan.paused || scan.token !== tk) return;
 
         await sleep(Math.round((scan.delayReveal ? 1050 : 350) / scan.speed));
@@ -5208,6 +5570,7 @@
       }
 
       function exitScan() {
+        exitPocketLock(false);
         if (!scan.finished) saveScanResumeState(true);
         scan.active = false;
         scan.token++;
@@ -5250,7 +5613,8 @@
         lastGrade: 3,
         lastFuzzyMatch: false,
         lastSnapshot: null,
-        otherPosRetried: false
+        otherPosRetried: false,
+        cardAccent: 'en-US'
       };
 
       function setTimerBarRatio(ratio) {
@@ -5537,6 +5901,10 @@ function getDayWrongCards() {
         $('hudAcc').textContent = (sess.answered ? Math.round((sess.correct / sess.answered) * 100) : 0) + '%';
         $('hudCombo').textContent = '🔥 ' + sess.combo;
 
+        sess.cardAccent = state.settings.accentMix ? pickAccentLang() : 'en-US';
+        setAccentBadge('cardAccentTag', null);
+        if (pocketLocked) updatePocketStatusText();
+
         $('wordCard').className = 'w-card';
         $('cardDeck').textContent = c.deckTitle;
         $('cardPos').textContent = c.pos;
@@ -5572,7 +5940,10 @@ function getDayWrongCards() {
 
         await sleep(30);
         if (!sess.active || sess.token !== tk || sess.paused) return;
-        await speakText(cleanEnglishForTts(c.word), 'en-US', state.settings.rate || 1.0);
+        await speakText(cleanEnglishForTts(c.word), 'en-US', state.settings.rate || 1.0, {
+          fixedLang: sess.cardAccent,
+          onMeta: (m) => setAccentBadge('cardAccentTag', m)
+        });
         if (!sess.active || sess.token !== tk || sess.paused || sess.waitingNext) return;
 
         const btOn = !!state.settings.btMode;
@@ -6061,6 +6432,7 @@ function getDayWrongCards() {
       }
 
       function finishRecall() {
+        exitPocketLock(false);
         clearResumeState();
         sess.active = false;
         sess.token++;
@@ -6139,6 +6511,7 @@ function getDayWrongCards() {
       }
 
       function exitArena() {
+        exitPocketLock(false);
         if (sess.active) saveResumeState();
         sess.active = false;
         sess.token++;
@@ -6429,7 +6802,7 @@ function getDayWrongCards() {
         $('btnToggleSynonym').addEventListener('click', () => { state.settings.synonymAssist = state.settings.synonymAssist === false; invalidateGradeCache(); saveLocal(true, false); renderSettingsTab(); showToast('✅ 토익 유의어 인정: ' + (state.settings.synonymAssist ? 'ON' : 'OFF'), 'ok'); });
         $('btnToggleKoTts').addEventListener('click', () => { state.settings.koTtsOnWrong = !state.settings.koTtsOnWrong; saveLocal(true, false); renderSettingsTab(); showToast('✅ 오답 시 한국어 뜻 읽기: ' + (state.settings.koTtsOnWrong ? 'ON' : 'OFF'), 'ok'); });
         if ($('btnToggleNativeAudio')) $('btnToggleNativeAudio').addEventListener('click', () => { state.settings.nativeAudio = state.settings.nativeAudio === false; saveLocal(true, false); renderSettingsTab(); showToast('✅ 원어민 사전 발음 MP3: ' + (state.settings.nativeAudio ? 'ON (무료)' : 'OFF (TTS)'), 'ok'); });
-        $('btnToggleAccentMix').addEventListener('click', () => { state.settings.accentMix = !state.settings.accentMix; saveLocal(true, false); renderSettingsTab(); showToast('✅ 미국·영국·호주 발음 랜덤: ' + (state.settings.accentMix ? 'ON' : 'OFF'), 'ok'); });
+        $('btnToggleAccentMix').addEventListener('click', () => { state.settings.accentMix = !state.settings.accentMix; saveLocal(true, false); renderSettingsTab(); showToast('✅ 미·영·호·캐 4개국 발음 랜덤: ' + (state.settings.accentMix ? 'ON' : 'OFF'), 'ok'); });
         $('btnToggleAiGrade').addEventListener('click', () => {
           state.settings.aiGradingEnabled = !state.settings.aiGradingEnabled;
           saveLocal(false, false);
@@ -6466,6 +6839,10 @@ function getDayWrongCards() {
         $('btnWbMore').addEventListener('click', () => { wbLimit += 50; renderWordbook(false); });
 
         $('btnExitScan').addEventListener('click', exitScan);
+        $('btnScanPocket').addEventListener('click', (e) => {
+          e.currentTarget.blur();
+          enterPocketLock();
+        });
         $('btnScanRestart').addEventListener('click', () => {
           if (!scan.active || !scan.queue.length) return;
           scan.token++;
@@ -6503,7 +6880,10 @@ function getDayWrongCards() {
         });
         $('btnScanReplay').addEventListener('click', () => {
           const c = scan.queue[scan.idx];
-          if (c) speakText(cleanEnglishForTts(c.word), 'en-US', (state.settings.rate || 1.0) * scan.speed);
+          if (c) speakText(cleanEnglishForTts(c.word), 'en-US', (state.settings.rate || 1.0) * scan.speed, {
+            fixedLang: scan.cardAccent,
+            onMeta: (m) => setAccentBadge('scanAccentTag', m)
+          });
         });
         $('btnScanMaster').addEventListener('click', () => {
           const c = scan.queue[scan.idx];
@@ -6563,6 +6943,10 @@ function getDayWrongCards() {
         });
 
         $('btnExitArena').addEventListener('click', exitArena);
+        $('btnArenaPocket').addEventListener('click', (e) => {
+          e.currentTarget.blur();
+          enterPocketLock();
+        });
         $('btnArenaQuickMode').addEventListener('click', (e) => {
           e.currentTarget.blur();
           if (!sess.active) return;
@@ -6614,7 +6998,10 @@ function getDayWrongCards() {
           const c = sess.queue[sess.idx];
           if (!c) return;
           unlockAudio();
-          speakText(cleanEnglishForTts(c.word), 'en-US', state.settings.rate || 1.0);
+          speakText(cleanEnglishForTts(c.word), 'en-US', state.settings.rate || 1.0, {
+            fixedLang: sess.cardAccent,
+            onMeta: (m) => setAccentBadge('cardAccentTag', m)
+          });
         });
         $('btnArenaMaster').addEventListener('click', () => {
           const c = sess.queue[sess.idx];
@@ -6820,6 +7207,53 @@ function getDayWrongCards() {
           else if (sess.waitingNext && ['1', '2', '3', '4', '5'].includes(e.key)) { e.preventDefault(); regradeCurrentCard(Number(e.key)); }
         });
 
+        // OLED 포켓 잠금: 1.8초 롱프레스 + 단계별 진동 해제 (문지름/짧은 탭은 잠금 유지)
+        const pocketOv = $('pocketOverlay');
+        if (pocketOv) {
+          pocketOv.addEventListener('contextmenu', (e) => e.preventDefault());
+          pocketOv.addEventListener('pointerdown', (e) => {
+            if (!pocketLocked) return;
+            e.preventDefault();
+            pocketHolding = true;
+            pocketHoldStart = performance.now();
+            pocketStartX = e.clientX || 0;
+            pocketStartY = e.clientY || 0;
+            pocketVibeStage = 0;
+            setPocketRingProgress(0.03);
+            updatePocketStatusText();
+            if ($('pocketSubTxt')) $('pocketSubTxt').textContent = '계속 누르고 계세요... (1.8초)';
+            clearTimeout(pocketPeekTimer);
+            if ($('pocketPeek')) $('pocketPeek').classList.add('visible');
+
+            clearInterval(pocketHoldTimer);
+            pocketHoldTimer = setInterval(() => {
+              if (!pocketHolding || !pocketLocked) { clearInterval(pocketHoldTimer); return; }
+              const elapsed = performance.now() - pocketHoldStart;
+              const ratio = Math.min(1, elapsed / POCKET_HOLD_MS);
+              setPocketRingProgress(ratio);
+              if (elapsed >= 400 && pocketVibeStage < 1) { pocketVibeStage = 1; vibrate(15); }
+              else if (elapsed >= 900 && pocketVibeStage < 2) { pocketVibeStage = 2; vibrate(20); }
+              else if (elapsed >= 1400 && pocketVibeStage < 3) { pocketVibeStage = 3; vibrate(25); }
+              if (elapsed >= POCKET_HOLD_MS) {
+                exitPocketLock(true);
+              }
+            }, 50);
+          });
+          pocketOv.addEventListener('pointermove', (e) => {
+            if (!pocketHolding) return;
+            const dx = Math.abs((e.clientX || 0) - pocketStartX);
+            const dy = Math.abs((e.clientY || 0) - pocketStartY);
+            if (dx > 35 || dy > 35) cancelPocketHold(false);
+          });
+          const endPocketPress = () => {
+            if (!pocketHolding) return;
+            const elapsed = performance.now() - pocketHoldStart;
+            cancelPocketHold(elapsed < 350);
+          };
+          pocketOv.addEventListener('pointerup', endPocketPress);
+          pocketOv.addEventListener('pointercancel', endPocketPress);
+        }
+
         window.addEventListener('pagehide', flushCloudOnLeave);
               document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'hidden') {
@@ -6840,6 +7274,9 @@ function getDayWrongCards() {
             }
             flushCloudOnLeave();
           } else if (document.visibilityState === 'visible') {
+            if (pocketLocked) {
+              exitPocketLock(false);
+            }
             if ((sess.active && sess.paused) || (scan.active && scan.paused)) {
               showToast('⏸ 화면 전환으로 일시정지됨 — 상단 ▶ 버튼을 눌러 이어하세요.', '', 2800);
             }
@@ -6855,6 +7292,7 @@ function getDayWrongCards() {
         bindEvents();
         loadVoices();
         if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = loadVoices;
+        loadLocalAudioIndex();
         updateCloudBtnUI('ok');
         showScreen('home');
         checkHashAutoConnect();
