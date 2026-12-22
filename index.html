@@ -4812,26 +4812,16 @@
         $('editModal').classList.remove('hidden');
       }
 
- // =========================================================================
+      // =========================================================================
       // 9. 1단계 초단기 스캔 세션 (다음 묶음 자동 이어보기 지원)
       // =========================================================================
-      const scan = { active: false, queue: [], idx: 0, cursorKey: '', baseOffset: 0, poolLen: 0, paused: false, speed: 1.0, delayReveal: true, token: 0 };
+      const scan = { active: false, queue: [], idx: 0, paused: false, speed: 1.0, delayReveal: true, token: 0 };
 
       function updateScanDelayUI() {
         const b = $('btnScanDelay');
         if (!b) return;
         b.textContent = scan.delayReveal ? '⏱️ 1초 지연 ON' : '⏱️ 즉시 표시';
         b.classList.toggle('cya', scan.delayReveal);
-      }
-
-      function saveScanCursor(finishedAll) {
-        if (!scan.cursorKey) return;
-        const poolLen = Math.max(1, Number(scan.poolLen) || scan.queue.length || 1);
-        const absPos = (Number(scan.baseOffset) || 0) + (Number(scan.idx) || 0);
-        const nextCursor = finishedAll ? 0 : (absPos >= poolLen ? 0 : absPos);
-        if (!state.scanCursor || typeof state.scanCursor !== 'object') state.scanCursor = {};
-        state.scanCursor[scan.cursorKey] = nextCursor;
-        persistProgLocal();
       }
 
       function startScanSession() {
@@ -4841,55 +4831,48 @@
 
         const limit = state.batchSize >= 999 ? pool.length : state.batchSize;
         const unseenPool = pool.filter((c) => { const p = readProg(c.id); return !p.updatedAt && p.lv === 0; });
-        const useUnseen = unseenPool.length > 0;
-        const targetPool = useUnseen ? unseenPool : pool;
-        const cursorKey = state.selectedDeck + '|' + state.scope + (useUnseen ? '|scan_unseen' : '|scan');
 
-        let startOffset = Number((state.scanCursor && state.scanCursor[cursorKey]) || 0);
-        if (!Number.isFinite(startOffset) || startOffset < 0 || startOffset >= targetPool.length) {
-          startOffset = 0;
+        let batch = [];
+        let toastMsg = '';
+        if (unseenPool.length > 0) {
+          batch = unseenPool.slice(0, limit);
+          toastMsg = '⚡ 미학습 신규 ' + batch.length + '장 스캔 시작 (남은 미학습 ' + unseenPool.length + '장)';
+        } else {
+          const cKey = state.selectedDeck + '|' + state.scope + '|all';
+          let offset = Number(state.scanCursor[cKey]) || 0;
+          if (offset >= pool.length || offset < 0) offset = 0;
+          batch = pool.slice(offset, offset + limit);
+          const startNo = offset + 1;
+          const endNo = offset + batch.length;
+          state.scanCursor[cKey] = (endNo >= pool.length) ? 0 : endNo;
+          saveLocal(false, false);
+          if (pool.length > batch.length) toastMsg = '⚡ 스캔 ' + startNo + '~' + endNo + '번 (전체 ' + pool.length + '장 중)';
         }
-        const batch = targetPool.slice(startOffset, startOffset + limit);
 
         scan.active = true;
         scan.queue = batch;
         scan.idx = 0;
-        scan.cursorKey = cursorKey;
-        scan.baseOffset = startOffset;
-        scan.poolLen = targetPool.length;
         scan.paused = false;
         scan.speed = 1.0;
         scan.delayReveal = state.settings.scanDelayReveal !== false;
         scan.token++;
-
-        saveScanCursor(false);
-
         $('btnScanPause').textContent = '⏸ 일시정지';
         $('scanSpeedBadge').textContent = '1.0x';
         updateScanDelayUI();
         showScreen('scan');
         requestWakeLock();
-        if (targetPool.length > batch.length) {
-          showToast(
-            (useUnseen ? '⚡ 미학습 이어스캔 ' : '⚡ 이어스캔 ') +
-            (startOffset + 1) + '~' + (startOffset + batch.length) + '번 (전체 ' + targetPool.length + '장 중)',
-            'ok',
-            2200
-          );
-        }
+        if (toastMsg) showToast(toastMsg, 'ok', 2200);
         runScanCard();
       }
 
       async function runScanCard() {
         if (!scan.active || scan.paused) return;
         if (scan.idx >= scan.queue.length) {
-          saveScanCursor(true);
           showToast('⚡ 초단기 스캔 완료! 바로 2단계 즉답으로 넘어가세요.', 'ok');
           return;
         }
-        saveScanCursor(false);
         const tk = ++scan.token;
-        const c = scan.queue[scan.idx];
+                const c = scan.queue[scan.idx];
         if (scan.queue[scan.idx + 1]) prefetchNativeAudio(scan.queue[scan.idx + 1].word);
         if (scan.queue[scan.idx + 2]) prefetchNativeAudio(scan.queue[scan.idx + 2].word);
         $('scanProg').textContent = (scan.idx + 1) + ' / ' + scan.queue.length;
@@ -4928,18 +4911,17 @@
         await sleep(Math.round(700 / scan.speed));
         if (!scan.active || scan.paused || scan.token !== tk) return;
         scan.idx++;
-        saveScanCursor(scan.idx >= scan.queue.length);
         runScanCard();
       }
 
       function exitScan() {
-        saveScanCursor(false);
         scan.active = false;
         scan.token++;
         stopTts();
         releaseWakeLock();
         showScreen('home');
       }
+
       // =========================================================================
       // 10. 2단계 즉답 훈련 & GPU 타이머 · 중복 없는 우선순위 출제 · SRS · 거머리
       // =========================================================================
@@ -6038,7 +6020,6 @@ function getDayWrongCards() {
           scan.token++;
           stopTts();
           scan.idx++;
-           saveScanCursor(scan.idx >= scan.queue.length);
           if (!scan.paused) runScanCard();
         });
 
@@ -6315,7 +6296,6 @@ function getDayWrongCards() {
               stopTts();
             }
             if (scan.active && !scan.paused) {
-              saveScanCursor(false);
               scan.paused = true;
               scan.token++;
               $('btnScanPause').textContent = '▶ 재개';
