@@ -1338,10 +1338,7 @@
           </select>
         </div>
 
-        <div class="set-row">
-          <span>새 학습 시 밀린 복습 20% 믹스</span>
-          <button id="btnToggleReviewMix" class="chip eme" style="min-width:64px;" type="button">ON</button>
-        </div>
+    
 
         <div class="set-row">
           <span>🎧 블루투스 이어폰 모드 (+350ms · 비프음 끔)</span>
@@ -1444,12 +1441,16 @@
       </div>
 
       <div class="w-card">
-        <div class="c-top">
+         <div class="c-top">
           <div class="c-meta">
             <span id="scanDeckTag">DAY</span>
             <span id="scanPosTag" class="pos-tag">v.</span>
           </div>
-          <button id="btnScanReplay" class="chip pri" type="button">🔊 다시 듣기</button>
+          <div class="btn-row">
+            <button id="btnScanDelay" class="chip cya" type="button">⏱️ 1초 지연 ON</button>
+            <button id="btnScanReplay" class="chip pri" type="button">🔊 듣기</button>
+            <button id="btnScanMaster" class="chip eme" type="button">🎓 졸업</button>
+          </div>
         </div>
 
         <div class="w-en-wrap">
@@ -1512,6 +1513,10 @@
         </div>
 
         <div id="touchArea" class="touch-box hidden">
+          <div id="touchRevealBox" class="fb-box hidden" style="margin-top:0; margin-bottom:2px; text-align:center;">
+            <div id="touchRevealMean" class="fb-mean" style="color:#6ee7b7;"></div>
+            <div id="touchRevealMemo" class="fb-memo hidden"></div>
+          </div>
           <button id="btnTouchReveal" class="btn-main primary" type="button">👁️ 뜻 확인하기</button>
           <div id="touchJudgeRow" class="seg-row cols-2 hidden">
             <button id="btnTouchWrong" class="btn-main leech" type="button">✕ 몰랐어요</button>
@@ -2005,7 +2010,7 @@
           if (rawProg.dailyStats && typeof rawProg.dailyStats === 'object') base.dailyStats = rawProg.dailyStats;
           if (rawProg.dailyUnique && typeof rawProg.dailyUnique === 'object') base.dailyUnique = rawProg.dailyUnique;
           if (rawProg.dailyAttempts && typeof rawProg.dailyAttempts === 'object') base.dailyAttempts = rawProg.dailyAttempts;
-          if (typeof rawProg.planDay === 'number') base.planDay = Math.max(1, Math.min(15, Math.round(rawProg.planDay)));
+           if (typeof rawProg.planDay === 'number') base.planDay = Math.max(1, Math.min(29, Math.round(rawProg.planDay)));
           if (typeof rawProg.planDayUpdatedAt === 'number') base.planDayUpdatedAt = rawProg.planDayUpdatedAt;
           if (rawProg.planChecks && typeof rawProg.planChecks === 'object') base.planChecks = rawProg.planChecks;
           if (rawProg.scanCursor && typeof rawProg.scanCursor === 'object') base.scanCursor = rawProg.scanCursor;
@@ -2197,17 +2202,17 @@
         });
         out.dailyStats = ds;
 
-        // 7) 15일 스텝 스케줄러 병합
+        // 7) 15일 완성 + 16~29일 마무리 복습 스텝 병합
         const lPlanTs = Number(local.planDayUpdatedAt) || 0;
         const rPlanTs = Number(remote.planDayUpdatedAt) || 0;
         if (rPlanTs > lPlanTs) {
-          out.planDay = Math.max(1, Math.min(15, Number(remote.planDay) || 1));
+          out.planDay = Math.max(1, Math.min(29, Number(remote.planDay) || 1));
           out.planDayUpdatedAt = rPlanTs;
         } else if (lPlanTs > rPlanTs) {
-          out.planDay = Math.max(1, Math.min(15, Number(local.planDay) || 1));
+          out.planDay = Math.max(1, Math.min(29, Number(local.planDay) || 1));
           out.planDayUpdatedAt = lPlanTs;
         } else {
-          out.planDay = Math.max(1, Math.min(15, Math.max(Number(local.planDay) || 1, Number(remote.planDay) || 1)));
+          out.planDay = Math.max(1, Math.min(29, Math.max(Number(local.planDay) || 1, Number(remote.planDay) || 1)));
           out.planDayUpdatedAt = Math.max(lPlanTs, rPlanTs);
         }
         out.planChecks = Object.assign({}, remote.planChecks || {}, local.planChecks || {});
@@ -4009,13 +4014,14 @@
       }
 
       function getPlanNewDayNums(planDay) {
-        const d = Math.max(1, Math.min(15, Number(planDay) || 1));
+        const d = Math.max(1, Math.min(29, Number(planDay) || 1));
+        if (d > 15) return [];
         return [(d - 1) * 2 + 1, (d - 1) * 2 + 2];
       }
 
       function getPlanSlotReviewCards(planDay, slot) {
         const targetStep = (Number(planDay) || 1) - slot.offset;
-        if (targetStep < 1) return { targetStep: 0, dayNums: [], cards: [] };
+        if (targetStep < 1 || targetStep > 15) return { targetStep: 0, dayNums: [], cards: [] };
         const dayNums = getPlanNewDayNums(targetStep);
         const raw = [];
         dayNums.forEach((dn) => {
@@ -4061,12 +4067,12 @@
       }
 
       function setPlanDay(nextDay) {
-        const clamped = Math.max(1, Math.min(15, Number(nextDay) || 1));
+        const clamped = Math.max(1, Math.min(29, Number(nextDay) || 1));
         state.planDay = clamped;
         state.planDayUpdatedAt = Date.now();
         saveLocal(true, false);
         renderHome();
-        showToast('📅 ' + clamped + '일 차 미션으로 이동했습니다.', 'ok');
+        showToast(clamped <= 15 ? ('📅 ' + clamped + '일 차 미션으로 이동했습니다.') : ('🔄 마무리 복습 주간 ' + clamped + '일 차로 이동했습니다.'), 'ok');
       }
 
       function renderHome() {
@@ -4084,7 +4090,7 @@
         $('streakTxt').textContent = String(calcStreak());
         $('dailyBar').style.width = pct + '%';
 
-        const planDay = Math.max(1, Math.min(15, Number(state.planDay) || 1));
+        const planDay = Math.max(1, Math.min(29, Number(state.planDay) || 1));
         const newDayNums = getPlanNewDayNums(planDay);
         const planRev = getAllPlanReviewCards(planDay);
 
@@ -4105,10 +4111,13 @@
           resCard.classList.add('hidden');
         }
 
-        $('planDayBadge').textContent = planDay + ' / 15일 차';
-        $('planDayRangeTxt').textContent = '오늘 신규: DAY ' + newDayNums[0] + ', DAY ' + newDayNums[1];
+        $('planDayBadge').textContent = planDay <= 15 ? (planDay + ' / 15일 차') : ('복습 주간 ' + planDay + '일 차');
+        $('planDayRangeTxt').textContent = newDayNums.length
+          ? ('오늘 신규: DAY ' + newDayNums[0] + ', DAY ' + newDayNums[1])
+          : '신규 30Day 완주 · 잔여 에빙하우스 마무리 복습 (16~29일 차)';
         $('btnPlanPrev').disabled = planDay <= 1;
-        $('btnPlanNextTop').disabled = planDay >= 15;
+        $('btnPlanNextTop').disabled = planDay >= 29;
+
 
         // ① 오늘 신규 2Day (A안 2단계 체크: ☑️ 1바퀴 완료 → ✅ 오답까지 0장 완료)
         const newList = $('planNewList');
@@ -4214,7 +4223,10 @@
           newList.appendChild(row);
         });
 
-        if (matchedDays === 0 && state.decks.length > 0) {
+         if (planDay > 15) {
+          newList.innerHTML = '<div class="plan-empty">🎉 30일 신규 완주 완료! 아래 에빙하우스 마무리 복습만 진행하세요.</div>';
+        } else if (matchedDays === 0 && state.decks.length > 0) {
+
           const fallbackDeck = state.decks[0];
           const row = document.createElement('div');
           row.className = 'mission-row';
@@ -4284,10 +4296,14 @@
           ? ('⏰ 오늘 에빙하우스 복습 시작 (' + planRev.cards.length + '장)')
           : '✅ 오늘 에빙하우스 복습 완료 (0장)';
 
-        const allTodayDone = todayNewCleared && planRev.cards.length === 0;
+        const allTodayDone = (planDay > 15 || todayNewCleared) && planRev.cards.length === 0;
         $('btnPlanNextMain').textContent = planDay < 15
           ? ((allTodayDone ? '🎉 오늘 미션 끝! ' : '') + '다음 일차로 이동 (' + (planDay + 1) + '일 차) →')
-          : '🎉 15일 코스 완주! (1일 차로 리셋)';
+          : (planDay === 15
+            ? ((allTodayDone ? '🎉 15일 신규 완주! ' : '') + '마무리 복습 주간 (16일 차) →')
+            : (planDay < 29
+              ? ((allTodayDone ? '🎉 오늘 복습 끝! ' : '') + '다음 복습일 이동 (' + (planDay + 1) + '일 차) →')
+              : '🏆 29일 완전 정복! (1일 차로 리셋)'));
 
         const allWrongCnt = getAllCards().filter((c) => (state.scope === 'all' || c.section === state.scope) && isWrongPending(readProg(c.id))).length;
         $('btnStartLeech').textContent = '🩸 거머리 (' + stats.leech + ')';
@@ -4313,15 +4329,14 @@
         const frag = document.createDocumentFragment();
         decks.forEach((d) => {
           const cards = getDeckCards(d.deckId);
-          let grad = 0, due = 0, leech = 0, weak = 0;
+          let grad = 0, unseen = 0, wrong = 0, leech = 0;
           for (let i = 0; i < cards.length; i++) {
-            const p = state.progress[cards[i].id];
-            if (!p) continue;
+            const p = readProg(cards[i].id);
             if (p.grad) grad++;
             else {
-              if (isCardDue(p, now)) due++;
+              if (!p.updatedAt && p.lv === 0) unseen++;
+              if (isWrongPending(p)) wrong++;
               if (p.leech) leech++;
-              if ((p.lapses || 0) > 0) weak++;
             }
           }
           const pct = cards.length ? Math.round((grad / cards.length) * 100) : 0;
@@ -4329,9 +4344,13 @@
           const row = document.createElement('div');
           row.className = 'day-row' + (state.selectedDeck === d.deckId ? ' active' : '');
 
-          const badges = (leech > 0 ? '<span class="dc-leech">🩸 거머리 ' + leech + '</span>' : '') +
-            (due > 0 ? '<span class="dc-due">복습 ' + due + '</span>' : '');
-          const weakTxt = weak > 0 ? (' · 취약 ' + weak + '장') : '';
+          const isDayCleared = cards.length > 0 && unseen === 0 && wrong === 0;
+          const badges = isDayCleared
+            ? '<span class="dc-due" style="background:rgba(16,185,129,0.2);color:#6ee7b7;">✅ 완료</span>'
+            : ((leech > 0 ? '<span class="dc-leech">🩸 거머리 ' + leech + '</span>' : '') +
+               (wrong > 0 ? '<span class="dc-leech">🔥 오답 ' + wrong + '</span>' : '') +
+               (unseen > 0 ? '<span class="dc-due">미학습 ' + unseen + '</span>' : ''));
+          const weakTxt = wrong > 0 ? (' · 오답 ' + wrong + '장') : '';
 
           const top = document.createElement('div');
           top.className = 'day-row-top';
@@ -4550,9 +4569,7 @@
 
         $('selAutoNextWrong').value = state.settings.autoNextOnWrong || 'blind';
 
-        const mixOn = !!state.reviewMix;
-        $('btnToggleReviewMix').textContent = mixOn ? 'ON' : 'OFF';
-        $('btnToggleReviewMix').className = 'chip ' + (mixOn ? 'eme' : '');
+        
 
         const btOn = !!state.settings.btMode;
         $('btnToggleBtMode').textContent = btOn ? 'ON' : 'OFF';
@@ -4642,37 +4659,53 @@
       // =========================================================================
       // 9. 1단계 초단기 스캔 세션 (다음 묶음 자동 이어보기 지원)
       // =========================================================================
-      const scan = { active: false, queue: [], idx: 0, paused: false, speed: 1.0, token: 0 };
+      const scan = { active: false, queue: [], idx: 0, paused: false, speed: 1.0, delayReveal: true, token: 0 };
+
+      function updateScanDelayUI() {
+        const b = $('btnScanDelay');
+        if (!b) return;
+        b.textContent = scan.delayReveal ? '⏱️ 1초 지연 ON' : '⏱️ 즉시 표시';
+        b.classList.toggle('cya', scan.delayReveal);
+      }
 
       function startScanSession() {
         unlockAudio();
         const pool = getScopedCards();
-        if (!pool.length) { showToast('스캔할 단어가 없습니다. 필터나 Day를 확인해 주세요.', 'err'); return; }
+        if (!pool.length) { showToast('스캔할 단어가 없습니다. Day나 범위를 확인해 주세요.', 'err'); return; }
 
         const limit = state.batchSize >= 999 ? pool.length : state.batchSize;
-        const cKey = state.selectedDeck + '|' + state.scope + '|' + state.filter;
-        let offset = Number(state.scanCursor[cKey]) || 0;
-        if (offset >= pool.length || offset < 0) offset = 0;
+        const unseenPool = pool.filter((c) => { const p = readProg(c.id); return !p.updatedAt && p.lv === 0; });
 
-        const batch = pool.slice(offset, offset + limit);
-        const startNo = offset + 1;
-        const endNo = offset + batch.length;
-        state.scanCursor[cKey] = (endNo >= pool.length) ? 0 : endNo;
-        saveLocal(false, false);
+        let batch = [];
+        let toastMsg = '';
+        if (unseenPool.length > 0) {
+          batch = unseenPool.slice(0, limit);
+          toastMsg = '⚡ 미학습 신규 ' + batch.length + '장 스캔 시작 (남은 미학습 ' + unseenPool.length + '장)';
+        } else {
+          const cKey = state.selectedDeck + '|' + state.scope + '|all';
+          let offset = Number(state.scanCursor[cKey]) || 0;
+          if (offset >= pool.length || offset < 0) offset = 0;
+          batch = pool.slice(offset, offset + limit);
+          const startNo = offset + 1;
+          const endNo = offset + batch.length;
+          state.scanCursor[cKey] = (endNo >= pool.length) ? 0 : endNo;
+          saveLocal(false, false);
+          if (pool.length > batch.length) toastMsg = '⚡ 스캔 ' + startNo + '~' + endNo + '번 (전체 ' + pool.length + '장 중)';
+        }
 
         scan.active = true;
         scan.queue = batch;
         scan.idx = 0;
         scan.paused = false;
         scan.speed = 1.0;
+        scan.delayReveal = state.settings.scanDelayReveal !== false;
         scan.token++;
         $('btnScanPause').textContent = '⏸ 일시정지';
         $('scanSpeedBadge').textContent = '1.0x';
+        updateScanDelayUI();
         showScreen('scan');
         requestWakeLock();
-        if (pool.length > batch.length) {
-          showToast('⚡ 스캔 ' + startNo + '~' + endNo + '번 (전체 ' + pool.length + '장 중)', 'ok', 2200);
-        }
+        if (toastMsg) showToast(toastMsg, 'ok', 2200);
         runScanCard();
       }
 
@@ -4688,13 +4721,33 @@
         $('scanDeckTag').textContent = c.deckTitle;
         $('scanPosTag').textContent = c.pos;
         $('scanWordEn').textContent = c.word;
-        $('scanMeanKo').textContent = c.meaning;
-        $('scanMemoTxt').textContent = c.memo ? '💡 ' + c.memo : '';
+
+        const meanEl = $('scanMeanKo');
+        if (scan.delayReveal) {
+          meanEl.textContent = '🤔 뜻을 떠올려 보세요...';
+          meanEl.style.color = 'var(--sub)';
+          meanEl.style.fontSize = '15px';
+          $('scanMemoTxt').textContent = '';
+        } else {
+          meanEl.textContent = c.meaning;
+          meanEl.style.color = '';
+          meanEl.style.fontSize = '';
+          $('scanMemoTxt').textContent = c.memo ? '💡 ' + c.memo : '';
+        }
 
         await speakText(cleanEnglishForTts(c.word), 'en-US', (state.settings.rate || 1.0) * scan.speed);
         if (!scan.active || scan.paused || scan.token !== tk) return;
-        await sleep(Math.round(350 / scan.speed));
+
+        await sleep(Math.round((scan.delayReveal ? 1050 : 350) / scan.speed));
         if (!scan.active || scan.paused || scan.token !== tk) return;
+
+        if (scan.delayReveal) {
+          meanEl.textContent = c.meaning;
+          meanEl.style.color = '';
+          meanEl.style.fontSize = '';
+          $('scanMemoTxt').textContent = c.memo ? '💡 ' + c.memo : '';
+        }
+
         await speakText(c.meaning.replace(/\([^)]*\)/g, ''), 'ko-KR', Math.min(1.3, 1.08 * scan.speed));
         if (!scan.active || scan.paused || scan.token !== tk) return;
         await sleep(Math.round(700 / scan.speed));
@@ -5005,6 +5058,7 @@ function getDayWrongCards() {
           $('cardBlind').classList.add('hidden');
         }
 
+        if ($('touchRevealBox')) $('touchRevealBox').classList.add('hidden');
         $('btnTouchReveal').classList.remove('hidden');
         $('touchJudgeRow').classList.add('hidden');
         updateArenaModeUI();
@@ -5052,7 +5106,7 @@ function getDayWrongCards() {
         const now = Date.now();
         const wasGrad = !!p.grad;
         const isFuzzy = !!(opts && opts.fuzzyMatch);
-        const planDay = Math.max(1, Math.min(15, Number(state.planDay) || 1));
+        const planDay = Math.max(1, Math.min(29, Number(state.planDay) || 1));
         if (!Array.isArray(p.passSteps)) p.passSteps = [];
         if (!Array.isArray(p.fastOffsets)) p.fastOffsets = [];
 
@@ -5402,9 +5456,23 @@ function getDayWrongCards() {
         $('resAcc').textContent = acc + '%';
         $('resCombo').textContent = String(sess.maxCombo);
         $('resSpeed').textContent = avg + 's';
-        $('btnResRetry').textContent = sess.mode === 'normal'
-          ? ('다음 ' + (state.batchSize >= 999 ? '세션' : state.batchSize + '장') + ' 도전')
-          : '다시 도전';
+        const planDay = Math.max(1, Math.min(29, Number(state.planDay) || 1));
+        const btnRetry = $('btnResRetry');
+        btnRetry.classList.remove('hidden');
+        if (sess.mode === 'planReview') {
+          const remRev = getAllPlanReviewCards(planDay).cards.length;
+          if (remRev > 0) btnRetry.textContent = '다음 ' + Math.min(state.batchSize, remRev) + '장 복습 계속 (남은 ' + remRev + ')';
+          else btnRetry.classList.add('hidden');
+        } else if (sess.mode === 'planSlot') {
+          const slot = PLAN_SLOTS.find((s) => s.offset === sess.planSlotOffset) || PLAN_SLOTS[0];
+          const remSlot = getPlanSlotReviewCards(planDay, slot).cards.length;
+          if (remSlot > 0) btnRetry.textContent = '다음 ' + Math.min(state.batchSize, remSlot) + '장 복습 계속 (남은 ' + remSlot + ')';
+          else btnRetry.classList.add('hidden');
+        } else if (sess.mode === 'normal') {
+          btnRetry.textContent = '다음 ' + (state.batchSize >= 999 ? '세션' : state.batchSize + '장') + ' 도전';
+        } else {
+          btnRetry.textContent = '다시 도전';
+        }
 
         const ww = $('resWrongWrap');
         const wl = $('resWrongList');
@@ -5423,7 +5491,8 @@ function getDayWrongCards() {
           ww.classList.add('hidden');
         }
 
-        const dayWrongCards = getDayWrongCards();
+         const isDayContext = (sess.mode === 'normal' || sess.mode === 'dayWrong');
+        const dayWrongCards = isDayContext ? getDayWrongCards() : [];
         const btnResDayWrong = $('btnResDayWrong');
         if (btnResDayWrong) {
           if (dayWrongCards.length > 0) {
@@ -5506,14 +5575,14 @@ function getDayWrongCards() {
           if ((state.planDay || 1) > 1) setPlanDay((state.planDay || 1) - 1);
         });
         $('btnPlanNextTop').addEventListener('click', () => {
-          if ((state.planDay || 1) < 15) setPlanDay((state.planDay || 1) + 1);
+          if ((state.planDay || 1) < 29) setPlanDay((state.planDay || 1) + 1);
         });
         $('btnPlanNextMain').addEventListener('click', () => {
-          const cur = Math.max(1, Math.min(15, Number(state.planDay) || 1));
-          if (cur < 15) {
+          const cur = Math.max(1, Math.min(29, Number(state.planDay) || 1));
+          if (cur < 29) {
             setPlanDay(cur + 1);
           } else {
-            openConfirm('15일 코스 1일 차로 이동', '15일 코스를 완주했습니다! 1일 차로 다시 돌아갈까요? (학습 기록은 유지됩니다)', () => setPlanDay(1));
+            openConfirm('29일 코스 1일 차로 이동', '30Day 에빙하우스 완주를 축하합니다! 1일 차로 돌아갈까요? (학습 기록은 유지됩니다)', () => setPlanDay(1));
           }
         });
         $('btnStartPlanReview').addEventListener('click', () => startRecallSession('planReview'));
@@ -5543,12 +5612,7 @@ function getDayWrongCards() {
           showToast('✅ 오답 자동 넘김: ' + lbl, 'ok');
         });
         $('btnToggleBlind').addEventListener('click', () => { state.blindMode = !state.blindMode; saveLocal(false, false); renderHome(); });
-        $('btnToggleReviewMix').addEventListener('click', () => {
-          state.reviewMix = !state.reviewMix;
-          saveLocal(false, false);
-          renderSettingsTab();
-          showToast('✅ 복습 20% 믹스: ' + (state.reviewMix ? 'ON' : 'OFF'), 'ok');
-        });
+        
         $('btnToggleBtMode').addEventListener('click', () => {
           state.settings.btMode = !state.settings.btMode;
           saveLocal(false, false);
@@ -5772,10 +5836,31 @@ function getDayWrongCards() {
           $('btnScanPause').textContent = scan.paused ? '▶ 재개' : '⏸ 일시정지';
           if (scan.paused) { scan.token++; stopTts(); } else runScanCard();
         });
+        $('btnScanDelay').addEventListener('click', () => {
+          scan.delayReveal = !scan.delayReveal;
+          state.settings.scanDelayReveal = scan.delayReveal;
+          saveLocal(false, false);
+          updateScanDelayUI();
+          showToast(scan.delayReveal ? '⏱️ 1초 뜻 지연 공개 ON (암기 모드)' : '⚡ 영어·뜻 즉시 표시 모드', 'ok');
+        });
         $('btnScanReplay').addEventListener('click', () => {
           const c = scan.queue[scan.idx];
           if (c) speakText(cleanEnglishForTts(c.word), 'en-US', (state.settings.rate || 1.0) * scan.speed);
         });
+        $('btnScanMaster').addEventListener('click', () => {
+          const c = scan.queue[scan.idx];
+          if (!c) return;
+          const p = ensureProg(c.id);
+          p.grad = true; p.leech = false; p.wrongPending = false; p.lv = 4; p.dueAt = 0; p.updatedAt = Date.now();
+          recordTodayStudy(c.id);
+          saveLocal(true, true);
+          showToast('🎓 "' + c.word + '" 스캔 중 즉시 졸업!', 'ok');
+          scan.token++;
+          stopTts();
+          scan.idx++;
+          if (!scan.paused) runScanCard();
+        });
+
         $('btnScanPrev').addEventListener('click', () => { scan.idx = Math.max(0, scan.idx - 1); scan.paused = false; $('btnScanPause').textContent = '⏸ 일시정지'; runScanCard(); });
         $('btnScanNext').addEventListener('click', () => { scan.idx = Math.min(scan.queue.length - 1, scan.idx + 1); scan.paused = false; $('btnScanPause').textContent = '⏸ 일시정지'; runScanCard(); });
         $('btnScanSpeed').addEventListener('click', () => {
@@ -5847,8 +5932,10 @@ function getDayWrongCards() {
             return;
           }
           const p = ensureProg(c.id);
-          p.grad = true; p.leech = false; p.lv = 4; p.updatedAt = Date.now();
+          p.grad = true; p.leech = false; p.wrongPending = false; p.lv = 4; p.dueAt = 0; p.updatedAt = Date.now();
+          recordTodayStudy(c.id);
           saveLocal(true, true);
+
           saveResumeState();
           showToast('🎓 "' + c.word + '" 즉시 졸업!', 'ok');
           nextRecallCard();
@@ -5902,10 +5989,16 @@ function getDayWrongCards() {
           $('cardEn').textContent = c.word;
           $('cardEn').classList.remove('hidden');
           $('cardBlind').classList.add('hidden');
+          if ($('touchRevealBox')) {
+            $('touchRevealMean').textContent = c.pos + ' ' + c.meaning;
+            $('touchRevealMemo').textContent = c.memo ? ('💡 ' + c.memo) : '';
+            $('touchRevealMemo').classList.toggle('hidden', !c.memo);
+            $('touchRevealBox').classList.remove('hidden');
+          }
           $('btnTouchReveal').classList.add('hidden');
           $('touchJudgeRow').classList.remove('hidden');
-          showToast(c.pos + ' ' + c.meaning, 'ok');
         });
+
         $('btnTouchRight').addEventListener('click', () => evaluateRecall([], 'touch-ok'));
         $('btnTouchWrong').addEventListener('click', () => evaluateRecall([], 'touch-bad'));
 
@@ -5963,7 +6056,10 @@ function getDayWrongCards() {
           const dx = e.changedTouches[0].clientX - swX;
           const dy = e.changedTouches[0].clientY - swY;
           if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-            if (dx < 0) { if (sess.waitingNext) nextRecallCard(); else evaluateRecall([], 'pass'); }
+             if (dx < 0) {
+              if (sess.waitingNext) nextRecallCard();
+              else if (performance.now() - (sess.cardLoadedAt || 0) >= 500) evaluateRecall([], 'pass');
+            }
             else $('btnArenaReplay').click();
           }
         }, { passive: true });
