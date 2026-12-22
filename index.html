@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0B0D12" />
+  <meta name="theme-color" content="#090A0F" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -12,99 +12,96 @@
   <title>토익 음성 즉답 트레이너</title>
   <style>
     /* =====================================================================
-       1. 3-Theme Design Tokens (Light / Dark / OLED #000000)
+       1. 3-Theme Tokens (Light / Dark / OLED #000000)
        ===================================================================== */
     :root,
     html[data-theme="dark"] {
-      --bg: #0B0D12;
-      --surface: #131722;
-      --card: #131722;
-      --elev: #1B2130;
-      --inp: #0F131C;
-      --bd: rgba(255, 255, 255, 0.08);
+      --bg: #090A0F;
+      --surface: #12141D;
+      --surface-2: #181B26;
+      --inp: #0D0F16;
+      --bd: rgba(255, 255, 255, 0.075);
       --bd2: rgba(255, 255, 255, 0.14);
-      --txt: #F3F5F8;
+      --txt: #F4F6FA;
       --sub: #94A3B8;
       --mut: #64748B;
       --pri: #6366F1;
-      --pri2: #818CF8;
-      --pri-bg: rgba(99, 102, 241, 0.14);
-      --vio: #8B5CF6;
-      --cya: #06B6D4;
-      --cya-bg: rgba(6, 182, 212, 0.13);
+      --pri-txt: #FFFFFF;
+      --pri-soft: rgba(99, 102, 241, 0.14);
+      --pri-ink: #A5B4FC;
       --eme: #10B981;
-      --eme-bg: rgba(16, 185, 129, 0.13);
+      --eme-soft: rgba(16, 185, 129, 0.13);
       --amb: #F59E0B;
-      --amb-bg: rgba(245, 158, 11, 0.13);
+      --amb-soft: rgba(245, 158, 11, 0.13);
       --ros: #F43F5E;
-      --ros-bg: rgba(244, 63, 94, 0.13);
-      --shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
-      --bar-bg: rgba(11, 13, 18, 0.92);
+      --ros-soft: rgba(244, 63, 94, 0.13);
+      --cya: #06B6D4;
+      --cya-soft: rgba(6, 182, 212, 0.13);
+      --vio: #8B5CF6;
+      --bar-bg: rgba(9, 10, 15, 0.88);
+      --shadow: 0 18px 44px rgba(0, 0, 0, 0.44);
       --sab: env(safe-area-inset-bottom, 0px);
       --sat: env(safe-area-inset-top, 0px);
     }
 
     html[data-theme="oled"] {
       --bg: #000000;
-      --surface: #0A0B0E;
-      --card: #0A0B0E;
-      --elev: #14161D;
+      --surface: #0A0B0F;
+      --surface-2: #13151C;
       --inp: #050608;
       --bd: rgba(255, 255, 255, 0.09);
       --bd2: rgba(255, 255, 255, 0.17);
-      --txt: #F8FAFC;
+      --txt: #FFFFFF;
       --sub: #94A3B8;
       --mut: #64748B;
       --pri: #6366F1;
-      --pri2: #818CF8;
-      --pri-bg: rgba(99, 102, 241, 0.18);
-      --vio: #8B5CF6;
-      --cya: #06B6D4;
-      --cya-bg: rgba(6, 182, 212, 0.16);
+      --pri-txt: #FFFFFF;
+      --pri-soft: rgba(99, 102, 241, 0.18);
+      --pri-ink: #A5B4FC;
       --eme: #10B981;
-      --eme-bg: rgba(16, 185, 129, 0.16);
+      --eme-soft: rgba(16, 185, 129, 0.16);
       --amb: #F59E0B;
-      --amb-bg: rgba(245, 158, 11, 0.16);
+      --amb-soft: rgba(245, 158, 11, 0.16);
       --ros: #F43F5E;
-      --ros-bg: rgba(244, 63, 94, 0.16);
-      --shadow: 0 12px 36px rgba(0, 0, 0, 0.75);
+      --ros-soft: rgba(244, 63, 94, 0.16);
+      --cya: #06B6D4;
+      --cya-soft: rgba(6, 182, 212, 0.16);
+      --vio: #8B5CF6;
       --bar-bg: #000000;
+      --shadow: 0 20px 48px rgba(0, 0, 0, 0.85);
     }
 
     html[data-theme="light"] {
-      --bg: #F5F6F8;
+      --bg: #F6F7F9;
       --surface: #FFFFFF;
-      --card: #FFFFFF;
-      --elev: #EEF0F4;
+      --surface-2: #EFF1F5;
       --inp: #F8F9FB;
       --bd: rgba(15, 23, 42, 0.08);
-      --bd2: rgba(15, 23, 42, 0.15);
-      --txt: #0F172A;
+      --bd2: rgba(15, 23, 42, 0.14);
+      --txt: #0B1220;
       --sub: #475569;
       --mut: #64748B;
-      --pri: #2563EB;
-      --pri2: #1D4ED8;
-      --pri-bg: rgba(37, 99, 235, 0.10);
-      --vio: #7C3AED;
-      --cya: #0891B2;
-      --cya-bg: rgba(8, 145, 178, 0.10);
+      --pri: #111827;
+      --pri-txt: #FFFFFF;
+      --pri-soft: rgba(17, 24, 39, 0.07);
+      --pri-ink: #111827;
       --eme: #059669;
-      --eme-bg: rgba(5, 150, 105, 0.10);
+      --eme-soft: rgba(5, 150, 105, 0.10);
       --amb: #D97706;
-      --amb-bg: rgba(217, 119, 6, 0.11);
+      --amb-soft: rgba(217, 119, 6, 0.10);
       --ros: #E11D48;
-      --ros-bg: rgba(225, 29, 72, 0.10);
-      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-      --bar-bg: rgba(255, 255, 255, 0.92);
+      --ros-soft: rgba(225, 29, 72, 0.09);
+      --cya: #0284C7;
+      --cya-soft: rgba(2, 132, 199, 0.09);
+      --vio: #7C3AED;
+      --bar-bg: rgba(255, 255, 255, 0.88);
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.07);
     }
 
     /* =====================================================================
-       2. Reset & Zero-Outer-Scroll (100dvh) Native App Shell
+       2. Zero Outer Scroll Native App Shell (100dvh)
        ===================================================================== */
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       margin: 0;
@@ -116,172 +113,274 @@
       color: var(--txt);
       font-family: "Pretendard", "Inter", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
       line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
       -webkit-text-size-adjust: 100%;
       overscroll-behavior: none;
     }
 
-    body {
+    body { display: flex; flex-direction: column; align-items: center; }
+
+    .app-shell {
+      width: 100%;
+      max-width: 540px;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+    }
+    @media (min-width: 560px) {
+      .app-shell { border-left: 1px solid var(--bd); border-right: 1px solid var(--bd); }
     }
 
     button, input, select, textarea { font-family: inherit; color: inherit; }
     button { border: none; background: none; cursor: pointer; touch-action: manipulation; }
+    svg { display: block; flex-shrink: 0; }
     .hidden { display: none !important; }
+    .num { font-variant-numeric: tabular-nums; }
 
-    .wrap {
-      width: 100%;
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 0 14px;
-    }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--bd2); border-radius: 999px; }
 
     /* =====================================================================
-       3. Minimal Fixed Header
+       3. Minimal Fixed Header (Single Day▾ Locker + Sync + Settings)
        ===================================================================== */
-    header {
+    header.top-bar {
       flex-shrink: 0;
       z-index: 30;
       background: var(--bar-bg);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--bd);
-      padding-top: var(--sat);
-    }
-
-    .h-in {
+      padding: calc(var(--sat) + 8px) 16px 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      height: 52px;
-      min-width: 0;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      min-width: 0;
-      flex: 1;
-    }
+    .hdr-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
 
-    .logo {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: var(--pri);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 11px;
-      letter-spacing: -0.02em;
-      color: #fff;
-      flex-shrink: 0;
-    }
-
-    .b-txt { min-width: 0; }
-    .b-title {
-      margin: 0;
-      font-size: 14.5px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .b-sub { display: none; }
-
-    .h-acts {
-      display: flex;
+    .day-trigger {
+      display: inline-flex;
       align-items: center;
       gap: 6px;
-      flex-shrink: 0;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--bd2);
+      color: var(--txt);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      transition: background 0.14s, transform 0.08s;
+    }
+    .day-trigger:active { transform: scale(0.96); }
+    .day-trigger:hover { background: var(--surface-2); }
+
+    .mode-pill-mini {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--sub);
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      white-space: nowrap;
     }
 
-    /* =====================================================================
-       4. Unified Chips & Controls (No Box-in-Box Nesting)
-       ===================================================================== */
-    .chip {
+    .hdr-acts { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+
+    .icon-btn {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      min-height: 32px;
-      padding: 5px 10px;
-      border-radius: 9px;
-      border: 1px solid var(--bd2);
-      background: var(--surface);
       color: var(--sub);
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
-      transition: background 0.14s, border-color 0.14s, color 0.14s, transform 0.08s;
+      transition: background 0.14s, color 0.14s, transform 0.08s;
     }
-    .chip:active { transform: scale(0.97); }
-    .chip:hover { background: var(--elev); color: var(--txt); }
-    .chip.active, .chip.pri { background: var(--pri-bg); border-color: var(--pri); color: var(--pri2); }
-    .chip.vio { background: rgba(139, 92, 246, 0.14); border-color: rgba(139, 92, 246, 0.45); color: var(--vio); }
-    .chip.eme { background: var(--eme-bg); border-color: rgba(16, 185, 129, 0.45); color: var(--eme); }
-    .chip.cya { background: var(--cya-bg); border-color: rgba(6, 182, 212, 0.45); color: var(--cya); }
-    .chip.amb { background: var(--amb-bg); border-color: rgba(245, 158, 11, 0.45); color: var(--amb); }
-    .chip.ros { background: var(--ros-bg); border-color: rgba(244, 63, 94, 0.45); color: var(--ros); }
+    .icon-btn:hover { background: var(--surface-2); color: var(--txt); }
+    .icon-btn:active { transform: scale(0.93); }
+    .icon-btn.on { color: var(--pri-ink); background: var(--pri-soft); }
 
-    .btn-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .sync-dot {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--mut);
+      border: 1.5px solid var(--bg);
+    }
+    .sync-dot.ok { background: var(--eme); }
+    .sync-dot.dirty { background: var(--amb); }
+    .sync-dot.syncing { background: var(--cya); animation: pulseDot 1s infinite; }
+    .sync-dot.err { background: var(--ros); }
+    @keyframes pulseDot { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
 
     /* =====================================================================
-       5. Main Stage & Internal Scroll Containers
+       4. Main Stage & Alerts
        ===================================================================== */
-    main.wrap {
+    main.stage {
       flex: 1;
       min-height: 0;
       display: flex;
       flex-direction: column;
-      padding-top: 10px;
-      padding-bottom: 0;
       overflow: hidden;
+      padding: 0 16px;
     }
 
     .warn-banner {
       flex-shrink: 0;
-      background: var(--amb-bg);
-      border: 1px solid rgba(245, 158, 11, 0.4);
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: var(--amb-soft);
+      border: 1px solid rgba(245, 158, 11, 0.3);
       color: var(--amb);
-      border-radius: 10px;
-      padding: 8px 11px;
-      margin-bottom: 8px;
       font-size: 12px;
       font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
     }
-    .warn-banner.err {
-      background: var(--ros-bg);
-      border-color: rgba(244, 63, 94, 0.45);
-      color: var(--ros);
+    .warn-banner.err { background: var(--ros-soft); border-color: rgba(244, 63, 94, 0.35); color: var(--ros); }
+
+    /* =====================================================================
+       5. Screen 1: H1 Control Tower Home (Zero Clutter, Pure Hierarchy)
+       ===================================================================== */
+    #viewHome {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 14px 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
-    /* Desktop Top Tabs */
-    .nav-tabs {
-      flex-shrink: 0;
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 4px;
+    /* Slim Daily Progress Block */
+    .h1-progress {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 2px 2px 10px;
+      border-bottom: 1px solid var(--bd);
+    }
+    .h1-prog-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .h1-prog-main { font-size: 13px; font-weight: 700; color: var(--sub); }
+    .h1-prog-main strong { font-size: 18px; font-weight: 800; color: var(--txt); letter-spacing: -0.02em; }
+    .h1-streak { font-size: 12px; font-weight: 700; color: var(--sub); display: inline-flex; align-items: center; gap: 4px; }
+    .h1-streak strong { color: var(--txt); }
+
+    .p-track { width: 100%; height: 4px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+    .p-fill { height: 100%; width: 0%; border-radius: 999px; background: var(--pri); transition: width 0.25s ease; }
+
+    .h1-micro-stats {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--mut);
+    }
+    .h1-micro-stats strong { color: var(--sub); font-weight: 800; }
+
+    /* Interrupted Session Resume Strip */
+    .resume-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: var(--pri-soft);
+      border: 1px solid var(--pri);
+    }
+    .resume-title { font-size: 12.5px; font-weight: 800; color: var(--txt); }
+    .resume-sub { font-size: 11.5px; color: var(--sub); margin-top: 1px; }
+
+    /* H1 Primary Hero Card */
+    .h1-hero {
       background: var(--surface);
-      border: 1px solid var(--bd);
-      border-radius: 12px;
-      padding: 4px;
-      margin-bottom: 10px;
+      border: 1px solid var(--bd2);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: var(--shadow);
     }
-
-    .nav-btn {
-      min-height: 36px;
+    .h1-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .h1-eyebrow {
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--pri-ink);
+      text-transform: uppercase;
+    }
+    .h1-step-ctrls { display: flex; align-items: center; gap: 4px; }
+    .mini-pill {
+      height: 28px;
+      padding: 0 9px;
       border-radius: 8px;
-      font-size: 12.5px;
+      border: 1px solid var(--bd2);
+      background: var(--inp);
+      color: var(--sub);
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+    }
+    .mini-pill:hover { background: var(--surface-2); color: var(--txt); }
+    .mini-pill.on { background: var(--cya-soft); border-color: var(--cya); color: var(--cya); }
+
+    .h1-hero-head { display: flex; flex-direction: column; gap: 3px; }
+    .h1-hero-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--txt);
+      line-height: 1.25;
+    }
+    .h1-hero-meta { font-size: 12.5px; font-weight: 600; color: var(--sub); }
+
+    /* Clean 2-Day Switcher inside Hero (only visible during 15-day sprint) */
+    .h1-day-seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 11px;
+      background: var(--inp);
+      border: 1px solid var(--bd);
+    }
+    .h1-day-seg button {
+      height: 32px;
+      border-radius: 8px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--sub);
       display: flex;
@@ -290,486 +389,114 @@
       gap: 5px;
       transition: background 0.14s, color 0.14s;
     }
-    .nav-btn.active {
-      background: var(--pri);
-      color: #fff;
-    }
-
-    /* Scrollable Views inside 100dvh */
-    #viewHome,
-    #viewDays,
-    #viewSync,
-    #viewSettings {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior: contain;
-      padding-bottom: 18px;
-    }
-
-    #viewWordbook {
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      padding-bottom: 8px;
-    }
-
-    #viewScan,
-    #viewArena {
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      padding-bottom: calc(10px + var(--sab));
-    }
-
-    /* Subtle Scrollbars */
-    ::-webkit-scrollbar { width: 4px; height: 4px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: var(--bd2); border-radius: 999px; }
-
-    /* Mobile Fixed Bottom Nav (Inside flex column, never overlaps content) */
-    .bottom-nav {
-      display: none;
-      flex-shrink: 0;
-      z-index: 40;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 2px;
-      background: var(--bar-bg);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-top: 1px solid var(--bd);
-      padding: 5px 8px calc(6px + var(--sab));
-    }
-
-    .bnav-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      min-height: 46px;
-      border-radius: 10px;
-      color: var(--mut);
-      font-size: 10.5px;
-      font-weight: 700;
-      transition: color 0.12s, background 0.12s;
-    }
-    .bnav-btn .ico { font-size: 17px; line-height: 1; }
-    .bnav-btn.active {
-      color: var(--pri2);
-      background: var(--pri-bg);
-    }
-
-    /* =====================================================================
-       6. Panels, Hairlines & H1 Control Tower Home
-       ===================================================================== */
-    .panel {
+    .h1-day-seg button.active {
       background: var(--surface);
-      border: 1px solid var(--bd);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 10px;
-      min-width: 0;
+      color: var(--txt);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.14);
     }
+    .h1-day-seg .dot-ok { width: 6px; height: 6px; border-radius: 50%; background: var(--eme); }
 
-    .sec-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-      min-width: 0;
-    }
-    .sec-title { font-size: 13.5px; font-weight: 800; letter-spacing: -0.01em; color: var(--txt); }
-    .sec-sub { font-size: 11.5px; color: var(--sub); font-weight: 600; }
-
-    /* Compact Daily Strip */
-    .daily-card {
-      background: var(--surface);
-      border: 1px solid var(--bd);
-      border-radius: 14px;
-      padding: 11px 13px;
-      margin-bottom: 10px;
-    }
-    .daily-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12.5px;
-      font-weight: 700;
-      margin-bottom: 7px;
-      flex-wrap: wrap;
-    }
-    .p-track {
+    .btn-hero-primary {
       width: 100%;
-      height: 5px;
-      border-radius: 999px;
-      background: var(--elev);
-      overflow: hidden;
-    }
-    .p-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      background: var(--pri);
-      transition: width 0.25s ease;
-    }
-    .kpi-strip {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 4px;
-      margin-top: 9px;
-      padding-top: 8px;
-      border-top: 1px solid var(--bd);
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--sub);
-      text-align: center;
-      font-variant-numeric: tabular-nums;
-    }
-    .kpi-strip strong { display: block; font-size: 14px; font-weight: 800; margin-top: 1px; }
-
-    /* Resume Banner */
-    .resume-card {
-      background: var(--pri-bg);
-      border: 1px solid var(--pri);
+      height: 50px;
       border-radius: 13px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .resume-info { min-width: 0; flex: 1; }
-    .resume-title { font-size: 12.5px; font-weight: 800; color: var(--txt); }
-    .resume-sub { font-size: 11.5px; color: var(--sub); margin-top: 1px; }
-
-    /* Control Tower Mission Card */
-    .plan-head-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--bd);
-      flex-wrap: wrap;
-    }
-    .plan-step-ctrl { display: flex; align-items: center; gap: 5px; }
-    .plan-sub-lbl {
-      font-size: 11.5px;
+      background: var(--pri);
+      color: var(--pri-txt);
+      font-size: 15px;
       font-weight: 800;
-      color: var(--sub);
-      text-transform: uppercase;
-      letter-spacing: 0.01em;
-      margin: 8px 0 6px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    /* Hairline Mission Rows (No Box-in-Box) */
-    .mission-list {
-      display: flex;
-      flex-direction: column;
-      border-top: 1px solid var(--bd);
-    }
-    .mission-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 2px;
-      border-bottom: 1px solid var(--bd);
-      background: transparent;
-      flex-wrap: wrap;
-    }
-    .mission-row.done { background: var(--eme-bg); padding: 10px 8px; border-radius: 10px; border-bottom-color: transparent; margin: 3px 0; }
-    .mission-info { min-width: 140px; flex: 1; }
-    .mission-title { font-size: 13.5px; font-weight: 800; color: var(--txt); }
-    .mission-sub { font-size: 11.5px; color: var(--sub); margin-top: 2px; font-weight: 600; }
-    .plan-empty {
-      padding: 12px;
-      border-radius: 10px;
-      background: var(--inp);
-      border: 1px dashed var(--bd2);
-      font-size: 12px;
-      color: var(--sub);
-      font-weight: 600;
-      text-align: center;
-    }
-
-    .slot-details {
-      margin-top: 4px;
-      border-top: 1px solid var(--bd);
-      padding-top: 8px;
-    }
-    .slot-details summary {
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--sub);
-      list-style: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .slot-details summary::-webkit-details-marker { display: none; }
-
-    /* H1 CTA Stack & 2x2 Queue Tiles */
-    .cta-stack { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
-    .cta-sub-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .btn-main {
-      width: 100%;
-      min-height: 44px;
-      padding: 9px 12px;
-      border-radius: 12px;
-      font-size: 13.5px;
-      font-weight: 800;
+      letter-spacing: -0.015em;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      text-align: center;
-      transition: transform 0.1s, opacity 0.14s, background 0.14s;
+      gap: 7px;
+      transition: transform 0.08s, opacity 0.14s;
     }
-    .btn-main:active { transform: scale(0.98); }
-    .btn-main.primary {
-      background: var(--pri);
-      color: #fff;
-      min-height: 46px;
-      font-size: 14px;
-    }
-    .btn-main.review {
-      background: var(--amb-bg);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: var(--amb);
-    }
-    .btn-main.leech {
-      background: var(--ros-bg);
-      border: 1px solid rgba(244, 63, 94, 0.32);
-      color: var(--ros);
-    }
-    .btn-main.scan {
-      background: var(--cya-bg);
-      border: 1px solid rgba(6, 182, 212, 0.32);
-      color: var(--cya);
-    }
-    .btn-main.grad {
-      background: var(--eme-bg);
-      border: 1px solid rgba(16, 185, 129, 0.32);
-      color: var(--eme);
-    }
+    .btn-hero-primary:active { transform: scale(0.985); }
 
-    /* =====================================================================
-       7. Form Controls, Segmented Buttons & Day Tab
-       ===================================================================== */
-    .cfg-lbl {
-      display: block;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--sub);
-      margin-bottom: 5px;
+    .h1-hero-subrow {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
-
-    .seg-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-    .seg-row.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .seg-row.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-
-    .seg-btn {
-      min-height: 38px;
-      padding: 6px;
-      border-radius: 10px;
-      border: 1px solid var(--bd2);
-      background: var(--inp);
-      color: var(--sub);
-      font-size: 12px;
-      font-weight: 700;
-      text-align: center;
-      min-width: 0;
-      transition: background 0.12s, color 0.12s, border-color 0.12s;
-    }
-    .seg-btn.active { background: var(--pri); border-color: var(--pri); color: #fff; }
-    .seg-btn.vio.active { background: var(--vio); border-color: var(--vio); color: #fff; }
-
-    .txt-in {
-      width: 100%;
-      min-height: 39px;
-      padding: 7px 11px;
+    .btn-hero-ghost {
+      height: 38px;
       border-radius: 10px;
       border: 1px solid var(--bd2);
       background: var(--inp);
       color: var(--txt);
-      font-size: 13.5px;
-      font-weight: 600;
-      outline: none;
-      min-width: 0;
-    }
-    .txt-in:focus { border-color: var(--pri); }
-
-    .upload-drop {
+      font-size: 12.5px;
+      font-weight: 700;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 5px;
-      width: 100%;
-      padding: 16px 14px;
-      border-radius: 12px;
-      text-align: center;
-      border: 1.5px dashed var(--bd2);
-      background: var(--inp);
-      cursor: pointer;
+      transition: background 0.12s;
     }
-    .upload-drop:hover { border-color: var(--pri); }
-    .upload-report {
-      margin-top: 9px;
-      padding: 9px 11px;
-      border-radius: 10px;
-      background: var(--eme-bg);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      font-size: 12px;
-      color: var(--eme);
-      line-height: 1.5;
-      font-weight: 700;
-    }
+    .btn-hero-ghost:hover { background: var(--surface-2); }
+    .btn-hero-ghost.warn { color: var(--amb); border-color: rgba(245,158,11,0.4); background: var(--amb-soft); }
+    .btn-hero-ghost.danger { color: var(--ros); border-color: rgba(244,63,94,0.35); background: var(--ros-soft); }
 
-    .day-list { display: flex; flex-direction: column; border-top: 1px solid var(--bd); }
-    .day-row {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      padding: 11px 4px;
-      border-bottom: 1px solid var(--bd);
-      background: transparent;
-    }
-    .day-row.active {
-      background: var(--pri-bg);
-      padding: 11px 10px;
-      border-radius: 12px;
-      border-bottom-color: transparent;
-      margin: 4px 0;
-    }
-    .day-row-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
-    .day-row-title { font-size: 14px; font-weight: 800; color: var(--txt); overflow-wrap: anywhere; }
-    .day-row-sub { font-size: 11.5px; color: var(--sub); margin-top: 1px; }
-    .dc-bar { height: 4px; border-radius: 999px; background: var(--elev); overflow: hidden; }
-    .dc-bar > div { height: 100%; background: var(--eme); border-radius: 999px; }
-    .dc-due {
-      font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
-      background: var(--amb-bg); color: var(--amb); white-space: nowrap; flex-shrink: 0;
-    }
-    .dc-leech {
-      font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
-      background: var(--ros-bg); color: var(--ros); white-space: nowrap; flex-shrink: 0;
-    }
-    .day-row-acts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-
-    /* =====================================================================
-       8. High-Density 2-Line Wordbook (Zero Box Nesting, Internal Scroll)
-       ===================================================================== */
-    .wb-panel {
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      margin-bottom: 0;
-      padding: 12px 14px 0;
-      overflow: hidden;
-    }
-    .wb-fixed-top {
-      flex-shrink: 0;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--bd);
-    }
-    .wb-scroll-box {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior: contain;
-      padding-bottom: 12px;
-    }
-
-    .w-list { display: flex; flex-direction: column; }
-    .w-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 2px;
-      border-bottom: 1px solid var(--bd);
-      background: transparent;
-      border-radius: 0;
-      min-width: 0;
-    }
-    .w-row-l { display: flex; align-items: flex-start; gap: 9px; min-width: 0; flex: 1; }
-    .w-row-en { font-size: 14.5px; font-weight: 800; color: var(--txt); letter-spacing: -0.01em; overflow-wrap: anywhere; }
-    .w-row-ko { font-size: 12.5px; color: var(--sub); margin-top: 1px; overflow-wrap: anywhere; }
-    .w-row-ko.masked {
-      display: inline-block;
-      background: var(--elev);
-      color: transparent;
-      border-radius: 5px;
-      padding: 0 6px;
-      user-select: none;
-      cursor: pointer;
-    }
-    .w-row-ko.masked.revealed { background: transparent; color: var(--txt); }
-    .wb-memo-tag { font-size: 11.5px; color: var(--cya); margin-top: 3px; font-weight: 600; overflow-wrap: anywhere; }
-    .wb-ex-tag { font-size: 11.5px; color: var(--sub); margin-top: 3px; font-style: italic; overflow-wrap: anywhere; }
-    /* Accordion collapsed detail support (activated in Part 2) */
-    .w-row.compact-row .wb-detail-wrap { display: none; }
-    .w-row.compact-row.expanded .wb-detail-wrap { display: block; margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--bd); }
-
-    /* =====================================================================
-       9. Settings Rows & Aliases
-       ===================================================================== */
-    .set-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    /* 2x2 Monochrome Queue Tiles (Linear / Apple Style) */
+    .h1-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
-      padding: 11px 0;
-      border-bottom: 1px solid var(--bd);
-      font-size: 13px;
-      font-weight: 700;
-      min-width: 0;
     }
-    .set-row:last-child { border-bottom: none; padding-bottom: 0; }
-    .set-row.col-stack { flex-direction: column; align-items: stretch; gap: 6px; }
-    .set-row > select { width: 100%; }
+    .q-tile {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 88px;
+      padding: 14px 15px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--bd);
+      text-align: left;
+      transition: border-color 0.14s, background 0.14s, transform 0.08s;
+    }
+    .q-tile:hover { border-color: var(--bd2); background: var(--surface-2); }
+    .q-tile:active { transform: scale(0.98); }
+    .q-head { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--sub); }
+    .q-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .q-dot.amb { background: var(--amb); }
+    .q-dot.cya { background: var(--cya); }
+    .q-dot.ros { background: var(--ros); }
+    .q-dot.eme { background: var(--eme); }
+    .q-foot { display: flex; align-items: baseline; justify-content: space-between; margin-top: 10px; }
+    .q-num { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; color: var(--txt); line-height: 1; }
+    .q-sub { font-size: 11px; font-weight: 600; color: var(--mut); }
 
-    .alias-list { display: flex; flex-direction: column; margin-top: 4px; border-top: 1px solid var(--bd); }
-    .alias-item {
+    /* Subtle Footer Utility Strip */
+    .h1-util-strip {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 9px 2px;
-      border-bottom: 1px solid var(--bd);
-      font-size: 12.5px;
+      gap: 6px;
+      padding: 8px 2px 0;
+      border-top: 1px solid var(--bd);
     }
+    .util-link {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--sub);
+      padding: 6px 8px;
+      border-radius: 8px;
+      transition: background 0.12s, color 0.12s;
+    }
+    .util-link:hover { background: var(--surface-2); color: var(--txt); }
+    .util-link.pri { color: var(--pri-ink); }
 
     /* =====================================================================
-       10. Focused Arena & Scan (Balanced Centered Stage + Card Inner Scroll)
+       6. Screen 2: Focused Recall Arena & Auto-Scan Stage
        ===================================================================== */
-    .arena { max-width: 640px; margin: 0 auto; width: 100%; }
+    #viewScan, #viewArena {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 8px 0 calc(10px + var(--sab));
+    }
 
     .hud {
       flex-shrink: 0;
@@ -777,27 +504,26 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      padding: 4px 0 8px;
-      flex-wrap: wrap;
+      padding-bottom: 8px;
     }
-    .hud-mid { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; }
+    .hud-mid { display: flex; align-items: center; gap: 6px; }
     .m-chip {
-      padding: 3px 8px;
+      padding: 4px 8px;
       border-radius: 7px;
-      background: var(--elev);
+      background: var(--surface-2);
       color: var(--txt);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
       font-size: 11.5px;
       font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .t-track {
       flex-shrink: 0;
       width: 100%;
-      height: 4px;
+      height: 3px;
       border-radius: 999px;
-      background: var(--elev);
+      background: var(--surface-2);
       overflow: hidden;
       margin-bottom: 12px;
     }
@@ -805,14 +531,12 @@
       height: 100%;
       width: 100%;
       background: linear-gradient(90deg, var(--eme), var(--amb), var(--ros));
-      border-radius: 999px;
       transform-origin: left center;
       transform: scaleX(1);
       will-change: transform;
       transition: transform 0.1s linear;
     }
 
-    /* Centered Stage Wrapper: balanced vertical breathing room */
     .arena-stage {
       flex: 1;
       min-height: 0;
@@ -829,18 +553,17 @@
       -webkit-overflow-scrolling: touch;
       overscroll-behavior: contain;
       background: var(--surface);
-      border: 1.5px solid var(--bd2);
+      border: 1px solid var(--bd2);
       border-radius: 22px;
-      padding: 18px 16px 18px;
+      padding: 18px 18px 20px;
       text-align: center;
       box-shadow: var(--shadow);
-      transition: border-color 0.16s;
+      transition: border-color 0.15s;
       touch-action: pan-y;
     }
     .w-card.ok { border-color: var(--eme); }
     .w-card.bad { border-color: var(--ros); animation: shake 0.26s ease; }
     .w-card.warn { border-color: var(--amb); }
-
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
       25% { transform: translateX(-5px); }
@@ -852,37 +575,29 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
+      padding-bottom: 12px;
       margin-bottom: 14px;
-      padding-bottom: 10px;
       border-bottom: 1px solid var(--bd);
       flex-wrap: wrap;
     }
-    .c-meta {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--sub);
-      flex-wrap: wrap;
-    }
-    .pos-tag { padding: 2px 7px; border-radius: 6px; background: var(--pri-bg); color: var(--pri2); font-weight: 800; }
-    .lv-tag { padding: 2px 7px; border-radius: 6px; background: var(--elev); color: var(--cya); font-weight: 700; }
-    .acc-tag { padding: 2px 7px; border-radius: 6px; background: var(--eme-bg); color: var(--eme); font-weight: 700; font-size: 11px; }
-    .acc-tag.fb { background: var(--amb-bg); color: var(--amb); }
+    .c-meta { display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; color: var(--sub); flex-wrap: wrap; }
+    .pos-tag { padding: 2px 7px; border-radius: 6px; background: var(--pri-soft); color: var(--pri-ink); font-weight: 800; }
+    .lv-tag { padding: 2px 7px; border-radius: 6px; background: var(--surface-2); color: var(--sub); }
+    .acc-tag { padding: 2px 7px; border-radius: 6px; background: var(--eme-soft); color: var(--eme); font-size: 11px; font-weight: 700; }
+    .acc-tag.fb { background: var(--amb-soft); color: var(--amb); }
 
     .w-en-wrap {
-      min-height: 76px;
+      min-height: 82px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      margin: 8px 0 18px;
+      margin: 10px 0 20px;
     }
     .w-en {
-      font-size: clamp(28px, 7.5vw, 44px);
-      font-weight: 900;
-      letter-spacing: -0.025em;
+      font-size: clamp(30px, 8vw, 44px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
       color: var(--txt);
       overflow-wrap: anywhere;
       line-height: 1.15;
@@ -891,32 +606,32 @@
       font-size: 13px;
       font-weight: 700;
       color: var(--cya);
-      padding: 13px 16px;
-      border-radius: 12px;
-      background: var(--cya-bg);
+      padding: 14px 18px;
+      border-radius: 13px;
+      background: var(--cya-soft);
       border: 1px dashed rgba(6, 182, 212, 0.45);
     }
 
-    .v-area { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 8px 0 4px; }
+    .v-area { display: flex; flex-direction: column; align-items: center; gap: 14px; margin: 6px 0 4px; }
     .v-orb {
-      width: 96px;
-      height: 96px;
+      width: 88px;
+      height: 88px;
       border-radius: 50%;
       background: var(--pri);
-      color: #fff;
+      color: var(--pri-txt);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.32);
+      box-shadow: 0 10px 26px rgba(99, 102, 241, 0.28);
       user-select: none;
       -webkit-user-select: none;
       touch-action: none;
       transition: transform 0.12s, background 0.15s;
     }
-    .v-orb:active { transform: scale(0.95); }
+    .v-orb:active { transform: scale(0.94); }
     .v-orb.listening { animation: pulseOrb 1.2s ease-in-out infinite; background: var(--vio); }
-    .v-orb.speaking { background: var(--pri); opacity: 0.92; }
+    .v-orb.speaking { background: var(--pri); opacity: 0.9; }
     .v-orb.ok { background: var(--eme); }
     .v-orb.bad { background: var(--ros); }
     @keyframes pulseOrb {
@@ -924,14 +639,14 @@
       70% { box-shadow: 0 0 0 16px rgba(139, 92, 246, 0); }
       100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0); }
     }
-    .orb-ico { font-size: 27px; line-height: 1; }
-    .orb-lbl { font-size: 11px; font-weight: 800; margin-top: 4px; }
+    .orb-ico { font-size: 24px; line-height: 1; }
+    .orb-lbl { font-size: 10.5px; font-weight: 800; margin-top: 4px; }
 
     .bubble {
       width: 100%;
       min-height: 38px;
       padding: 8px 12px;
-      border-radius: 10px;
+      border-radius: 11px;
       background: var(--inp);
       border: 1px solid var(--bd);
       font-size: 13px;
@@ -943,855 +658,888 @@
       overflow-wrap: anywhere;
     }
 
-    .touch-box { width: 100%; display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+    .touch-box { width: 100%; display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+    .w-card.fb-open .v-area { display: none; }
+    .w-card.fb-open .w-en-wrap { min-height: 40px; margin: 2px 0 8px; }
 
-    /* Feedback Area (Clean flat hairline reveal inside card) */
-    .fb-box {
-      margin-top: 8px;
-      padding-top: 12px;
-      border-top: 1px solid var(--bd);
-      text-align: left;
-    }
+    /* Feedback inside Card (Hairline Flat Reveal) */
+    .fb-box { margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--bd); text-align: left; }
     .fb-box.ok { border-top-color: rgba(16, 185, 129, 0.35); }
     .fb-box.bad { border-top-color: rgba(244, 63, 94, 0.35); }
-    .fb-box.warn { border-top-color: rgba(245, 158, 11, 0.35); }
-
     .fb-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-    .fb-tag {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      margin-bottom: 5px;
-    }
-    .fb-tag.ok { background: var(--eme-bg); color: var(--eme); }
-    .fb-tag.bad { background: var(--ros-bg); color: var(--ros); }
-    .fb-tag.warn { background: var(--amb-bg); color: var(--amb); }
+    .fb-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; margin-bottom: 5px; }
+    .fb-tag.ok { background: var(--eme-soft); color: var(--eme); }
+    .fb-tag.bad { background: var(--ros-soft); color: var(--ros); }
+    .fb-tag.warn { background: var(--amb-soft); color: var(--amb); }
 
-    .fb-mean { font-size: 18px; font-weight: 800; color: var(--txt); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+    .fb-mean { font-size: 18px; font-weight: 800; color: var(--txt); letter-spacing: -0.015em; overflow-wrap: anywhere; }
     .fb-memo { font-size: 12.5px; color: var(--cya); font-weight: 700; margin-top: 5px; overflow-wrap: anywhere; }
-    .fb-colloc {
-      margin-top: 8px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: var(--inp);
-      border: 1px solid var(--bd);
-      font-size: 12.5px;
-      line-height: 1.5;
-      color: var(--txt);
-    }
-    .fb-ex {
-      font-size: 12.5px;
-      color: var(--sub);
-      margin-top: 7px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: var(--inp);
-      border: 1px solid var(--bd);
-      line-height: 1.48;
-      overflow-wrap: anywhere;
-    }
+    .fb-colloc { margin-top: 8px; padding: 9px 11px; border-radius: 10px; background: var(--inp); border: 1px solid var(--bd); font-size: 12.5px; line-height: 1.5; color: var(--txt); }
+    .fb-ex { margin-top: 7px; padding: 8px 11px; border-radius: 10px; background: var(--inp); border: 1px solid var(--bd); font-size: 12.5px; color: var(--sub); line-height: 1.48; overflow-wrap: anywhere; }
     .fb-sub { font-size: 12px; color: var(--mut); margin-top: 5px; overflow-wrap: anywhere; }
 
     .fb-auto-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-top: 9px; padding: 7px 10px; border-radius: 9px;
+      background: var(--cya-soft); font-size: 12px; font-weight: 700; color: var(--cya);
+    }
+    .fb-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+    .srs-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+    .srs-btn {
+      min-height: 38px; padding: 6px 4px; border-radius: 10px;
+      border: 1px solid var(--bd2); background: var(--inp);
+      font-size: 12px; font-weight: 700; color: var(--sub); text-align: center;
+    }
+    .srs-btn.active { border-color: var(--pri); background: var(--pri-soft); color: var(--pri-ink); }
+    .srs-btn.rescue { border-color: rgba(245, 158, 11, 0.55); background: var(--amb-soft); color: var(--amb); }
+
+    .fb-next-btn {
+      width: 100%; height: 44px; margin-top: 10px; border-radius: 12px;
+      background: var(--pri); color: var(--pri-txt); font-size: 14px; font-weight: 800;
+    }
+
+    .scan-mean { font-size: clamp(20px, 5.5vw, 26px); font-weight: 800; color: var(--eme); margin: 8px 0 6px; overflow-wrap: anywhere; }
+    .inp-bar { flex-shrink: 0; margin-top: 8px; background: var(--surface); border: 1px solid var(--bd); border-radius: 12px; padding: 7px; display: flex; gap: 6px; align-items: center; }
+    .inp-form { flex: 1; min-width: 160px; display: flex; gap: 6px; }
+    .swipe-hint { font-size: 11px; color: var(--mut); text-align: center; margin-top: 12px; font-weight: 600; }
+
+    /* =====================================================================
+       7. Screen 3: Ultra-High-Density 2-Line Wordbook
+       ===================================================================== */
+    #viewWordbook {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-top: 10px;
+    }
+    .wb-fixed-top {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--bd);
+    }
+    .wb-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .wb-title { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+    .wb-pills { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .wb-pills::-webkit-scrollbar { display: none; }
+    .wb-pill {
+      flex-shrink: 0;
+      height: 29px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--bd2);
+      background: var(--surface);
+      color: var(--sub);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .wb-pill.active { background: var(--pri); border-color: var(--pri); color: var(--pri-txt); }
+
+    .wb-scroll-box {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding-bottom: 16px;
+    }
+
+    .w-list { display: flex; flex-direction: column; }
+    .w-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-top: 9px;
-      padding: 7px 10px;
-      border-radius: 9px;
-      background: var(--cya-bg);
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--cya);
+      gap: 10px;
+      padding: 11px 2px;
+      border-bottom: 1px solid var(--bd);
+      min-width: 0;
     }
-
-    .fb-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-
-    .srs-row {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
-      margin-top: 10px;
-    }
-    .srs-btn {
-      min-height: 38px;
-      padding: 6px 4px;
-      border-radius: 9px;
-      border: 1px solid var(--bd2);
-      background: var(--inp);
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--sub);
-      text-align: center;
-    }
-    .srs-btn.active { border-color: var(--pri); background: var(--pri-bg); color: var(--pri2); }
-    .srs-btn.rescue { border-color: rgba(245, 158, 11, 0.55); background: var(--amb-bg); color: var(--amb); }
-
-    .fb-next-btn {
-      width: 100%;
-      min-height: 44px;
-      margin-top: 10px;
-      border-radius: 11px;
-      background: var(--pri);
-      color: #fff;
-      font-size: 14px;
-      font-weight: 800;
-    }
-
-    .scan-mean {
-      font-size: clamp(20px, 5.5vw, 26px);
-      font-weight: 800;
-      color: var(--eme);
-      margin: 8px 0 6px;
-      overflow-wrap: anywhere;
-    }
-
-    .inp-bar {
-      flex-shrink: 0;
-      margin-top: 8px;
-      background: var(--surface);
-      border: 1px solid var(--bd);
-      border-radius: 12px;
-      padding: 7px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-    .inp-form { flex: 1; min-width: 180px; display: flex; gap: 6px; }
-    .swipe-hint { font-size: 11px; color: var(--mut); text-align: center; margin-top: 10px; font-weight: 600; }
+    .w-row-l { display: flex; align-items: flex-start; gap: 10px; min-width: 0; flex: 1; }
+    .w-row-en { font-size: 14.5px; font-weight: 800; color: var(--txt); letter-spacing: -0.015em; overflow-wrap: anywhere; }
+    .w-row-ko { font-size: 12.5px; color: var(--sub); margin-top: 2px; overflow-wrap: anywhere; }
+    .w-row-ko.masked { display: inline-block; background: var(--surface-2); color: transparent; border-radius: 5px; padding: 0 6px; user-select: none; cursor: pointer; }
+    .w-row-ko.masked.revealed { background: transparent; color: var(--txt); }
+    .wb-memo-tag { font-size: 11.5px; color: var(--cya); margin-top: 4px; font-weight: 600; overflow-wrap: anywhere; }
+    .wb-ex-tag { font-size: 11.5px; color: var(--sub); margin-top: 3px; font-style: italic; overflow-wrap: anywhere; }
+    .w-row.compact-row .wb-detail-wrap { display: none; }
+    .w-row.compact-row.expanded .wb-detail-wrap { display: block; margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--bd); }
 
     /* =====================================================================
-       11. 5x6 Locker Day Bottom Sheet & Modals
+       8. Shared Controls & Settings Sheet Sections
+       ===================================================================== */
+    .chip {
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      min-height: 32px; padding: 5px 10px; border-radius: 9px;
+      border: 1px solid var(--bd2); background: var(--surface); color: var(--sub);
+      font-size: 12px; font-weight: 700; white-space: nowrap;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+    }
+    .chip:hover { background: var(--surface-2); color: var(--txt); }
+    .chip.active, .chip.pri { background: var(--pri-soft); border-color: var(--pri); color: var(--pri-ink); }
+    .chip.vio { background: rgba(139, 92, 246, 0.14); border-color: rgba(139, 92, 246, 0.45); color: var(--vio); }
+    .chip.eme { background: var(--eme-soft); border-color: rgba(16, 185, 129, 0.45); color: var(--eme); }
+    .chip.cya { background: var(--cya-soft); border-color: rgba(6, 182, 212, 0.45); color: var(--cya); }
+    .chip.amb { background: var(--amb-soft); border-color: rgba(245, 158, 11, 0.45); color: var(--amb); }
+    .chip.ros { background: var(--ros-soft); border-color: rgba(244, 63, 94, 0.45); color: var(--ros); }
+    .btn-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .btn-main {
+      width: 100%; min-height: 44px; padding: 9px 12px; border-radius: 12px;
+      font-size: 13.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-main.primary { background: var(--pri); color: var(--pri-txt); }
+    .btn-main.leech { background: var(--ros-soft); border: 1px solid rgba(244,63,94,0.35); color: var(--ros); }
+    .btn-main.grad { background: var(--eme-soft); border: 1px solid rgba(16,185,129,0.35); color: var(--eme); }
+
+    .txt-in {
+      width: 100%; min-height: 38px; padding: 7px 11px; border-radius: 10px;
+      border: 1px solid var(--bd2); background: var(--inp); color: var(--txt);
+      font-size: 13.5px; font-weight: 600; outline: none; min-width: 0;
+    }
+    .txt-in:focus { border-color: var(--pri); }
+
+    .seg-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .seg-row.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .seg-row.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .seg-btn {
+      min-height: 36px; padding: 6px; border-radius: 9px;
+      border: 1px solid var(--bd2); background: var(--inp); color: var(--sub);
+      font-size: 12px; font-weight: 700; text-align: center;
+    }
+    .seg-btn.active { background: var(--pri); border-color: var(--pri); color: var(--pri-txt); }
+    .seg-btn.vio.active { background: var(--vio); border-color: var(--vio); color: #fff; }
+
+    .cfg-lbl { display: block; font-size: 11.5px; font-weight: 700; color: var(--sub); margin-bottom: 5px; }
+    .panel { background: var(--surface); border: 1px solid var(--bd); border-radius: 14px; padding: 13px; margin-bottom: 10px; }
+    .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .sec-title { font-size: 13.5px; font-weight: 800; color: var(--txt); }
+    .sec-sub { font-size: 11.5px; color: var(--sub); font-weight: 600; }
+    .set-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--bd); font-size: 13px; font-weight: 700; }
+    .set-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .set-row.col-stack { flex-direction: column; align-items: stretch; gap: 6px; }
+    .alias-list { display: flex; flex-direction: column; border-top: 1px solid var(--bd); }
+    .alias-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 2px; border-bottom: 1px solid var(--bd); font-size: 12.5px; }
+
+    .upload-drop {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+      width: 100%; padding: 16px 14px; border-radius: 12px; text-align: center;
+      border: 1.5px dashed var(--bd2); background: var(--inp); cursor: pointer;
+    }
+    .upload-report { margin-top: 8px; padding: 9px 11px; border-radius: 10px; background: var(--eme-soft); font-size: 12px; color: var(--eme); font-weight: 700; line-height: 1.5; }
+    .day-list { display: flex; flex-direction: column; border-top: 1px solid var(--bd); }
+    .day-row { display: flex; flex-direction: column; gap: 6px; padding: 10px 2px; border-bottom: 1px solid var(--bd); }
+    .day-row-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .day-row-title { font-size: 13.5px; font-weight: 800; color: var(--txt); }
+    .day-row-sub { font-size: 11.5px; color: var(--sub); }
+    .dc-bar { height: 4px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+    .dc-bar > div { height: 100%; background: var(--eme); }
+    .dc-due { font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--amb-soft); color: var(--amb); }
+    .dc-leech { font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--ros-soft); color: var(--ros); }
+    .day-row-acts { display: flex; gap: 6px; }
+
+    /* =====================================================================
+       9. Minimal 3-Tab Bottom Bar (Home · Arena · Wordbook)
+       ===================================================================== */
+    .bottom-nav {
+      flex-shrink: 0;
+      z-index: 40;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      background: var(--bar-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--bd);
+      padding: 6px 14px calc(7px + var(--sab));
+    }
+    .bnav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 44px;
+      border-radius: 11px;
+      color: var(--mut);
+      font-size: 10.5px;
+      font-weight: 700;
+      transition: color 0.14s, background 0.14s;
+    }
+    .bnav-btn.active { color: var(--txt); }
+    .bnav-btn.active svg { color: var(--pri-ink); }
+
+    /* =====================================================================
+       10. Overlays: 5x6 Locker Sheet · Unified Settings Sheet · Modals · Pocket
        ===================================================================== */
     .modal-bg {
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: rgba(2, 6, 23, 0.68);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      background: rgba(2, 6, 23, 0.65);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
     }
-    .modal-bg.sheet-bg {
-      align-items: flex-end;
-      padding: 0;
-    }
+    .modal-bg.sheet-bg { align-items: flex-end; padding: 0; }
     .modal-box {
-      width: 100%;
-      max-width: 440px;
-      background: var(--surface);
-      border: 1px solid var(--bd2);
-      border-radius: 20px;
-      padding: 18px;
-      box-shadow: var(--shadow);
-      max-height: 84dvh;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
+      width: 100%; max-width: 420px; background: var(--surface);
+      border: 1px solid var(--bd2); border-radius: 20px; padding: 18px;
+      box-shadow: var(--shadow); max-height: 84dvh; overflow-y: auto;
     }
     .sheet-box {
-      width: 100%;
-      max-width: 520px;
-      margin: 0 auto;
-      background: var(--surface);
-      border-top: 1px solid var(--bd2);
+      width: 100%; max-width: 540px; margin: 0 auto;
+      background: var(--surface); border-top: 1px solid var(--bd2);
       border-radius: 22px 22px 0 0;
-      padding: 12px 16px calc(18px + var(--sab));
-      box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.4);
-      max-height: 82dvh;
-      display: flex;
-      flex-direction: column;
+      padding: 10px 16px calc(16px + var(--sab));
+      box-shadow: 0 -14px 44px rgba(0, 0, 0, 0.45);
+      max-height: 86dvh; display: flex; flex-direction: column;
     }
-    .sheet-handle {
-      width: 36px;
-      height: 4px;
-      border-radius: 999px;
-      background: var(--bd2);
-      margin: 0 auto 12px;
-      flex-shrink: 0;
-    }
-    .locker-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 7px;
-      overflow-y: auto;
-      padding: 4px 0 8px;
-    }
+    .sheet-handle { width: 36px; height: 4px; border-radius: 999px; background: var(--bd2); margin: 0 auto 12px; flex-shrink: 0; }
+    .sheet-scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-top: 6px; }
+
+    /* 5x6 Locker Grid */
+    .locker-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; overflow-y: auto; padding: 4px 0 8px; }
     .locker-cell {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 52px;
-      border-radius: 11px;
-      border: 1px solid var(--bd2);
-      background: var(--inp);
-      color: var(--txt);
-      font-size: 13px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      height: 54px; border-radius: 12px; border: 1px solid var(--bd2); background: var(--inp);
+      color: var(--txt); font-size: 13.5px; font-weight: 800; font-variant-numeric: tabular-nums;
       transition: transform 0.08s, border-color 0.14s, background 0.14s;
     }
     .locker-cell:active { transform: scale(0.95); }
     .locker-cell .lc-sub { font-size: 9.5px; font-weight: 700; color: var(--mut); margin-top: 1px; }
-    .locker-cell.empty { opacity: 0.42; border-style: dashed; }
-    .locker-cell.done { background: var(--eme-bg); border-color: rgba(16, 185, 129, 0.45); color: var(--eme); }
-    .locker-cell.current { border: 1.5px solid var(--pri); background: var(--pri-bg); color: var(--pri2); }
-    .locker-cell .lc-dot {
-      position: absolute;
-      top: 5px;
-      right: 5px;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--ros);
-    }
+    .locker-cell.empty { opacity: 0.36; border-style: dashed; }
+    .locker-cell.done { background: var(--eme-soft); border-color: rgba(16, 185, 129, 0.42); color: var(--eme); }
+    .locker-cell.current { border: 1.5px solid var(--pri); background: var(--pri-soft); color: var(--pri-ink); }
+    .locker-cell .lc-dot { position: absolute; top: 6px; right: 6px; width: 5px; height: 5px; border-radius: 50%; background: var(--ros); }
+
+    .slot-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 2px; border-bottom: 1px solid var(--bd); gap: 8px; }
+    .slot-row:last-child { border-bottom: none; }
 
     .res-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0; }
     .res-box { background: var(--inp); border: 1px solid var(--bd); border-radius: 12px; padding: 10px 6px; text-align: center; }
     .res-v { font-size: 18px; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; }
 
-    /* =====================================================================
-       12. OLED Pure-Black Pocket Lock Overlay (#000000) & Toast
-       ===================================================================== */
     .pocket-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 200;
-      background: #000000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
+      position: fixed; inset: 0; z-index: 200; background: #000000;
+      display: flex; align-items: center; justify-content: center;
+      touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
     }
-    .pocket-peek {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      text-align: center;
-      padding: 24px;
-      opacity: 0;
-      transition: opacity 0.28s ease;
-      pointer-events: none;
-    }
+    .pocket-peek { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; padding: 24px; opacity: 0; transition: opacity 0.28s ease; pointer-events: none; }
     .pocket-peek.visible { opacity: 1; }
     .pocket-ring-wrap { position: relative; width: 104px; height: 104px; display: flex; align-items: center; justify-content: center; }
     .pocket-ring-svg { position: absolute; inset: 0; width: 104px; height: 104px; transform: rotate(-90deg); }
     .pocket-ring-bg { fill: none; stroke: #111827; stroke-width: 4; }
     .pocket-ring-fg { fill: none; stroke: #334155; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 263.89; stroke-dashoffset: 263.89; }
-    .pocket-lock-ico { font-size: 26px; opacity: 0.45; line-height: 1; }
+    .pocket-lock-ico { font-size: 24px; opacity: 0.45; }
     .pocket-status { font-size: 13px; font-weight: 800; color: #475569; }
     .pocket-sub { font-size: 11.5px; font-weight: 700; color: #334155; }
 
-    .toast-wrap {
-      position: fixed;
-      left: 50%;
-      bottom: calc(66px + var(--sab));
-      transform: translateX(-50%);
-      z-index: 120;
-      pointer-events: none;
-      width: max-content;
-      max-width: calc(100vw - 24px);
-    }
-    .toast {
-      background: var(--elev);
-      border: 1px solid var(--bd2);
-      color: var(--txt);
-      padding: 9px 15px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 700;
-      box-shadow: var(--shadow);
-      text-align: center;
-    }
+    .toast-wrap { position: fixed; left: 50%; bottom: calc(68px + var(--sab)); transform: translateX(-50%); z-index: 150; pointer-events: none; width: max-content; max-width: calc(100vw - 24px); }
+    .toast { background: var(--surface-2); border: 1px solid var(--bd2); color: var(--txt); padding: 9px 15px; border-radius: 999px; font-size: 12.5px; font-weight: 700; box-shadow: var(--shadow); text-align: center; }
     .toast.ok { border-color: var(--eme); color: var(--eme); }
     .toast.err { border-color: var(--ros); color: var(--ros); }
-
-    /* =====================================================================
-       13. Mobile & Light-Mode Polish
-       ===================================================================== */
-    html[data-theme="light"] .mission-title,
-    html[data-theme="light"] .day-row-title,
-    html[data-theme="light"] .w-row-en,
-    html[data-theme="light"] .w-en,
-    html[data-theme="light"] .fb-mean { color: var(--txt) !important; }
-
-    @media (max-width: 640px) {
-      .wrap { padding: 0 12px; }
-      .nav-tabs { display: none; }
-      .bottom-nav { display: grid; }
-      .h-in { height: 48px; }
-      .h-acts .chip { min-height: 30px; padding: 4px 8px; font-size: 11.5px; }
-      .w-card { padding: 15px 14px 16px; border-radius: 20px; }
-      .w-en-wrap { min-height: 60px; margin: 4px 0 12px; }
-      .w-en { font-size: clamp(26px, 7.6vw, 36px); }
-      .v-orb { width: 88px; height: 88px; }
-      .w-card.fb-open .v-area { display: none; }
-      .w-card.fb-open .w-en-wrap { min-height: 34px; margin: 0 0 6px; }
-    }
   </style>
 </head>
 <body>
-
-  <!-- 상단 최소 고정 헤더 (Day ▾ 사물함 선택기 단일화 + 테마 + 동기화 + 전체화면) -->
-  <header>
-    <div class="wrap h-in">
-      <div class="brand">
-        <div class="logo">TV</div>
-        <div class="b-txt">
-          <h1 class="b-title">토익 즉답 트레이너</h1>
-          <p class="b-sub">2초 음성 인출 · SRS · 거머리</p>
-        </div>
+  <div class="app-shell">
+    <!-- 상단 최소 고정 헤더 (단일 Day▾ 사물함 + 동기화 + 설정) -->
+    <header class="top-bar">
+      <div class="hdr-left">
+        <button id="btnOpenLocker" class="day-trigger" type="button" title="Day 1~30 사물함 선택">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span id="hdrDayLabel">Day ▾</span>
+        </button>
+        <span id="hdrPlanBadge" class="mode-pill-mini num">1 / 15일</span>
       </div>
 
-      <div class="h-acts">
-        <button id="btnOpenLocker" class="chip pri" type="button" title="Day 1~30 사물함 선택">Day ▾</button>
-        <button id="btnThemeToggle" class="chip" type="button" title="라이트 · 다크 · OLED 전환">🌙</button>
-        <button id="btnCloudSync" class="chip" type="button">☁️ 동기화</button>
-        <button id="btnFullscreen" class="chip" type="button" title="전체화면">⛶</button>
+      <div class="hdr-acts">
+        <button id="btnHeaderTheme" class="icon-btn" type="button" title="테마 전환 (다크 · OLED · 라이트)">
+          <svg id="icoTheme" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button id="btnHeaderSync" class="icon-btn" type="button" title="구글 드라이브 동기화">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+          <span id="hdrSyncDot" class="sync-dot"></span>
+        </button>
+        <button id="btnOpenSettings" class="icon-btn" type="button" title="설정 · 동기화 · 단어팩">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <main class="wrap">
-    <!-- 인앱 브라우저 / 마이크 진단 배너 -->
-    <div id="inAppBanner" class="warn-banner hidden">
-      <span>⚠️ 카톡/네이버 브라우저에서는 마이크·저장이 제한됩니다. <strong>Chrome / Safari</strong>로 열어주세요.</span>
-      <button id="btnCloseInApp" class="chip" style="min-height:26px; padding:2px 8px;" type="button">닫기</button>
-    </div>
-    <div id="micDiagBanner" class="warn-banner err hidden">
-      <span id="micDiagText" style="flex:1; min-width:180px;"></span>
-      <button id="btnCloseMicDiag" class="chip" style="min-height:26px; padding:2px 8px;" type="button">닫기</button>
-    </div>
-
-    <!-- 데스크톱 상단 5탭 -->
-    <nav id="topNav" class="nav-tabs">
-      <button class="nav-btn active" data-tab="home" type="button">🏠 홈</button>
-      <button class="nav-btn" data-tab="days" type="button">🗂️ Day</button>
-      <button class="nav-btn" data-tab="wordbook" type="button">📚 단어장</button>
-      <button class="nav-btn" data-tab="sync" type="button">☁️ 동기화</button>
-      <button class="nav-btn" data-tab="settings" type="button">⚙️ 설정</button>
-    </nav>
-
-    <!-- ================= TAB 1: H1 컨트롤 타워 홈 ================= -->
-    <section id="viewHome">
-      <div class="daily-card">
-        <div class="daily-top">
-          <span>오늘 <strong id="todayDoneTxt" style="color:var(--pri2);">0</strong> / <span id="todayGoalTxt">100</span>장 <span id="todayAttemptsTxt" style="font-size:11px; color:var(--mut);"></span></span>
-          <span style="color:var(--amb);">🔥 <strong id="streakTxt">0</strong>일 연속</span>
-        </div>
-        <div class="p-track"><div id="dailyBar" class="p-fill"></div></div>
-        <div class="kpi-strip">
-          <div>복습<strong id="kpiDue" style="color:var(--amb);">0</strong></div>
-          <div>거머리<strong id="kpiLeech" style="color:var(--ros);">0</strong></div>
-          <div>졸업<strong id="kpiGrad" style="color:var(--eme);">0</strong></div>
-          <div>전체<strong id="kpiTotal" style="color:var(--pri2);">0</strong></div>
-        </div>
+    <main class="stage">
+      <div id="inAppBanner" class="warn-banner hidden">
+        <span>카톡/네이버 브라우저에서는 마이크가 제한됩니다. Chrome/Safari로 열어주세요.</span>
+        <button id="btnCloseInApp" class="mini-pill" type="button">닫기</button>
+      </div>
+      <div id="micDiagBanner" class="warn-banner err hidden">
+        <span id="micDiagText" style="flex:1;"></span>
+        <button id="btnCloseMicDiag" class="mini-pill" type="button">닫기</button>
       </div>
 
-      <!-- 중단 세션 이어 풀기 -->
-      <div id="resumeCard" class="resume-card hidden">
-        <div class="resume-info">
-          <div class="resume-title">▶️ 진행 중이던 세션</div>
-          <div id="resumeInfoTxt" class="resume-sub"></div>
-        </div>
-        <div class="btn-row">
-          <button id="btnResumeGo" class="chip pri" type="button">이어 풀기</button>
-          <button id="btnResumeDiscard" class="chip" style="padding:4px 8px;" type="button" title="닫기">✕</button>
-        </div>
-      </div>
-
-      <!-- 15일 스프린트 ↔ 16~29일 유지 모드 컨트롤 타워 -->
-      <div class="panel">
-        <div class="plan-head-bar">
-          <div>
-            <div class="sec-title"><span id="planDayBadge" style="color:var(--pri2);">1 / 15일 차</span></div>
-            <div id="planDayRangeTxt" class="sec-sub" style="margin-top:2px;">오늘 신규: DAY 1, DAY 2</div>
+      <!-- ================= TAB 1: H1 컨트롤 타워 홈 ================= -->
+      <section id="viewHome">
+        <div class="h1-progress">
+          <div class="h1-prog-top">
+            <div class="h1-prog-main num">오늘 <strong id="todayDoneTxt">0</strong> / <span id="todayGoalTxt">100</span> <span id="todayAttemptsTxt" style="font-size:11px; color:var(--mut);"></span></div>
+            <div class="h1-streak num"><strong id="streakTxt">0</strong>일 연속</div>
           </div>
-          <div class="plan-step-ctrl">
-            <button id="btnToggleBlind" class="chip" type="button">🎧 블라인드 OFF</button>
-            <button id="btnPlanPrev" class="chip" style="padding:4px 8px;" type="button" title="이전 일차">◀</button>
-            <button id="btnPlanNextTop" class="chip" style="padding:4px 8px;" type="button" title="다음 일차">▶</button>
+          <div class="p-track"><div id="dailyBar" class="p-fill"></div></div>
+          <div class="h1-micro-stats num">
+            <span>복습 <strong id="kpiDue">0</strong></span>
+            <span>거머리 <strong id="kpiLeech">0</strong></span>
+            <span>졸업 <strong id="kpiGrad">0</strong> / <strong id="kpiTotal">0</strong></span>
           </div>
         </div>
 
-        <div class="plan-sub-lbl">
-          <span>오늘 신규 2Day</span>
+        <div id="resumeCard" class="resume-card hidden">
+          <div style="min-width:0; flex:1;">
+            <div class="resume-title">진행 중이던 세션</div>
+            <div id="resumeInfoTxt" class="resume-sub"></div>
+          </div>
+          <div class="btn-row">
+            <button id="btnResumeGo" class="chip pri" type="button">이어 풀기</button>
+            <button id="btnResumeDiscard" class="chip" style="padding:4px 8px;" type="button">✕</button>
+          </div>
+        </div>
+
+        <!-- H1 메인 컨트롤 카드 -->
+        <div class="h1-hero">
+          <div class="h1-hero-top">
+            <span id="h1Eyebrow" class="h1-eyebrow">15일 스프린트 · 1일 차</span>
+            <div class="h1-step-ctrls">
+              <button id="h1BlindBtn" class="mini-pill" type="button">블라인드</button>
+              <button id="h1PrevDay" class="mini-pill" style="width:28px; padding:0;" type="button" title="이전 일차">‹</button>
+              <button id="h1NextDay" class="mini-pill" style="width:28px; padding:0;" type="button" title="다음 일차">›</button>
+            </div>
+          </div>
+
+          <div class="h1-hero-head">
+            <div id="h1HeroTitle" class="h1-hero-title">DAY 1 학습 준비</div>
+            <div id="h1HeroMeta" class="h1-hero-meta num">단어팩을 불러오는 중...</div>
+          </div>
+
+          <div id="h1DaySeg" class="h1-day-seg hidden"></div>
+
+          <button id="h1PrimaryBtn" class="btn-hero-primary" type="button">즉답 시작</button>
+
+          <div class="h1-hero-subrow">
+            <button id="h1ScanBtn" class="btn-hero-ghost" type="button">자동 스캔</button>
+            <button id="h1SecondaryBtn" class="btn-hero-ghost" type="button">다음 일차 →</button>
+          </div>
+        </div>
+
+        <!-- 2x2 콤팩트 큐 타일 -->
+        <div class="h1-grid">
+          <button id="h1TilePlanRev" class="q-tile" type="button">
+            <div class="q-head"><span class="q-dot amb"></span><span>에빙하우스 복습</span></div>
+            <div class="q-foot"><strong id="h1DueNum" class="q-num num">0</strong><span class="q-sub">+1·3·7·14일</span></div>
+          </button>
+          <button id="h1TileAllDue" class="q-tile" type="button">
+            <div class="q-head"><span class="q-dot cya"></span><span>기한 복습</span></div>
+            <div class="q-foot"><strong id="h1OverdueNum" class="q-num num">0</strong><span class="q-sub">전체 Due</span></div>
+          </button>
+          <button id="h1TileLeech" class="q-tile" type="button">
+            <div class="q-head"><span class="q-dot ros"></span><span>거머리 격리</span></div>
+            <div class="q-foot"><strong id="h1LeechNum" class="q-num num">0</strong><span class="q-sub">반복 오답</span></div>
+          </button>
+          <button id="h1TileGrad" class="q-tile" type="button">
+            <div class="q-head"><span class="q-dot eme"></span><span>졸업 점검</span></div>
+            <div class="q-foot"><strong id="h1GradNum" class="q-num num">0</strong><span class="q-sub">Lv.4 검증</span></div>
+          </button>
+        </div>
+
+        <div class="h1-util-strip">
+          <button id="h1AllWrongLink" class="util-link num" type="button">전체 오답 0</button>
+          <button id="btnOpenSlotsSheet" class="util-link" type="button">복습 슬롯 상세</button>
+          <button id="h1AdvanceLink" class="util-link pri" type="button">다음 일차 →</button>
+        </div>
+
+        <!-- 원본 엔진 100% 호환 브리지 (화면 미노출) -->
+        <div class="hidden" aria-hidden="true">
+          <nav id="topNav"></nav>
+          <button id="btnCloudSync" type="button"></button>
+          <button id="btnFullscreen" type="button"></button>
+          <span id="planDayBadge"></span>
+          <span id="planDayRangeTxt"></span>
+          <button id="btnToggleBlind" type="button"></button>
+          <button id="btnPlanPrev" type="button"></button>
+          <button id="btnPlanNextTop" type="button"></button>
           <span id="planNewSummary"></span>
+          <div id="planNewList"></div>
+          <span id="planRevSummary"></span>
+          <div id="planReviewList"></div>
+          <button id="btnStartPlanReview" type="button"></button>
+          <button id="btnPlanNextMain" type="button"></button>
+          <button id="btnStartLeech" type="button"></button>
+          <button id="btnStartAllWrong" type="button"></button>
+          <button id="btnStartAllDue" type="button"></button>
+          <button id="btnStartGradReview" type="button"></button>
         </div>
-        <div id="planNewList" class="mission-list"></div>
+      </section>
 
-        <div class="plan-sub-lbl" style="margin-top:12px;">
-          <span>에빙하우스 복습 (+1·+3·+7·+14일)</span>
-          <span id="planRevSummary" style="color:var(--amb);">0장</span>
-        </div>
-        <details class="slot-details">
-          <summary><span>일차별 복습 슬롯 상세</span><span>▾</span></summary>
-          <div id="planReviewList" class="mission-list" style="margin-top:6px;"></div>
-        </details>
-
-        <div class="cta-stack">
-          <button id="btnStartPlanReview" class="btn-main review" type="button">⏰ 오늘 에빙하우스 복습 (0장)</button>
-          <button id="btnPlanNextMain" class="btn-main primary" type="button">다음 일차로 이동 (2일 차) →</button>
-          <div class="cta-sub-grid">
-            <button id="btnStartLeech" class="btn-main leech" type="button">🩸 거머리 (0)</button>
-            <button id="btnStartAllWrong" class="btn-main scan" type="button">🔥 전체 오답 (0)</button>
-            <button id="btnStartAllDue" class="btn-main review" type="button">🗓️ 기한 복습 (0)</button>
-            <button id="btnStartGradReview" class="btn-main grad" type="button">🎓 졸업 점검 (0)</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= TAB 2: Day 관리 & JSON 업로드 ================= -->
-    <section id="viewDays" class="hidden">
-      <div class="panel">
-        <div class="sec-head">
-          <div class="sec-title">📥 JSON 단어팩 업로드</div>
-          <span class="sec-sub">복수 선택 가능</span>
-        </div>
-        <label class="upload-drop" for="jsonFileInput">
-          <span style="font-size:22px; line-height:1;">📁</span>
-          <strong style="font-size:13.5px; color:var(--txt);">.json 단어팩 선택하기</strong>
-          <span style="font-size:11.5px; color:var(--sub);">DAY 1~30 파일을 한 번에 올리면 자동 검증·정렬됩니다</span>
-          <input id="jsonFileInput" type="file" accept=".json,application/json" multiple class="hidden" />
-        </label>
-        <div id="uploadLog" class="upload-report hidden"></div>
-      </div>
-
-      <div class="panel">
-        <div class="sec-head">
-          <div class="sec-title">등록된 Day (<span id="dayTotalBadge">0</span>)</div>
-        </div>
-        <input id="daySearchIn" class="txt-in" type="search" placeholder="Day 번호 또는 이름 검색..." style="margin-bottom:8px;" />
-        <div id="dayGrid" class="day-list"></div>
-      </div>
-    </section>
-
-    <!-- ================= TAB 3: 고밀도 단어장 (내부 전용 스크롤) ================= -->
-    <section id="viewWordbook" class="hidden">
-      <div class="panel wb-panel">
+      <!-- ================= TAB 3: 고밀도 2줄 단어장 ================= -->
+      <section id="viewWordbook" class="hidden">
         <div class="wb-fixed-top">
-          <div class="sec-head" style="margin-bottom:8px;">
-            <div class="sec-title">단어장 (<span id="wbCount">0</span>)</div>
+          <div class="wb-top-row">
+            <div class="wb-title num">단어장 <span id="wbCount" style="color:var(--sub); font-weight:700; font-size:13.5px;">0</span></div>
             <div class="btn-row">
-              <button id="btnWbQuickScan" class="chip cya" type="button" title="현재 선택 Day 자동 스캔">▶ 자동 스캔</button>
-              <button id="btnWbHideMean" class="chip" type="button">🙈 뜻 가리기</button>
+              <button id="btnWbQuickScan" class="mini-pill on" type="button">▶ 자동 스캔</button>
+              <button id="btnWbHideMean" class="mini-pill" type="button">뜻 가리기</button>
             </div>
           </div>
-          <div style="display:flex; flex-direction:column; gap:6px;">
-            <input id="wbSearch" class="txt-in" type="search" placeholder="영어 단어, 뜻, 메모 검색..." />
-            <div class="seg-row cols-2">
-              <select id="wbDeckSel" class="txt-in"></select>
-              <select id="wbStatusSel" class="txt-in">
-                <option value="all">상태: 전체</option>
-                <option value="active">미졸업</option>
-                <option value="wrong">🔥 미해결 오답</option>
-                <option value="leech">🩸 거머리</option>
-                <option value="grad">🎓 졸업</option>
-              </select>
-            </div>
+          <input id="wbSearch" class="txt-in" type="search" placeholder="영어 단어, 한국어 뜻, 메모 검색..." />
+          <div style="display:flex; gap:6px; align-items:center;">
+            <select id="wbDeckSel" class="txt-in" style="flex:1; min-height:34px; font-size:12.5px;"></select>
+            <select id="wbStatusSel" class="hidden">
+              <option value="all">전체</option>
+              <option value="active">미졸업</option>
+              <option value="wrong">오답</option>
+              <option value="leech">거머리</option>
+              <option value="grad">졸업</option>
+            </select>
+          </div>
+          <div id="wbFilterPills" class="wb-pills">
+            <button class="wb-pill active" data-wb-st="all" type="button">전체</button>
+            <button class="wb-pill" data-wb-st="active" type="button">미졸업</button>
+            <button class="wb-pill" data-wb-st="wrong" type="button">오답</button>
+            <button class="wb-pill" data-wb-st="leech" type="button">거머리</button>
+            <button class="wb-pill" data-wb-st="grad" type="button">졸업</button>
           </div>
         </div>
 
         <div id="wbScrollBox" class="wb-scroll-box">
           <div id="wbList" class="w-list"></div>
-          <button id="btnWbMore" class="chip pri hidden" style="width:100%; min-height:42px; margin-top:10px;" type="button">+50장 더 보기</button>
+          <button id="btnWbMore" class="chip pri hidden" style="width:100%; min-height:40px; margin-top:10px;" type="button">+50장 더 보기</button>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- ================= TAB 4: 클라우드 동기화 · 수동 백업 ================= -->
-    <section id="viewSync" class="hidden">
-      <div class="panel">
-        <div class="sec-head">
-          <div class="sec-title">☁️ 구글 드라이브 자동 동기화</div>
-          <span class="sec-sub">PC ↔ 모바일 자동 병합</span>
-        </div>
-        <div style="display:flex; flex-direction:column; gap:9px;">
-          <div>
-            <span class="cfg-lbl">Apps Script 웹 앱 URL (.../exec)</span>
-            <input id="cloudUrlIn" class="txt-in" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      <!-- ================= ARENA 1: 1단계 자동 스캔 ================= -->
+      <section id="viewScan" class="hidden">
+        <div class="hud">
+          <button id="btnExitScan" class="chip" type="button">← 홈</button>
+          <div class="hud-mid">
+            <span id="scanProg" class="m-chip">1 / 25</span>
+            <span id="scanSpeedBadge" class="m-chip" style="color:var(--cya);">1.0x</span>
           </div>
-          <div>
-            <span class="cfg-lbl">비밀번호 (SECRET_KEY)</span>
-            <input id="cloudKeyIn" class="txt-in" type="password" placeholder="Apps Script SECRET_KEY" />
-          </div>
-          <div class="seg-row cols-2">
-            <button id="btnSaveCloud" class="chip eme" style="min-height:42px;" type="button">☁️ 저장 & 동기화</button>
-            <button id="btnCopyLink" class="chip cya" style="min-height:42px;" type="button">🔗 1초 폰 연결 링크</button>
-          </div>
-          <div id="cloudStatusTxt" style="font-size:12px; color:var(--sub); font-weight:600;">미연결 상태 (이 기기에 자동 저장 중)</div>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="sec-head"><div class="sec-title">💾 파일 백업 · 복원</div></div>
-        <div style="display:flex; flex-direction:column; gap:8px;">
-          <button id="btnExportBackup" class="chip eme" style="width:100%; min-height:42px;" type="button">⬇️ 전체 진도 + 단어장 백업 (.json)</button>
-          <label class="chip cya" style="width:100%; min-height:42px; cursor:pointer;" for="backupFileInput">
-            ⬆️ 백업 파일 복원하기
-            <input id="backupFileInput" type="file" accept=".json,application/json" class="hidden" />
-          </label>
-        </div>
-      </div>
-
-      <div class="panel" style="border-color:rgba(244,63,94,0.35);">
-        <div class="sec-head"><div class="sec-title" style="color:var(--ros);">⚠️ 학습 진도 초기화</div></div>
-        <p style="margin:0 0 10px; font-size:12px; color:var(--sub);">단어장은 유지되며 SRS 레벨·졸업·거머리·일일 기록만 초기화됩니다.</p>
-        <button id="btnOpenReset" class="chip ros" style="width:100%; min-height:40px;" type="button">🗑️ 전체 학습 진도 초기화</button>
-      </div>
-    </section>
-
-    <!-- ================= TAB 5: 설정 (3테마 + 오디오·채점·학습) ================= -->
-    <section id="viewSettings" class="hidden">
-      <div class="panel">
-        <div class="sec-head"><div class="sec-title">🎨 화면 테마</div></div>
-        <div class="seg-row">
-          <button class="seg-btn" data-theme-pick="light" type="button">☀️ 라이트</button>
-          <button class="seg-btn active" data-theme-pick="dark" type="button">🌙 다크</button>
-          <button class="seg-btn" data-theme-pick="oled" type="button">🖤 OLED</button>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="sec-head">
-          <div class="sec-title">🎙️ 응답 방식</div>
-          <span class="sec-sub">기기별 저장</span>
-        </div>
-        <div class="seg-row cols-2">
-          <button class="seg-btn vio active" data-imode="handsfree" type="button">🎤 핸즈프리</button>
-          <button class="seg-btn vio" data-imode="ptt" type="button">👆 누르고 말기</button>
-          <button class="seg-btn vio" data-imode="touch" type="button">📱 터치 자가채점</button>
-          <button class="seg-btn vio" data-imode="typing" type="button">⌨️ 타자 입력</button>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="sec-head">
-          <div class="sec-title">🔧 오디오 · 마이크 점검</div>
-        </div>
-        <div class="seg-row cols-2">
-          <button id="btnSoundTest" class="chip eme" style="min-height:40px;" type="button">🔊 영어 발음 테스트</button>
-          <button id="btnMicTest" class="chip vio" style="min-height:40px;" type="button">🎤 마이크 인식 테스트</button>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="sec-head"><div class="sec-title">🔊 오디오 · 채점 · 학습 설정</div></div>
-
-        <div class="set-row col-stack">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-            <span>출제 구분</span>
-            <button id="btnBulkMaster" class="chip" style="min-height:28px; padding:2px 9px; font-size:11px;" type="button">⏭ 범위 졸업</button>
-          </div>
-          <div class="seg-row">
-            <button class="seg-btn active" data-scope="all" type="button">전체</button>
-            <button class="seg-btn" data-scope="필수 어휘" type="button">⭐ 필수</button>
-            <button class="seg-btn" data-scope="만점 완성" type="button">🏆 만점</button>
+          <div class="btn-row">
+            <button id="btnScanRestart" class="chip" style="padding:4px 8px;" type="button" title="처음부터">↺</button>
+            <button id="btnScanPause" class="chip amb" type="button">⏸ 일시정지</button>
           </div>
         </div>
 
-        <div class="set-row col-stack">
-          <span>1회 세션 크기</span>
-          <div class="seg-row cols-4">
-            <button class="seg-btn" data-batch="15" type="button">15장</button>
-            <button class="seg-btn active" data-batch="25" type="button">25장</button>
-            <button class="seg-btn" data-batch="50" type="button">50장</button>
-            <button class="seg-btn" data-batch="999" type="button">전체</button>
-          </div>
-        </div>
-
-        <div class="set-row col-stack">
-          <span>오답 후 자동 넘김 (핸즈프리)</span>
-          <select id="selAutoNextWrong" class="txt-in">
-            <option value="blind">🎧 블라인드 모드일 때만 자동 넘김 (권장)</option>
-            <option value="always">🎤 핸즈프리 항상 자동 넘김</option>
-            <option value="off">끄기 (틀리면 멈추고 직접 넘기기)</option>
-          </select>
-        </div>
-
-        <div class="set-row">
-          <span>🎧 블루투스 이어폰 모드 (+350ms · 비프음 끔)</span>
-          <button id="btnToggleBtMode" class="chip" style="min-width:60px;" type="button">OFF</button>
-        </div>
-
-        <div class="set-row col-stack">
-          <span>음성 채점 강도</span>
-          <select id="selStrictMode" class="txt-in">
-            <option value="normal">보통 (권장 · 1~5순위+어미·안전보정)</option>
-            <option value="strict">엄격 (1순위 정확 일치)</option>
-          </select>
-        </div>
-
-        <div class="set-row">
-          <span>2음절 음향 유사 보정 (자동 졸업 제외)</span>
-          <button id="btnToggleFuzzy2" class="chip eme" style="min-width:60px;" type="button">ON</button>
-        </div>
-
-        <div class="set-row">
-          <span>토익 유의어 자동 인정</span>
-          <button id="btnToggleSynonym" class="chip eme" style="min-width:60px;" type="button">ON</button>
-        </div>
-
-        <div class="set-row">
-          <span>오답 시 한국어 뜻 읽어주기</span>
-          <button id="btnToggleKoTts" class="chip eme" style="min-width:60px;" type="button">ON</button>
-        </div>
-
-        <div class="set-row">
-          <div style="min-width:0;">
-            <div>🎙️ 원어민 발음 MP3 우선 (로컬팩 · 사전)</div>
-            <div id="localAudioPackTxt" style="font-size:11px; color:var(--mut); margin-top:2px;">로컬 MP3 팩 확인 중...</div>
-          </div>
-          <button id="btnToggleNativeAudio" class="chip eme" style="min-width:60px;" type="button">ON</button>
-        </div>
-
-        <div class="set-row">
-          <span>🌍 LC 미·영·호·캐 4개국 발음 랜덤</span>
-          <button id="btnToggleAccentMix" class="chip" style="min-width:60px;" type="button">OFF</button>
-        </div>
-
-        <div class="set-row col-stack">
-          <span>영어 음성 선택</span>
-          <select id="selEnVoice" class="txt-in"><option value="">자동 선택 (en-US)</option></select>
-        </div>
-
-        <div class="set-row col-stack">
-          <span>영어 발음 속도</span>
-          <select id="selRate" class="txt-in">
-            <option value="0.85">0.85x (느리게)</option>
-            <option value="1">1.0x (표준 · 권장)</option>
-            <option value="1.1">1.1x (약간 빠르게)</option>
-            <option value="1.25">1.25x (빠르게)</option>
-          </select>
-        </div>
-
-        <div class="set-row col-stack">
-          <span>빠름(즉답) 기준 시간</span>
-          <select id="selEasyMs" class="txt-in">
-            <option value="1500">1.5초 (고수)</option>
-            <option value="2000">2.0초 (권장)</option>
-            <option value="2500">2.5초 (여유)</option>
-            <option value="3000">3.0초 (초급)</option>
-          </select>
-        </div>
-
-        <div class="set-row col-stack">
-          <span>일일 학습 목표</span>
-          <select id="selDailyGoal" class="txt-in">
-            <option value="30">30장 / 일</option>
-            <option value="50">50장 / 일</option>
-            <option value="100">100장 / 일 (권장)</option>
-            <option value="150">150장 / 일</option>
-            <option value="200">200장 / 일</option>
-            <option value="300">300장 / 일</option>
-            <option value="400">400장 / 일</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="sec-head">
-          <div class="sec-title">🧠 개인 발음 사전 (<span id="aliasCnt">0</span>)</div>
-          <button id="btnClearAliases" class="chip ros" style="min-height:28px; padding:3px 9px; font-size:11px;" type="button">비우기</button>
-        </div>
-        <div id="aliasList" class="alias-list"></div>
-      </div>
-    </section>
-
-    <!-- ================= ARENA 1: 1단계 초단기 스캔 (자동 넘김 · 이어스캔) ================= -->
-    <section id="viewScan" class="arena hidden">
-      <div class="hud">
-        <button id="btnExitScan" class="chip" type="button">← 홈</button>
-        <div class="hud-mid">
-          <span id="scanProg" class="m-chip">1 / 25</span>
-          <span id="scanSpeedBadge" class="m-chip" style="color:var(--cya);">1.0x</span>
-        </div>
-        <div class="btn-row">
-          <button id="btnScanRestart" class="chip" style="padding:4px 8px;" type="button" title="1번부터 다시">↺</button>
-          <button id="btnScanPause" class="chip amb" type="button">⏸ 일시정지</button>
-        </div>
-      </div>
-
-      <div class="arena-stage">
-        <div class="w-card">
-          <div class="c-top">
-            <div class="c-meta">
-              <span id="scanDeckTag">DAY</span>
-              <span id="scanPosTag" class="pos-tag">v.</span>
-              <span id="scanAccentTag" class="acc-tag hidden"></span>
-            </div>
-            <div class="btn-row">
-              <button id="btnScanDelay" class="chip cya" type="button">⏱️ 1초 지연 ON</button>
-              <button id="btnScanReplay" class="chip pri" type="button">🔊</button>
-              <button id="btnScanMaster" class="chip eme" type="button">🎓</button>
-            </div>
-          </div>
-
-          <div class="w-en-wrap">
-            <div id="scanWordEn" class="w-en">word</div>
-          </div>
-          <div id="scanMeanKo" class="scan-mean">뜻</div>
-          <div id="scanMemoTxt" class="fb-memo"></div>
-
-          <div class="btn-row" style="justify-content:center; margin-top:18px;">
-            <button id="btnScanPrev" class="chip" style="flex:1; min-height:40px;" type="button">← 이전</button>
-            <button id="btnScanSpeed" class="chip vio" style="flex:1; min-height:40px;" type="button">속도</button>
-            <button id="btnScanNext" class="chip pri" style="flex:1; min-height:40px;" type="button">다음 →</button>
-          </div>
-          <button id="btnScanToRecall" class="fb-next-btn" type="button">🎤 스캔 끝내고 바로 즉답 시작 →</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= ARENA 2: 2단계 즉답 아레나 (중앙 균형 + 내부 스크롤) ================= -->
-    <section id="viewArena" class="arena hidden">
-      <div class="hud">
-        <button id="btnExitArena" class="chip" type="button">← 홈</button>
-        <div class="hud-mid">
-          <span id="hudProg" class="m-chip">1 / 25</span>
-          <span id="hudAcc" class="m-chip" style="color:var(--eme);">0%</span>
-          <span id="hudCombo" class="m-chip" style="color:var(--amb);">🔥 0</span>
-        </div>
-        <div class="btn-row">
-          <button id="btnArenaPocket" class="chip" style="padding:4px 8px;" type="button" title="OLED 포켓 잠금">🔒</button>
-          <button id="btnArenaQuickMode" class="chip vio" style="padding:4px 8px;" type="button">🎤 음성</button>
-          <button id="btnArenaPause" class="chip" style="padding:4px 9px;" type="button">⏸</button>
-        </div>
-      </div>
-
-      <div class="t-track"><div id="timerBar" class="t-fill"></div></div>
-
-      <div class="arena-stage">
-        <div id="wordCard" class="w-card">
-          <div class="c-top">
-            <div class="c-meta">
-              <span id="cardDeck">DAY</span>
-              <span id="cardPos" class="pos-tag">v.</span>
-              <span id="cardLv" class="lv-tag">Lv.0</span>
-              <span id="cardAccentTag" class="acc-tag hidden"></span>
-            </div>
-            <div class="btn-row">
-              <button id="btnArenaReplay" class="chip pri" type="button">🔊 듣기</button>
-              <button id="btnArenaMaster" class="chip eme" type="button">🎓 졸업</button>
-            </div>
-          </div>
-
-          <div class="w-en-wrap">
-            <div id="cardEn" class="w-en">word</div>
-            <div id="cardBlind" class="w-blind hidden">🎧 LC 블라인드 — 발음을 듣고 뜻을 답하세요</div>
-          </div>
-
-          <div id="voiceArea" class="v-area">
-            <button id="voiceOrb" class="v-orb" type="button">
-              <span id="orbIco" class="orb-ico">🎤</span>
-              <span id="orbLbl" class="orb-lbl">준비 중</span>
-            </button>
-            <div id="speechBubble" class="bubble">영어 발음을 듣는 중...</div>
-            <button id="btnPassVoice" class="chip ros" style="min-height:32px; padding:4px 14px;" type="button">⏭ 모르겠음 (패스)</button>
-          </div>
-
-          <div id="touchArea" class="touch-box hidden">
-            <div id="touchRevealBox" class="fb-box hidden" style="margin-top:0; text-align:center;">
-              <div id="touchRevealMean" class="fb-mean" style="color:var(--eme);"></div>
-              <div id="touchRevealMemo" class="fb-memo hidden"></div>
-            </div>
-            <button id="btnTouchReveal" class="btn-main primary" type="button">👁️ 뜻 확인하기</button>
-            <div id="touchJudgeRow" class="seg-row cols-2 hidden">
-              <button id="btnTouchWrong" class="btn-main leech" type="button">✕ 몰랐어요</button>
-              <button id="btnTouchRight" class="btn-main grad" type="button">✓ 알아요</button>
-            </div>
-          </div>
-
-          <div id="fbBox" class="fb-box hidden">
-            <div class="fb-head">
-              <div style="min-width:0; flex:1;">
-                <span id="fbTag" class="fb-tag">정답</span>
-                <div id="fbMean" class="fb-mean"></div>
-                <div id="fbMemo" class="fb-memo hidden"></div>
-                <!-- 콜로케이션 조건부 슬롯 (데이터 없으면 자동 숨김) -->
-                <div id="fbColloc" class="fb-colloc hidden"></div>
-                <!-- 예문 조건부 슬롯 (데이터 없으면 자동 숨김) -->
-                <div id="fbExample" class="fb-ex hidden"></div>
-                <div id="fbSub" class="fb-sub"></div>
+        <div class="arena-stage">
+          <div class="w-card">
+            <div class="c-top">
+              <div class="c-meta">
+                <span id="scanDeckTag">DAY</span>
+                <span id="scanPosTag" class="pos-tag">v.</span>
+                <span id="scanAccentTag" class="acc-tag hidden"></span>
               </div>
-              <span id="fbTime" class="m-chip">0.0s</span>
+              <div class="btn-row">
+                <button id="btnScanDelay" class="mini-pill on" type="button">1초 지연 ON</button>
+                <button id="btnScanReplay" class="mini-pill" type="button">듣기</button>
+                <button id="btnScanMaster" class="mini-pill" type="button">졸업</button>
+              </div>
             </div>
 
-            <div id="fbAutoBar" class="fb-auto-bar hidden">
-              <span id="fbAutoTxt">🎧 잠시 후 다음 단어로 이동...</span>
-              <button id="btnCancelAutoNext" class="chip amb" style="min-height:26px; padding:2px 9px; font-size:11px;" type="button">⏸ 멈춤</button>
-            </div>
+            <div class="w-en-wrap"><div id="scanWordEn" class="w-en">word</div></div>
+            <div id="scanMeanKo" class="scan-mean">뜻</div>
+            <div id="scanMemoTxt" class="fb-memo"></div>
 
-            <div class="fb-tools">
-              <button id="btnLearnAlias" class="chip cya hidden" type="button">🧠 내 발음 등록(A)</button>
-              <button id="btnEditCardInFb" class="chip" type="button">📝 메모·뜻 수정</button>
-              <button id="btnUndoStep" class="chip hidden" type="button">↩ 되돌리기(Z)</button>
+            <div class="btn-row" style="justify-content:center; margin-top:18px;">
+              <button id="btnScanPrev" class="chip" style="flex:1; min-height:40px;" type="button">← 이전</button>
+              <button id="btnScanSpeed" class="chip" style="flex:1; min-height:40px;" type="button">속도</button>
+              <button id="btnScanNext" class="chip pri" style="flex:1; min-height:40px;" type="button">다음 →</button>
             </div>
-
-            <div id="srsRow" class="srs-row">
-              <button class="srs-btn" data-grade="1" type="button">1 다시</button>
-              <button class="srs-btn" data-grade="2" type="button">2 어려움</button>
-              <button id="btnSrsGrade3" class="srs-btn" data-grade="3" type="button">3 보통</button>
-              <button class="srs-btn" data-grade="4" type="button">4 빠름</button>
-            </div>
-
-            <button id="btnNextWord" class="fb-next-btn" type="button">다음 단어 (Enter) →</button>
+            <button id="btnScanToRecall" class="fb-next-btn" type="button">바로 즉답 시작 →</button>
           </div>
-
-          <div class="swipe-hint">◀ 스킵/다음 · ▶ 발음 다시 듣기</div>
         </div>
-      </div>
+      </section>
 
-      <!-- 타자 모드 전용 하단 입력 바 -->
-      <div id="inpBar" class="inp-bar hidden">
-        <form id="typeForm" class="inp-form">
-          <input id="typeInput" class="txt-in" type="text" autocomplete="off" placeholder="한국어 뜻 입력 후 Enter" />
-          <button class="chip pri" type="submit">입력</button>
-        </form>
-        <button id="btnPassCard" class="chip ros" type="button">⏭ 패스</button>
-      </div>
-    </section>
-  </main>
+      <!-- ================= ARENA 2: 2단계 균형 즉답 아레나 ================= -->
+      <section id="viewArena" class="hidden">
+        <div class="hud">
+          <button id="btnExitArena" class="chip" type="button">← 홈</button>
+          <div class="hud-mid">
+            <span id="hudProg" class="m-chip">1 / 25</span>
+            <span id="hudAcc" class="m-chip" style="color:var(--eme);">0%</span>
+            <span id="hudCombo" class="m-chip" style="color:var(--amb);">0</span>
+          </div>
+          <div class="btn-row">
+            <button id="btnArenaPocket" class="chip" style="padding:4px 8px;" type="button" title="OLED 포켓 잠금">잠금</button>
+            <button id="btnArenaQuickMode" class="chip vio" style="padding:4px 8px;" type="button">음성</button>
+            <button id="btnArenaPause" class="chip" style="padding:4px 9px;" type="button">⏸</button>
+          </div>
+        </div>
 
-  <!-- 모바일 하단 고정 5탭 바 -->
-  <nav id="bottomNav" class="bottom-nav">
-    <button class="bnav-btn active" data-tab="home" type="button"><span class="ico">🏠</span><span>홈</span></button>
-    <button class="bnav-btn" data-tab="days" type="button"><span class="ico">🗂️</span><span>Day</span></button>
-    <button class="bnav-btn" data-tab="wordbook" type="button"><span class="ico">📚</span><span>단어장</span></button>
-    <button class="bnav-btn" data-tab="sync" type="button"><span class="ico">☁️</span><span>백업</span></button>
-    <button class="bnav-btn" data-tab="settings" type="button"><span class="ico">⚙️</span><span>설정</span></button>
-  </nav>
+        <div class="t-track"><div id="timerBar" class="t-fill"></div></div>
 
-  <!-- 5x6 사물함 Day 선택 바텀시트 -->
+        <div class="arena-stage">
+          <div id="wordCard" class="w-card">
+            <div class="c-top">
+              <div class="c-meta">
+                <span id="cardDeck">DAY</span>
+                <span id="cardPos" class="pos-tag">v.</span>
+                <span id="cardLv" class="lv-tag">Lv.0</span>
+                <span id="cardAccentTag" class="acc-tag hidden"></span>
+              </div>
+              <div class="btn-row">
+                <button id="btnArenaReplay" class="mini-pill" type="button">듣기</button>
+                <button id="btnArenaMaster" class="mini-pill" type="button">졸업</button>
+              </div>
+            </div>
+
+            <div class="w-en-wrap">
+              <div id="cardEn" class="w-en">word</div>
+              <div id="cardBlind" class="w-blind hidden">블라인드 모드 — 발음을 듣고 뜻을 답하세요</div>
+            </div>
+
+            <div id="voiceArea" class="v-area">
+              <button id="voiceOrb" class="v-orb" type="button">
+                <span id="orbIco" class="orb-ico">🎤</span>
+                <span id="orbLbl" class="orb-lbl">준비 중</span>
+              </button>
+              <div id="speechBubble" class="bubble">영어 발음을 듣는 중...</div>
+              <button id="btnPassVoice" class="mini-pill" type="button">모르겠음 (패스)</button>
+            </div>
+
+            <div id="touchArea" class="touch-box hidden">
+              <div id="touchRevealBox" class="fb-box hidden" style="margin-top:0; text-align:center;">
+                <div id="touchRevealMean" class="fb-mean" style="color:var(--eme);"></div>
+                <div id="touchRevealMemo" class="fb-memo hidden"></div>
+              </div>
+              <button id="btnTouchReveal" class="btn-main primary" type="button">뜻 확인하기</button>
+              <div id="touchJudgeRow" class="seg-row cols-2 hidden">
+                <button id="btnTouchWrong" class="btn-main leech" type="button">몰랐어요</button>
+                <button id="btnTouchRight" class="btn-main grad" type="button">알아요</button>
+              </div>
+            </div>
+
+            <div id="fbBox" class="fb-box hidden">
+              <div class="fb-head">
+                <div style="min-width:0; flex:1;">
+                  <span id="fbTag" class="fb-tag">정답</span>
+                  <div id="fbMean" class="fb-mean"></div>
+                  <div id="fbMemo" class="fb-memo hidden"></div>
+                  <!-- 콜로케이션·예문 조건부 슬롯 (데이터 없으면 자동 숨김) -->
+                  <div id="fbColloc" class="fb-colloc hidden"></div>
+                  <div id="fbExample" class="fb-ex hidden"></div>
+                  <div id="fbSub" class="fb-sub"></div>
+                </div>
+                <span id="fbTime" class="m-chip">0.0s</span>
+              </div>
+
+              <div id="fbAutoBar" class="fb-auto-bar hidden">
+                <span id="fbAutoTxt">잠시 후 다음 단어로 이동...</span>
+                <button id="btnCancelAutoNext" class="mini-pill" type="button">멈춤</button>
+              </div>
+
+              <div class="fb-tools">
+                <button id="btnLearnAlias" class="chip cya hidden" type="button">내 발음 등록(A)</button>
+                <button id="btnEditCardInFb" class="chip" type="button">메모·뜻 수정</button>
+                <button id="btnUndoStep" class="chip hidden" type="button">되돌리기(Z)</button>
+              </div>
+
+              <div id="srsRow" class="srs-row">
+                <button class="srs-btn" data-grade="1" type="button">1 다시</button>
+                <button class="srs-btn" data-grade="2" type="button">2 어려움</button>
+                <button id="btnSrsGrade3" class="srs-btn" data-grade="3" type="button">3 보통</button>
+                <button class="srs-btn" data-grade="4" type="button">4 빠름</button>
+              </div>
+
+              <button id="btnNextWord" class="fb-next-btn" type="button">다음 단어 →</button>
+            </div>
+
+            <div class="swipe-hint">◀ 패스/다음 · ▶ 다시 듣기</div>
+          </div>
+        </div>
+
+        <div id="inpBar" class="inp-bar hidden">
+          <form id="typeForm" class="inp-form">
+            <input id="typeInput" class="txt-in" type="text" autocomplete="off" placeholder="한국어 뜻 입력 후 Enter" />
+            <button class="chip pri" type="submit">입력</button>
+          </form>
+          <button id="btnPassCard" class="chip ros" type="button">패스</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- 하단 미니멀 3탭 바 -->
+    <nav id="bottomNav" class="bottom-nav">
+      <button class="bnav-btn active" data-tab="home" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>홈</span>
+      </button>
+      <button id="btnNavArena" class="bnav-btn" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+        <span>즉답</span>
+      </button>
+      <button class="bnav-btn" data-tab="wordbook" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        <span>단어장</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ================= OVERLAY 1: 5x6 사물함 Day 선택 시트 ================= -->
   <div id="lockerSheet" class="modal-bg sheet-bg hidden">
     <div class="sheet-box">
       <div class="sheet-handle"></div>
       <div class="sec-head" style="margin-bottom:8px;">
         <div>
           <div class="sec-title">Day 1 ~ 30 사물함</div>
-          <div id="lockerSub" class="sec-sub">완료(초록) · 오답 남음(빨간 점) · 탭하여 바로 시작</div>
+          <div id="lockerSub" class="sec-sub">완료(초록) · 오답 남음(빨간 점)</div>
         </div>
-        <button id="btnCloseLocker" class="chip" type="button">닫기</button>
+        <div class="btn-row">
+          <button id="btnLockerAddPack" class="mini-pill" type="button">+ JSON</button>
+          <button id="btnCloseLocker" class="mini-pill" type="button">닫기</button>
+        </div>
       </div>
       <div id="lockerGrid" class="locker-grid"></div>
-      <div id="lockerActionRow" class="seg-row cols-2" style="margin-top:10px;">
-        <button id="btnLockerStartRecall" class="chip pri" style="min-height:40px;" type="button">🎤 선택한 Day 즉답</button>
-        <button id="btnLockerStartScan" class="chip cya" style="min-height:40px;" type="button">⚡ 선택한 Day 스캔</button>
+      <div class="seg-row" style="margin-top:10px;">
+        <button id="btnLockerStartRecall" class="chip pri" style="min-height:40px;" type="button">즉답 시작</button>
+        <button id="btnLockerStartScan" class="chip cya" style="min-height:40px;" type="button">자동 스캔</button>
+        <button id="btnLockerOpenWb" class="chip" style="min-height:40px;" type="button">단어장</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ================= OVERLAY 2: 통합 설정 · 동기화 · 단어팩 시트 ================= -->
+  <div id="settingsSheet" class="modal-bg sheet-bg hidden">
+    <div class="sheet-box" style="height:84dvh;">
+      <div class="sheet-handle"></div>
+      <div class="sec-head" style="margin-bottom:10px;">
+        <div class="sec-title">설정 및 데이터</div>
+        <div class="btn-row">
+          <button id="btnSheetFs" class="mini-pill" type="button">전체화면</button>
+          <button id="btnCloseSettings" class="mini-pill" type="button">닫기</button>
+        </div>
+      </div>
+
+      <div class="seg-row" style="margin-bottom:10px; flex-shrink:0;">
+        <button class="seg-btn active" data-sheet-pane="settings" type="button">학습 · 오디오</button>
+        <button class="seg-btn" data-sheet-pane="sync" type="button">동기화 · 백업</button>
+        <button class="seg-btn" data-sheet-pane="days" type="button">단어팩 (JSON)</button>
+      </div>
+
+      <div class="sheet-scroll">
+        <!-- Pane A: 설정 -->
+        <section id="viewSettings">
+          <div class="panel">
+            <div class="sec-head"><div class="sec-title">화면 테마</div></div>
+            <div class="seg-row">
+              <button class="seg-btn" data-theme-pick="light" type="button">라이트</button>
+              <button class="seg-btn active" data-theme-pick="dark" type="button">다크</button>
+              <button class="seg-btn" data-theme-pick="oled" type="button">OLED 블랙</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="sec-head"><div class="sec-title">응답 방식</div><span class="sec-sub">기기별 저장</span></div>
+            <div class="seg-row cols-2">
+              <button class="seg-btn vio active" data-imode="handsfree" type="button">핸즈프리</button>
+              <button class="seg-btn vio" data-imode="ptt" type="button">누르고 말기</button>
+              <button class="seg-btn vio" data-imode="touch" type="button">터치 자가채점</button>
+              <button class="seg-btn vio" data-imode="typing" type="button">타자 입력</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="sec-head"><div class="sec-title">오디오 · 마이크 점검</div></div>
+            <div class="seg-row cols-2">
+              <button id="btnSoundTest" class="chip eme" style="min-height:38px;" type="button">영어 발음 테스트</button>
+              <button id="btnMicTest" class="chip vio" style="min-height:38px;" type="button">마이크 테스트</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="sec-head"><div class="sec-title">오디오 · 채점 · 학습</div></div>
+            <div class="set-row col-stack">
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <span>출제 구분</span>
+                <button id="btnBulkMaster" class="mini-pill" type="button">범위 졸업</button>
+              </div>
+              <div class="seg-row">
+                <button class="seg-btn active" data-scope="all" type="button">전체</button>
+                <button class="seg-btn" data-scope="필수 어휘" type="button">필수</button>
+                <button class="seg-btn" data-scope="만점 완성" type="button">만점</button>
+              </div>
+            </div>
+            <div class="set-row col-stack">
+              <span>1회 세션 크기</span>
+              <div class="seg-row cols-4">
+                <button class="seg-btn" data-batch="15" type="button">15장</button>
+                <button class="seg-btn active" data-batch="25" type="button">25장</button>
+                <button class="seg-btn" data-batch="50" type="button">50장</button>
+                <button class="seg-btn" data-batch="999" type="button">전체</button>
+              </div>
+            </div>
+            <div class="set-row col-stack">
+              <span>오답 후 자동 넘김 (핸즈프리)</span>
+              <select id="selAutoNextWrong" class="txt-in">
+                <option value="blind">블라인드 모드일 때만 자동 넘김</option>
+                <option value="always">핸즈프리 항상 자동 넘김</option>
+                <option value="off">끄기 (틀리면 멈춤)</option>
+              </select>
+            </div>
+            <div class="set-row">
+              <span>블루투스 이어폰 모드 (+350ms)</span>
+              <button id="btnToggleBtMode" class="chip" style="min-width:56px;" type="button">OFF</button>
+            </div>
+            <div class="set-row col-stack">
+              <span>음성 채점 강도</span>
+              <select id="selStrictMode" class="txt-in">
+                <option value="normal">보통 (1~5순위+어미·안전보정)</option>
+                <option value="strict">엄격 (1순위 정확 일치)</option>
+              </select>
+            </div>
+            <div class="set-row">
+              <span>2음절 음향 유사 보정</span>
+              <button id="btnToggleFuzzy2" class="chip eme" style="min-width:56px;" type="button">ON</button>
+            </div>
+            <div class="set-row">
+              <span>토익 유의어 자동 인정</span>
+              <button id="btnToggleSynonym" class="chip eme" style="min-width:56px;" type="button">ON</button>
+            </div>
+            <div class="set-row">
+              <span>오답 시 한국어 뜻 읽기</span>
+              <button id="btnToggleKoTts" class="chip eme" style="min-width:56px;" type="button">ON</button>
+            </div>
+            <div class="set-row">
+              <div style="min-width:0;">
+                <div>원어민 발음 MP3 우선</div>
+                <div id="localAudioPackTxt" style="font-size:11px; color:var(--mut); margin-top:2px;">로컬 MP3 팩 확인 중...</div>
+              </div>
+              <button id="btnToggleNativeAudio" class="chip eme" style="min-width:56px;" type="button">ON</button>
+            </div>
+            <div class="set-row">
+              <span>LC 미·영·호·캐 4개국 발음 랜덤</span>
+              <button id="btnToggleAccentMix" class="chip" style="min-width:56px;" type="button">OFF</button>
+            </div>
+            <div class="set-row col-stack">
+              <span>영어 음성 선택</span>
+              <select id="selEnVoice" class="txt-in"><option value="">자동 선택 (en-US)</option></select>
+            </div>
+            <div class="set-row col-stack">
+              <span>영어 발음 속도</span>
+              <select id="selRate" class="txt-in">
+                <option value="0.85">0.85x (느리게)</option>
+                <option value="1">1.0x (표준)</option>
+                <option value="1.1">1.1x (약간 빠르게)</option>
+                <option value="1.25">1.25x (빠르게)</option>
+              </select>
+            </div>
+            <div class="set-row col-stack">
+              <span>빠름(즉답) 기준 시간</span>
+              <select id="selEasyMs" class="txt-in">
+                <option value="1500">1.5초</option>
+                <option value="2000">2.0초 (권장)</option>
+                <option value="2500">2.5초</option>
+                <option value="3000">3.0초</option>
+              </select>
+            </div>
+            <div class="set-row col-stack">
+              <span>일일 학습 목표</span>
+              <select id="selDailyGoal" class="txt-in">
+                <option value="30">30장 / 일</option>
+                <option value="50">50장 / 일</option>
+                <option value="100">100장 / 일</option>
+                <option value="150">150장 / 일</option>
+                <option value="200">200장 / 일</option>
+                <option value="300">300장 / 일</option>
+                <option value="400">400장 / 일</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="sec-head">
+              <div class="sec-title">개인 발음 사전 (<span id="aliasCnt">0</span>)</div>
+              <button id="btnClearAliases" class="chip ros" style="min-height:28px; padding:2px 9px; font-size:11px;" type="button">비우기</button>
+            </div>
+            <div id="aliasList" class="alias-list"></div>
+          </div>
+        </section>
+
+        <!-- Pane B: 동기화 · 백업 -->
+        <section id="viewSync" class="hidden">
+          <div class="panel">
+            <div class="sec-head"><div class="sec-title">구글 드라이브 자동 동기화</div><span class="sec-sub">PC ↔ 모바일</span></div>
+            <div style="display:flex; flex-direction:column; gap:9px;">
+              <div>
+                <span class="cfg-lbl">Apps Script 웹 앱 URL (.../exec)</span>
+                <input id="cloudUrlIn" class="txt-in" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+              </div>
+              <div>
+                <span class="cfg-lbl">비밀번호 (SECRET_KEY)</span>
+                <input id="cloudKeyIn" class="txt-in" type="password" placeholder="Apps Script SECRET_KEY" />
+              </div>
+              <div class="seg-row cols-2">
+                <button id="btnSaveCloud" class="chip eme" style="min-height:40px;" type="button">저장 & 동기화</button>
+                <button id="btnCopyLink" class="chip cya" style="min-height:40px;" type="button">1초 폰 연결 링크</button>
+              </div>
+              <div id="cloudStatusTxt" style="font-size:12px; color:var(--sub); font-weight:600;">미연결 상태</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="sec-head"><div class="sec-title">파일 백업 · 복원</div></div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <button id="btnExportBackup" class="chip eme" style="width:100%; min-height:40px;" type="button">전체 진도 + 단어장 백업 (.json)</button>
+              <label class="chip cya" style="width:100%; min-height:40px; cursor:pointer;" for="backupFileInput">
+                백업 파일 복원하기
+                <input id="backupFileInput" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div class="panel" style="border-color:rgba(244,63,94,0.3);">
+            <div class="sec-head"><div class="sec-title" style="color:var(--ros);">학습 진도 초기화</div></div>
+            <p style="margin:0 0 10px; font-size:12px; color:var(--sub);">단어장은 유지되며 SRS·졸업·거머리·일일 기록만 초기화됩니다.</p>
+            <button id="btnOpenReset" class="chip ros" style="width:100%; min-height:40px;" type="button">전체 학습 진도 초기화</button>
+          </div>
+        </section>
+
+        <!-- Pane C: 단어팩 JSON 관리 -->
+        <section id="viewDays" class="hidden">
+          <div class="panel">
+            <div class="sec-head"><div class="sec-title">JSON 단어팩 업로드</div><span class="sec-sub">복수 선택 가능</span></div>
+            <label class="upload-drop" for="jsonFileInput">
+              <strong style="font-size:13.5px; color:var(--txt);">.json 파일 선택하기</strong>
+              <span style="font-size:11.5px; color:var(--sub);">DAY 1~30 파일을 올리면 자동 검증·정렬됩니다</span>
+              <input id="jsonFileInput" type="file" accept=".json,application/json" multiple class="hidden" />
+            </label>
+            <div id="uploadLog" class="upload-report hidden"></div>
+          </div>
+          <div class="panel">
+            <div class="sec-head"><div class="sec-title">등록된 Day (<span id="dayTotalBadge">0</span>)</div></div>
+            <input id="daySearchIn" class="txt-in" type="search" placeholder="Day 번호 또는 이름 검색..." style="margin-bottom:8px;" />
+            <div id="dayGrid" class="day-list"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= OVERLAY 3: 에빙하우스 복습 슬롯 상세 시트 ================= -->
+  <div id="slotsSheet" class="modal-bg sheet-bg hidden">
+    <div class="sheet-box">
+      <div class="sheet-handle"></div>
+      <div class="sec-head" style="margin-bottom:6px;">
+        <div>
+          <div class="sec-title">오늘 에빙하우스 복습 슬롯</div>
+          <div id="slotsSheetSub" class="sec-sub">+1 · +3 · +7 · +14일 전 미졸업 전체</div>
+        </div>
+        <button id="btnCloseSlots" class="mini-pill" type="button">닫기</button>
+      </div>
+      <div id="slotsSheetList" style="overflow-y:auto; max-height:55dvh;"></div>
     </div>
   </div>
 
@@ -1799,8 +1547,8 @@
   <div id="editModal" class="modal-bg hidden">
     <div class="modal-box">
       <div class="sec-head">
-        <h3 id="editTitle" style="margin:0; font-size:15px; font-weight:800;">📝 단어 뜻 · 메모 수정</h3>
-        <button id="btnCloseEdit" class="chip" type="button">닫기</button>
+        <h3 id="editTitle" style="margin:0; font-size:15px; font-weight:800;">단어 뜻 · 메모 수정</h3>
+        <button id="btnCloseEdit" class="mini-pill" type="button">닫기</button>
       </div>
       <div style="display:flex; flex-direction:column; gap:10px;">
         <div>
@@ -1809,10 +1557,10 @@
         </div>
         <div>
           <span class="cfg-lbl">1줄 암기 메모 / 콜로케이션</span>
-          <input id="editMemoIn" class="txt-in" type="text" placeholder="예: comply with + 규정 / adhere to" />
+          <input id="editMemoIn" class="txt-in" type="text" placeholder="예: comply with + 규정" />
         </div>
         <button id="btnSaveEdit" class="fb-next-btn" type="button">저장하기</button>
-        <button id="btnResetCardProg" class="chip ros hidden" style="width:100%; min-height:40px;" type="button">🔄 졸업 취소 / Lv.0 리셋</button>
+        <button id="btnResetCardProg" class="chip ros hidden" style="width:100%; min-height:40px;" type="button">졸업 취소 / Lv.0 리셋</button>
       </div>
     </div>
   </div>
@@ -1820,7 +1568,7 @@
   <!-- 결과 모달 -->
   <div id="resultModal" class="modal-bg hidden">
     <div class="modal-box" style="text-align:center;">
-      <div id="resEmoji" style="font-size:38px;">🏆</div>
+      <div id="resEmoji" style="font-size:34px;">🏆</div>
       <h2 style="margin:6px 0 2px; font-size:19px; font-weight:800;">세션 완료</h2>
       <div id="resSub" style="font-size:13px; color:var(--sub);"></div>
       <div class="res-grid">
@@ -1830,10 +1578,10 @@
       </div>
       <div id="resWrongWrap" class="hidden" style="text-align:left; margin-bottom:12px;">
         <div style="font-size:12px; font-weight:800; color:var(--ros); margin-bottom:6px;">이번 세션 오답 (<span id="resWrongCnt">0</span>)</div>
-        <div id="resWrongList" class="w-list" style="max-height:160px; overflow-y:auto;"></div>
+        <div id="resWrongList" class="w-list" style="max-height:150px; overflow-y:auto;"></div>
       </div>
-      <div class="cta-stack" style="margin-top:0; margin-bottom:8px;">
-        <button id="btnResDayWrong" class="btn-main leech hidden" type="button">🔥 이 Day 틀린 0장 복습</button>
+      <div style="margin-bottom:8px;">
+        <button id="btnResDayWrong" class="btn-main leech hidden" type="button">이 Day 오답 모아서 복습</button>
       </div>
       <div class="seg-row cols-2">
         <button id="btnResRetry" class="chip pri" style="min-height:42px;" type="button">다음 25장</button>
@@ -1842,12 +1590,11 @@
     </div>
   </div>
 
-  <!-- 인앱 확인 모달 -->
+  <!-- 확인 모달 -->
   <div id="confirmModal" class="modal-bg hidden">
     <div class="modal-box" style="text-align:center;">
-      <div style="font-size:30px;">⚠️</div>
-      <h3 id="confirmTitle" style="margin:8px 0 6px; font-size:16px;">확인</h3>
-      <p id="confirmMsg" style="margin:0 0 14px; font-size:13px; color:var(--sub);"></p>
+      <h3 id="confirmTitle" style="margin:4px 0 6px; font-size:16px; font-weight:800;">확인</h3>
+      <p id="confirmMsg" style="margin:0 0 16px; font-size:13px; color:var(--sub);"></p>
       <div class="seg-row cols-2">
         <button id="btnConfirmCancel" class="chip" style="min-height:40px;" type="button">취소</button>
         <button id="btnConfirmOk" class="chip ros" style="min-height:40px;" type="button">확인</button>
@@ -1855,7 +1602,7 @@
     </div>
   </div>
 
-  <!-- OLED 포켓 잠금 오버레이 (순수 #000000 · 1.8초 길게 눌러 해제) -->
+  <!-- OLED 순수 검정(#000000) 포켓 잠금 오버레이 -->
   <div id="pocketOverlay" class="pocket-overlay hidden" aria-hidden="true">
     <div id="pocketPeek" class="pocket-peek">
       <div class="pocket-ring-wrap">
@@ -1865,7 +1612,7 @@
         </svg>
         <span class="pocket-lock-ico">🔒</span>
       </div>
-      <div id="pocketStatusTxt" class="pocket-status">🎧 포켓 잠금 중</div>
+      <div id="pocketStatusTxt" class="pocket-status">포켓 잠금 중</div>
       <div id="pocketSubTxt" class="pocket-sub">아무 곳이나 1.8초 꾹 눌러 해제</div>
     </div>
   </div>
@@ -7288,82 +7035,280 @@ function getDayWrongCards() {
         } catch (e) {}
       });
       // =========================================================================
-      // 13. 마스터피스 UI 연동 패치 (3테마 · 5×6 사물함 · 2줄 아코디언 · 콜로케이션 슬롯)
+      // 13. 마스터피스 UI 컨트롤러 (H1 컨트롤 타워 · 3테마 · 5×6 사물함 · 통합 시트 · 2줄 아코디언)
       // =========================================================================
       const THEME_KEY = 'toeic_pwa_theme_v1';
-      const THEME_META_COLOR = { dark: '#0B0D12', oled: '#000000', light: '#F5F6F8' };
-      const THEME_ICONS = { dark: '🌙', oled: '🖤', light: '☀️' };
+      const THEME_META = { dark: '#090A0F', oled: '#000000', light: '#F6F7F9' };
       const THEME_LABELS = { dark: '다크', oled: 'OLED 블랙', light: '라이트' };
+      const THEME_SVG = {
+        dark: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+        oled: '<circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/>',
+        light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'
+      };
       let currentTheme = 'dark';
+      let h1HeroSlotIdx = 0; // 오늘 2Day 중 Hero가 가리키는 인덱스 (0 or 1)
       let lockerPickedDeckId = '';
+      let activeSettingsPane = 'settings';
 
       function applyTheme(theme, notify) {
         const next = ['light', 'dark', 'oled'].includes(theme) ? theme : 'dark';
         currentTheme = next;
         document.documentElement.setAttribute('data-theme', next);
         const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', THEME_META_COLOR[next]);
+        if (meta) meta.setAttribute('content', THEME_META[next]);
         safeStore.set(THEME_KEY, next);
-
-        const btn = $('btnThemeToggle');
-        if (btn) btn.textContent = THEME_ICONS[next];
+        const ico = $('icoTheme');
+        if (ico) ico.innerHTML = THEME_SVG[next];
         document.querySelectorAll('[data-theme-pick]').forEach((b) => {
           b.classList.toggle('active', b.dataset.themePick === next);
         });
-        if (notify) showToast('🎨 테마: ' + THEME_LABELS[next], 'ok', 1500);
+        if (notify) showToast('테마: ' + THEME_LABELS[next], 'ok', 1400);
       }
-
-      // 초기 페인트 직전 저장된 테마 즉시 적용
       applyTheme(safeStore.get(THEME_KEY) || 'dark', false);
 
-      function updateLockerHeaderChip() {
-        const btn = $('btnOpenLocker');
-        if (!btn) return;
-        if (state.selectedDeck && state.selectedDeck !== 'all') {
-          const dn = getDeckDayNum(state.selectedDeck);
-          btn.textContent = dn > 0 ? ('DAY ' + dn + ' ▾') : 'Day ▾';
-        } else {
-          btn.textContent = 'Day ▾';
+      function syncHeaderChrome() {
+        const planDay = Math.max(1, Math.min(29, Number(state.planDay) || 1));
+        const lbl = $('hdrDayLabel');
+        if (lbl) {
+          if (state.selectedDeck && state.selectedDeck !== 'all') {
+            const dn = getDeckDayNum(state.selectedDeck);
+            lbl.textContent = dn > 0 ? ('DAY ' + dn + ' ▾') : 'Day ▾';
+          } else {
+            const nums = getPlanNewDayNums(planDay);
+            lbl.textContent = nums.length ? ('DAY ' + nums[0] + ' ▾') : 'Day ▾';
+          }
+        }
+        const pb = $('hdrPlanBadge');
+        if (pb) pb.textContent = planDay <= 15 ? (planDay + ' / 15일') : ('유지 ' + planDay + '일');
+
+        // 동기화 상태 점 미러링
+        const dot = $('hdrSyncDot');
+        const orig = $('btnCloudSync');
+        if (dot && orig) {
+          dot.className = 'sync-dot';
+          if (orig.classList.contains('cya')) dot.classList.add('syncing');
+          else if (orig.classList.contains('amb')) dot.classList.add('dirty');
+          else if (orig.classList.contains('ros')) dot.classList.add('err');
+          else if (cloudCfg.url && cloudCfg.key) dot.classList.add('ok');
         }
       }
 
-      function updateLockerActionButtons() {
-        const recallBtn = $('btnLockerStartRecall');
-        const scanBtn = $('btnLockerStartScan');
-        const subEl = $('lockerSub');
-        const deck = (state.decks || []).find((d) => d.deckId === lockerPickedDeckId);
-        if (!deck) {
-          if (subEl) subEl.textContent = '완료(초록) · 오답 남음(빨간 점) · 사물함에서 Day 선택';
-          if (recallBtn) { recallBtn.disabled = true; recallBtn.textContent = '🎤 Day를 선택하세요'; }
-          if (scanBtn) { scanBtn.disabled = true; scanBtn.textContent = '⚡ 스캔'; }
-          return;
-        }
+      function getDeckBrief(deck) {
         const cards = getDeckCards(deck.deckId).filter((c) => state.scope === 'all' || c.section === state.scope);
-        let grad = 0, unseen = 0, wrong = 0;
+        let unseen = 0, grad = 0, wrong = 0, leech = 0;
         for (let i = 0; i < cards.length; i++) {
           const p = readProg(cards[i].id);
           if (p.grad) grad++;
           else {
             if (!p.updatedAt && p.lv === 0) unseen++;
             if (isWrongPending(p)) wrong++;
+            if (p.leech) leech++;
           }
         }
-        const savedSc = loadScanResumeState(deck.deckId, state.scope);
-        if (subEl) {
-          subEl.textContent = deck.title + ' · 졸업 ' + grad + '/' + cards.length + (wrong > 0 ? (' · 오답 ' + wrong) : '');
+        return { total: cards.length, unseen, grad, wrong, leech, done: cards.length > 0 && unseen === 0 && wrong === 0 };
+      }
+
+      function syncH1Home() {
+        syncHeaderChrome();
+        const planDay = Math.max(1, Math.min(29, Number(state.planDay) || 1));
+        const isMaint = planDay > 15;
+        const planRev = getAllPlanReviewCards(planDay);
+        const allDue = getAllDueCards();
+        const stats = computeStats();
+        const gradInfo = getGradReviewCards();
+        const allWrongCnt = getAllCards().filter((c) => (state.scope === 'all' || c.section === state.scope) && isWrongPending(readProg(c.id))).length;
+
+        // 2x2 큐 타일 숫자
+        if ($('h1DueNum')) $('h1DueNum').textContent = String(planRev.cards.length);
+        if ($('h1OverdueNum')) $('h1OverdueNum').textContent = String(allDue.length);
+        if ($('h1LeechNum')) $('h1LeechNum').textContent = String(stats.leech);
+        if ($('h1GradNum')) $('h1GradNum').textContent = String(gradInfo.staleCount > 0 ? gradInfo.staleCount : gradInfo.cards.length);
+        if ($('h1AllWrongLink')) $('h1AllWrongLink').textContent = '전체 오답 ' + allWrongCnt;
+
+        // 블라인드 · 일차 스테퍼
+        const blindBtn = $('h1BlindBtn');
+        if (blindBtn) {
+          blindBtn.classList.toggle('on', !!state.blindMode);
+          blindBtn.textContent = state.blindMode ? '블라인드 ON' : '블라인드';
         }
-        if (recallBtn) {
-          recallBtn.disabled = false;
-          recallBtn.textContent = unseen > 0
-            ? ('🎤 ' + Math.min(state.batchSize, unseen) + '장 즉답 시작')
-            : '🎤 이 Day 재복습';
+        if ($('h1PrevDay')) $('h1PrevDay').disabled = planDay <= 1;
+        if ($('h1NextDay')) $('h1NextDay').disabled = planDay >= 29;
+        if ($('h1AdvanceLink')) {
+          $('h1AdvanceLink').textContent = planDay < 15 ? ((planDay + 1) + '일 차 →') : (planDay === 15 ? '유지 모드 →' : (planDay < 29 ? ((planDay + 1) + '일 차 →') : '1일 차 리셋'));
+        }
+
+        const eyebrow = $('h1Eyebrow');
+        const titleEl = $('h1HeroTitle');
+        const metaEl = $('h1HeroMeta');
+        const segEl = $('h1DaySeg');
+        const priBtn = $('h1PrimaryBtn');
+        const scanBtn = $('h1ScanBtn');
+        const secBtn = $('h1SecondaryBtn');
+
+        if (isMaint) {
+          // 16~29일차 유지 모드: 복습이 1순위 CTA로 자동 승격
+          if (eyebrow) eyebrow.textContent = '유지 모드 · ' + planDay + '일 차';
+          if (segEl) segEl.classList.add('hidden');
+          if (planRev.cards.length > 0) {
+            if (titleEl) titleEl.textContent = '오늘 에빙하우스 복습';
+            if (metaEl) metaEl.textContent = '남은 복습 ' + planRev.cards.length + '장 · 전체 기한 ' + allDue.length + '장';
+            if (priBtn) {
+              priBtn.textContent = '에빙하우스 복습 시작 (' + Math.min(state.batchSize, planRev.cards.length) + '장)';
+              priBtn.onclick = () => startRecallSession('planReview');
+            }
+          } else {
+            if (titleEl) titleEl.textContent = '오늘 복습 완료';
+            if (metaEl) metaEl.textContent = '졸업 ' + stats.grad + ' / ' + stats.total + '장 · 장기 유지 점검 가능';
+            if (priBtn) {
+              priBtn.textContent = '졸업 단어 점검 시작';
+              priBtn.onclick = () => startRecallSession('gradReview');
+            }
+          }
+          if (scanBtn) {
+            scanBtn.className = 'btn-hero-ghost';
+            scanBtn.textContent = '기한 복습 (' + allDue.length + ')';
+            scanBtn.onclick = () => startRecallSession('allDue');
+          }
+          if (secBtn) {
+            secBtn.className = 'btn-hero-ghost';
+            secBtn.textContent = planDay < 29 ? ((planDay + 1) + '일 차 이동 →') : '1일 차로 리셋';
+            secBtn.onclick = () => $('btnPlanNextMain').click();
+          }
+          return;
+        }
+
+        // 1~15일차 스프린트 모드
+        const dayNums = getPlanNewDayNums(planDay);
+        const todayDecks = dayNums.map((dn) => ({ dn, deck: findDeckByDayNum(dn) }));
+        const available = todayDecks.filter((x) => !!x.deck);
+
+        if (eyebrow) eyebrow.textContent = '15일 스프린트 · ' + planDay + ' / 15일 차';
+
+        if (!available.length) {
+          if (segEl) segEl.classList.add('hidden');
+          const fb = state.decks[0];
+          if (titleEl) titleEl.textContent = fb ? fb.title : ('DAY ' + dayNums[0] + '–' + dayNums[1] + ' 미등록');
+          if (metaEl) metaEl.textContent = fb ? '체험용 팩으로 바로 테스트하거나 설정에서 JSON을 올리세요' : '상단 설정 → 단어팩에서 JSON을 올려주세요';
+          if (priBtn) {
+            priBtn.textContent = fb ? '체험 즉답 시작' : 'JSON 단어팩 올리기';
+            priBtn.onclick = () => {
+              if (fb) { state.selectedDeck = fb.deckId; saveLocal(false, false); startRecallSession('normal'); }
+              else openSettingsSheet('days');
+            };
+          }
+          if (scanBtn) {
+            scanBtn.className = 'btn-hero-ghost';
+            scanBtn.textContent = fb ? '체험 스캔' : '사물함 열기';
+            scanBtn.onclick = () => {
+              if (fb) { state.selectedDeck = fb.deckId; saveLocal(false, false); startScanSession(); }
+              else openLockerSheet();
+            };
+          }
+          if (secBtn) {
+            secBtn.className = 'btn-hero-ghost';
+            secBtn.textContent = 'JSON 업로드';
+            secBtn.onclick = () => openSettingsSheet('days');
+          }
+          return;
+        }
+
+        if (h1HeroSlotIdx >= available.length) h1HeroSlotIdx = 0;
+        // 2개 Day 세그먼트 토글 (단일 Hero 카드 안에서만 전환)
+        if (segEl) {
+          if (available.length >= 2) {
+            segEl.innerHTML = '';
+            available.forEach((item, idx) => {
+              const info = getDeckBrief(item.deck);
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.className = idx === h1HeroSlotIdx ? 'active' : '';
+              b.innerHTML = '<span>DAY ' + item.dn + '</span>' + (info.done ? '<span class="dot-ok"></span>' : '<span class="num" style="opacity:0.7;font-size:11px;">' + (info.unseen > 0 ? info.unseen : ('오답 ' + info.wrong)) + '</span>');
+              b.addEventListener('click', () => {
+                h1HeroSlotIdx = idx;
+                state.selectedDeck = item.deck.deckId;
+                saveLocal(false, false);
+                syncH1Home();
+              });
+              segEl.appendChild(b);
+            });
+            segEl.classList.remove('hidden');
+          } else {
+            segEl.classList.add('hidden');
+          }
+        }
+
+        const picked = available[h1HeroSlotIdx];
+        const deck = picked.deck;
+        const info = getDeckBrief(deck);
+        const savedSc = loadScanResumeState(deck.deckId, state.scope);
+
+        if (titleEl) titleEl.textContent = deck.title;
+        if (metaEl) {
+          metaEl.textContent = info.done
+            ? ('완료 · 졸업 ' + info.grad + ' / ' + info.total + '장')
+            : ('미학습 ' + info.unseen + ' / ' + info.total + ' · 졸업 ' + info.grad + (info.wrong > 0 ? (' · 오답 ' + info.wrong) : ''));
+        }
+        if (priBtn) {
+          priBtn.textContent = info.unseen > 0
+            ? ('DAY ' + picked.dn + ' 즉답 시작 · ' + Math.min(state.batchSize, info.unseen) + '장')
+            : ('DAY ' + picked.dn + ' 재복습 시작');
+          priBtn.onclick = () => {
+            state.selectedDeck = deck.deckId;
+            saveLocal(false, false);
+            startRecallSession('normal');
+          };
         }
         if (scanBtn) {
-          scanBtn.disabled = false;
-          scanBtn.className = savedSc ? 'chip amb' : 'chip cya';
+          scanBtn.className = savedSc ? 'btn-hero-ghost warn' : 'btn-hero-ghost';
           scanBtn.textContent = savedSc
-            ? ('⚡ 이어스캔 ' + (savedSc.idx + 1) + '/' + savedSc.queue.length)
-            : '⚡ 자동 스캔';
+            ? ('이어스캔 ' + (savedSc.idx + 1) + '/' + savedSc.queue.length)
+            : '자동 스캔';
+          scanBtn.onclick = () => {
+            state.selectedDeck = deck.deckId;
+            saveLocal(false, false);
+            startScanSession();
+          };
+        }
+        if (secBtn) {
+          if (info.wrong > 0) {
+            secBtn.className = 'btn-hero-ghost danger';
+            secBtn.textContent = '이 Day 오답 ' + info.wrong;
+            secBtn.onclick = () => {
+              state.selectedDeck = deck.deckId;
+              saveLocal(false, false);
+              startRecallSession('dayWrong');
+            };
+          } else {
+            secBtn.className = 'btn-hero-ghost';
+            secBtn.textContent = planRev.cards.length > 0 ? ('오늘 복습 ' + planRev.cards.length + '장') : '다음 일차 →';
+            secBtn.onclick = () => {
+              if (planRev.cards.length > 0) startRecallSession('planReview');
+              else $('btnPlanNextMain').click();
+            };
+          }
+        }
+      }
+
+      // ===== 5×6 사물함 바텀시트 =====
+      function updateLockerActions() {
+        const deck = (state.decks || []).find((d) => d.deckId === lockerPickedDeckId);
+        const sub = $('lockerSub');
+        const bRec = $('btnLockerStartRecall');
+        const bSc = $('btnLockerStartScan');
+        const bWb = $('btnLockerOpenWb');
+        if (!deck) {
+          if (sub) sub.textContent = '완료(초록) · 오답 남음(빨간 점)';
+          [bRec, bSc, bWb].forEach((b) => { if (b) b.disabled = true; });
+          return;
+        }
+        const info = getDeckBrief(deck);
+        const savedSc = loadScanResumeState(deck.deckId, state.scope);
+        if (sub) sub.textContent = deck.title + ' · 졸업 ' + info.grad + '/' + info.total + (info.wrong > 0 ? (' · 오답 ' + info.wrong) : '');
+        [bRec, bSc, bWb].forEach((b) => { if (b) b.disabled = false; });
+        if (bRec) bRec.textContent = info.unseen > 0 ? ('즉답 ' + Math.min(state.batchSize, info.unseen) + '장') : '재복습';
+        if (bSc) {
+          bSc.className = savedSc ? 'chip amb' : 'chip cya';
+          bSc.textContent = savedSc ? ('이어스캔 ' + (savedSc.idx + 1) + '/' + savedSc.queue.length) : '자동 스캔';
         }
       }
 
@@ -7372,100 +7317,126 @@ function getDayWrongCards() {
         if (!grid) return;
         grid.innerHTML = '';
         const frag = document.createDocumentFragment();
-        let hasNumbered = false;
-
+        let hasNum = false;
         for (let dn = 1; dn <= 30; dn++) {
           const deck = findDeckByDayNum(dn);
           const cell = document.createElement('button');
           cell.type = 'button';
-
           if (!deck) {
             cell.className = 'locker-cell empty';
-            cell.innerHTML = '<span>' + dn + '</span><span class="lc-sub">비어있음</span>';
-            cell.addEventListener('click', () => {
-              showToast('DAY ' + dn + ' 단어팩이 아직 없습니다. Day 탭에서 업로드해 주세요.', '', 2200);
-            });
+            cell.innerHTML = '<span>' + dn + '</span><span class="lc-sub">-</span>';
+            cell.addEventListener('click', () => showToast('DAY ' + dn + ' 미등록 — + JSON 버튼으로 올려주세요.', '', 2000));
           } else {
-            hasNumbered = true;
-            const cards = getDeckCards(deck.deckId).filter((c) => state.scope === 'all' || c.section === state.scope);
-            let grad = 0, unseen = 0, wrong = 0, leech = 0;
-            for (let i = 0; i < cards.length; i++) {
-              const p = readProg(cards[i].id);
-              if (p.grad) grad++;
-              else {
-                if (!p.updatedAt && p.lv === 0) unseen++;
-                if (isWrongPending(p)) wrong++;
-                if (p.leech) leech++;
-              }
-            }
-            const isDone = cards.length > 0 && unseen === 0 && wrong === 0;
-            const isCur = lockerPickedDeckId === deck.deckId;
-            cell.className = 'locker-cell' + (isDone ? ' done' : '') + (isCur ? ' current' : '');
+            hasNum = true;
+            const info = getDeckBrief(deck);
+            cell.className = 'locker-cell' + (info.done ? ' done' : '') + (lockerPickedDeckId === deck.deckId ? ' current' : '');
             cell.innerHTML =
               '<span>' + dn + '</span>' +
-              '<span class="lc-sub">' + (isDone ? '완료' : (grad + '/' + cards.length)) + '</span>' +
-              ((wrong > 0 || leech > 0) ? '<span class="lc-dot"></span>' : '');
+              '<span class="lc-sub">' + (info.done ? '완료' : (info.grad + '/' + info.total)) + '</span>' +
+              ((info.wrong > 0 || info.leech > 0) ? '<span class="lc-dot"></span>' : '');
             cell.addEventListener('click', () => {
               lockerPickedDeckId = deck.deckId;
               renderLockerGrid();
-              updateLockerActionButtons();
             });
           }
           frag.appendChild(cell);
         }
-
-        // 번호 없는 체험/커스텀 덱이 있을 때 하단에 표시
         (state.decks || []).forEach((d) => {
           const dn = getDeckDayNum(d.deckId);
-          if (dn >= 1 && dn <= 30) return;
-          if (hasNumbered && String(d.deckId).startsWith('sample')) return;
+          if ((dn >= 1 && dn <= 30) || (hasNum && String(d.deckId).startsWith('sample'))) return;
           const cell = document.createElement('button');
           cell.type = 'button';
           cell.className = 'locker-cell' + (lockerPickedDeckId === d.deckId ? ' current' : '');
           cell.style.gridColumn = 'span 2';
           cell.innerHTML = '<span style="font-size:11.5px;">' + escapeHtml(d.deckId.toUpperCase()) + '</span><span class="lc-sub">' + getDeckCards(d.deckId).length + '장</span>';
-          cell.addEventListener('click', () => {
-            lockerPickedDeckId = d.deckId;
-            renderLockerGrid();
-            updateLockerActionButtons();
-          });
+          cell.addEventListener('click', () => { lockerPickedDeckId = d.deckId; renderLockerGrid(); });
           frag.appendChild(cell);
         });
-
         grid.appendChild(frag);
-        updateLockerActionButtons();
+        updateLockerActions();
       }
 
       function openLockerSheet() {
-        const sheet = $('lockerSheet');
-        if (!sheet) return;
         const exists = (id) => (state.decks || []).some((d) => d.deckId === id);
         if (state.selectedDeck && state.selectedDeck !== 'all' && exists(state.selectedDeck)) {
           lockerPickedDeckId = state.selectedDeck;
         } else {
-          const todayNums = getPlanNewDayNums(state.planDay);
-          const firstToday = todayNums.map(findDeckByDayNum).find(Boolean);
+          const firstToday = getPlanNewDayNums(state.planDay).map(findDeckByDayNum).find(Boolean);
           lockerPickedDeckId = firstToday ? firstToday.deckId : ((state.decks[0] && state.decks[0].deckId) || '');
         }
         renderLockerGrid();
-        sheet.classList.remove('hidden');
+        $('lockerSheet').classList.remove('hidden');
+      }
+      function closeLockerSheet() { if ($('lockerSheet')) $('lockerSheet').classList.add('hidden'); }
+
+      // ===== 통합 설정 · 동기화 · 단어팩 바텀시트 =====
+      function switchSettingsPane(pane) {
+        activeSettingsPane = ['settings', 'sync', 'days'].includes(pane) ? pane : 'settings';
+        const map = { settings: 'viewSettings', sync: 'viewSync', days: 'viewDays' };
+        Object.keys(map).forEach((k) => {
+          const el = $(map[k]);
+          if (el) el.classList.toggle('hidden', k !== activeSettingsPane);
+        });
+        document.querySelectorAll('[data-sheet-pane]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.sheetPane === activeSettingsPane);
+        });
+        if (activeSettingsPane === 'settings') renderSettingsTab();
+        else if (activeSettingsPane === 'sync') renderSyncTab();
+        else if (activeSettingsPane === 'days') renderDaysTab();
       }
 
-      function closeLockerSheet() {
-        const sheet = $('lockerSheet');
-        if (sheet) sheet.classList.add('hidden');
+      function openSettingsSheet(pane) {
+        switchSettingsPane(pane || activeSettingsPane || 'settings');
+        $('settingsSheet').classList.remove('hidden');
+      }
+      function closeSettingsSheet() {
+        if ($('settingsSheet')) $('settingsSheet').classList.add('hidden');
+        syncH1Home();
       }
 
+      // ===== 에빙하우스 복습 슬롯 상세 시트 =====
+      function openSlotsSheet() {
+        const planDay = Math.max(1, Math.min(29, Number(state.planDay) || 1));
+        const rev = getAllPlanReviewCards(planDay);
+        const active = rev.slotsInfo.filter((s) => s.targetStep >= 1);
+        const list = $('slotsSheetList');
+        if (!list) return;
+        list.innerHTML = '';
+        if (!active.length) {
+          list.innerHTML = '<div style="padding:20px;text-align:center;color:var(--sub);font-size:13px;">1일 차에는 복습 슬롯이 없습니다.</div>';
+        } else {
+          active.forEach((info) => {
+            const cnt = info.cards.length;
+            const row = document.createElement('div');
+            row.className = 'slot-row';
+            row.innerHTML =
+              '<div><div style="font-size:13.5px;font-weight:800;">' + info.slot.label + ' · DAY ' + info.dayNums[0] + '–' + info.dayNums[1] + '</div>' +
+              '<div style="font-size:11.5px;color:var(--sub);margin-top:2px;">' + (cnt === 0 ? '오늘 복습 완료' : ('미졸업 ' + cnt + '장 남음')) + '</div></div>';
+            if (cnt > 0) {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'chip amb';
+              btn.textContent = '복습 ' + cnt + '장';
+              btn.addEventListener('click', () => {
+                $('slotsSheet').classList.add('hidden');
+                startRecallSession('planSlot', info.slot.offset);
+              });
+              row.appendChild(btn);
+            }
+            list.appendChild(row);
+          });
+        }
+        $('slotsSheet').classList.remove('hidden');
+      }
+
+      // ===== 단어장 2줄 아코디언 + 빠른 자동 스캔 + 콜로케이션 조건부 슬롯 =====
       function updateWbQuickScanBtn() {
         const btn = $('btnWbQuickScan');
         const sel = $('wbDeckSel');
         if (!btn || !sel) return;
-        const deckVal = sel.value || 'all';
-        const saved = loadScanResumeState(deckVal, state.scope);
-        btn.className = saved ? 'chip amb' : 'chip cya';
-        btn.textContent = saved
-          ? ('▶ 이어스캔 ' + (saved.idx + 1) + '/' + saved.queue.length)
-          : '▶ 자동 스캔';
+        const saved = loadScanResumeState(sel.value || 'all', state.scope);
+        btn.className = saved ? 'mini-pill on' : 'mini-pill';
+        btn.textContent = saved ? ('▶ 이어스캔 ' + (saved.idx + 1) + '/' + saved.queue.length) : '▶ 자동 스캔';
       }
 
       function compactWordbookRows() {
@@ -7487,116 +7458,134 @@ function getDayWrongCards() {
         updateWbQuickScanBtn();
       }
 
-      function findRawDeckItem(card) {
-        if (!card) return null;
-        const deck = (state.decks || []).find((d) => d.deckId === card.deckId);
-        if (!deck || !Array.isArray(deck.items)) return null;
-        return deck.items.find((it) => it && String(it.word || '').trim().toLowerCase() === card.wordLower) || null;
-      }
-
       function syncCollocSlot() {
         const box = $('fbColloc');
-        if (!box) return;
         const fb = $('fbBox');
+        if (!box) return;
         if (!fb || fb.classList.contains('hidden') || !sess.active || !sess.queue[sess.idx]) {
           box.classList.add('hidden');
           box.innerHTML = '';
           return;
         }
         const c = sess.queue[sess.idx];
-        const raw = findRawDeckItem(c);
+        const deck = (state.decks || []).find((d) => d.deckId === c.deckId);
+        const raw = deck && Array.isArray(deck.items)
+          ? deck.items.find((it) => it && String(it.word || '').trim().toLowerCase() === c.wordLower)
+          : null;
         const collocs = (Array.isArray(c.collocations) && c.collocations.length)
           ? c.collocations
           : ((raw && Array.isArray(raw.collocations) && raw.collocations.length) ? raw.collocations : null);
         const diffTip = c.diff || c.tip || (raw && (raw.diff || raw.tip)) || '';
-
         if (!collocs && !diffTip) {
           box.classList.add('hidden');
           box.innerHTML = '';
           return;
         }
-        const parts = [];
+        const html = [];
         if (collocs) {
-          collocs.forEach((item) => {
-            if (typeof item === 'string') {
-              parts.push('<div>• ' + escapeHtml(item) + '</div>');
-            } else if (item && item.en) {
-              parts.push('<div>• <strong>' + escapeHtml(item.en) + '</strong>' + (item.ko ? (' — ' + escapeHtml(item.ko)) : '') + '</div>');
-            }
+          collocs.forEach((it) => {
+            if (typeof it === 'string') html.push('<div>• ' + escapeHtml(it) + '</div>');
+            else if (it && it.en) html.push('<div>• <strong>' + escapeHtml(it.en) + '</strong>' + (it.ko ? (' — ' + escapeHtml(it.ko)) : '') + '</div>');
           });
         }
-        if (diffTip) {
-          parts.push('<div style="margin-top:4px;color:var(--amb);font-weight:700;">차이: ' + escapeHtml(diffTip) + '</div>');
-        }
-        box.innerHTML = parts.join('');
+        if (diffTip) html.push('<div style="margin-top:4px;color:var(--amb);font-weight:700;">차이: ' + escapeHtml(diffTip) + '</div>');
+        box.innerHTML = html.join('');
         box.classList.remove('hidden');
-      }
-
-      function syncMaintenanceCtaStyle() {
-        const revBtn = $('btnStartPlanReview');
-        const nextBtn = $('btnPlanNextMain');
-        if (!revBtn || !nextBtn) return;
-        const isMaint = (Number(state.planDay) || 1) > 15;
-        revBtn.className = isMaint ? 'btn-main primary' : 'btn-main review';
-        nextBtn.className = isMaint ? 'btn-main scan' : 'btn-main primary';
       }
 
       document.addEventListener('DOMContentLoaded', () => {
         applyTheme(safeStore.get(THEME_KEY) || 'dark', false);
-        updateLockerHeaderChip();
-        syncMaintenanceCtaStyle();
+        syncH1Home();
 
-        // 3테마 전환 이벤트
-        if ($('btnThemeToggle')) {
-          $('btnThemeToggle').addEventListener('click', () => {
-            const order = ['dark', 'oled', 'light'];
-            const next = order[(order.indexOf(currentTheme) + 1) % order.length];
-            applyTheme(next, true);
-          });
-        }
+        // 헤더 버튼
+        $('btnOpenLocker').addEventListener('click', openLockerSheet);
+        $('btnCloseLocker').addEventListener('click', closeLockerSheet);
+        $('lockerSheet').addEventListener('click', (e) => { if (e.target.id === 'lockerSheet') closeLockerSheet(); });
+        $('btnLockerAddPack').addEventListener('click', () => { closeLockerSheet(); openSettingsSheet('days'); });
+        $('btnLockerStartRecall').addEventListener('click', () => {
+          if (!lockerPickedDeckId) return;
+          state.selectedDeck = lockerPickedDeckId;
+          saveLocal(false, false);
+          closeLockerSheet();
+          startRecallSession('normal');
+        });
+        $('btnLockerStartScan').addEventListener('click', () => {
+          if (!lockerPickedDeckId) return;
+          state.selectedDeck = lockerPickedDeckId;
+          saveLocal(false, false);
+          closeLockerSheet();
+          startScanSession();
+        });
+        $('btnLockerOpenWb').addEventListener('click', () => {
+          if (!lockerPickedDeckId) return;
+          state.selectedDeck = lockerPickedDeckId;
+          saveLocal(false, false);
+          closeLockerSheet();
+          showScreen('wordbook');
+          if ($('wbDeckSel')) { $('wbDeckSel').value = lockerPickedDeckId; renderWordbook(true); }
+        });
+
+        $('btnHeaderTheme').addEventListener('click', () => {
+          const order = ['dark', 'oled', 'light'];
+          applyTheme(order[(order.indexOf(currentTheme) + 1) % order.length], true);
+        });
         document.querySelectorAll('[data-theme-pick]').forEach((b) => {
           b.addEventListener('click', () => applyTheme(b.dataset.themePick, true));
         });
 
-        // 5×6 사물함 바텀시트 이벤트
-        if ($('btnOpenLocker')) $('btnOpenLocker').addEventListener('click', openLockerSheet);
-        if ($('btnCloseLocker')) $('btnCloseLocker').addEventListener('click', closeLockerSheet);
-        if ($('lockerSheet')) {
-          $('lockerSheet').addEventListener('click', (e) => {
-            if (e.target.id === 'lockerSheet') closeLockerSheet();
-          });
-        }
-        if ($('btnLockerStartRecall')) {
-          $('btnLockerStartRecall').addEventListener('click', () => {
-            if (!lockerPickedDeckId) return;
-            state.selectedDeck = lockerPickedDeckId;
-            saveLocal(false, false);
-            updateLockerHeaderChip();
-            closeLockerSheet();
-            startRecallSession('normal');
-          });
-        }
-        if ($('btnLockerStartScan')) {
-          $('btnLockerStartScan').addEventListener('click', () => {
-            if (!lockerPickedDeckId) return;
-            state.selectedDeck = lockerPickedDeckId;
-            saveLocal(false, false);
-            updateLockerHeaderChip();
-            closeLockerSheet();
-            startScanSession();
-          });
-        }
+        $('btnHeaderSync').addEventListener('click', () => {
+          if (!cloudCfg.url || !cloudCfg.key) {
+            openSettingsSheet('sync');
+            showToast('구글 드라이브 URL과 비밀번호를 입력해 주세요.');
+          } else {
+            syncWithCloud(true);
+          }
+        });
+        $('btnOpenSettings').addEventListener('click', () => openSettingsSheet('settings'));
+        $('btnCloseSettings').addEventListener('click', closeSettingsSheet);
+        $('settingsSheet').addEventListener('click', (e) => { if (e.target.id === 'settingsSheet') closeSettingsSheet(); });
+        $('btnSheetFs').addEventListener('click', () => $('btnFullscreen').click());
+        document.querySelectorAll('[data-sheet-pane]').forEach((b) => {
+          b.addEventListener('click', () => switchSettingsPane(b.dataset.sheetPane));
+        });
 
-        // 단어장 빠른 자동 스캔 / 이어스캔 버튼 + 2줄 아코디언
-        if ($('btnWbQuickScan')) {
-          $('btnWbQuickScan').addEventListener('click', () => {
-            const deckVal = ($('wbDeckSel') && $('wbDeckSel').value) || 'all';
-            state.selectedDeck = deckVal;
-            saveLocal(false, false);
-            updateLockerHeaderChip();
-            startScanSession();
+        // 하단 가운데 탭 (즉답): 중단 세션 있으면 재개, 없으면 오늘 메인 즉답 바로 진입
+        $('btnNavArena').addEventListener('click', () => {
+          if (loadResumeState()) resumeRecallSession();
+          else $('h1PrimaryBtn').click();
+        });
+
+        // H1 홈 컨트롤 바인딩
+        $('h1BlindBtn').addEventListener('click', () => $('btnToggleBlind').click());
+        $('h1PrevDay').addEventListener('click', () => { h1HeroSlotIdx = 0; $('btnPlanPrev').click(); });
+        $('h1NextDay').addEventListener('click', () => { h1HeroSlotIdx = 0; $('btnPlanNextTop').click(); });
+        $('h1TilePlanRev').addEventListener('click', () => $('btnStartPlanReview').click());
+        $('h1TileAllDue').addEventListener('click', () => $('btnStartAllDue').click());
+        $('h1TileLeech').addEventListener('click', () => $('btnStartLeech').click());
+        $('h1TileGrad').addEventListener('click', () => $('btnStartGradReview').click());
+        $('h1AllWrongLink').addEventListener('click', () => $('btnStartAllWrong').click());
+        $('h1AdvanceLink').addEventListener('click', () => { h1HeroSlotIdx = 0; $('btnPlanNextMain').click(); });
+
+        $('btnOpenSlotsSheet').addEventListener('click', openSlotsSheet);
+        $('btnCloseSlots').addEventListener('click', () => $('slotsSheet').classList.add('hidden'));
+        $('slotsSheet').addEventListener('click', (e) => { if (e.target.id === 'slotsSheet') $('slotsSheet').classList.add('hidden'); });
+
+        // 단어장 필터 알약 + 자동 스캔 + 2줄 아코디언
+        document.querySelectorAll('[data-wb-st]').forEach((b) => {
+          b.addEventListener('click', () => {
+            document.querySelectorAll('[data-wb-st]').forEach((x) => x.classList.toggle('active', x === b));
+            if ($('wbStatusSel')) {
+              $('wbStatusSel').value = b.dataset.wbSt;
+              $('wbStatusSel').dispatchEvent(new Event('change'));
+            }
           });
-        }
+        });
+        $('btnWbQuickScan').addEventListener('click', () => {
+          state.selectedDeck = ($('wbDeckSel') && $('wbDeckSel').value) || 'all';
+          saveLocal(false, false);
+          syncHeaderChrome();
+          startScanSession();
+        });
         if ($('wbDeckSel')) $('wbDeckSel').addEventListener('change', updateWbQuickScanBtn);
         if ($('wbList')) {
           $('wbList').addEventListener('click', (e) => {
@@ -7607,25 +7596,20 @@ function getDayWrongCards() {
           new MutationObserver(compactWordbookRows).observe($('wbList'), { childList: true });
         }
 
-        // 콜로케이션 조건부 슬롯 자동 동기화 (데이터 없을 땐 display:none 유지)
-        if ($('fbBox')) {
-          new MutationObserver(syncCollocSlot).observe($('fbBox'), { attributes: true, attributeFilter: ['class'] });
-        }
+        // 원본 renderHome() / 동기화 / 피드백 상태 변화 자동 반영 (무한 루프 없음)
+        if ($('planNewList')) new MutationObserver(syncH1Home).observe($('planNewList'), { childList: true });
+        if ($('btnCloudSync')) new MutationObserver(syncHeaderChrome).observe($('btnCloudSync'), { attributes: true, attributeFilter: ['class'] });
+        if ($('fbBox')) new MutationObserver(syncCollocSlot).observe($('fbBox'), { attributes: true, attributeFilter: ['class'] });
 
-        // 16일차+ 유지 모드 CTA 위계 자동 반영 + 헤더 Day 칩 동기화
-        if ($('planDayBadge')) {
-          new MutationObserver(() => {
-            syncMaintenanceCtaStyle();
-            updateLockerHeaderChip();
-          }).observe($('planDayBadge'), { childList: true, characterData: true, subtree: true });
-        }
-
-        // Escape 키로 사물함 닫기
+        // Escape 키로 열린 시트 닫기
         document.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape') closeLockerSheet();
+          if (e.key === 'Escape') {
+            closeLockerSheet();
+            closeSettingsSheet();
+            if ($('slotsSheet')) $('slotsSheet').classList.add('hidden');
+          }
         });
       });
-    })();
   </script>
 </body>
 </html>
