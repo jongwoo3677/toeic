@@ -1461,16 +1461,6 @@
           <button id="btnToggleAccentMix" class="chip" style="min-width:64px;" type="button">OFF</button>
         </div>
 
-        <div class="set-row">
-          <span>🤖 Gemini AI 음성 채점 (하이브리드)</span>
-          <button id="btnToggleAiGrade" class="chip" style="min-width:64px;" type="button">OFF</button>
-        </div>
-
-        <div class="set-row col-stack">
-          <span>Gemini API 키 (이 기기 localStorage에만 저장)</span>
-          <input id="geminiApiKeyIn" class="txt-in" type="password" placeholder="AIza... (비워두면 무료 STT 사용)" />
-        </div>
-
         <div class="set-row col-stack">
           <span>영어 음성 선택</span>
           <select id="selEnVoice" class="txt-in"><option value="">자동 선택 (en-US)</option></select>
@@ -1528,7 +1518,6 @@
           <span id="scanSpeedBadge" class="m-chip" style="color:#67e8f9;">1.0x</span>
         </div>
         <div class="btn-row">
-          <button id="btnScanPocket" class="chip" style="padding:5px 8px; font-size:11.5px;" type="button" title="OLED 검정 포켓 잠금">🔒</button>
           <button id="btnScanRestart" class="chip" style="padding:5px 8px; font-size:11.5px;" type="button" title="1번부터 다시 스캔">↺ 처음</button>
           <button id="btnScanPause" class="chip amb" type="button">⏸ 일시정지</button>
         </div>
@@ -1951,7 +1940,6 @@
       const DEVICE_IMODE_KEY = 'toeic_pwa_imode_v5';
       const RESUME_KEY = 'toeic_pwa_resume_v6';
       const SCAN_RESUME_KEY = 'toeic_pwa_scan_resume_v1';
-      const GEMINI_KEY_STORAGE = 'toeic_gemini_key_v1';
 
       // 15일 완성 에빙하우스: [+1, +3, +7, +14]일 전 · Cap 없음 · 미졸업 전체 복습
       const PLAN_SLOTS = [
@@ -2023,7 +2011,6 @@
             synonymAssist: true,
             koTtsOnWrong: true,
             accentMix: false,
-            aiGradingEnabled: false,
             enVoice: '',
             rate: 1.0,
             easyMs: 2000,
@@ -2034,7 +2021,6 @@
 
       let state = createDefaultState();
       let cloudCfg = { url: '', key: '' };
-      let localGeminiApiKey = '';
       let deviceInputMode = 'handsfree';
       let lastVoiceMode = 'handsfree';
       let hasUnsyncedChanges = false;
@@ -2095,6 +2081,7 @@
           pruneOldDailyUnique();
           const safeSettings = Object.assign({}, state.settings);
           delete safeSettings.geminiApiKey;
+          delete safeSettings.aiGradingEnabled;
           const light = {
             deckMeta: state.deckMeta,
             progress: state.progress,
@@ -2143,12 +2130,9 @@
           if (typeof rawProg.blindMode === 'boolean') base.blindMode = rawProg.blindMode;
           if (typeof rawProg.reviewMix === 'boolean') base.reviewMix = rawProg.reviewMix;
           if (rawProg.settings && typeof rawProg.settings === 'object') {
-            if (rawProg.settings.geminiApiKey && !localGeminiApiKey) {
-              localGeminiApiKey = String(rawProg.settings.geminiApiKey).trim();
-              if (localGeminiApiKey) safeStore.set(GEMINI_KEY_STORAGE, localGeminiApiKey);
-            }
             base.settings = Object.assign({}, base.settings, rawProg.settings);
             delete base.settings.geminiApiKey;
+            delete base.settings.aiGradingEnabled;
           }
         }
         state = base;
@@ -2165,8 +2149,6 @@
             if (c && typeof c === 'object') cloudCfg = { url: String(c.url || ''), key: String(c.key || '') };
           }
         } catch (e) {}
-
-        localGeminiApiKey = String(safeStore.get(GEMINI_KEY_STORAGE) || '').trim();
 
         const im = safeStore.get(DEVICE_IMODE_KEY);
         if (['handsfree', 'ptt', 'touch', 'typing'].includes(im)) {
@@ -2365,6 +2347,7 @@
         out.reviewMix = typeof local.reviewMix === 'boolean' ? local.reviewMix : false;
         out.settings = Object.assign({}, out.settings, remote.settings || {}, local.settings || {});
         delete out.settings.geminiApiKey;
+        delete out.settings.aiGradingEnabled;
         return out;
       }
 
@@ -3083,11 +3066,14 @@
             if (played || mySeq !== ttsSeq) return;
           }
 
-          // 2순위: 무료 사전 MP3 (요청 억양 정확 매칭 우선)
+          // 2순위: 무료 사전 MP3 (단일 영어 단어만 조회 — 숙어/구는 즉시 TTS 직행)
           const clean = cleanEnglishForTts(str).toLowerCase();
-          const urls = nativeAudioCache.has(clean)
-            ? nativeAudioCache.get(clean)
-            : await Promise.race([fetchNativeAudioUrls(str), sleep(450).then(() => null)]);
+          const canLookupDict = !!clean && /^[a-z]+(?:-[a-z]+)?$/.test(clean);
+          const urls = !canLookupDict
+            ? null
+            : (nativeAudioCache.has(clean)
+              ? nativeAudioCache.get(clean)
+              : await Promise.race([fetchNativeAudioUrls(str), sleep(450).then(() => null)]));
           if (mySeq !== ttsSeq) return;
 
           if (urls && urls[reqCode]) {
@@ -3836,9 +3822,6 @@
       let speechOnsetTs = 0;
       let interimHitTimer = null;
       let silenceFinalizeTimer = null;
-      let aiRecorder = null;
-      let aiChunks = [];
-      let aiRecordingBusy = false;
 
       function clearSttTimers() {
         clearTimeout(interimHitTimer);
@@ -3869,108 +3852,6 @@
           ico.textContent = '🎤';
           lbl.textContent = deviceInputMode === 'ptt' ? '누르고 말기' : '말하기';
         }
-      }
-
-      function stopAiRecorder() {
-        aiRecordingBusy = false;
-        if (aiRecorder && aiRecorder.state !== 'inactive') {
-          try { aiRecorder.stop(); } catch (e) {}
-        }
-        aiRecorder = null;
-      }
-
-      async function gradeWithGeminiAudio(card, blob, mimeType) {
-        const apiKey = String(localGeminiApiKey || '').trim();
-        if (!apiKey || !blob || blob.size < 1200) return null;
-        const base64 = await new Promise((resolve, reject) => {
-          const fr = new FileReader();
-          fr.onload = () => resolve(String(fr.result || '').split(',')[1] || '');
-          fr.onerror = reject;
-          fr.readAsDataURL(blob);
-        });
-        if (!base64) return null;
-
-        const prompt =
-          '출제 단어: ' + card.word + ' (' + card.pos + ')\n' +
-          '정답 뜻: ' + card.meaning + '\n' +
-          '첨부한 한국어 음성을 듣고 사용자가 말한 뜻이 정답과 의미상 일치하는지 채점해줘. ' +
-          '반대말이나 무관한 단어(예: 보장↔포장, 부재↔부채)는 반드시 ok:false로 판정해. ' +
-          '반드시 JSON만 출력: {"heard":"...","ok":true,"reason":"..."}';
-
-        const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=' + encodeURIComponent(apiKey);
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{
-              role: 'user',
-              parts: [
-                { text: prompt },
-                { inlineData: { mimeType: mimeType || 'audio/webm', data: base64 } }
-              ]
-            }],
-            generationConfig: { responseMimeType: 'application/json' }
-          })
-        });
-        const json = await res.json();
-        const rawTxt = json && json.candidates && json.candidates[0] &&
-          json.candidates[0].content && json.candidates[0].content.parts &&
-          json.candidates[0].content.parts[0] && json.candidates[0].content.parts[0].text;
-        if (!rawTxt) return null;
-        const parsed = JSON.parse(rawTxt);
-        return {
-          ok: !!parsed.ok,
-          text: String(parsed.heard || '').trim(),
-          reason: 'Gemini AI: ' + String(parsed.reason || (parsed.ok ? '의미 일치' : '불일치'))
-        };
-      }
-
-      function startAiVoiceCapture(card) {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
-          startRec();
-          return;
-        }
-        stopAiRecorder();
-        aiChunks = [];
-        aiRecordingBusy = true;
-        navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
-          .then((stream) => {
-            if (!aiRecordingBusy || !sess.active || sess.waitingNext) {
-              stream.getTracks().forEach((t) => t.stop());
-              return;
-            }
-            const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : 'audio/webm';
-            const mr = new MediaRecorder(stream, { mimeType: mime });
-            aiRecorder = mr;
-            mr.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) aiChunks.push(ev.data); };
-            mr.onstop = async () => {
-              stream.getTracks().forEach((t) => t.stop());
-              aiRecordingBusy = false;
-              if (!sess.active || sess.waitingNext) return;
-              const blob = new Blob(aiChunks, { type: mime });
-              $('speechBubble').textContent = '🤖 Gemini AI가 발음을 채점 중...';
-              try {
-                const aiRes = await gradeWithGeminiAudio(card, blob, mime);
-                if (aiRes && sess.active && !sess.waitingNext) {
-                  evaluateRecall([aiRes.text || ''], 'ai', aiRes);
-                  return;
-                }
-              } catch (e) {}
-              startRec();
-            };
-            mr.start();
-            setArenaOrb('listening');
-            $('speechBubble').textContent = '🤖 AI 녹음 중 — 한국어 뜻을 말씀하세요!';
-            setTimeout(() => {
-              if (aiRecorder && aiRecorder.state === 'recording') {
-                try { aiRecorder.stop(); } catch (e) {}
-              }
-            }, 3200);
-          })
-          .catch(() => {
-            aiRecordingBusy = false;
-            startRec();
-          });
       }
 
       function abortRec(useStop) {
@@ -4349,6 +4230,7 @@
         pruneOldDailyUnique();
         const safeSettings = Object.assign({}, state.settings);
         delete safeSettings.geminiApiKey;
+        delete safeSettings.aiGradingEnabled;
         const safeData = Object.assign({}, state, { settings: safeSettings });
         const bodyStr = JSON.stringify({ key: cloudCfg.key, data: safeData });
         const canKeepalive = isPageLeave && (bodyStr.length < 60000);
@@ -4422,8 +4304,6 @@
         if (sess.active) {
           const prefix = state.blindMode ? '🎧 블라인드 즉답' : '🎤 즉답 훈련';
           st.textContent = prefix + ' · ' + (sess.idx + 1) + ' / ' + sess.queue.length;
-        } else if (scan.active) {
-          st.textContent = '⚡ 초단기 스캔 · ' + (scan.idx + 1) + ' / ' + scan.queue.length;
         } else {
           st.textContent = '🔒 포켓 잠금 중';
         }
@@ -4469,7 +4349,7 @@
       }
 
       function enterPocketLock() {
-        if (!sess.active && !scan.active) return;
+        if (!sess.active) return;
         pocketLocked = true;
         pocketHolding = false;
         setPocketRingProgress(0);
@@ -5252,11 +5132,6 @@
         $('btnToggleAccentMix').textContent = accOn ? 'ON' : 'OFF';
         $('btnToggleAccentMix').className = 'chip ' + (accOn ? 'cya' : '');
 
-        const aiOn = !!state.settings.aiGradingEnabled;
-        $('btnToggleAiGrade').textContent = aiOn ? 'ON' : 'OFF';
-        $('btnToggleAiGrade').className = 'chip ' + (aiOn ? 'vio' : '');
-        $('geminiApiKeyIn').value = localGeminiApiKey || '';
-
         const cardMap = getCardMap();
         const items = [];
         Object.keys(state.aliases || {}).forEach((id) => {
@@ -5520,7 +5395,6 @@
         $('scanDeckTag').textContent = c.deckTitle;
         $('scanPosTag').textContent = c.pos;
         $('scanWordEn').textContent = c.word;
-        if (pocketLocked) updatePocketStatusText();
 
         const meanEl = $('scanMeanKo');
         if (scan.delayReveal) {
@@ -5570,7 +5444,6 @@
       }
 
       function exitScan() {
-        exitPocketLock(false);
         if (!scan.finished) saveScanResumeState(true);
         scan.active = false;
         scan.token++;
@@ -5960,8 +5833,7 @@ function getDayWrongCards() {
           $('speechBubble').textContent = '🎙️ 듣는 중 — 지금 한국어 뜻을 말씀하세요!';
           $('speechBubble').style.color = '#c4b5fd';
           startCountdown(6500);
-          if (state.settings.aiGradingEnabled && localGeminiApiKey) startAiVoiceCapture(c);
-          else startRec();
+          startRec();
         } else if (deviceInputMode === 'ptt') {
           setArenaOrb('idle');
           sess.startTs = performance.now();
@@ -6142,15 +6014,13 @@ function getDayWrongCards() {
         });
       }
 
-      async function evaluateRecall(alts, source, forcedRes) {
+      async function evaluateRecall(alts, source) {
         if (sess.waitingNext || !sess.active) return;
         const c = sess.queue[sess.idx];
         if (!c) return;
 
         let res = { ok: false, otherPos: false, text: '', reason: '' };
-        if (forcedRes && source === 'ai') {
-          res = forcedRes;
-        } else if (source === 'voice' || source === 'text') {
+        if (source === 'voice' || source === 'text') {
           res = gradeCardCandidates(alts, c, source, false);
           if (res.otherPos && !sess.otherPosRetried) {
             sess.otherPosRetried = true;
@@ -6188,7 +6058,6 @@ function getDayWrongCards() {
         sess.waitingNext = true;
         const fbTk = ++sess.token;
         stopSessionTimers();
-        stopAiRecorder();
         abortRec(false);
 
         const refEnd = (source === 'voice' && speechOnsetTs > sess.startTs)
@@ -6733,6 +6602,7 @@ function getDayWrongCards() {
           pruneOldDailyUnique();
           const safeSettings = Object.assign({}, state.settings);
           delete safeSettings.geminiApiKey;
+          delete safeSettings.aiGradingEnabled;
           const safeExport = Object.assign({}, state, { settings: safeSettings });
           const blob = new Blob([JSON.stringify(safeExport, null, 2)], { type: 'application/json' });
           const url = URL.createObjectURL(blob);
@@ -6803,19 +6673,6 @@ function getDayWrongCards() {
         $('btnToggleKoTts').addEventListener('click', () => { state.settings.koTtsOnWrong = !state.settings.koTtsOnWrong; saveLocal(true, false); renderSettingsTab(); showToast('✅ 오답 시 한국어 뜻 읽기: ' + (state.settings.koTtsOnWrong ? 'ON' : 'OFF'), 'ok'); });
         if ($('btnToggleNativeAudio')) $('btnToggleNativeAudio').addEventListener('click', () => { state.settings.nativeAudio = state.settings.nativeAudio === false; saveLocal(true, false); renderSettingsTab(); showToast('✅ 원어민 사전 발음 MP3: ' + (state.settings.nativeAudio ? 'ON (무료)' : 'OFF (TTS)'), 'ok'); });
         $('btnToggleAccentMix').addEventListener('click', () => { state.settings.accentMix = !state.settings.accentMix; saveLocal(true, false); renderSettingsTab(); showToast('✅ 미·영·호·캐 4개국 발음 랜덤: ' + (state.settings.accentMix ? 'ON' : 'OFF'), 'ok'); });
-        $('btnToggleAiGrade').addEventListener('click', () => {
-          state.settings.aiGradingEnabled = !state.settings.aiGradingEnabled;
-          saveLocal(false, false);
-          renderSettingsTab();
-          showToast('✅ Gemini AI 음성 채점: ' + (state.settings.aiGradingEnabled ? 'ON' : 'OFF'), 'ok');
-        });
-        $('geminiApiKeyIn').addEventListener('change', (e) => {
-          localGeminiApiKey = (e.target.value || '').trim();
-          if (localGeminiApiKey) safeStore.set(GEMINI_KEY_STORAGE, localGeminiApiKey);
-          else safeStore.remove(GEMINI_KEY_STORAGE);
-          showToast('✅ Gemini API 키가 이 기기 로컬에만 안전하게 저장되었습니다.', 'ok');
-        });
-
         $('btnClearAliases').addEventListener('click', () => {
           if (!Object.keys(state.aliases || {}).length) { showToast('등록된 개인 발음이 없습니다.'); return; }
           openConfirm('개인 발음 사전 비우기', '등록된 모든 개인 발음을 삭제할까요?', () => {
@@ -6839,10 +6696,6 @@ function getDayWrongCards() {
         $('btnWbMore').addEventListener('click', () => { wbLimit += 50; renderWordbook(false); });
 
         $('btnExitScan').addEventListener('click', exitScan);
-        $('btnScanPocket').addEventListener('click', (e) => {
-          e.currentTarget.blur();
-          enterPocketLock();
-        });
         $('btnScanRestart').addEventListener('click', () => {
           if (!scan.active || !scan.queue.length) return;
           scan.token++;
@@ -6985,7 +6838,7 @@ function getDayWrongCards() {
           sess.paused = !sess.paused;
           $('btnArenaPause').textContent = sess.paused ? '▶' : '⏸';
           if (sess.paused) {
-            stopSessionTimers(); stopAiRecorder(); abortRec(false); stopTts();
+            stopSessionTimers(); abortRec(false); stopTts();
             saveResumeState();
             if (hasUnsyncedChanges && cloudCfg.url && cloudCfg.key) pushCloud(false);
           } else if (sess.waitingNext) {
@@ -7261,7 +7114,6 @@ function getDayWrongCards() {
               sess.paused = true;
               $('btnArenaPause').textContent = '▶';
               stopSessionTimers();
-              stopAiRecorder();
               abortRec(false);
               stopTts();
             }
