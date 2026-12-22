@@ -2325,7 +2325,7 @@
           const items = [];
           const seen = new Set();
 
-          const pushItem = (w, posStr, m, sec, ex, exKo, memo, extraPos) => {
+          const pushItem = (w, posStr, m, sec, ex, exKo, memo, extraPos, collocs, diff, tip) => {
             const word = String(w || '').trim();
             const meaning = String(m || '').trim();
             if (!word || !meaning) { report.skippedInvalid++; return; }
@@ -2344,6 +2344,9 @@
             if (exKo && String(exKo).trim()) item.exampleKo = String(exKo).trim();
             if (memo && String(memo).trim()) item.memo = String(memo).trim();
             if (extraPos && typeof extraPos === 'object' && Object.keys(extraPos).length) item.extraPos = extraPos;
+            if (Array.isArray(collocs) && collocs.length) item.collocations = collocs;
+            if (diff && String(diff).trim()) item.diff = String(diff).trim();
+            if (tip && String(tip).trim()) item.tip = String(tip).trim();
             items.push(item);
             report.words++;
           };
@@ -2351,7 +2354,7 @@
           if (Array.isArray(raw.items)) {
             raw.items.forEach((it) => {
               if (!it || typeof it !== 'object') { report.skippedInvalid++; return; }
-              pushItem(it.word, it.pos, it.meaning, it.section, it.example, it.exampleKo, it.memo, it.extraPos);
+              pushItem(it.word, it.pos, it.meaning, it.section, it.example, it.exampleKo, it.memo, it.extraPos, it.collocations, it.diff, it.tip);
             });
           } else if (Array.isArray(raw.sections)) {
             raw.sections.forEach((sec) => {
@@ -2365,7 +2368,7 @@
                   else report.skippedInvalid++;
                 });
               } else if (sec && Array.isArray(sec.items)) {
-                sec.items.forEach((it) => pushItem(it.word, it.pos, it.meaning, secName, it.example, it.exampleKo, it.memo, it.extraPos));
+                sec.items.forEach((it) => pushItem(it.word, it.pos, it.meaning, secName, it.example, it.exampleKo, it.memo, it.extraPos, it.collocations, it.diff, it.tip));
               }
             });
           }
@@ -4273,12 +4276,13 @@
               history.pushState({ __toeicGuard: true }, '');
               return;
             }
-            const modals = ['confirmModal', 'editModal', 'resultModal'];
+            const modals = ['confirmModal', 'editModal', 'resultModal', 'slotsSheet', 'lockerSheet', 'settingsSheet'];
             for (let i = 0; i < modals.length; i++) {
               const m = $(modals[i]);
               if (m && !m.classList.contains('hidden')) {
                 m.classList.add('hidden');
                 if (modals[i] === 'confirmModal') confirmCallback = null;
+                if (modals[i] === 'settingsSheet' && typeof syncH1Home === 'function') syncH1Home();
                 history.pushState({ __toeicGuard: true }, '');
                 return;
               }
@@ -4311,24 +4315,33 @@
       }
 
       function showScreen(tab) {
-        currentTab = tab || 'home';
-        const views = {
+        const next = tab || 'home';
+        if (next === 'days' || next === 'sync' || next === 'settings') {
+          if (typeof openSettingsSheet === 'function') openSettingsSheet(next);
+          return;
+        }
+        currentTab = next;
+        const mainViews = {
           home: 'viewHome',
-          days: 'viewDays',
           wordbook: 'viewWordbook',
-          sync: 'viewSync',
-          settings: 'viewSettings',
           scan: 'viewScan',
           arena: 'viewArena'
         };
-        Object.keys(views).forEach((k) => {
-          const el = $(views[k]);
+        Object.keys(mainViews).forEach((k) => {
+          const el = $(mainViews[k]);
           if (el) el.classList.toggle('hidden', k !== currentTab);
         });
 
         const isSession = (currentTab === 'scan' || currentTab === 'arena');
+        const topBar = document.querySelector('header.top-bar');
+        if (topBar) topBar.classList.toggle('hidden', isSession);
         if ($('topNav')) $('topNav').classList.toggle('hidden', isSession);
         if ($('bottomNav')) $('bottomNav').classList.toggle('hidden', isSession);
+        if (isSession) {
+          if ($('settingsSheet')) $('settingsSheet').classList.add('hidden');
+          if ($('lockerSheet')) $('lockerSheet').classList.add('hidden');
+          if ($('slotsSheet')) $('slotsSheet').classList.add('hidden');
+        }
         document.body.classList.toggle('screen-wordbook', currentTab === 'wordbook');
 
         document.querySelectorAll('[data-tab]').forEach((b) => {
@@ -4343,10 +4356,15 @@
 
       function renderCurrentTab() {
         if (currentTab === 'home') renderHome();
-        else if (currentTab === 'days') renderDaysTab();
         else if (currentTab === 'wordbook') renderWordbook(false);
-        else if (currentTab === 'sync') renderSyncTab();
-        else if (currentTab === 'settings') renderSettingsTab();
+
+        const sheetOpen = $('settingsSheet') && !$('settingsSheet').classList.contains('hidden');
+        if (sheetOpen) {
+          if (activeSettingsPane === 'settings') renderSettingsTab();
+          else if (activeSettingsPane === 'sync') renderSyncTab();
+          else if (activeSettingsPane === 'days') renderDaysTab();
+        }
+        if (typeof syncH1Home === 'function') syncH1Home();
       }
 
       function findDeckByDayNum(dayNum) {
@@ -7596,34 +7614,17 @@ function getDayWrongCards() {
           new MutationObserver(compactWordbookRows).observe($('wbList'), { childList: true });
         }
 
-        // 설정 시트 내 출제 구분 버튼 활성화 & 단어장 뜻 가리기 상태 동기화
-        document.querySelectorAll('[data-scope]').forEach((b) => {
-          b.addEventListener('click', () => renderSettingsTab());
-        });
+        // 원본 renderHome() / 동기화 / 피드백 상태 변화 자동 반영 (무한 루프 없음)
+        if ($('planNewList')) new MutationObserver(syncH1Home).observe($('planNewList'), { childList: true });
+        if ($('btnCloudSync')) new MutationObserver(syncHeaderChrome).observe($('btnCloudSync'), { attributes: true, attributeFilter: ['class'] });
+        if ($('fbBox')) new MutationObserver(syncCollocSlot).observe($('fbBox'), { attributes: true, attributeFilter: ['class'] });
+
+        // 단어장 뜻 가리기 상태 스타일 동기화
         if ($('btnWbHideMean')) {
           $('btnWbHideMean').addEventListener('click', () => {
             $('btnWbHideMean').classList.toggle('on', wbHideMean);
           });
         }
-
-        // 아레나/스캔 진입 시 열린 시트 자동 닫기 + 상단 헤더 숨김 (집중 모드)
-        const syncSessionChrome = () => {
-          const inSession = ($('viewArena') && !$('viewArena').classList.contains('hidden')) ||
-            ($('viewScan') && !$('viewScan').classList.contains('hidden'));
-          const topBar = document.querySelector('header.top-bar');
-          if (topBar) topBar.classList.toggle('hidden', inSession);
-          if (inSession) {
-            if ($('settingsSheet')) $('settingsSheet').classList.add('hidden');
-            if ($('lockerSheet')) $('lockerSheet').classList.add('hidden');
-            if ($('slotsSheet')) $('slotsSheet').classList.add('hidden');
-          }
-        };
-        if ($('bottomNav')) new MutationObserver(syncSessionChrome).observe($('bottomNav'), { attributes: true, attributeFilter: ['class'] });
-
-        // 원본 renderHome() / 동기화 / 피드백 상태 변화 자동 반영 (무한 루프 없음)
-        if ($('planNewList')) new MutationObserver(syncH1Home).observe($('planNewList'), { childList: true });
-        if ($('btnCloudSync')) new MutationObserver(syncHeaderChrome).observe($('btnCloudSync'), { attributes: true, attributeFilter: ['class'] });
-        if ($('fbBox')) new MutationObserver(syncCollocSlot).observe($('fbBox'), { attributes: true, attributeFilter: ['class'] });
 
         // Escape 키로 열린 시트 닫기
         document.addEventListener('keydown', (e) => {
@@ -7633,21 +7634,6 @@ function getDayWrongCards() {
             if ($('slotsSheet')) $('slotsSheet').classList.add('hidden');
           }
         });
-      });
-
-      // 안드로이드 뒤로가기 시 열려 있는 3종 바텀시트 우선 닫기
-      window.addEventListener('popstate', (e) => {
-        const sheets = ['slotsSheet', 'lockerSheet', 'settingsSheet'];
-        for (let i = 0; i < sheets.length; i++) {
-          const el = $(sheets[i]);
-          if (el && !el.classList.contains('hidden')) {
-            el.classList.add('hidden');
-            if (sheets[i] === 'settingsSheet') syncH1Home();
-            history.pushState({ __toeicGuard: true }, '');
-            e.stopImmediatePropagation();
-            return;
-          }
-        }
       });
     })();
   </script>
