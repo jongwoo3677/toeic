@@ -7596,6 +7596,30 @@ function getDayWrongCards() {
           new MutationObserver(compactWordbookRows).observe($('wbList'), { childList: true });
         }
 
+        // 설정 시트 내 출제 구분 버튼 활성화 & 단어장 뜻 가리기 상태 동기화
+        document.querySelectorAll('[data-scope]').forEach((b) => {
+          b.addEventListener('click', () => renderSettingsTab());
+        });
+        if ($('btnWbHideMean')) {
+          $('btnWbHideMean').addEventListener('click', () => {
+            $('btnWbHideMean').classList.toggle('on', wbHideMean);
+          });
+        }
+
+        // 아레나/스캔 진입 시 열린 시트 자동 닫기 + 상단 헤더 숨김 (집중 모드)
+        const syncSessionChrome = () => {
+          const inSession = ($('viewArena') && !$('viewArena').classList.contains('hidden')) ||
+            ($('viewScan') && !$('viewScan').classList.contains('hidden'));
+          const topBar = document.querySelector('header.top-bar');
+          if (topBar) topBar.classList.toggle('hidden', inSession);
+          if (inSession) {
+            if ($('settingsSheet')) $('settingsSheet').classList.add('hidden');
+            if ($('lockerSheet')) $('lockerSheet').classList.add('hidden');
+            if ($('slotsSheet')) $('slotsSheet').classList.add('hidden');
+          }
+        };
+        if ($('bottomNav')) new MutationObserver(syncSessionChrome).observe($('bottomNav'), { attributes: true, attributeFilter: ['class'] });
+
         // 원본 renderHome() / 동기화 / 피드백 상태 변화 자동 반영 (무한 루프 없음)
         if ($('planNewList')) new MutationObserver(syncH1Home).observe($('planNewList'), { childList: true });
         if ($('btnCloudSync')) new MutationObserver(syncHeaderChrome).observe($('btnCloudSync'), { attributes: true, attributeFilter: ['class'] });
@@ -7610,6 +7634,22 @@ function getDayWrongCards() {
           }
         });
       });
+
+      // 안드로이드 뒤로가기 시 열려 있는 3종 바텀시트 우선 닫기
+      window.addEventListener('popstate', (e) => {
+        const sheets = ['slotsSheet', 'lockerSheet', 'settingsSheet'];
+        for (let i = 0; i < sheets.length; i++) {
+          const el = $(sheets[i]);
+          if (el && !el.classList.contains('hidden')) {
+            el.classList.add('hidden');
+            if (sheets[i] === 'settingsSheet') syncH1Home();
+            history.pushState({ __toeicGuard: true }, '');
+            e.stopImmediatePropagation();
+            return;
+          }
+        }
+      });
+    })();
   </script>
 </body>
 </html>
