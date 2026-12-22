@@ -1216,7 +1216,7 @@
               <select id="wbStatusSel" class="txt-in">
                 <option value="all">상태: 전체</option>
                 <option value="active">미졸업</option>
-                <option value="due">복습 도래</option>
+                <option value="wrong">🔥 미해결 오답</option>
                 <option value="leech">🩸 거머리</option>
                 <option value="grad">🎓 졸업</option>
               </select>
@@ -2555,6 +2555,7 @@
       let activeTtsDone = null;
       let activeTtsTimer = null;
       let activeAudio = null;
+      let ttsSeq = 0;
       const nativeAudioCache = new Map();
       const nativeAudioPending = new Map();
 
@@ -2575,7 +2576,8 @@
         if (cur && enVoices.some((v) => v.name === cur)) sel.value = cur;
       }
 
-      function stopTts() {
+      function stopTts(keepSeq) {
+        if (!keepSeq) ttsSeq++;
         clearTimeout(activeTtsTimer);
         activeTtsTimer = null;
         if (activeAudio) {
@@ -2654,7 +2656,7 @@
 
       function playMp3Url(url, rate) {
         return new Promise((resolve) => {
-          stopTts();
+          stopTts(true);
           let settled = false;
           const finish = (ok) => {
             if (settled) return;
@@ -2715,8 +2717,8 @@
       function speakBrowserTts(str, targetLang, rate) {
         return new Promise((resolve) => {
           if (!str || !('speechSynthesis' in window)) { resolve(); return; }
-          stopTts();
-
+    
+          stopTts(true);
           let settled = false;
           const finish = () => {
             if (settled) return;
@@ -2755,26 +2757,29 @@
         });
       }
 
-      async function speakText(text, lang, rate) {
+       async function speakText(text, lang, rate) {
         const str = String(text || '').trim();
         if (!str) return;
+        const mySeq = ++ttsSeq;
         const isEn = !lang || String(lang).startsWith('en');
         const targetLang = (isEn && state.settings.accentMix) ? pickAccentLang() : (lang || 'en-US');
 
         // 1순위: 영어 단일 단어 & 원어민 사전 MP3 ON일 때 실제 원어민 녹음 재생
         if (isEn && state.settings.nativeAudio !== false) {
           const urls = await fetchNativeAudioUrls(str);
+          if (mySeq !== ttsSeq) return;
           if (urls) {
             let pick = urls.us || urls.any;
             if (targetLang === 'en-GB') pick = urls.uk || urls.any;
             else if (targetLang === 'en-AU') pick = urls.au || urls.uk || urls.any;
             if (pick) {
               const played = await playMp3Url(pick, rate);
-              if (played) return;
+              if (played || mySeq !== ttsSeq) return;
             }
           }
         }
 
+        if (mySeq !== ttsSeq) return;
         // 2순위: 숙어·오프라인·미등록 단어는 Neural/Google TTS 자동 폴백
         await speakBrowserTts(str, targetLang, rate);
       }
@@ -4593,7 +4598,7 @@
           const c = source[i];
           const p = readProg(c.id);
           if (st === 'active' && p.grad) continue;
-          if (st === 'due' && !isCardDue(p, now)) continue;
+           if (st === 'wrong' && !isWrongPending(p)) continue;
           if (st === 'leech' && !p.leech) continue;
           if (st === 'grad' && !p.grad) continue;
           if (q && !c.wordLower.includes(q) && !c.meaningLower.includes(q) && !c.memoLower.includes(q)) continue;
@@ -6290,9 +6295,15 @@ function getDayWrongCards() {
               abortRec(false);
               stopTts();
             }
+            if (scan.active && !scan.paused) {
+              scan.paused = true;
+              scan.token++;
+              $('btnScanPause').textContent = '▶ 재개';
+              stopTts();
+            }
             flushCloudOnLeave();
           } else if (document.visibilityState === 'visible') {
-            if (sess.active && sess.paused) {
+            if ((sess.active && sess.paused) || (scan.active && scan.paused)) {
               showToast('⏸ 화면 전환으로 일시정지됨 — 상단 ▶ 버튼을 눌러 이어하세요.', '', 2800);
             }
           }
