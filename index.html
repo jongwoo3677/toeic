@@ -459,6 +459,13 @@
       font-size: 13px;
       min-height: 43px;
     }
+    .btn-main.grad {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+      font-size: 13px;
+      min-height: 43px;
+    }
 
     .cfg-grid {
       display: grid;
@@ -1168,6 +1175,8 @@
           <div class="cta-sub-grid" style="grid-template-columns:repeat(2, minmax(0, 1fr));">
             <button id="btnStartLeech" class="btn-main leech" type="button">🩸 거머리 (0)</button>
             <button id="btnStartAllWrong" class="btn-main scan" type="button">🔥 전체 오답 (0)</button>
+            <button id="btnStartAllDue" class="btn-main review" type="button">🗓️ 기한 복습 (0)</button>
+            <button id="btnStartGradReview" class="btn-main grad" type="button">🎓 졸업 점검 (0)</button>
           </div>
         </div>
       </div>
@@ -1419,6 +1428,8 @@
             <option value="100">100장 / 일 (권장)</option>
             <option value="150">150장 / 일</option>
             <option value="200">200장 / 일</option>
+            <option value="300">300장 / 일</option>
+            <option value="400">400장 / 일</option>
           </select>
         </div>
       </div>
@@ -1854,6 +1865,7 @@
         { offset: 7, label: '7일 전' },
         { offset: 14, label: '14일 전' }
       ];
+      const GRAD_CHECK_MS = 21 * 24 * 3600 * 1000;
 
       function getDeckDayNum(deckId) {
         const id = String(deckId || '').toLowerCase();
@@ -1933,7 +1945,7 @@
       let hasUnsyncedChanges = false;
       let syncDebounceTimer = null;
 
-       const EMPTY_PROG = Object.freeze({ lv: 0, dueAt: 0, lapses: 0, fastStreak: 0, grad: false, leech: false, wrongPending: false, updatedAt: 0, passSteps: [], fastOffsets: [], lastReviewedStep: 0 });
+      const EMPTY_PROG = Object.freeze({ lv: 0, dueAt: 0, lapses: 0, fastStreak: 0, lastFastKey: '', grad: false, graduatedAt: 0, leech: false, wrongPending: false, wrongClearStreak: 0, leechClearStreak: 0, updatedAt: 0, passSteps: [], fastOffsets: [], lastReviewedStep: 0 });
 
       function readProg(cardId) {
         return state.progress[cardId] || EMPTY_PROG;
@@ -1941,10 +1953,15 @@
 
       function ensureProg(cardId) {
         if (!state.progress[cardId]) {
-          state.progress[cardId] = { lv: 0, dueAt: 0, lapses: 0, fastStreak: 0, grad: false, leech: false, wrongPending: false, updatedAt: 0, passSteps: [], fastOffsets: [], lastReviewedStep: 0 };
+          state.progress[cardId] = { lv: 0, dueAt: 0, lapses: 0, fastStreak: 0, lastFastKey: '', grad: false, graduatedAt: 0, leech: false, wrongPending: false, wrongClearStreak: 0, leechClearStreak: 0, updatedAt: 0, passSteps: [], fastOffsets: [], lastReviewedStep: 0 };
         } else {
-          if (!Array.isArray(state.progress[cardId].passSteps)) state.progress[cardId].passSteps = [];
-          if (!Array.isArray(state.progress[cardId].fastOffsets)) state.progress[cardId].fastOffsets = [];
+          const p = state.progress[cardId];
+          if (!Array.isArray(p.passSteps)) p.passSteps = [];
+          if (!Array.isArray(p.fastOffsets)) p.fastOffsets = [];
+          if (typeof p.wrongClearStreak !== 'number') p.wrongClearStreak = 0;
+          if (typeof p.leechClearStreak !== 'number') p.leechClearStreak = 0;
+          if (typeof p.graduatedAt !== 'number') p.graduatedAt = p.grad ? (p.updatedAt || 0) : 0;
+          if (typeof p.lastFastKey !== 'string') p.lastFastKey = '';
         }
         return state.progress[cardId];
       }
@@ -2157,10 +2174,15 @@
           const rp = (remote.progress || {})[id];
           if (lp && rp) {
             const win = (rp.updatedAt || 0) > (lp.updatedAt || 0) ? Object.assign({}, rp) : Object.assign({}, lp);
-            const steps = new Set([...(Array.isArray(lp.passSteps) ? lp.passSteps : []), ...(Array.isArray(rp.passSteps) ? rp.passSteps : [])]);
-            if (steps.size) win.passSteps = Array.from(steps);
-            const fOff = new Set([...(Array.isArray(lp.fastOffsets) ? lp.fastOffsets : []), ...(Array.isArray(rp.fastOffsets) ? rp.fastOffsets : [])]);
-            if (fOff.size) win.fastOffsets = Array.from(fOff);
+            if ((win.lapses || 0) === 0 && (lp.lapses || 0) === 0 && (rp.lapses || 0) === 0) {
+              const steps = new Set([...(Array.isArray(lp.passSteps) ? lp.passSteps : []), ...(Array.isArray(rp.passSteps) ? rp.passSteps : [])]);
+              if (steps.size) win.passSteps = Array.from(steps);
+              const fOff = new Set([...(Array.isArray(lp.fastOffsets) ? lp.fastOffsets : []), ...(Array.isArray(rp.fastOffsets) ? rp.fastOffsets : [])]);
+              if (fOff.size) win.fastOffsets = Array.from(fOff);
+            }
+            if (win.grad && !win.graduatedAt) {
+              win.graduatedAt = Math.max(Number(lp.graduatedAt) || 0, Number(rp.graduatedAt) || 0) || win.updatedAt || 0;
+            }
             prog[id] = win;
           } else {
             prog[id] = lp || rp;
@@ -2266,6 +2288,7 @@
             correct: sess.correct,
             answered: sess.answered,
             wrongIds: Array.from(sess.wrongMap.keys()),
+            requeuedIds: Array.from(sess.requeuedSet || []),
             sessionLapses: sess.sessionLapses,
             times: sess.times.slice(-200),
             savedAt: Date.now()
@@ -4279,7 +4302,48 @@
             }
           });
         });
+        // +1/+3/+7/+14 전체 슬롯 통합 우선순위 정렬: 거머리 → 미해결 오답 → 누적 오답 → 오래된 순
+        combined.sort((a, b) => {
+          const pa = readProg(a.id), pb = readProg(b.id);
+          const leechDiff = (pb.leech ? 1 : 0) - (pa.leech ? 1 : 0);
+          if (leechDiff !== 0) return leechDiff;
+          const wrongDiff = (isWrongPending(pb) ? 1 : 0) - (isWrongPending(pa) ? 1 : 0);
+          if (wrongDiff !== 0) return wrongDiff;
+          const lapDiff = (pb.lapses || 0) - (pa.lapses || 0);
+          if (lapDiff !== 0) return lapDiff;
+          return (pa.updatedAt || 0) - (pb.updatedAt || 0);
+        });
         return { cards: combined, slotsInfo };
+      }
+
+      function getAllDueCards() {
+        const now = Date.now();
+        const due = getAllCards().filter((c) => (state.scope === 'all' || c.section === state.scope) && isCardDue(readProg(c.id), now));
+        due.sort((a, b) => {
+          const pa = readProg(a.id), pb = readProg(b.id);
+          const leechDiff = (pb.leech ? 1 : 0) - (pa.leech ? 1 : 0);
+          if (leechDiff !== 0) return leechDiff;
+          const wrongDiff = (isWrongPending(pb) ? 1 : 0) - (isWrongPending(pa) ? 1 : 0);
+          if (wrongDiff !== 0) return wrongDiff;
+          return (pa.dueAt || 0) - (pb.dueAt || 0);
+        });
+        return due;
+      }
+
+      function getGradReviewCards() {
+        const now = Date.now();
+        const grads = getAllCards().filter((c) => (state.scope === 'all' || c.section === state.scope) && !!readProg(c.id).grad);
+        let staleCount = 0;
+        grads.forEach((c) => {
+          const p = readProg(c.id);
+          const ts = p.graduatedAt || p.updatedAt || 0;
+          if (!ts || (now - ts) >= GRAD_CHECK_MS) staleCount++;
+        });
+        grads.sort((a, b) => {
+          const pa = readProg(a.id), pb = readProg(b.id);
+          return (pa.graduatedAt || pa.updatedAt || 0) - (pb.graduatedAt || pb.updatedAt || 0);
+        });
+        return { cards: grads, staleCount };
       }
 
       function setPlanDay(nextDay) {
@@ -4320,7 +4384,9 @@
         if (resObj && resCard) {
           const modeTxt = resObj.mode === 'planReview' ? '에빙하우스 복습'
             : (resObj.mode === 'planSlot' ? (resObj.planSlotOffset + '일 전 복습')
-              : (resObj.mode === 'leech' ? '거머리 시험' : '즉답 훈련'));
+              : (resObj.mode === 'allDue' ? '기한 도래 복습'
+                : (resObj.mode === 'gradReview' ? '졸업 단어 점검'
+                  : (resObj.mode === 'leech' ? '거머리 시험' : '즉답 훈련'))));
           $('resumeInfoTxt').textContent = modeTxt + ' · ' + (resObj.idx + 1) + ' / ' + resObj.queue.length + '장째 (정답 ' + resObj.correct + '/' + resObj.answered + ')';
           resCard.classList.remove('hidden');
         } else if (resCard) {
@@ -4525,8 +4591,14 @@
               : '🏆 29일 완전 정복! (1일 차로 리셋)'));
 
         const allWrongCnt = getAllCards().filter((c) => (state.scope === 'all' || c.section === state.scope) && isWrongPending(readProg(c.id))).length;
+        const allDueCnt = getAllDueCards().length;
+        const gradInfo = getGradReviewCards();
         $('btnStartLeech').textContent = '🩸 거머리 (' + stats.leech + ')';
         $('btnStartAllWrong').textContent = '🔥 전체 오답 (' + allWrongCnt + ')';
+        $('btnStartAllDue').textContent = '🗓️ 기한 복습 (' + allDueCnt + ')';
+        $('btnStartGradReview').textContent = gradInfo.staleCount > 0
+          ? ('🎓 졸업 점검 (' + gradInfo.staleCount + '/' + gradInfo.cards.length + ')')
+          : ('🎓 졸업 점검 (' + gradInfo.cards.length + ')');
 
         $('btnToggleBlind').textContent = state.blindMode ? '🎧 블라인드 ON' : '🎧 블라인드 OFF';
         $('btnToggleBlind').classList.toggle('cya', state.blindMode);
@@ -5162,6 +5234,7 @@
         correct: 0,
         answered: 0,
         wrongMap: new Map(),
+        requeuedSet: new Set(),
         sessionLapses: {},
         times: [],
         startTs: 0,
@@ -5277,11 +5350,33 @@ function getDayWrongCards() {
           };
         }
 
+        // 0-C) 전체 덱 기한 도래 복습 (dueAt 기준 · 커스텀 덱 & 29일 이후 지속 학습)
+        if (mode === 'allDue') {
+          const due = getAllDueCards();
+          const batch = due.slice(0, limit);
+          return {
+            queue: shuffle(batch),
+            summary: batch.length ? ('🗓️ 기한 도래 복습 ' + batch.length + '장 (남은 ' + due.length + '장)') : ''
+          };
+        }
+
+        // 0-D) 졸업 단어 랜덤 점검 (21일 이상 지난 단어 최우선)
+        if (mode === 'gradReview') {
+          const info = getGradReviewCards();
+          const batch = info.cards.slice(0, limit);
+          return {
+            queue: shuffle(batch),
+            summary: batch.length
+              ? ('🎓 졸업 단어 ' + batch.length + '장 점검' + (info.staleCount > 0 ? (' (21일+ 경과 ' + info.staleCount + '장 우선)') : ''))
+              : ''
+          };
+        }
+
         // 1) 거머리 시험
         if (mode === 'leech') {
-          const leeches = all.filter((c) => { const p = readProg(c.id); return p.leech && !p.grad; });
+          const leeches = all.filter((c) => { const p = readProg(c.id); return (state.scope === 'all' || c.section === state.scope) && p.leech && !p.grad; });
           leeches.sort((a, b) => (readProg(a.id).updatedAt || 0) - (readProg(b.id).updatedAt || 0));
-          return { queue: shuffle(leeches.slice(0, limit)), summary: '' };
+          return { queue: shuffle(leeches.slice(0, limit)), summary: leeches.length ? ('🩸 거머리 격리 ' + Math.min(leeches.length, limit) + '장 (연속 2회 통과 시 탈출)') : '' };
         }
 
         // 2) 오답 모음전 (미해결 오답만 출제 → 맞히면 즉시 0장으로 감소)
@@ -5325,9 +5420,10 @@ function getDayWrongCards() {
         if (!q.length) {
           const emptyMsg = mode === 'planReview' || mode === 'planSlot'
             ? '🎉 오늘 에빙하우스 복습을 모두 마쳤습니다!'
-            : (mode === 'allDue' ? '🎉 오늘 밀린 복습이 없습니다!'
-              : (mode === 'leech' ? '🎉 거머리 단어가 없습니다!'
-                : (mode === 'dayWrong' ? '🎉 틀린 단어가 없습니다!' : '출제할 단어가 없습니다. Day나 필터를 확인하세요.')));
+            : (mode === 'allDue' ? '🎉 현재 기한이 도래한 복습 단어가 없습니다!'
+              : (mode === 'gradReview' ? '🎓 아직 졸업한 단어가 없습니다.'
+                : (mode === 'leech' ? '🎉 거머리 단어가 없습니다!'
+                  : (mode === 'dayWrong' ? '🎉 틀린 단어가 없습니다!' : '출제할 단어가 없습니다. Day나 필터를 확인하세요.'))));
           showToast(emptyMsg, 'ok');
           return;
         }
@@ -5345,6 +5441,7 @@ function getDayWrongCards() {
         sess.correct = 0;
         sess.answered = 0;
         sess.wrongMap = new Map();
+        sess.requeuedSet = new Set();
         sess.sessionLapses = {};
         sess.times = [];
         sess.token++;
@@ -5384,6 +5481,7 @@ function getDayWrongCards() {
           const c = cardMap.get(id);
           if (c) sess.wrongMap.set(id, c);
         });
+        sess.requeuedSet = new Set(Array.isArray(d.requeuedIds) ? d.requeuedIds : []);
         sess.sessionLapses = (d.sessionLapses && typeof d.sessionLapses === 'object') ? d.sessionLapses : {};
         sess.times = Array.isArray(d.times) ? d.times.slice() : [];
         sess.token++;
@@ -5442,7 +5540,13 @@ function getDayWrongCards() {
         $('wordCard').className = 'w-card';
         $('cardDeck').textContent = c.deckTitle;
         $('cardPos').textContent = c.pos;
-        $('cardLv').textContent = p.leech ? '🩸 거머리' : 'Lv.' + p.lv;
+        $('cardLv').textContent = p.grad
+          ? '🎓 졸업점검'
+          : (p.leech
+            ? ('🩸 거머리' + (p.leechClearStreak > 0 ? (' (' + p.leechClearStreak + '/2)') : ''))
+            : (isWrongPending(p) && p.wrongClearStreak > 0
+              ? ('Lv.' + p.lv + ' · 오답 ' + p.wrongClearStreak + '/2')
+              : ('Lv.' + p.lv)));
         $('fbBox').classList.add('hidden');
         $('fbAutoBar').classList.add('hidden');
         setTimerBarRatio(1);
@@ -5503,6 +5607,7 @@ function getDayWrongCards() {
       function applySrs(card, grade, opts) {
         const p = ensureProg(card.id);
         const now = Date.now();
+        const tk = todayKey(0);
         const wasGrad = !!p.grad;
         const isFuzzy = !!(opts && opts.fuzzyMatch);
         const planDay = Math.max(1, Math.min(29, Number(state.planDay) || 1));
@@ -5510,38 +5615,119 @@ function getDayWrongCards() {
         if (!Array.isArray(p.fastOffsets)) p.fastOffsets = [];
 
         if (grade === 5) {
-          p.grad = true; p.leech = false; p.wrongPending = false; p.lv = 4; p.dueAt = 0; p.updatedAt = now;
-          return { autoGraduated: false };
+          p.grad = true;
+          p.graduatedAt = now;
+          p.leech = false;
+          p.wrongPending = false;
+          p.wrongClearStreak = 0;
+          p.leechClearStreak = 0;
+          p.lv = 4;
+          p.dueAt = 0;
+          p.updatedAt = now;
+          return { autoGraduated: false, gradDemoted: false, wrongCleared: false, wrongClearStep: 0, leechCleared: false, leechClearStep: 0, requeued: false };
         }
+
         if (grade === 1) {
+          const gradDemoted = wasGrad;
+          p.grad = false;
+          p.graduatedAt = 0;
           p.lv = Math.max(0, p.lv - 1);
           p.fastStreak = 0;
+          p.lastFastKey = '';
           p.fastOffsets = [];
           p.lapses = (p.lapses || 0) + 1;
           p.wrongPending = true;
+          p.wrongClearStreak = 0;
+          p.leechClearStreak = 0;
           p.dueAt = now + 4 * 3600 * 1000;
           p.passSteps = p.passSteps.filter((st) => st !== planDay);
           p.lastReviewedStep = 0;
           sess.sessionLapses[card.id] = (sess.sessionLapses[card.id] || 0) + 1;
           if (sess.sessionLapses[card.id] >= 2 || p.lapses >= 3) p.leech = true;
-        } else {
-          // 정답 통과 시 미해결 오답 즉시 해제 + 오늘 일차 복습 완료
-          p.wrongPending = false;
-          p.lastReviewedStep = planDay;
 
-          if (grade === 4) {
-            p.lv = Math.min(4, p.lv + 1);
-            if (!isFuzzy) p.fastStreak = (p.fastStreak || 0) + 1;
-          } else if (grade === 3) {
-            p.lv = Math.min(4, p.lv + 1);
-            if (!isFuzzy) p.fastStreak = 0;
-          } else {
-            p.lv = p.lv <= 1 ? Math.min(2, p.lv + 1) : p.lv;
-            if (!isFuzzy) p.fastStreak = 0;
+          // 세션 끝 1회 오답 재출제 (세션당 카드별 최대 1회)
+          let requeued = false;
+          if (sess.active && sess.requeuedSet && !sess.requeuedSet.has(card.id)) {
+            sess.requeuedSet.add(card.id);
+            sess.queue.push(card);
+            requeued = true;
           }
+          p.updatedAt = now;
+          return { autoGraduated: false, gradDemoted, wrongCleared: false, wrongClearStep: 0, leechCleared: false, leechClearStep: 0, requeued };
+        }
 
-          // 자동 졸업 규칙: 누적 오답 0회 + 음향 자모 보정 제외 + (+1/+3/+7/+14일 중) 서로 다른 2회 이상 2초 즉답 통과 시 자동 졸업
-          if (!isFuzzy && grade === 4 && (p.lapses || 0) === 0) {
+        // 졸업 점검 중 정답 통과 → 졸업 유지 + 점검 시각 갱신
+        if (wasGrad) {
+          p.grad = true;
+          p.graduatedAt = now;
+          p.wrongPending = false;
+          p.wrongClearStreak = 0;
+          p.leech = false;
+          p.leechClearStreak = 0;
+          p.dueAt = 0;
+          p.updatedAt = now;
+          return { autoGraduated: false, gradDemoted: false, wrongCleared: false, wrongClearStep: 0, leechCleared: false, leechClearStep: 0, requeued: false };
+        }
+
+        let wrongCleared = false, wrongClearStep = 0;
+        let leechCleared = false, leechClearStep = 0;
+
+        // 오답·거머리 연속 2회 정답 해제 (보통/빠름 + 음향 자모 보정 제외)
+        const wasWrong = isWrongPending(p);
+        if (wasWrong) {
+          p.wrongPending = true;
+          if (!isFuzzy && grade >= 3) {
+            p.wrongClearStreak = (p.wrongClearStreak || 0) + 1;
+            if (p.wrongClearStreak >= 2) {
+              p.wrongPending = false;
+              p.wrongClearStreak = 0;
+              wrongCleared = true;
+            } else {
+              wrongClearStep = p.wrongClearStreak;
+            }
+          }
+        } else {
+          p.wrongPending = false;
+          p.wrongClearStreak = 0;
+        }
+
+        if (p.leech) {
+          if (!isFuzzy && grade >= 3) {
+            p.leechClearStreak = (p.leechClearStreak || 0) + 1;
+            if (p.leechClearStreak >= 2) {
+              p.leech = false;
+              p.leechClearStreak = 0;
+              p.lapses = Math.max(0, (p.lapses || 1) - 2);
+              leechCleared = true;
+            } else {
+              leechClearStep = p.leechClearStreak;
+            }
+          }
+        } else {
+          p.leechClearStreak = 0;
+        }
+
+        p.lastReviewedStep = planDay;
+
+        if (grade === 4) {
+          p.lv = Math.min(4, p.lv + 1);
+          if (!isFuzzy && p.lastFastKey !== tk) {
+            p.fastStreak = (p.fastStreak || 0) + 1;
+            p.lastFastKey = tk;
+          }
+        } else if (grade === 3) {
+          p.lv = Math.min(4, p.lv + 1);
+          if (!isFuzzy) { p.fastStreak = 0; p.lastFastKey = ''; }
+        } else {
+          p.lv = p.lv <= 1 ? Math.min(2, p.lv + 1) : p.lv;
+          if (!isFuzzy) { p.fastStreak = 0; p.lastFastKey = ''; }
+        }
+
+        // 자동 졸업 규칙 (오답·거머리 해제 상태 + 음향 자모 보정 제외 + 2초 즉답):
+        // ① 무오답 Day 단어: +7일 이상 슬롯을 포함해 서로 다른 2회 이상 2초 즉답
+        // ② 과거 오답 이력(lapses > 0) 또는 커스텀/장기 SRS: Lv.4 도달 + 서로 다른 3일 연속 2초 즉답
+        if (!isFuzzy && grade === 4 && !p.wrongPending && !p.leech) {
+          if ((p.lapses || 0) === 0) {
             const dn = getDeckDayNum(card.deckId);
             if (dn > 0) {
               const homeStep = Math.ceil(dn / 2);
@@ -5549,27 +5735,29 @@ function getDayWrongCards() {
               if ([1, 3, 7, 14].includes(offset)) {
                 if (!p.fastOffsets.includes(offset)) p.fastOffsets.push(offset);
               }
-              if (p.fastOffsets.length >= 2) {
+              if ((p.fastOffsets.length >= 2 && p.fastOffsets.some((o) => o >= 7)) || (p.lv >= 4 && (p.fastStreak || 0) >= 3)) {
                 p.grad = true;
+                p.graduatedAt = now;
                 p.leech = false;
               }
             } else {
               if (!p.passSteps.includes(planDay)) p.passSteps.push(planDay);
-              if (p.passSteps.length >= 2) {
+              if (p.passSteps.length >= 3 || (p.lv >= 4 && (p.fastStreak || 0) >= 3)) {
                 p.grad = true;
+                p.graduatedAt = now;
                 p.leech = false;
               }
             }
-          }
-
-          if (sess.mode === 'leech' && p.leech) {
+          } else if (p.lv >= 4 && (p.fastStreak || 0) >= 3) {
+            p.grad = true;
+            p.graduatedAt = now;
             p.leech = false;
-            p.lapses = Math.max(0, (p.lapses || 1) - 2);
           }
-          p.dueAt = p.grad ? 0 : (now + (SRS_HOURS[p.lv] || 24) * 3600 * 1000);
         }
+
+        p.dueAt = p.grad ? 0 : (now + (SRS_HOURS[p.lv] || 24) * 3600 * 1000);
         p.updatedAt = now;
-        return { autoGraduated: !wasGrad && !!p.grad };
+        return { autoGraduated: !wasGrad && !!p.grad, gradDemoted: false, wrongCleared, wrongClearStep, leechCleared, leechClearStep, requeued: false };
       }
 
       function updateSrsRowUI(grade, isOk) {
@@ -5656,6 +5844,7 @@ function getDayWrongCards() {
           answered: sess.answered,
           queueLen: sess.queue.length,
           hadWrong: sess.wrongMap.has(c.id),
+          wasRequeued: !!(sess.requeuedSet && sess.requeuedSet.has(c.id)),
           sessionLapse: sess.sessionLapses[c.id] || 0,
           addedTodayUnique
         };
@@ -5689,18 +5878,37 @@ function getDayWrongCards() {
         $('fbTag').className = 'fb-tag ' + (res.ok ? 'ok' : 'bad');
         $('fbTag').textContent = srsRes.autoGraduated
           ? '🎓 자동 졸업!'
-          : (res.ok
-            ? (grade === 4 ? (res.fuzzyMatch ? '✓ 정답 (음향 보정)' : '⚡ 2초 즉답 정답!') : '✓ 정답')
-            : (source === 'timeout' ? '⏰ 시간 초과' : (source === 'pass' ? '⏭ 패스' : '✕ 오답')));
+          : (srsRes.gradDemoted
+            ? '🔄 졸업 해제 · 복귀'
+            : (res.ok
+              ? (grade === 4 ? (res.fuzzyMatch ? '✓ 정답 (음향 보정)' : '⚡ 2초 즉답 정답!') : '✓ 정답')
+              : (source === 'timeout' ? '⏰ 시간 초과' : (source === 'pass' ? '⏭ 패스' : '✕ 오답'))));
         if (srsRes.autoGraduated) {
-          showToast('🎓 "' + c.word + '" 복습 2회 즉답 통과로 자동 졸업!', 'ok', 2600);
+          showToast('🎓 "' + c.word + '" 장기 복습 즉답 통과로 자동 졸업!', 'ok', 2600);
+        } else if (srsRes.gradDemoted) {
+          showToast('🔄 잊은 졸업 단어 "' + c.word + '" → 복습 목록으로 복귀!', 'err', 2600);
+        } else if (srsRes.leechCleared) {
+          showToast('🎉 "' + c.word + '" 연속 2회 통과로 거머리 탈출!', 'ok', 2400);
+        } else if (srsRes.wrongCleared) {
+          showToast('✅ "' + c.word + '" 연속 2회 통과로 오답 완전 해제!', 'ok', 2200);
+        }
+        const extraNotes = [];
+        if (srsRes.requeued) extraNotes.push('세션 끝에 1회 재출제');
+        if (srsRes.leechCleared) extraNotes.push('거머리 탈출');
+        else if (srsRes.leechClearStep > 0) extraNotes.push('거머리 탈출 ' + srsRes.leechClearStep + '/2');
+        if (srsRes.wrongCleared) extraNotes.push('오답 해제 완료');
+        else if (srsRes.wrongClearStep > 0) extraNotes.push('오답 해제 ' + srsRes.wrongClearStep + '/2');
+        else if (res.ok && (isWrongPending(readProg(c.id)) || readProg(c.id).leech) && (grade < 3 || res.fuzzyMatch)) {
+          extraNotes.push(res.fuzzyMatch ? '음향 보정은 오답·거머리 해제 제외' : '느린 정답 (보통 이상 2회 시 해제)');
         }
         $('fbMean').textContent = c.pos + ' ' + c.meaning;
         $('fbMemo').textContent = c.memo ? '💡 메모: ' + c.memo : '';
         $('fbMemo').classList.toggle('hidden', !c.memo);
         $('fbExample').textContent = c.example ? ('📖 ' + c.example + (c.exampleKo ? ' — ' + c.exampleKo : '')) : '';
         $('fbExample').classList.toggle('hidden', !c.example);
-        $('fbSub').textContent = res.text ? ('인식: "' + res.text + '" · ' + res.reason) : res.reason;
+        const baseSub = res.text ? ('인식: "' + res.text + '" · ' + res.reason) : res.reason;
+        $('fbSub').textContent = extraNotes.length ? (baseSub + ' · ' + extraNotes.join(' · ')) : baseSub;
+        $('hudProg').textContent = (sess.idx + 1) + ' / ' + sess.queue.length;
         $('fbTime').textContent = elapsedSec.toFixed(1) + 's';
         $('fbBox').classList.remove('hidden');
 
@@ -5770,6 +5978,7 @@ function getDayWrongCards() {
 
         restoreSnapshotProg(snap);
         sess.queue.length = snap.queueLen;
+        if (sess.requeuedSet && !snap.wasRequeued) sess.requeuedSet.delete(c.id);
         sess.sessionLapses[c.id] = snap.sessionLapse;
         sess.combo = snap.combo;
         sess.maxCombo = snap.maxCombo;
@@ -5798,10 +6007,20 @@ function getDayWrongCards() {
         $('fbTag').textContent = newGrade === 5
           ? '🎓 졸업 처리됨'
           : (srsRes.autoGraduated ? '🎓 자동 졸업!' : (isOk ? '✓ 정답으로 변경됨' : '✕ 다시 학습'));
+        $('hudProg').textContent = (sess.idx + 1) + ' / ' + sess.queue.length;
         $('hudAcc').textContent = Math.round((sess.correct / sess.answered) * 100) + '%';
         $('hudCombo').textContent = '🔥 ' + sess.combo;
         updateSrsRowUI(newGrade, isOk);
-        showToast(srsRes.autoGraduated ? ('🎓 "' + c.word + '" 자동 졸업!') : '✅ 판정이 변경되었습니다.', 'ok');
+        const rgMsg = srsRes.autoGraduated
+          ? ('🎓 "' + c.word + '" 자동 졸업!')
+          : (srsRes.leechCleared
+            ? ('🎉 "' + c.word + '" 거머리 탈출!')
+            : (srsRes.wrongCleared
+              ? ('✅ "' + c.word + '" 오답 해제 완료!')
+              : (srsRes.wrongClearStep > 0
+                ? ('✅ 판정 변경됨 (오답 해제 ' + srsRes.wrongClearStep + '/2)')
+                : '✅ 판정이 변경되었습니다.')));
+        showToast(rgMsg, 'ok');
 
         // 핸즈프리에서 ✓ 맞음(Y) / 내 발음 등록으로 구제한 뒤에도 자연스럽게 다음 단어로 이동
         if (isOk && newGrade !== 5 && deviceInputMode === 'handsfree' && !sess.paused) {
@@ -5820,6 +6039,7 @@ function getDayWrongCards() {
         const snap = sess.lastSnapshot;
         restoreSnapshotProg(snap);
         sess.queue.length = snap.queueLen;
+        if (sess.requeuedSet && !snap.wasRequeued) sess.requeuedSet.delete(snap.cardId);
         sess.sessionLapses[snap.cardId] = snap.sessionLapse;
         sess.combo = snap.combo;
         sess.maxCombo = snap.maxCombo;
@@ -5870,6 +6090,14 @@ function getDayWrongCards() {
           const slot = PLAN_SLOTS.find((s) => s.offset === sess.planSlotOffset) || PLAN_SLOTS[0];
           const remSlot = getPlanSlotReviewCards(planDay, slot).cards.length;
           if (remSlot > 0) btnRetry.textContent = '다음 ' + Math.min(state.batchSize, remSlot) + '장 복습 계속 (남은 ' + remSlot + ')';
+          else btnRetry.classList.add('hidden');
+        } else if (sess.mode === 'allDue') {
+          const remDue = getAllDueCards().length;
+          if (remDue > 0) btnRetry.textContent = '다음 ' + Math.min(state.batchSize, remDue) + '장 기한 복습 (남은 ' + remDue + ')';
+          else btnRetry.classList.add('hidden');
+        } else if (sess.mode === 'gradReview') {
+          const remGrad = getGradReviewCards().cards.length;
+          if (remGrad > 0) btnRetry.textContent = '졸업 단어 더 점검 (' + Math.min(state.batchSize, remGrad) + '장)';
           else btnRetry.classList.add('hidden');
         } else if (sess.mode === 'normal' || sess.mode === 'scanBatch') {
           btnRetry.textContent = '다음 ' + (state.batchSize >= 999 ? '세션' : state.batchSize + '장') + ' 도전';
@@ -5995,6 +6223,8 @@ function getDayWrongCards() {
           saveLocal(false, false);
           startRecallSession('dayWrong');
         });
+        $('btnStartAllDue').addEventListener('click', () => startRecallSession('allDue'));
+        $('btnStartGradReview').addEventListener('click', () => startRecallSession('gradReview'));
 
         document.querySelectorAll('[data-scope]').forEach((b) => b.addEventListener('click', () => {
           state.scope = b.dataset.scope;
@@ -6037,7 +6267,7 @@ function getDayWrongCards() {
             const now = Date.now();
             cards.forEach((c) => {
               const p = ensureProg(c.id);
-              p.grad = true; p.leech = false; p.lv = 4; p.updatedAt = now;
+              p.grad = true; p.graduatedAt = now; p.leech = false; p.wrongPending = false; p.wrongClearStreak = 0; p.leechClearStreak = 0; p.lv = 4; p.dueAt = 0; p.updatedAt = now;
             });
             saveLocal(true, false); renderHome(); showToast('🎓 ' + cards.length + '장 일괄 졸업 완료!', 'ok');
           });
@@ -6184,22 +6414,22 @@ function getDayWrongCards() {
           showToast('✅ 응답 방식 저장됨: ' + b.textContent.trim(), 'ok');
         }));
 
-        $('selStrictMode').addEventListener('change', (e) => { state.settings.strictMode = e.target.value; saveLocal(false, false); showToast('✅ 채점 강도 저장됨', 'ok'); });
+        $('selStrictMode').addEventListener('change', (e) => { state.settings.strictMode = e.target.value; saveLocal(true, false); showToast('✅ 채점 강도 저장됨', 'ok'); });
         $('selEnVoice').addEventListener('change', (e) => { state.settings.enVoice = e.target.value; saveLocal(false, false); showToast('✅ 영어 음성 저장됨', 'ok'); });
-        $('selRate').addEventListener('change', (e) => { state.settings.rate = parseFloat(e.target.value) || 1.0; saveLocal(false, false); showToast('✅ 발음 속도 ' + state.settings.rate + 'x 저장됨', 'ok'); });
-        $('selEasyMs').addEventListener('change', (e) => { state.settings.easyMs = parseInt(e.target.value, 10) || 2000; saveLocal(false, false); showToast('✅ 즉답 기준 시간 저장됨', 'ok'); });
-        $('selDailyGoal').addEventListener('change', (e) => { state.settings.dailyGoal = parseInt(e.target.value, 10) || 100; saveLocal(false, false); showToast('✅ 일일 목표 ' + state.settings.dailyGoal + '장 저장됨', 'ok'); });
+        $('selRate').addEventListener('change', (e) => { state.settings.rate = parseFloat(e.target.value) || 1.0; saveLocal(true, false); showToast('✅ 발음 속도 ' + state.settings.rate + 'x 저장됨', 'ok'); });
+        $('selEasyMs').addEventListener('change', (e) => { state.settings.easyMs = parseInt(e.target.value, 10) || 2000; saveLocal(true, false); showToast('✅ 즉답 기준 시간 저장됨', 'ok'); });
+        $('selDailyGoal').addEventListener('change', (e) => { state.settings.dailyGoal = parseInt(e.target.value, 10) || 100; saveLocal(true, false); showToast('✅ 일일 목표 ' + state.settings.dailyGoal + '장 저장됨', 'ok'); });
         $('btnToggleFuzzy2').addEventListener('click', () => {
           state.settings.fuzzy2Enabled = state.settings.fuzzy2Enabled === false;
           invalidateGradeCache();
-          saveLocal(false, false);
+          saveLocal(true, false);
           renderSettingsTab();
           showToast('✅ 2음절 음향 유사 보정: ' + (state.settings.fuzzy2Enabled ? 'ON (자동 졸업 제외)' : 'OFF'), 'ok');
         });
-        $('btnToggleSynonym').addEventListener('click', () => { state.settings.synonymAssist = state.settings.synonymAssist === false; invalidateGradeCache(); saveLocal(false, false); renderSettingsTab(); showToast('✅ 토익 유의어 인정: ' + (state.settings.synonymAssist ? 'ON' : 'OFF'), 'ok'); });
-        $('btnToggleKoTts').addEventListener('click', () => { state.settings.koTtsOnWrong = !state.settings.koTtsOnWrong; saveLocal(false, false); renderSettingsTab(); showToast('✅ 오답 시 한국어 뜻 읽기: ' + (state.settings.koTtsOnWrong ? 'ON' : 'OFF'), 'ok'); });
-        if ($('btnToggleNativeAudio')) $('btnToggleNativeAudio').addEventListener('click', () => { state.settings.nativeAudio = state.settings.nativeAudio === false; saveLocal(false, false); renderSettingsTab(); showToast('✅ 원어민 사전 발음 MP3: ' + (state.settings.nativeAudio ? 'ON (무료)' : 'OFF (TTS)'), 'ok'); });
-        $('btnToggleAccentMix').addEventListener('click', () => { state.settings.accentMix = !state.settings.accentMix; saveLocal(false, false); renderSettingsTab(); showToast('✅ 미국·영국·호주 발음 랜덤: ' + (state.settings.accentMix ? 'ON' : 'OFF'), 'ok'); });
+        $('btnToggleSynonym').addEventListener('click', () => { state.settings.synonymAssist = state.settings.synonymAssist === false; invalidateGradeCache(); saveLocal(true, false); renderSettingsTab(); showToast('✅ 토익 유의어 인정: ' + (state.settings.synonymAssist ? 'ON' : 'OFF'), 'ok'); });
+        $('btnToggleKoTts').addEventListener('click', () => { state.settings.koTtsOnWrong = !state.settings.koTtsOnWrong; saveLocal(true, false); renderSettingsTab(); showToast('✅ 오답 시 한국어 뜻 읽기: ' + (state.settings.koTtsOnWrong ? 'ON' : 'OFF'), 'ok'); });
+        if ($('btnToggleNativeAudio')) $('btnToggleNativeAudio').addEventListener('click', () => { state.settings.nativeAudio = state.settings.nativeAudio === false; saveLocal(true, false); renderSettingsTab(); showToast('✅ 원어민 사전 발음 MP3: ' + (state.settings.nativeAudio ? 'ON (무료)' : 'OFF (TTS)'), 'ok'); });
+        $('btnToggleAccentMix').addEventListener('click', () => { state.settings.accentMix = !state.settings.accentMix; saveLocal(true, false); renderSettingsTab(); showToast('✅ 미국·영국·호주 발음 랜덤: ' + (state.settings.accentMix ? 'ON' : 'OFF'), 'ok'); });
         $('btnToggleAiGrade').addEventListener('click', () => {
           state.settings.aiGradingEnabled = !state.settings.aiGradingEnabled;
           saveLocal(false, false);
@@ -6279,7 +6509,8 @@ function getDayWrongCards() {
           const c = scan.queue[scan.idx];
           if (!c) return;
           const p = ensureProg(c.id);
-          p.grad = true; p.leech = false; p.wrongPending = false; p.lv = 4; p.dueAt = 0; p.updatedAt = Date.now();
+          const now = Date.now();
+          p.grad = true; p.graduatedAt = now; p.leech = false; p.wrongPending = false; p.wrongClearStreak = 0; p.leechClearStreak = 0; p.lv = 4; p.dueAt = 0; p.updatedAt = now;
           recordTodayStudy(c.id);
           saveLocal(true, true);
           showToast('🎓 "' + c.word + '" 스캔 중 즉시 졸업!', 'ok');
@@ -6394,7 +6625,8 @@ function getDayWrongCards() {
             return;
           }
           const p = ensureProg(c.id);
-          p.grad = true; p.leech = false; p.wrongPending = false; p.lv = 4; p.dueAt = 0; p.updatedAt = Date.now();
+          const now = Date.now();
+          p.grad = true; p.graduatedAt = now; p.leech = false; p.wrongPending = false; p.wrongClearStreak = 0; p.leechClearStreak = 0; p.lv = 4; p.dueAt = 0; p.updatedAt = now;
           recordTodayStudy(c.id);
           saveLocal(true, true);
 
