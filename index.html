@@ -1367,7 +1367,10 @@
           <span>오답 시 한국어 뜻 읽어주기</span>
           <button id="btnToggleKoTts" class="chip eme" style="min-width:64px;" type="button">ON</button>
         </div>
-
+<div class="set-row">
+          <span>🎙️ 원어민 사전 발음 MP3 우선 (무료)</span>
+          <button id="btnToggleNativeAudio" class="chip eme" style="min-width:64px;" type="button">ON</button>
+        </div>
         <div class="set-row">
           <span>🌍 LC 미국·영국·호주 발음 랜덤</span>
           <button id="btnToggleAccentMix" class="chip" style="min-width:64px;" type="button">OFF</button>
@@ -2294,14 +2297,15 @@
         return 'v.';
       }
 
-      function cleanEnglishForTts(word) {
+     function cleanEnglishForTts(word) {
         return String(word || '')
           .replace(/\([^)]*\)/g, ' ')
           .replace(/\[[^\]]*\]/g, ' ')
-          .replace(/~/g, ' ')
+          .replace(/[가-힣`~]+/g, ' ')
           .replace(/\s+/g, ' ')
           .trim();
       }
+
 
       function parsePackJsonWithReport(json) {
         const report = { decks: 0, words: 0, duplicates: 0, skippedInvalid: 0, posAutoFixed: 0, examples: 0 };
@@ -2547,9 +2551,12 @@
         } catch (e) {}
       }
 
-      let cachedVoices = [];
+            let cachedVoices = [];
       let activeTtsDone = null;
       let activeTtsTimer = null;
+      let activeAudio = null;
+      const nativeAudioCache = new Map();
+      const nativeAudioPending = new Map();
 
       function loadVoices() {
         if (!('speechSynthesis' in window)) return;
@@ -2558,7 +2565,7 @@
         if (!sel) return;
         const cur = state.settings.enVoice || sel.value || '';
         const enVoices = cachedVoices.filter((v) => /^en[-_]/i.test(v.lang));
-        sel.innerHTML = '<option value="">자동 선택 (en-US)</option>';
+        sel.innerHTML = '<option value="">자동 선택 (Neural · 원어민 우선)</option>';
         enVoices.forEach((v) => {
           const opt = document.createElement('option');
           opt.value = v.name;
@@ -2571,6 +2578,15 @@
       function stopTts() {
         clearTimeout(activeTtsTimer);
         activeTtsTimer = null;
+        if (activeAudio) {
+          try {
+            activeAudio.onended = null;
+            activeAudio.onerror = null;
+            activeAudio.pause();
+            activeAudio.src = '';
+          } catch (e) {}
+          activeAudio = null;
+        }
         try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
         if (activeTtsDone) {
           const done = activeTtsDone;
@@ -2585,9 +2601,119 @@
         return pool[Math.floor(Math.random() * pool.length)];
       }
 
-      function speakText(text, lang, rate) {
+      function fetchNativeAudioUrls(rawWord) {
+        const clean = cleanEnglishForTts(rawWord).toLowerCase();
+        // 단일 영어 단어만 사전 MP3 조회 (숙어/구는 지연 없이 바로 Neural TTS)
+        if (!clean || !/^[a-z]+(?:-[a-z]+)?$/.test(clean)) return Promise.resolve(null);
+        if (nativeAudioCache.has(clean)) return Promise.resolve(nativeAudioCache.get(clean));
+        if (nativeAudioPending.has(clean)) return nativeAudioPending.get(clean);
+
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const killer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 1300) : null;
+
+        const p = fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(clean), {
+          method: 'GET',
+          signal: ctrl ? ctrl.signal : undefined
+        })
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data) => {
+            const urls = { us: '', uk: '', au: '', any: '' };
+            if (Array.isArray(data)) {
+              for (let i = 0; i < data.length; i++) {
+                const phs = (data[i] && Array.isArray(data[i].phonetics)) ? data[i].phonetics : [];
+                for (let j = 0; j < phs.length; j++) {
+                  let a = String((phs[j] && phs[j].audio) || '').trim();
+                  if (!a) continue;
+                  if (a.startsWith('//')) a = 'https:' + a;
+                  if (!/^https?:\/\//i.test(a)) continue;
+                  if (!urls.any) urls.any = a;
+                  if (/-us\.mp3/i.test(a) && !urls.us) urls.us = a;
+                  else if (/-uk\.mp3/i.test(a) && !urls.uk) urls.uk = a;
+                  else if (/-au\.mp3/i.test(a) && !urls.au) urls.au = a;
+                }
+              }
+            }
+            const finalVal = urls.any ? urls : null;
+            nativeAudioCache.set(clean, finalVal);
+            return finalVal;
+          })
+          .catch(() => null)
+          .finally(() => {
+            if (killer) clearTimeout(killer);
+            nativeAudioPending.delete(clean);
+          });
+
+        nativeAudioPending.set(clean, p);
+        return p;
+      }
+
+      function prefetchNativeAudio(word) {
+        if (state.settings.nativeAudio === false) return;
+        fetchNativeAudioUrls(word);
+      }
+
+      function playMp3Url(url, rate) {
         return new Promise((resolve) => {
-          const str = String(text || '').trim();
+          stopTts();
+          let settled = false;
+          const finish = (ok) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(activeTtsTimer);
+            activeTtsTimer = null;
+            if (activeTtsDone === onStop) activeTtsDone = null;
+            if (activeAudio) {
+              activeAudio.onended = null;
+              activeAudio.onerror = null;
+              activeAudio = null;
+            }
+            resolve(!!ok);
+          };
+          const onStop = () => finish(true);
+          activeTtsDone = onStop;
+
+          try {
+            const audio = new Audio(url);
+            audio.preload = 'auto';
+            audio.playbackRate = Math.max(0.75, Math.min(1.5, Number(rate) || 1.0));
+            activeAudio = audio;
+            audio.onended = () => finish(true);
+            audio.onerror = () => finish(false);
+            activeTtsTimer = setTimeout(() => finish(false), 4500);
+            const playPromise = audio.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+              playPromise.catch(() => finish(false));
+            }
+          } catch (e) {
+            finish(false);
+          }
+        });
+      }
+
+      function pickBestEnVoice(targetLang) {
+        if (!cachedVoices.length && 'speechSynthesis' in window) {
+          cachedVoices = speechSynthesis.getVoices() || [];
+        }
+        const pref = state.settings.enVoice;
+        if (!state.settings.accentMix && pref) {
+          const exact = cachedVoices.find((x) => x.name === pref);
+          if (exact) return exact;
+        }
+        const prefix = String(targetLang || 'en-US').slice(0, 5).toLowerCase();
+        const sameRegion = cachedVoices.filter((x) => (x.lang || '').toLowerCase().replace('_', '-').startsWith(prefix));
+        const findHighQuality = (list) =>
+          list.find((x) => /Natural|Neural/i.test(x.name)) ||
+          list.find((x) => /Google/i.test(x.name)) ||
+          list[0] || null;
+
+        return findHighQuality(sameRegion) ||
+          cachedVoices.find((x) => /^en/i.test(x.lang) && /Natural|Neural/i.test(x.name)) ||
+          cachedVoices.find((x) => /Google US English/i.test(x.name)) ||
+          cachedVoices.find((x) => /^en/i.test(x.lang)) || null;
+      }
+
+      function speakBrowserTts(str, targetLang, rate) {
+        return new Promise((resolve) => {
           if (!str || !('speechSynthesis' in window)) { resolve(); return; }
           stopTts();
 
@@ -2603,22 +2729,17 @@
           activeTtsDone = finish;
 
           try {
-            const targetLang = (lang && lang.startsWith('en') && state.settings.accentMix) ? pickAccentLang() : (lang || 'en-US');
             const u = new SpeechSynthesisUtterance(str);
-            u.lang = targetLang;
+            u.lang = targetLang || 'en-US';
             u.rate = Math.max(0.5, Math.min(2.0, Number(rate) || 1.0));
 
             if (!cachedVoices.length) cachedVoices = speechSynthesis.getVoices() || [];
             if (u.lang.startsWith('en')) {
-              const pref = state.settings.enVoice;
-              const langPrefix = targetLang.slice(0, 5).toLowerCase();
-              const v = (!state.settings.accentMix && pref && cachedVoices.find((x) => x.name === pref)) ||
-                cachedVoices.find((x) => (x.lang || '').toLowerCase().startsWith(langPrefix)) ||
-                cachedVoices.find((x) => /Google US English/i.test(x.name)) ||
-                cachedVoices.find((x) => /^en/i.test(x.lang));
+              const v = pickBestEnVoice(u.lang);
               if (v) u.voice = v;
             } else if (u.lang.startsWith('ko')) {
-              const kv = cachedVoices.find((x) => /Google 한국의/i.test(x.name)) ||
+              const kv = cachedVoices.find((x) => /^ko/i.test(x.lang) && /Natural|Neural/i.test(x.name)) ||
+                cachedVoices.find((x) => /Google 한국의/i.test(x.name)) ||
                 cachedVoices.find((x) => /^ko/i.test(x.lang));
               if (kv) u.voice = kv;
             }
@@ -2632,6 +2753,30 @@
             finish();
           }
         });
+      }
+
+      async function speakText(text, lang, rate) {
+        const str = String(text || '').trim();
+        if (!str) return;
+        const isEn = !lang || String(lang).startsWith('en');
+        const targetLang = (isEn && state.settings.accentMix) ? pickAccentLang() : (lang || 'en-US');
+
+        // 1순위: 영어 단일 단어 & 원어민 사전 MP3 ON일 때 실제 원어민 녹음 재생
+        if (isEn && state.settings.nativeAudio !== false) {
+          const urls = await fetchNativeAudioUrls(str);
+          if (urls) {
+            let pick = urls.us || urls.any;
+            if (targetLang === 'en-GB') pick = urls.uk || urls.any;
+            else if (targetLang === 'en-AU') pick = urls.au || urls.uk || urls.any;
+            if (pick) {
+              const played = await playMp3Url(pick, rate);
+              if (played) return;
+            }
+          }
+        }
+
+        // 2순위: 숙어·오프라인·미등록 단어는 Neural/Google TTS 자동 폴백
+        await speakBrowserTts(str, targetLang, rate);
       }
 
       // =========================================================================
@@ -4593,6 +4738,12 @@
         $('btnToggleKoTts').textContent = koOn ? 'ON' : 'OFF';
         $('btnToggleKoTts').className = 'chip ' + (koOn ? 'eme' : '');
 
+         const natOn = state.settings.nativeAudio !== false;
+        if ($('btnToggleNativeAudio')) {
+          $('btnToggleNativeAudio').textContent = natOn ? 'ON' : 'OFF';
+          $('btnToggleNativeAudio').className = 'chip ' + (natOn ? 'eme' : '');
+        }
+
         const accOn = !!state.settings.accentMix;
         $('btnToggleAccentMix').textContent = accOn ? 'ON' : 'OFF';
         $('btnToggleAccentMix').className = 'chip ' + (accOn ? 'cya' : '');
@@ -4716,7 +4867,9 @@
           return;
         }
         const tk = ++scan.token;
-        const c = scan.queue[scan.idx];
+                const c = scan.queue[scan.idx];
+        if (scan.queue[scan.idx + 1]) prefetchNativeAudio(scan.queue[scan.idx + 1].word);
+        if (scan.queue[scan.idx + 2]) prefetchNativeAudio(scan.queue[scan.idx + 2].word);
         $('scanProg').textContent = (scan.idx + 1) + ' / ' + scan.queue.length;
         $('scanDeckTag').textContent = c.deckTitle;
         $('scanPosTag').textContent = c.pos;
@@ -5029,6 +5182,9 @@ function getDayWrongCards() {
         const p = readProg(c.id);
 
         getGradeDataForCard(c);
+        if (sess.queue[sess.idx + 1]) prefetchNativeAudio(sess.queue[sess.idx + 1].word);
+        if (sess.queue[sess.idx + 2]) prefetchNativeAudio(sess.queue[sess.idx + 2].word);
+
 
         sess.waitingNext = false;
         sess.cardLoadedAt = performance.now();
@@ -5793,6 +5949,7 @@ function getDayWrongCards() {
         });
         $('btnToggleSynonym').addEventListener('click', () => { state.settings.synonymAssist = state.settings.synonymAssist === false; invalidateGradeCache(); saveLocal(false, false); renderSettingsTab(); showToast('✅ 토익 유의어 인정: ' + (state.settings.synonymAssist ? 'ON' : 'OFF'), 'ok'); });
         $('btnToggleKoTts').addEventListener('click', () => { state.settings.koTtsOnWrong = !state.settings.koTtsOnWrong; saveLocal(false, false); renderSettingsTab(); showToast('✅ 오답 시 한국어 뜻 읽기: ' + (state.settings.koTtsOnWrong ? 'ON' : 'OFF'), 'ok'); });
+        if ($('btnToggleNativeAudio')) $('btnToggleNativeAudio').addEventListener('click', () => { state.settings.nativeAudio = state.settings.nativeAudio === false; saveLocal(false, false); renderSettingsTab(); showToast('✅ 원어민 사전 발음 MP3: ' + (state.settings.nativeAudio ? 'ON (무료)' : 'OFF (TTS)'), 'ok'); });
         $('btnToggleAccentMix').addEventListener('click', () => { state.settings.accentMix = !state.settings.accentMix; saveLocal(false, false); renderSettingsTab(); showToast('✅ 미국·영국·호주 발음 랜덤: ' + (state.settings.accentMix ? 'ON' : 'OFF'), 'ok'); });
         $('btnToggleAiGrade').addEventListener('click', () => {
           state.settings.aiGradingEnabled = !state.settings.aiGradingEnabled;
