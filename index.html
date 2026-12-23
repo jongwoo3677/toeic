@@ -162,6 +162,7 @@
     }
 
     .hdr-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .hdr-title { font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--txt); white-space: nowrap; }
 
     .day-trigger {
       display: inline-flex;
@@ -417,6 +418,9 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
+    }
+    .h1-hero-subrow.single {
+      grid-template-columns: 1fr;
     }
     .btn-hero-ghost {
       height: 38px;
@@ -849,7 +853,7 @@
       flex-shrink: 0;
       z-index: 40;
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       background: var(--bar-bg);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
@@ -952,10 +956,7 @@
     <!-- 상단 최소 고정 헤더 (단일 Day▾ 사물함 + 동기화 + 설정) -->
     <header class="top-bar">
       <div class="hdr-left">
-        <button id="btnOpenLocker" class="day-trigger" type="button" title="Day 1~30 사물함 선택">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-          <span id="hdrDayLabel">Day ▾</span>
-        </button>
+        <span class="hdr-title">토익 즉답</span>
         <span id="hdrPlanBadge" class="mode-pill-mini num">1 / 15일</span>
       </div>
 
@@ -1029,9 +1030,9 @@
 
           <button id="h1PrimaryBtn" class="btn-hero-primary" type="button">즉답 시작</button>
 
-          <div class="h1-hero-subrow">
+          <div id="h1HeroSubrow" class="h1-hero-subrow single">
             <button id="h1ScanBtn" class="btn-hero-ghost" type="button">자동 스캔</button>
-            <button id="h1SecondaryBtn" class="btn-hero-ghost" type="button">다음 일차 →</button>
+            <button id="h1SecondaryBtn" class="btn-hero-ghost hidden" type="button"></button>
           </div>
         </div>
 
@@ -1058,7 +1059,6 @@
         <div class="h1-util-strip">
           <button id="h1AllWrongLink" class="util-link num" type="button">전체 오답 0</button>
           <button id="btnOpenSlotsSheet" class="util-link" type="button">복습 슬롯 상세</button>
-          <button id="h1AdvanceLink" class="util-link pri" type="button">다음 일차 →</button>
         </div>
 
         <!-- 원본 엔진 100% 호환 브리지 (화면 미노출) -->
@@ -1271,15 +1271,11 @@
       </section>
     </main>
 
-    <!-- 하단 미니멀 3탭 바 -->
+    <!-- 하단 미니멀 2탭 바 -->
     <nav id="bottomNav" class="bottom-nav">
       <button class="bnav-btn active" data-tab="home" type="button">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         <span>홈</span>
-      </button>
-      <button id="btnNavArena" class="bnav-btn" type="button">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
-        <span>즉답</span>
       </button>
       <button class="bnav-btn" data-tab="wordbook" type="button">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
@@ -1519,7 +1515,10 @@
             <div id="uploadLog" class="upload-report hidden"></div>
           </div>
           <div class="panel">
-            <div class="sec-head"><div class="sec-title">등록된 Day (<span id="dayTotalBadge">0</span>)</div></div>
+            <div class="sec-head">
+              <div class="sec-title">등록된 Day (<span id="dayTotalBadge">0</span>)</div>
+              <button id="btnOpenLocker" class="mini-pill" type="button">5×6 사물함</button>
+            </div>
             <input id="daySearchIn" class="txt-in" type="search" placeholder="Day 번호 또는 이름 검색..." style="margin-bottom:8px;" />
             <div id="dayGrid" class="day-list"></div>
           </div>
@@ -1622,6 +1621,16 @@
   <script>
     (function () {
       'use strict';
+      window.addEventListener('error', (ev) => {
+        try {
+          const b = document.getElementById('micDiagBanner');
+          const t = document.getElementById('micDiagText');
+          if (b && t) {
+            t.textContent = '⚠️ 실행 오류: ' + (ev.message || '알 수 없는 오류') + ' (L' + (ev.lineno || '?') + ')';
+            b.classList.remove('hidden');
+          }
+        } catch (e) {}
+      });
 
       // =========================================================================
       // 1. 공통 유틸리티 · 안전한 저장소 · 토스트 · 확인 모달 · WakeLock
@@ -7033,7 +7042,12 @@ function getDayWrongCards() {
       // =========================================================================
       // 12. 앱 초기화
       // =========================================================================
-      document.addEventListener('DOMContentLoaded', () => {
+      function onDomReady(fn) {
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
+        else fn();
+      }
+
+      onDomReady(() => {
         loadLocal();
         bindEvents();
         loadVoices();
@@ -7048,7 +7062,9 @@ function getDayWrongCards() {
         }
         try {
           if ('serviceWorker' in navigator && window.location.href.startsWith('https://')) {
-            navigator.serviceWorker.register('./sw.js').catch(() => {});
+            navigator.serviceWorker.register('./sw.js').then((reg) => {
+              if (reg && reg.update) reg.update().catch(() => {});
+            }).catch(() => {});
           }
         } catch (e) {}
       });
@@ -7086,16 +7102,6 @@ function getDayWrongCards() {
 
       function syncHeaderChrome() {
         const planDay = Math.max(1, Math.min(29, Number(state.planDay) || 1));
-        const lbl = $('hdrDayLabel');
-        if (lbl) {
-          if (state.selectedDeck && state.selectedDeck !== 'all') {
-            const dn = getDeckDayNum(state.selectedDeck);
-            lbl.textContent = dn > 0 ? ('DAY ' + dn + ' ▾') : 'Day ▾';
-          } else {
-            const nums = getPlanNewDayNums(planDay);
-            lbl.textContent = nums.length ? ('DAY ' + nums[0] + ' ▾') : 'Day ▾';
-          }
-        }
         const pb = $('hdrPlanBadge');
         if (pb) pb.textContent = planDay <= 15 ? (planDay + ' / 15일') : ('유지 ' + planDay + '일');
 
@@ -7150,9 +7156,9 @@ function getDayWrongCards() {
           blindBtn.textContent = state.blindMode ? '블라인드 ON' : '블라인드';
         }
         if ($('h1PrevDay')) $('h1PrevDay').disabled = planDay <= 1;
-        if ($('h1NextDay')) $('h1NextDay').disabled = planDay >= 29;
-        if ($('h1AdvanceLink')) {
-          $('h1AdvanceLink').textContent = planDay < 15 ? ((planDay + 1) + '일 차 →') : (planDay === 15 ? '유지 모드 →' : (planDay < 29 ? ((planDay + 1) + '일 차 →') : '1일 차 리셋'));
+        if ($('h1NextDay')) {
+          $('h1NextDay').disabled = false;
+          $('h1NextDay').title = planDay < 29 ? '다음 일차' : '1일 차로 리셋';
         }
 
         const eyebrow = $('h1Eyebrow');
@@ -7160,13 +7166,15 @@ function getDayWrongCards() {
         const metaEl = $('h1HeroMeta');
         const segEl = $('h1DaySeg');
         const priBtn = $('h1PrimaryBtn');
+        const subRow = $('h1HeroSubrow');
         const scanBtn = $('h1ScanBtn');
         const secBtn = $('h1SecondaryBtn');
 
         if (isMaint) {
-          // 16~29일차 유지 모드: 복습이 1순위 CTA로 자동 승격
+          // 16~29일차 유지 모드: 복습이 1순위 CTA, 중복 서브 버튼 숨김
           if (eyebrow) eyebrow.textContent = '유지 모드 · ' + planDay + '일 차';
           if (segEl) segEl.classList.add('hidden');
+          if (subRow) subRow.classList.add('hidden');
           if (planRev.cards.length > 0) {
             if (titleEl) titleEl.textContent = '오늘 에빙하우스 복습';
             if (metaEl) metaEl.textContent = '남은 복습 ' + planRev.cards.length + '장 · 전체 기한 ' + allDue.length + '장';
@@ -7181,16 +7189,6 @@ function getDayWrongCards() {
               priBtn.textContent = '졸업 단어 점검 시작';
               priBtn.onclick = () => startRecallSession('gradReview');
             }
-          }
-          if (scanBtn) {
-            scanBtn.className = 'btn-hero-ghost';
-            scanBtn.textContent = '기한 복습 (' + allDue.length + ')';
-            scanBtn.onclick = () => startRecallSession('allDue');
-          }
-          if (secBtn) {
-            secBtn.className = 'btn-hero-ghost';
-            secBtn.textContent = planDay < 29 ? ((planDay + 1) + '일 차 이동 →') : '1일 차로 리셋';
-            secBtn.onclick = () => $('btnPlanNextMain').click();
           }
           return;
         }
@@ -7214,15 +7212,14 @@ function getDayWrongCards() {
               else openSettingsSheet('days');
             };
           }
-          if (scanBtn) {
-            scanBtn.className = 'btn-hero-ghost';
-            scanBtn.textContent = fb ? '체험 스캔' : '사물함 열기';
-            scanBtn.onclick = () => {
-              if (fb) { state.selectedDeck = fb.deckId; saveLocal(false, false); startScanSession(); }
-              else openLockerSheet();
-            };
+          if (subRow) {
+            subRow.classList.toggle('hidden', !fb);
+            subRow.classList.remove('single');
           }
-          if (secBtn) {
+          if (fb && scanBtn && secBtn) {
+            scanBtn.className = 'btn-hero-ghost';
+            scanBtn.textContent = '체험 스캔';
+            scanBtn.onclick = () => { state.selectedDeck = fb.deckId; saveLocal(false, false); startScanSession(); };
             secBtn.className = 'btn-hero-ghost';
             secBtn.textContent = 'JSON 업로드';
             secBtn.onclick = () => openSettingsSheet('days');
@@ -7276,6 +7273,10 @@ function getDayWrongCards() {
             startRecallSession('normal');
           };
         }
+        if (subRow) {
+          subRow.classList.remove('hidden');
+          subRow.classList.toggle('single', info.wrong === 0);
+        }
         if (scanBtn) {
           scanBtn.className = savedSc ? 'btn-hero-ghost warn' : 'btn-hero-ghost';
           scanBtn.textContent = savedSc
@@ -7297,12 +7298,9 @@ function getDayWrongCards() {
               startRecallSession('dayWrong');
             };
           } else {
-            secBtn.className = 'btn-hero-ghost';
-            secBtn.textContent = planRev.cards.length > 0 ? ('오늘 복습 ' + planRev.cards.length + '장') : '다음 일차 →';
-            secBtn.onclick = () => {
-              if (planRev.cards.length > 0) startRecallSession('planReview');
-              else $('btnPlanNextMain').click();
-            };
+            secBtn.className = 'btn-hero-ghost hidden';
+            secBtn.textContent = '';
+            secBtn.onclick = null;
           }
         }
       }
@@ -7511,12 +7509,12 @@ function getDayWrongCards() {
         box.classList.remove('hidden');
       }
 
-      document.addEventListener('DOMContentLoaded', () => {
+      onDomReady(() => {
         applyTheme(safeStore.get(THEME_KEY) || 'dark', false);
         syncH1Home();
 
-        // 헤더 버튼
-        $('btnOpenLocker').addEventListener('click', openLockerSheet);
+        // 사물함 버튼 (설정 → 단어팩 시트 내)
+        if ($('btnOpenLocker')) $('btnOpenLocker').addEventListener('click', () => { closeSettingsSheet(); openLockerSheet(); });
         $('btnCloseLocker').addEventListener('click', closeLockerSheet);
         $('lockerSheet').addEventListener('click', (e) => { if (e.target.id === 'lockerSheet') closeLockerSheet(); });
         $('btnLockerAddPack').addEventListener('click', () => { closeLockerSheet(); openSettingsSheet('days'); });
@@ -7567,22 +7565,15 @@ function getDayWrongCards() {
           b.addEventListener('click', () => switchSettingsPane(b.dataset.sheetPane));
         });
 
-        // 하단 가운데 탭 (즉답): 중단 세션 있으면 재개, 없으면 오늘 메인 즉답 바로 진입
-        $('btnNavArena').addEventListener('click', () => {
-          if (loadResumeState()) resumeRecallSession();
-          else $('h1PrimaryBtn').click();
-        });
-
-        // H1 홈 컨트롤 바인딩
+        // H1 홈 컨트롤 바인딩 (일차 이동은 ‹ › 단일화)
         $('h1BlindBtn').addEventListener('click', () => $('btnToggleBlind').click());
         $('h1PrevDay').addEventListener('click', () => { h1HeroSlotIdx = 0; $('btnPlanPrev').click(); });
-        $('h1NextDay').addEventListener('click', () => { h1HeroSlotIdx = 0; $('btnPlanNextTop').click(); });
+        $('h1NextDay').addEventListener('click', () => { h1HeroSlotIdx = 0; $('btnPlanNextMain').click(); });
         $('h1TilePlanRev').addEventListener('click', () => $('btnStartPlanReview').click());
         $('h1TileAllDue').addEventListener('click', () => $('btnStartAllDue').click());
         $('h1TileLeech').addEventListener('click', () => $('btnStartLeech').click());
         $('h1TileGrad').addEventListener('click', () => $('btnStartGradReview').click());
         $('h1AllWrongLink').addEventListener('click', () => $('btnStartAllWrong').click());
-        $('h1AdvanceLink').addEventListener('click', () => { h1HeroSlotIdx = 0; $('btnPlanNextMain').click(); });
 
         $('btnOpenSlotsSheet').addEventListener('click', openSlotsSheet);
         $('btnCloseSlots').addEventListener('click', () => $('slotsSheet').classList.add('hidden'));
