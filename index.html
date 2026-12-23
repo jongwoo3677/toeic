@@ -405,6 +405,9 @@
       grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
+    .h1-hero-subrow.triple {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
     .h1-hero-subrow.single {
       grid-template-columns: 1fr;
     }
@@ -931,8 +934,14 @@
     .day-detail-bar { position: relative; height: 5px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
     .day-detail-bar .dt-bar-seen { position: absolute; left: 0; top: 0; bottom: 0; background: var(--pri); opacity: 0.45; }
     .day-detail-bar .dt-bar-grad { position: absolute; left: 0; top: 0; bottom: 0; background: var(--eme); }
-    .day-detail-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+    .day-detail-acts { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .day-detail-acts .chip { flex: 1; min-height: 36px; min-width: 72px; }
+    .day-trophy-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: 999px;
+      background: var(--eme-soft); color: var(--eme);
+      font-size: 11px; font-weight: 800;
+    }
     .q-sub.resume-on { color: var(--amb); font-weight: 800; }
 
     /* =====================================================================
@@ -1097,6 +1106,7 @@
           <div id="h1HeroSubrow" class="h1-hero-subrow single">
             <button id="h1ScanBtn" class="btn-hero-ghost" type="button">자동 스캔</button>
             <button id="h1SecondaryBtn" class="btn-hero-ghost hidden" type="button"></button>
+            <button id="h1WrongScanBtn" class="btn-hero-ghost hidden" type="button">오답 스캔</button>
           </div>
         </div>
 
@@ -1219,13 +1229,13 @@
             </div>
 
             <div class="thumb-bar">
-              <button id="btnScanReplay" class="thumb-btn" type="button">듣기</button>
+              <button id="btnScanPrev" class="thumb-btn" type="button">← 이전</button>
               <button id="btnScanMaster" class="thumb-btn grad" type="button">졸업</button>
-              <button id="btnScanNext" class="thumb-btn pass" type="button">다음</button>
+              <button id="btnScanNext" class="thumb-btn pass" type="button">다음 →</button>
             </div>
 
             <div class="btn-row" style="justify-content:center; margin-top:8px;">
-              <button id="btnScanPrev" class="chip" style="flex:1; min-height:36px;" type="button">← 이전</button>
+              <button id="btnScanReplay" class="chip" style="flex:1; min-height:36px;" type="button">🔊 듣기</button>
               <button id="btnScanSpeed" class="chip" style="flex:1; min-height:36px;" type="button">속도 1.0x</button>
             </div>
             <button id="btnScanToRecall" class="fb-next-btn" style="margin-top:8px;" type="button">바로 즉답 시작 →</button>
@@ -5110,63 +5120,18 @@
         const acts = document.createElement('div');
         acts.className = 'day-detail-acts';
 
-        const btnRec = document.createElement('button');
-        btnRec.type = 'button';
-        btnRec.className = savedRec ? 'chip amb' : 'chip pri';
-        btnRec.textContent = savedRec
-          ? ('이어풀기 ' + (savedRec.idx + 1) + '/' + savedRec.queue.length)
-          : (unseen > 0 ? ('즉답 ' + Math.min(state.batchSize, unseen) + '장') : '재복습');
-        btnRec.addEventListener('click', () => {
-          state.selectedDeck = deck.deckId;
-          saveLocal(false, false);
-          startRecallSession('normal');
-        });
-
-        const btnSc = document.createElement('button');
-        btnSc.type = 'button';
-        btnSc.className = savedSc ? 'chip amb' : 'chip cya';
-        btnSc.textContent = savedSc
-          ? ('이어스캔 ' + (savedSc.idx + 1) + '/' + savedSc.queue.length)
-          : '자동 스캔';
-        btnSc.addEventListener('click', () => {
-          state.selectedDeck = deck.deckId;
-          saveLocal(false, false);
-          startScanSession();
-        });
-
-        acts.appendChild(btnRec);
-        acts.appendChild(btnSc);
-
-        if (wrong > 0) {
-          const btnW = document.createElement('button');
-          btnW.type = 'button';
-          btnW.className = savedWrong ? 'chip amb' : 'chip ros';
-          btnW.textContent = savedWrong
-            ? ('오답 ' + (savedWrong.idx + 1) + '/' + savedWrong.queue.length)
-            : ('오답 ' + wrong);
-          btnW.addEventListener('click', () => {
-            state.selectedDeck = deck.deckId;
-            saveLocal(false, false);
-            startRecallSession('dayWrong');
-          });
-          acts.appendChild(btnW);
-
-          const btnWs = document.createElement('button');
-          btnWs.type = 'button';
-          btnWs.className = 'chip cya';
-          btnWs.textContent = '오답 스캔';
-          btnWs.addEventListener('click', () => {
-            state.selectedDeck = deck.deckId;
-            saveLocal(false, false);
-            startWrongScanSession(deck.deckId);
-          });
-          acts.appendChild(btnWs);
-        }
+        const cleared = total > 0 && unseen === 0 && wrong === 0;
+        const badge = document.createElement('span');
+        badge.className = 'day-trophy-badge';
+        badge.textContent = cleared
+          ? (grad === total ? '🏆 완전 격파' : '✅ 격파 완료')
+          : ('진행 중 · 남은 ' + unseen + '장');
+        acts.appendChild(badge);
 
         const btnWb = document.createElement('button');
         btnWb.type = 'button';
         btnWb.className = 'chip';
-        btnWb.textContent = '단어장';
+        btnWb.textContent = '단어장 보기';
         btnWb.addEventListener('click', () => {
           state.selectedDeck = deck.deckId;
           saveLocal(false, false);
@@ -8055,11 +8020,13 @@ function getDayWrongCards() {
         const savedWrong = loadResumeFor('dayWrong', deck.deckId, 0, state.scope);
         const savedSc = loadScanResumeState(deck.deckId, state.scope);
 
+        const heroTimeLbl = formatDeckDuration((state.deckTimeSec || {})[deck.deckId] || 0);
         if (titleEl) titleEl.textContent = deck.title;
         if (metaEl) {
-          metaEl.textContent = info.done
-            ? ('완료 · 졸업 ' + info.grad + ' / ' + info.total + '장')
+          const baseMeta = info.done
+            ? ('격파 완료 · 졸업 ' + info.grad + ' / ' + info.total + '장')
             : ('미학습 ' + info.unseen + ' / ' + info.total + ' · 졸업 ' + info.grad + (info.wrong > 0 ? (' · 오답 ' + info.wrong) : ''));
+          metaEl.textContent = baseMeta + (heroTimeLbl ? (' · 누적 ' + heroTimeLbl) : '');
         }
         if (priBtn) {
           priBtn.textContent = savedRec
@@ -8073,9 +8040,12 @@ function getDayWrongCards() {
             startRecallSession('normal');
           };
         }
+        const hasWrongAct = info.wrong > 0 || !!savedWrong;
+        const wScanBtn = $('h1WrongScanBtn');
         if (subRow) {
           subRow.classList.remove('hidden');
-          subRow.classList.toggle('single', info.wrong === 0 && !savedWrong);
+          subRow.classList.toggle('single', !hasWrongAct);
+          subRow.classList.toggle('triple', hasWrongAct);
         }
         if (scanBtn) {
           scanBtn.className = savedSc ? 'btn-hero-ghost warn' : 'btn-hero-ghost';
@@ -8089,11 +8059,11 @@ function getDayWrongCards() {
           };
         }
         if (secBtn) {
-          if (info.wrong > 0 || savedWrong) {
+          if (hasWrongAct) {
             secBtn.className = savedWrong ? 'btn-hero-ghost warn' : 'btn-hero-ghost danger';
             secBtn.textContent = savedWrong
-              ? ('오답 이어풀기 ' + (savedWrong.idx + 1) + '/' + savedWrong.queue.length)
-              : ('이 Day 오답 ' + info.wrong);
+              ? ('오답 이어 ' + (savedWrong.idx + 1) + '/' + savedWrong.queue.length)
+              : ('오답 즉답 ' + info.wrong);
             secBtn.onclick = () => {
               state.selectedDeck = deck.deckId;
               saveLocal(false, false);
@@ -8103,6 +8073,22 @@ function getDayWrongCards() {
             secBtn.className = 'btn-hero-ghost hidden';
             secBtn.textContent = '';
             secBtn.onclick = null;
+          }
+        }
+        if (wScanBtn) {
+          if (info.wrong > 0) {
+            wScanBtn.className = 'btn-hero-ghost';
+            wScanBtn.style.borderColor = 'rgba(6, 182, 212, 0.45)';
+            wScanBtn.style.color = 'var(--cya)';
+            wScanBtn.textContent = '오답 스캔';
+            wScanBtn.onclick = () => {
+              state.selectedDeck = deck.deckId;
+              saveLocal(false, false);
+              startWrongScanSession(deck.deckId);
+            };
+          } else {
+            wScanBtn.className = 'btn-hero-ghost hidden';
+            wScanBtn.onclick = null;
           }
         }
       }
