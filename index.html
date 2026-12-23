@@ -947,11 +947,19 @@
     /* =====================================================================
        9. Minimal 3-Tab Bottom Bar (Home · Arena · Wordbook)
        ===================================================================== */
+    #viewDays {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 10px 0 16px;
+    }
     .bottom-nav {
       flex-shrink: 0;
       z-index: 40;
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       background: var(--bar-bg);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
@@ -1186,6 +1194,23 @@
         </div>
       </section>
 
+      <!-- ================= TAB 2: 1~30 DAY 격파보드 ================= -->
+      <section id="viewDays" class="hidden">
+        <div class="panel">
+          <div class="sec-head" style="margin-bottom:8px;">
+            <div class="sec-title">격파보드 (<span id="dayTotalBadge">0</span>)</div>
+            <div class="day-legend">
+              <span><i style="background:var(--pri);opacity:0.55;"></i>학습</span>
+              <span><i style="background:var(--eme);"></i>격파</span>
+              <span><i style="background:var(--ros);"></i>오답</span>
+              <span><i style="background:var(--amb);"></i>이어풀기</span>
+            </div>
+          </div>
+          <div id="dayGrid" class="day-tile-grid"></div>
+          <div id="dayDetailCard" class="day-detail-card hidden"></div>
+        </div>
+      </section>
+
       <!-- ================= ARENA 1: 1단계 자동 스캔 ================= -->
       <section id="viewScan" class="hidden">
         <div class="hud">
@@ -1362,6 +1387,10 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         <span>홈</span>
       </button>
+      <button class="bnav-btn" data-tab="days" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        <span>격파보드</span>
+      </button>
       <button class="bnav-btn" data-tab="wordbook" type="button">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
         <span>단어장</span>
@@ -1381,10 +1410,9 @@
         </div>
       </div>
 
-      <div class="seg-row" style="margin-bottom:10px; flex-shrink:0;">
+      <div class="seg-row cols-2" style="margin-bottom:10px; flex-shrink:0;">
         <button class="seg-btn active" data-sheet-pane="settings" type="button">학습 · 오디오</button>
-        <button class="seg-btn" data-sheet-pane="sync" type="button">동기화 · 백업</button>
-        <button class="seg-btn" data-sheet-pane="days" type="button">단어팩 (JSON)</button>
+        <button class="seg-btn" data-sheet-pane="sync" type="button">동기화 · JSON</button>
       </div>
 
       <div class="sheet-scroll">
@@ -1526,8 +1554,16 @@
           </div>
         </section>
 
-        <!-- Pane B: 동기화 · 백업 -->
+        <!-- Pane B: 동기화 · 백업 · JSON 단어팩 -->
         <section id="viewSync" class="hidden">
+          <div class="panel" style="padding:10px 12px;">
+            <label class="upload-drop" for="jsonFileInput">
+              <strong style="font-size:13px; color:var(--txt);">+ JSON 단어팩 올리기</strong>
+              <span style="font-size:11px; color:var(--sub);">DAY 1~30 복수 선택</span>
+              <input id="jsonFileInput" type="file" accept=".json,application/json" multiple class="hidden" />
+            </label>
+            <div id="uploadLog" class="upload-report hidden"></div>
+          </div>
           <div class="panel">
             <div class="sec-head"><div class="sec-title">구글 드라이브 자동 동기화</div><span class="sec-sub">PC ↔ 모바일</span></div>
             <div style="display:flex; flex-direction:column; gap:9px;">
@@ -1565,30 +1601,7 @@
           </div>
         </section>
 
-        <!-- Pane C: 단어팩 JSON 관리 (5x6 타일 그리드 + 진행률 그래프 일체형) -->
-        <section id="viewDays" class="hidden">
-          <div class="panel" style="padding:10px 12px;">
-            <label class="upload-drop" for="jsonFileInput">
-              <strong style="font-size:13px; color:var(--txt);">+ JSON 단어팩 올리기</strong>
-              <span style="font-size:11px; color:var(--sub);">DAY 1~30 복수 선택</span>
-              <input id="jsonFileInput" type="file" accept=".json,application/json" multiple class="hidden" />
-            </label>
-            <div id="uploadLog" class="upload-report hidden"></div>
-          </div>
-          <div class="panel">
-            <div class="sec-head" style="margin-bottom:8px;">
-              <div class="sec-title">등록된 Day (<span id="dayTotalBadge">0</span>)</div>
-              <div class="day-legend">
-                <span><i style="background:var(--pri);opacity:0.55;"></i>학습</span>
-                <span><i style="background:var(--eme);"></i>졸업</span>
-                <span><i style="background:var(--ros);"></i>오답</span>
-                <span><i style="background:var(--amb);"></i>이어풀기</span>
-              </div>
-            </div>
-            <div id="dayGrid" class="day-tile-grid"></div>
-            <div id="dayDetailCard" class="day-detail-card hidden"></div>
-          </div>
-        </section>
+
       </div>
     </div>
   </div>
@@ -4649,13 +4662,14 @@
 
       function showScreen(tab) {
         const next = tab || 'home';
-        if (next === 'days' || next === 'sync' || next === 'settings') {
+        if (next === 'sync' || next === 'settings') {
           if (typeof openSettingsSheet === 'function') openSettingsSheet(next);
           return;
         }
         currentTab = next;
         const mainViews = {
           home: 'viewHome',
+          days: 'viewDays',
           wordbook: 'viewWordbook',
           scan: 'viewScan',
           arena: 'viewArena'
@@ -4688,6 +4702,7 @@
 
       function renderCurrentTab() {
         if (currentTab === 'home') renderHome();
+        else if (currentTab === 'days') renderDaysTab();
         else if (currentTab === 'wordbook') renderWordbook(false);
 
         const sheetOpen = $('settingsSheet') && !$('settingsSheet').classList.contains('hidden');
@@ -5135,7 +5150,6 @@
         btnWb.addEventListener('click', () => {
           state.selectedDeck = deck.deckId;
           saveLocal(false, false);
-          if ($('settingsSheet')) $('settingsSheet').classList.add('hidden');
           showScreen('wordbook');
           if ($('wbDeckSel')) { $('wbDeckSel').value = deck.deckId; renderWordbook(true); }
         });
@@ -8088,6 +8102,8 @@ function getDayWrongCards() {
             };
           } else {
             wScanBtn.className = 'btn-hero-ghost hidden';
+            wScanBtn.style.borderColor = '';
+            wScanBtn.style.color = '';
             wScanBtn.onclick = null;
           }
         }
