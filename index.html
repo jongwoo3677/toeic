@@ -703,7 +703,43 @@
       background: var(--pri); color: var(--pri-txt); font-size: 14px; font-weight: 800;
     }
 
-    .scan-mean { font-size: clamp(20px, 5.5vw, 26px); font-weight: 800; color: var(--eme); margin: 8px 0 6px; overflow-wrap: anywhere; }
+    .scan-mean { font-size: clamp(20px, 5.5vw, 26px); font-weight: 800; color: var(--eme); margin: 6px 0 10px; overflow-wrap: anywhere; }
+    .scan-detail-card {
+      margin-top: 10px; padding: 13px 14px; border-radius: 14px;
+      background: var(--inp); border: 1px solid var(--bd2); text-align: left;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .scan-colloc-list { display: flex; flex-direction: column; gap: 6px; }
+    .scan-colloc-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; line-height: 1.45; }
+    .scan-colloc-en { font-weight: 800; color: var(--txt); }
+    .scan-colloc-ko { font-size: 12px; font-weight: 600; color: var(--sub); text-align: right; flex-shrink: 0; }
+    .scan-diff { padding: 7px 10px; border-radius: 9px; background: var(--amb-soft); border-left: 3px solid var(--amb); font-size: 12px; font-weight: 700; color: var(--amb); }
+    .scan-ex-box { padding-top: 8px; border-top: 1px dashed var(--bd2); display: flex; flex-direction: column; gap: 3px; }
+    .scan-ex-en { font-size: 13.5px; font-weight: 700; color: var(--txt); line-height: 1.5; }
+    .scan-ex-ko { font-size: 12px; font-weight: 600; color: var(--sub); line-height: 1.45; }
+    .scan-ex-hl { color: var(--pri-ink); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+
+    .wb-detail-block { display: flex; flex-direction: column; gap: 7px; }
+    .wb-colloc-line { font-size: 12px; line-height: 1.45; color: var(--txt); }
+    .wb-colloc-line strong { font-weight: 800; color: var(--pri-ink); }
+    .wb-diff-line { font-size: 11.5px; font-weight: 700; color: var(--amb); }
+    .wb-ex-en { font-size: 12.5px; font-weight: 700; color: var(--txt); line-height: 1.45; }
+    .wb-ex-ko { font-size: 11.5px; color: var(--sub); }
+
+    .thumb-bar {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 12px;
+    }
+    .thumb-btn {
+      height: 44px; border-radius: 12px; border: 1px solid var(--bd2);
+      background: var(--inp); color: var(--txt); font-size: 13px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      transition: transform 0.08s, background 0.12s, border-color 0.12s;
+    }
+    .thumb-btn:active { transform: scale(0.97); }
+    .thumb-btn.grad { background: var(--eme-soft); border-color: rgba(16, 185, 129, 0.45); color: var(--eme); }
+    .thumb-btn.pass { background: var(--pri-soft); border-color: var(--pri); color: var(--pri-ink); }
+    .thumb-btn.danger { background: var(--ros-soft); border-color: rgba(244, 63, 94, 0.4); color: var(--ros); }
+    .thumb-btn:disabled { opacity: 0.35; cursor: not-allowed; }
     .inp-bar { flex-shrink: 0; margin-top: 8px; background: var(--surface); border: 1px solid var(--bd); border-radius: 12px; padding: 7px; display: flex; gap: 6px; align-items: center; }
     .inp-form { flex: 1; min-width: 160px; display: flex; gap: 6px; }
     .swipe-hint { font-size: 11px; color: var(--mut); text-align: center; margin-top: 12px; font-weight: 600; }
@@ -1172,21 +1208,33 @@
               </div>
               <div class="btn-row">
                 <button id="btnScanDelay" class="mini-pill on" type="button">1초 지연 ON</button>
-                <button id="btnScanReplay" class="mini-pill" type="button">듣기</button>
-                <button id="btnScanMaster" class="mini-pill" type="button">졸업</button>
               </div>
             </div>
 
-            <div class="w-en-wrap"><div id="scanWordEn" class="w-en">word</div></div>
+            <div class="w-en-wrap" style="min-height:60px; margin:4px 0 10px;"><div id="scanWordEn" class="w-en">word</div></div>
             <div id="scanMeanKo" class="scan-mean">뜻</div>
-            <div id="scanMemoTxt" class="fb-memo"></div>
+            <div id="scanMemoTxt" class="fb-memo" style="text-align:center;"></div>
 
-            <div class="btn-row" style="justify-content:center; margin-top:18px;">
-              <button id="btnScanPrev" class="chip" style="flex:1; min-height:40px;" type="button">← 이전</button>
-              <button id="btnScanSpeed" class="chip" style="flex:1; min-height:40px;" type="button">속도</button>
-              <button id="btnScanNext" class="chip pri" style="flex:1; min-height:40px;" type="button">다음 →</button>
+            <div id="scanDetailCard" class="scan-detail-card hidden">
+              <div id="scanCollocBox" class="scan-colloc-list hidden"></div>
+              <div id="scanDiffBox" class="scan-diff hidden"></div>
+              <div id="scanExBox" class="scan-ex-box hidden">
+                <div id="scanExEn" class="scan-ex-en"></div>
+                <div id="scanExKo" class="scan-ex-ko"></div>
+              </div>
             </div>
-            <button id="btnScanToRecall" class="fb-next-btn" type="button">바로 즉답 시작 →</button>
+
+            <div class="thumb-bar">
+              <button id="btnScanReplay" class="thumb-btn" type="button">듣기</button>
+              <button id="btnScanMaster" class="thumb-btn grad" type="button">졸업</button>
+              <button id="btnScanNext" class="thumb-btn pass" type="button">다음</button>
+            </div>
+
+            <div class="btn-row" style="justify-content:center; margin-top:8px;">
+              <button id="btnScanPrev" class="chip" style="flex:1; min-height:36px;" type="button">← 이전</button>
+              <button id="btnScanSpeed" class="chip" style="flex:1; min-height:36px;" type="button">속도 1.0x</button>
+            </div>
+            <button id="btnScanToRecall" class="fb-next-btn" style="margin-top:8px;" type="button">바로 즉답 시작 →</button>
           </div>
         </div>
       </section>
@@ -1218,10 +1266,6 @@
                 <span id="cardLv" class="lv-tag">Lv.0</span>
                 <span id="cardAccentTag" class="acc-tag hidden"></span>
               </div>
-              <div class="btn-row">
-                <button id="btnArenaReplay" class="mini-pill" type="button">듣기</button>
-                <button id="btnArenaMaster" class="mini-pill" type="button">졸업</button>
-              </div>
             </div>
 
             <div class="w-en-wrap">
@@ -1235,7 +1279,7 @@
                 <span id="orbLbl" class="orb-lbl">준비 중</span>
               </button>
               <div id="speechBubble" class="bubble">영어 발음을 듣는 중...</div>
-              <button id="btnPassVoice" class="mini-pill" type="button">모르겠음 (패스)</button>
+              <button id="btnPassVoice" class="hidden" type="button"></button>
             </div>
 
             <div id="touchArea" class="touch-box hidden">
@@ -1270,22 +1314,29 @@
               </div>
 
               <div class="fb-tools">
+                <button id="btnRescueRight" class="chip eme hidden" type="button">맞음(Y)</button>
                 <button id="btnLearnAlias" class="chip cya hidden" type="button">내 발음 등록(A)</button>
                 <button id="btnEditCardInFb" class="chip" type="button">메모·뜻 수정</button>
-                <button id="btnUndoStep" class="chip hidden" type="button">되돌리기(Z)</button>
               </div>
 
-              <div id="srsRow" class="srs-row">
+              <div id="srsRow" class="hidden" aria-hidden="true">
                 <button class="srs-btn" data-grade="1" type="button">1 다시</button>
                 <button class="srs-btn" data-grade="2" type="button">2 어려움</button>
                 <button id="btnSrsGrade3" class="srs-btn" data-grade="3" type="button">3 보통</button>
                 <button class="srs-btn" data-grade="4" type="button">4 빠름</button>
               </div>
 
-              <button id="btnNextWord" class="fb-next-btn" type="button">다음 단어 →</button>
+              <button id="btnNextWord" class="hidden" type="button"></button>
             </div>
 
-            <div class="swipe-hint">◀ 패스/다음 · ▶ 다시 듣기</div>
+            <div class="thumb-bar">
+              <button id="btnArenaReplay" class="thumb-btn" type="button">듣기</button>
+              <button id="btnArenaMaster" class="thumb-btn grad" type="button">졸업</button>
+              <button id="btnArenaThumbThird" class="thumb-btn pass" type="button">패스</button>
+            </div>
+            <div class="btn-row" style="justify-content:center; margin-top:8px;">
+              <button id="btnUndoStep" class="mini-pill hidden" type="button">↩ 되돌리기 (Z)</button>
+            </div>
           </div>
         </div>
 
@@ -2577,6 +2628,8 @@
                 memoLower: finalMemo.toLowerCase(),
                 example: it.example || '',
                 exampleKo: it.exampleKo || '',
+                collocations: Array.isArray(it.collocations) ? it.collocations : [],
+                diff: it.diff || it.tip || '',
                 section: it.section || '필수 어휘',
                 otherPosMeanings: []
               };
@@ -5209,17 +5262,43 @@
 
           info.appendChild(enEl);
           info.appendChild(koEl);
-          if (c.memo) {
-            const mEl = document.createElement('div');
-            mEl.className = 'wb-memo-tag';
-            mEl.textContent = '💡 ' + c.memo;
-            info.appendChild(mEl);
-          }
-          if (c.example) {
-            const eEl = document.createElement('div');
-            eEl.className = 'wb-ex-tag';
-            eEl.textContent = '📖 ' + c.example + (c.exampleKo ? ' — ' + c.exampleKo : '');
-            info.appendChild(eEl);
+          if (c.memo || (c.collocations && c.collocations.length) || c.diff || c.example) {
+            const det = document.createElement('div');
+            det.className = 'wb-detail-block';
+            if (c.memo) {
+              const mEl = document.createElement('div');
+              mEl.className = 'wb-memo-tag';
+              mEl.textContent = c.memo;
+              det.appendChild(mEl);
+            }
+            if (Array.isArray(c.collocations) && c.collocations.length) {
+              const colEl = document.createElement('div');
+              colEl.className = 'wb-colloc-line';
+              colEl.innerHTML = c.collocations.map((it) => {
+                if (typeof it === 'string') return '<strong>' + escapeHtml(it) + '</strong>';
+                return '<strong>' + escapeHtml(it.en || '') + '</strong>' + (it.ko ? (' (' + escapeHtml(it.ko) + ')') : '');
+              }).join(' · ');
+              det.appendChild(colEl);
+            }
+            if (c.diff) {
+              const dEl = document.createElement('div');
+              dEl.className = 'wb-diff-line';
+              dEl.textContent = '차이 · ' + c.diff;
+              det.appendChild(dEl);
+            }
+            if (c.example) {
+              const eEn = document.createElement('div');
+              eEn.className = 'wb-ex-en';
+              eEn.textContent = c.example;
+              det.appendChild(eEn);
+              if (c.exampleKo) {
+                const eKo = document.createElement('div');
+                eKo.className = 'wb-ex-ko';
+                eKo.textContent = c.exampleKo;
+                det.appendChild(eKo);
+              }
+            }
+            info.appendChild(det);
           }
 
           left.appendChild(spk);
@@ -5578,17 +5657,64 @@
         $('scanPosTag').textContent = c.pos;
         $('scanWordEn').textContent = c.word;
 
+        const renderScanRich = () => {
+          const detail = $('scanDetailCard');
+          const cBox = $('scanCollocBox');
+          const dBox = $('scanDiffBox');
+          const eBox = $('scanExBox');
+          const collocs = Array.isArray(c.collocations) ? c.collocations : [];
+          const diffTxt = c.diff || '';
+          const exEn = c.example || '';
+          const exKo = c.exampleKo || '';
+
+          if (cBox) {
+            if (collocs.length) {
+              cBox.innerHTML = collocs.map((it) => {
+                if (typeof it === 'string') return '<div class="scan-colloc-row"><span class="scan-colloc-en">' + escapeHtml(it) + '</span></div>';
+                return '<div class="scan-colloc-row"><span class="scan-colloc-en">' + escapeHtml(it.en || '') + '</span>' + (it.ko ? ('<span class="scan-colloc-ko">' + escapeHtml(it.ko) + '</span>') : '') + '</div>';
+              }).join('');
+              cBox.classList.remove('hidden');
+            } else {
+              cBox.innerHTML = '';
+              cBox.classList.add('hidden');
+            }
+          }
+          if (dBox) {
+            if (diffTxt) { dBox.textContent = '차이 · ' + diffTxt; dBox.classList.remove('hidden'); }
+            else { dBox.textContent = ''; dBox.classList.add('hidden'); }
+          }
+          if (eBox) {
+            if (exEn) {
+              const escWord = c.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+              const re = new RegExp('(' + escWord + '[a-z]*)', 'ig');
+              $('scanExEn').innerHTML = escapeHtml(exEn).replace(re, '<span class="scan-ex-hl">$1</span>');
+              $('scanExKo').textContent = exKo;
+              $('scanExKo').classList.toggle('hidden', !exKo);
+              eBox.classList.remove('hidden');
+            } else {
+              eBox.classList.add('hidden');
+            }
+          }
+          if (detail) {
+            const hasAny = collocs.length || diffTxt || exEn;
+            detail.classList.toggle('hidden', !hasAny);
+          }
+        };
+
         const meanEl = $('scanMeanKo');
+        if ($('btnScanSpeed')) $('btnScanSpeed').textContent = '속도 ' + scan.speed.toFixed(1) + 'x';
         if (scan.delayReveal) {
-          meanEl.textContent = '🤔 뜻을 떠올려 보세요...';
+          meanEl.textContent = '뜻을 떠올려 보세요...';
           meanEl.style.color = 'var(--sub)';
           meanEl.style.fontSize = '15px';
           $('scanMemoTxt').textContent = '';
+          if ($('scanDetailCard')) $('scanDetailCard').classList.add('hidden');
         } else {
           meanEl.textContent = c.meaning;
           meanEl.style.color = '';
           meanEl.style.fontSize = '';
-          $('scanMemoTxt').textContent = c.memo ? '💡 ' + c.memo : '';
+          $('scanMemoTxt').textContent = c.memo ? c.memo : '';
+          renderScanRich();
         }
 
         await speakText(cleanEnglishForTts(c.word), 'en-US', (state.settings.rate || 1.0) * scan.speed, {
@@ -5604,7 +5730,8 @@
           meanEl.textContent = c.meaning;
           meanEl.style.color = '';
           meanEl.style.fontSize = '';
-          $('scanMemoTxt').textContent = c.memo ? '💡 ' + c.memo : '';
+          $('scanMemoTxt').textContent = c.memo ? c.memo : '';
+          renderScanRich();
         }
 
         await speakText(c.meaning.replace(/\([^)]*\)/g, ''), 'ko-KR', Math.min(1.3, 1.08 * scan.speed));
@@ -5993,6 +6120,10 @@ function getDayWrongCards() {
               : ('Lv.' + p.lv)));
         $('fbBox').classList.add('hidden');
         $('fbAutoBar').classList.add('hidden');
+        if ($('btnRescueRight')) $('btnRescueRight').classList.add('hidden');
+        if ($('btnUndoStep')) $('btnUndoStep').classList.add('hidden');
+        const t3Init = $('btnArenaThumbThird');
+        if (t3Init) { t3Init.textContent = '패스'; t3Init.className = 'thumb-btn pass'; }
         setTimerBarRatio(1);
         $('typeInput').value = '';
 
@@ -6343,18 +6474,20 @@ function getDayWrongCards() {
           extraNotes.push(res.fuzzyMatch ? '음향 보정은 오답·거머리 해제 제외' : '느린 정답 (보통 이상 2회 시 해제)');
         }
         $('fbMean').textContent = c.pos + ' ' + c.meaning;
-        $('fbMemo').textContent = c.memo ? '💡 메모: ' + c.memo : '';
+        $('fbMemo').textContent = c.memo ? c.memo : '';
         $('fbMemo').classList.toggle('hidden', !c.memo);
-        $('fbExample').textContent = c.example ? ('📖 ' + c.example + (c.exampleKo ? ' — ' + c.exampleKo : '')) : '';
-        $('fbExample').classList.toggle('hidden', !c.example);
+        $('fbExample').classList.add('hidden');
         const baseSub = res.text ? ('인식: "' + res.text + '" · ' + res.reason) : res.reason;
         $('fbSub').textContent = extraNotes.length ? (baseSub + ' · ' + extraNotes.join(' · ')) : baseSub;
         $('hudProg').textContent = (sess.idx + 1) + ' / ' + sess.queue.length;
         $('fbTime').textContent = elapsedSec.toFixed(1) + 's';
         $('fbBox').classList.remove('hidden');
 
+        if ($('btnRescueRight')) $('btnRescueRight').classList.toggle('hidden', res.ok);
         $('btnLearnAlias').classList.toggle('hidden', res.ok || source !== 'voice' || normKo(res.text).length < 2);
         $('btnUndoStep').classList.remove('hidden');
+        const t3 = $('btnArenaThumbThird');
+        if (t3) { t3.textContent = '다음'; t3.className = 'thumb-btn pass'; }
         updateSrsRowUI(grade, res.ok);
 
         $('hudAcc').textContent = Math.round((sess.correct / sess.answered) * 100) + '%';
@@ -7161,6 +7294,12 @@ function getDayWrongCards() {
           const c = sess.queue[sess.idx];
           if (c) openEditModal(c);
         });
+        if ($('btnRescueRight')) $('btnRescueRight').addEventListener('click', () => regradeCurrentCard(3));
+        if ($('btnArenaThumbThird')) $('btnArenaThumbThird').addEventListener('click', () => {
+          if (!sess.active) return;
+          if (sess.waitingNext) { nextRecallCard(); return; }
+          if (performance.now() - (sess.cardLoadedAt || 0) >= 500) evaluateRecall([], 'pass');
+        });
         $('btnUndoStep').addEventListener('click', undoLastStep);
         document.querySelectorAll('#srsRow .srs-btn').forEach((b) => {
           b.addEventListener('click', () => regradeCurrentCard(Number(b.dataset.grade)));
@@ -7729,7 +7868,7 @@ function getDayWrongCards() {
         list.querySelectorAll('.w-row').forEach((row) => {
           if (row.dataset.compacted === '1') return;
           row.dataset.compacted = '1';
-          const extras = row.querySelectorAll('.wb-memo-tag, .wb-ex-tag');
+          const extras = row.querySelectorAll('.wb-detail-block, .wb-memo-tag, .wb-ex-tag');
           if (!extras.length) return;
           const wrap = document.createElement('div');
           wrap.className = 'wb-detail-wrap';
@@ -7752,28 +7891,13 @@ function getDayWrongCards() {
           return;
         }
         const c = sess.queue[sess.idx];
-        const deck = (state.decks || []).find((d) => d.deckId === c.deckId);
-        const raw = deck && Array.isArray(deck.items)
-          ? deck.items.find((it) => it && String(it.word || '').trim().toLowerCase() === c.wordLower)
-          : null;
-        const collocs = (Array.isArray(c.collocations) && c.collocations.length)
-          ? c.collocations
-          : ((raw && Array.isArray(raw.collocations) && raw.collocations.length) ? raw.collocations : null);
-        const diffTip = c.diff || c.tip || (raw && (raw.diff || raw.tip)) || '';
-        if (!collocs && !diffTip) {
+        const diffTip = c.diff || '';
+        if (!diffTip) {
           box.classList.add('hidden');
           box.innerHTML = '';
           return;
         }
-        const html = [];
-        if (collocs) {
-          collocs.forEach((it) => {
-            if (typeof it === 'string') html.push('<div>• ' + escapeHtml(it) + '</div>');
-            else if (it && it.en) html.push('<div>• <strong>' + escapeHtml(it.en) + '</strong>' + (it.ko ? (' — ' + escapeHtml(it.ko)) : '') + '</div>');
-          });
-        }
-        if (diffTip) html.push('<div style="margin-top:4px;color:var(--amb);font-weight:700;">차이: ' + escapeHtml(diffTip) + '</div>');
-        box.innerHTML = html.join('');
+        box.innerHTML = '<div style="color:var(--amb);font-weight:700;">차이 · ' + escapeHtml(diffTip) + '</div>';
         box.classList.remove('hidden');
       }
 
