@@ -4915,7 +4915,6 @@
         if (sheetOpen) {
           if (activeSettingsPane === 'settings') renderSettingsTab();
           else if (activeSettingsPane === 'sync') renderSyncTab();
-          else if (activeSettingsPane === 'days') renderDaysTab();
         }
         if (typeof syncH1Home === 'function') syncH1Home();
       }
@@ -8235,12 +8234,12 @@ function getDayWrongCards() {
           if (segEl) segEl.classList.add('hidden');
           const fb = state.decks[0];
           if (titleEl) titleEl.textContent = fb ? fb.title : ('DAY ' + dayNums[0] + '–' + dayNums[1] + ' 미등록');
-          if (metaEl) metaEl.textContent = fb ? '체험용 팩으로 바로 테스트하거나 설정에서 JSON을 올리세요' : '상단 설정 → 단어팩에서 JSON을 올려주세요';
+          if (metaEl) metaEl.textContent = fb ? '체험용 팩으로 바로 테스트하거나 설정에서 JSON을 올리세요' : '상단 설정 → 동기화 · JSON에서 올려주세요';
           if (priBtn) {
             priBtn.textContent = fb ? '체험 즉답 시작' : 'JSON 단어팩 올리기';
             priBtn.onclick = () => {
               if (fb) { state.selectedDeck = fb.deckId; saveLocal(false, false); startRecallSession('normal'); }
-              else openSettingsSheet('days');
+              else openSettingsSheet('sync');
             };
           }
           if (subRow) {
@@ -8253,7 +8252,7 @@ function getDayWrongCards() {
             scanBtn.onclick = () => { state.selectedDeck = fb.deckId; saveLocal(false, false); startScanSession(); };
             secBtn.className = 'btn-hero-ghost';
             secBtn.textContent = 'JSON 업로드';
-            secBtn.onclick = () => openSettingsSheet('days');
+            secBtn.onclick = () => openSettingsSheet('sync');
           }
           return;
         }
@@ -8374,8 +8373,8 @@ function getDayWrongCards() {
 
       // ===== 통합 설정 · 동기화 · 단어팩 바텀시트 =====
       function switchSettingsPane(pane) {
-        activeSettingsPane = ['settings', 'sync', 'days'].includes(pane) ? pane : 'settings';
-        const map = { settings: 'viewSettings', sync: 'viewSync', days: 'viewDays' };
+        activeSettingsPane = ['settings', 'sync'].includes(pane) ? pane : 'settings';
+        const map = { settings: 'viewSettings', sync: 'viewSync' };
         Object.keys(map).forEach((k) => {
           const el = $(map[k]);
           if (el) el.classList.toggle('hidden', k !== activeSettingsPane);
@@ -8385,7 +8384,6 @@ function getDayWrongCards() {
         });
         if (activeSettingsPane === 'settings') renderSettingsTab();
         else if (activeSettingsPane === 'sync') renderSyncTab();
-        else if (activeSettingsPane === 'days') renderDaysTab();
       }
 
       function openSettingsSheet(pane) {
@@ -8519,7 +8517,7 @@ function getDayWrongCards() {
 
         if (exBox) {
           if (c.example) {
-            const escWord = c.word.replace(/[.*+?^${}()|[\]\]/g, '\$&');
+            const escWord = c.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
             const hl = escapeHtml(c.example).replace(new RegExp('(' + escWord + '[a-z]*)', 'ig'), '<span class="scan-ex-hl">$1</span>');
             exBox.innerHTML =
               '<div style="color:var(--txt);font-weight:700;">' + hl + '</div>' +
