@@ -3778,6 +3778,7 @@
 
       function startRec(opts) {
         const isRetry = !!(opts && opts.isRetry);
+        const syncTimer = !!(opts && opts.syncTimer);
         if (!SR) {
           const msg = 'ℹ️ 이 브라우저는 음성 인식을 지원하지 않습니다. Chrome으로 열거나 설정에서 터치/타자 모드를 사용해 주세요.';
           showMicDiag(msg); showToast(msg, 'err', 3500);
@@ -3823,6 +3824,10 @@
           if (isMicTest) {
             showToast('🎤 마이크 ON! 지금 한국어로 아무 단어나 말해 보세요...', 'ok', 3500);
           } else if (sess.active && !sess.waitingNext) {
+            if (syncTimer && !isRetry && deviceInputMode === 'handsfree') {
+              sess.startTs = recStartedAt;
+              startCountdown(sess.totalLimitMs || 6500);
+            }
             setArenaOrb('listening');
             $('speechBubble').textContent = '🎙️ 듣는 중 — 지금 한국어 뜻을 말씀하세요!';
             $('speechBubble').style.color = '#c4b5fd';
@@ -5723,20 +5728,20 @@ function getDayWrongCards() {
         if (!sess.active || sess.token !== tk || sess.paused || sess.waitingNext) return;
 
         const btOn = !!state.settings.btMode;
-        await sleep(btOn ? 570 : 220);
+        await sleep(btOn ? 420 : 70);
         if (!sess.active || sess.token !== tk || sess.paused || sess.waitingNext) return;
 
         if (deviceInputMode === 'handsfree') {
           if (!btOn) {
             playTone('ready');
-            await sleep(160);
+            await sleep(65);
             if (!sess.active || sess.token !== tk || sess.paused || sess.waitingNext) return;
           }
           sess.startTs = performance.now();
-          $('speechBubble').textContent = '🎙️ 듣는 중 — 지금 한국어 뜻을 말씀하세요!';
-          $('speechBubble').style.color = '#c4b5fd';
+          $('speechBubble').textContent = '🎤 마이크 여는 중...';
+          $('speechBubble').style.color = '#94a3b8';
           startCountdown(6500);
-          startRec();
+          startRec({ syncTimer: true });
         } else if (deviceInputMode === 'ptt') {
           setArenaOrb('idle');
           sess.startTs = performance.now();
@@ -5940,10 +5945,10 @@ function getDayWrongCards() {
               await speakText(posLabel + ' 뜻으로', 'ko-KR', 1.08);
             }
             if (deviceInputMode === 'handsfree') {
-              await sleep(450);
+              await sleep(180);
               if (sess.active && !sess.waitingNext && !sess.paused) {
                 startCountdown(5000);
-                startRec();
+                startRec({ syncTimer: true });
               }
             }
             return;
