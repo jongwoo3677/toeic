@@ -544,7 +544,8 @@
       min-height: 0;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: flex-start;
+      padding-top: 6px;
       overflow: hidden;
     }
 
@@ -589,12 +590,12 @@
     .acc-tag.fb { background: var(--amb-soft); color: var(--amb); }
 
     .w-en-wrap {
-      min-height: 82px;
+      min-height: 68px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      margin: 10px 0 20px;
+      margin: 4px 0 12px;
     }
     .w-en {
       font-size: clamp(30px, 8vw, 44px);
@@ -662,10 +663,22 @@
 
     .touch-box { width: 100%; display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
     .w-card.fb-open .v-area { display: none; }
-    .w-card.fb-open .w-en-wrap { min-height: 40px; margin: 2px 0 8px; }
+
+    @keyframes slideReveal {
+      from { opacity: 0; transform: translateY(9px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     /* Feedback inside Card (Hairline Flat Reveal) */
-    .fb-box { margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--bd); text-align: left; }
+    .fb-box {
+      margin-top: 4px;
+      padding-top: 12px;
+      border-top: 1px solid var(--bd);
+      text-align: left;
+      animation: slideReveal 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .fb-colloc:not(.hidden) { animation: slideReveal 0.24s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both; }
+    .fb-ex:not(.hidden) { animation: slideReveal 0.24s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both; }
     .fb-box.ok { border-top-color: rgba(16, 185, 129, 0.35); }
     .fb-box.bad { border-top-color: rgba(244, 63, 94, 0.35); }
     .fb-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
@@ -711,11 +724,23 @@
       background: var(--pri); color: var(--pri-txt); font-size: 14px; font-weight: 800;
     }
 
-    .scan-mean { font-size: clamp(20px, 5.5vw, 26px); font-weight: 800; color: var(--eme); margin: 6px 0 10px; overflow-wrap: anywhere; }
+    .scan-mean {
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(20px, 5.5vw, 26px);
+      font-weight: 800;
+      color: var(--eme);
+      margin: 4px 0 10px;
+      overflow-wrap: anywhere;
+    }
+    .scan-mean.reveal-pop { animation: slideReveal 0.22s cubic-bezier(0.16, 1, 0.3, 1) both; }
     .scan-detail-card {
       margin-top: 10px; padding: 13px 14px; border-radius: 14px;
       background: var(--inp); border: 1px solid var(--bd2); text-align: left;
       display: flex; flex-direction: column; gap: 10px;
+      animation: slideReveal 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
     .scan-colloc-list { display: flex; flex-direction: column; gap: 6px; }
     .scan-colloc-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; line-height: 1.45; }
@@ -902,7 +927,54 @@
     .day-tile.empty { opacity: 0.34; border-style: dashed; }
     .day-tile.done { background: var(--eme-soft); border-color: rgba(16, 185, 129, 0.42); color: var(--eme); }
     .day-tile.done .dt-sub { color: var(--eme); }
+    .day-tile.mastered {
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.24), rgba(16, 185, 129, 0.16));
+      border: 1.5px solid rgba(251, 191, 36, 0.75);
+      color: #FDE68A;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    html[data-theme="light"] .day-tile.mastered {
+      background: linear-gradient(145deg, #FEF3C7, #D1FAE5);
+      border-color: #D97706;
+      color: #92400E;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.18);
+    }
+    .day-tile.mastered .dt-sub { color: #FBBF24; font-weight: 800; }
+    html[data-theme="light"] .day-tile.mastered .dt-sub { color: #B45309; }
+    .day-tile.mastered .dt-bar-grad { background: linear-gradient(90deg, #F59E0B, #10B981); }
+    .day-tile.mastered::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.24) 48%, transparent 74%);
+      transform: translateX(-130%);
+      animation: masteredShimmer 4.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes masteredShimmer {
+      0%, 62% { transform: translateX(-130%); }
+      100% { transform: translateX(130%); }
+    }
+    .day-tile .dt-crown {
+      position: absolute;
+      top: 3px;
+      left: 4px;
+      font-size: 9px;
+      line-height: 1;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+    }
     .day-tile.current { border: 1.5px solid var(--pri); background: var(--pri-soft); color: var(--pri-ink); }
+    .day-tile.mastered.current {
+      border-color: #FBBF24;
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.34), rgba(16, 185, 129, 0.22));
+      color: #FEF3C7;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45), 0 0 18px rgba(245, 158, 11, 0.32);
+    }
+    html[data-theme="light"] .day-tile.mastered.current {
+      background: linear-gradient(145deg, #FDE68A, #A7F3D0);
+      color: #78350F;
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.35), 0 6px 16px rgba(217, 119, 6, 0.22);
+    }
     .day-tile .dt-dots { position: absolute; top: 5px; right: 5px; display: flex; gap: 3px; }
     .day-tile .dt-dot { width: 5px; height: 5px; border-radius: 50%; }
     .day-tile .dt-dot.ros { background: var(--ros); }
@@ -936,12 +1008,63 @@
     .day-detail-bar .dt-bar-grad { position: absolute; left: 0; top: 0; bottom: 0; background: var(--eme); }
     .day-detail-acts { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .day-detail-acts .chip { flex: 1; min-height: 36px; min-width: 72px; }
+    .day-board-summary {
+      font-size: 11.5px; font-weight: 700; color: var(--sub);
+      margin-bottom: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .day-board-summary strong { color: var(--txt); font-weight: 800; }
+    .day-board-summary .gold-txt { color: var(--amb); font-weight: 800; }
     .day-trophy-badge {
       display: inline-flex; align-items: center; gap: 4px;
-      padding: 3px 8px; border-radius: 999px;
+      padding: 4px 10px; border-radius: 999px;
       background: var(--eme-soft); color: var(--eme);
-      font-size: 11px; font-weight: 800;
+      font-size: 11.5px; font-weight: 800;
     }
+    .day-trophy-badge.mastered {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(16, 185, 129, 0.16));
+      border: 1px solid rgba(251, 191, 36, 0.6);
+      color: #FBBF24;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.18);
+    }
+    html[data-theme="light"] .day-trophy-badge.mastered {
+      background: linear-gradient(135deg, #FEF3C7, #D1FAE5);
+      border-color: #D97706;
+      color: #92400E;
+    }
+    .day-trophy-badge.progress {
+      background: var(--surface-2);
+      color: var(--sub);
+    }
+    .day-date-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .day-date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: var(--surface);
+      border: 1px solid var(--bd2);
+      color: var(--sub);
+    }
+    .day-date-pill.cleared {
+      background: var(--eme-soft);
+      border-color: rgba(16, 185, 129, 0.32);
+      color: var(--eme);
+    }
+    .day-date-pill.graduated {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: var(--amb);
+    }
+    .day-date-pill .dp-k { opacity: 0.85; font-weight: 700; }
+    .day-date-pill .dp-v { font-weight: 800; }
     .q-sub.resume-on { color: var(--amb); font-weight: 800; }
 
     /* =====================================================================
@@ -1197,15 +1320,16 @@
       <!-- ================= TAB 2: 1~30 DAY 격파보드 ================= -->
       <section id="viewDays" class="hidden">
         <div class="panel">
-          <div class="sec-head" style="margin-bottom:8px;">
+          <div class="sec-head" style="margin-bottom:6px;">
             <div class="sec-title">격파보드 (<span id="dayTotalBadge">0</span>)</div>
             <div class="day-legend">
               <span><i style="background:var(--pri);opacity:0.55;"></i>학습</span>
               <span><i style="background:var(--eme);"></i>격파</span>
+              <span><i style="background:#F59E0B;"></i>완전졸업</span>
               <span><i style="background:var(--ros);"></i>오답</span>
-              <span><i style="background:var(--amb);"></i>이어풀기</span>
             </div>
           </div>
+          <div id="dayBoardSummary" class="day-board-summary num"></div>
           <div id="dayGrid" class="day-tile-grid"></div>
           <div id="dayDetailCard" class="day-detail-card hidden"></div>
         </div>
@@ -1240,7 +1364,7 @@
               </div>
             </div>
 
-            <div class="w-en-wrap" style="min-height:60px; margin:4px 0 10px;"><div id="scanWordEn" class="w-en">word</div></div>
+            <div class="w-en-wrap"><div id="scanWordEn" class="w-en">word</div></div>
             <div id="scanMeanKo" class="scan-mean">뜻</div>
             <div id="scanMemoTxt" class="fb-memo" style="text-align:center;"></div>
 
@@ -1962,6 +2086,7 @@
           dailyUnique: {},
           dailyAttempts: {},
           deckTimeSec: {},
+          deckMilestones: {},
           planDay: 1,
           planDayUpdatedAt: 0,
           planChecks: {},
@@ -2062,6 +2187,7 @@
             dailyUnique: state.dailyUnique,
             dailyAttempts: state.dailyAttempts,
             deckTimeSec: state.deckTimeSec,
+            deckMilestones: state.deckMilestones,
             planDay: state.planDay,
             planDayUpdatedAt: state.planDayUpdatedAt,
             planChecks: state.planChecks,
@@ -2091,6 +2217,7 @@
           if (rawProg.dailyUnique && typeof rawProg.dailyUnique === 'object') base.dailyUnique = rawProg.dailyUnique;
           if (rawProg.dailyAttempts && typeof rawProg.dailyAttempts === 'object') base.dailyAttempts = rawProg.dailyAttempts;
           if (rawProg.deckTimeSec && typeof rawProg.deckTimeSec === 'object') base.deckTimeSec = rawProg.deckTimeSec;
+          if (rawProg.deckMilestones && typeof rawProg.deckMilestones === 'object') base.deckMilestones = rawProg.deckMilestones;
            if (typeof rawProg.planDay === 'number') base.planDay = Math.max(1, Math.min(29, Math.round(rawProg.planDay)));
           if (typeof rawProg.planDayUpdatedAt === 'number') base.planDayUpdatedAt = rawProg.planDayUpdatedAt;
           if (rawProg.planChecks && typeof rawProg.planChecks === 'object') base.planChecks = rawProg.planChecks;
@@ -2291,6 +2418,17 @@
           if (v > 0) dts[k] = v;
         });
         out.deckTimeSec = dts;
+
+        const dms = {};
+        const dmKeys = new Set([...Object.keys(local.deckMilestones || {}), ...Object.keys(remote.deckMilestones || {})]);
+        dmKeys.forEach((k) => {
+          const lm = (local.deckMilestones || {})[k] || {};
+          const rm = (remote.deckMilestones || {})[k] || {};
+          const clearedAt = Math.max(Number(lm.clearedAt) || 0, Number(rm.clearedAt) || 0);
+          const graduatedAt = Math.max(Number(lm.graduatedAt) || 0, Number(rm.graduatedAt) || 0);
+          if (clearedAt > 0 || graduatedAt > 0) dms[k] = { clearedAt, graduatedAt };
+        });
+        out.deckMilestones = dms;
 
         // 7) 15일 완성 + 16~29일 마무리 복습 스텝 병합
         const lPlanTs = Number(local.planDayUpdatedAt) || 0;
@@ -4489,6 +4627,74 @@
         return h + '시간' + (rm ? (' ' + rm + '분') : '');
       }
 
+      function formatMilestoneDate(ts, style) {
+        const n = Number(ts) || 0;
+        if (!n) return '';
+        const d = new Date(n);
+        if (isNaN(d.getTime())) return '';
+        const y = d.getFullYear();
+        const m = d.getMonth() + 1;
+        const day = d.getDate();
+        if (style === 'tile') return m + '.' + day;
+        const curY = new Date().getFullYear();
+        return (y === curY ? '' : (String(y).slice(2) + '년 ')) + m + '월 ' + day + '일';
+      }
+
+      function syncDeckMilestone(deckId, notify) {
+        if (!deckId || deckId === 'all') return { clearedAt: 0, graduatedAt: 0, isDone: false, isMastered: false };
+        const cards = getDeckCards(deckId).filter((c) => state.scope === 'all' || c.section === state.scope);
+        let grad = 0, unseen = 0, wrong = 0, maxUpd = 0, maxGrad = 0;
+        for (let i = 0; i < cards.length; i++) {
+          const p = readProg(cards[i].id);
+          if ((p.updatedAt || 0) > maxUpd) maxUpd = p.updatedAt;
+          if (p.grad) {
+            grad++;
+            const gt = p.graduatedAt || p.updatedAt || 0;
+            if (gt > maxGrad) maxGrad = gt;
+          } else {
+            if (!p.updatedAt && p.lv === 0) unseen++;
+            if (isWrongPending(p)) wrong++;
+          }
+        }
+        const total = cards.length;
+        const isDone = total > 0 && unseen === 0 && wrong === 0;
+        const isMastered = total > 0 && grad === total;
+
+        if (!state.deckMilestones || typeof state.deckMilestones !== 'object') state.deckMilestones = {};
+        const prev = state.deckMilestones[deckId] || { clearedAt: 0, graduatedAt: 0 };
+        const next = {
+          clearedAt: Number(prev.clearedAt) || 0,
+          graduatedAt: Number(prev.graduatedAt) || 0
+        };
+        let changed = false;
+        let justMastered = false;
+
+        if (isDone && !next.clearedAt) {
+          next.clearedAt = maxUpd || Date.now();
+          changed = true;
+        }
+        if (isMastered && !next.graduatedAt) {
+          next.graduatedAt = maxGrad || maxUpd || Date.now();
+          if (!next.clearedAt) next.clearedAt = next.graduatedAt;
+          changed = true;
+          justMastered = true;
+        } else if (!isMastered && next.graduatedAt) {
+          next.graduatedAt = 0;
+          changed = true;
+        }
+
+        if (changed) {
+          if (next.clearedAt || next.graduatedAt) state.deckMilestones[deckId] = next;
+          else delete state.deckMilestones[deckId];
+          persistProgLocal();
+        }
+        if (notify && justMastered) {
+          const deck = (state.decks || []).find((d) => d.deckId === deckId);
+          showToast('👑 ' + (deck ? deck.title : deckId.toUpperCase()) + ' 완전 졸업 달성!', 'ok', 3200);
+        }
+        return { clearedAt: next.clearedAt, graduatedAt: next.graduatedAt, isDone, isMastered };
+      }
+
       function tickStudyTime() {
         if (document.visibilityState !== 'visible') return;
         if (Date.now() - lastStudyActivityAt > 60000) return;
@@ -5132,15 +5338,36 @@
         bar.className = 'day-detail-bar';
         bar.innerHTML = '<div class="dt-bar-seen" style="width:' + seenPct + '%"></div><div class="dt-bar-grad" style="width:' + gradPct + '%"></div>';
 
+        const ms = syncDeckMilestone(deck.deckId, false);
+        const isMastered = ms.isMastered;
+        const cleared = ms.isDone;
+
+        let dateStrip = null;
+        if ((cleared && ms.clearedAt) || (isMastered && ms.graduatedAt)) {
+          dateStrip = document.createElement('div');
+          dateStrip.className = 'day-date-strip';
+          if (cleared && ms.clearedAt) {
+            const p1 = document.createElement('span');
+            p1.className = 'day-date-pill cleared';
+            p1.innerHTML = '<span class="dp-k">✅ 격파</span><span class="dp-v">' + escapeHtml(formatMilestoneDate(ms.clearedAt, 'pretty')) + '</span>';
+            dateStrip.appendChild(p1);
+          }
+          if (isMastered && ms.graduatedAt) {
+            const p2 = document.createElement('span');
+            p2.className = 'day-date-pill graduated';
+            p2.innerHTML = '<span class="dp-k">👑 완전 졸업</span><span class="dp-v">' + escapeHtml(formatMilestoneDate(ms.graduatedAt, 'pretty')) + '</span>';
+            dateStrip.appendChild(p2);
+          }
+        }
+
         const acts = document.createElement('div');
         acts.className = 'day-detail-acts';
 
-        const cleared = total > 0 && unseen === 0 && wrong === 0;
         const badge = document.createElement('span');
-        badge.className = 'day-trophy-badge';
-        badge.textContent = cleared
-          ? (grad === total ? '🏆 완전 격파' : '✅ 격파 완료')
-          : ('진행 중 · 남은 ' + unseen + '장');
+        badge.className = 'day-trophy-badge' + (isMastered ? ' mastered' : (cleared ? '' : ' progress'));
+        badge.textContent = isMastered
+          ? '👑 완전 졸업'
+          : (cleared ? '✅ 격파 완료' : ('진행 중 · 남은 ' + unseen + '장'));
         acts.appendChild(badge);
 
         const btnWb = document.createElement('button');
@@ -5157,6 +5384,7 @@
 
         box.appendChild(top);
         box.appendChild(bar);
+        if (dateStrip) box.appendChild(dateStrip);
         box.appendChild(acts);
         box.classList.remove('hidden');
       }
@@ -5179,6 +5407,8 @@
         grid.innerHTML = '';
         const frag = document.createDocumentFragment();
         let hasNumbered = false;
+        let clearedDecksCnt = 0;
+        let masteredDecksCnt = 0;
 
         const makeTile = (deck, label, span2) => {
           const cards = getDeckCards(deck.deckId).filter((c) => state.scope === 'all' || c.section === state.scope);
@@ -5196,7 +5426,12 @@
           const seen = Math.max(0, total - unseen);
           const seenPct = total ? Math.round((seen / total) * 100) : 0;
           const gradPct = total ? Math.round((grad / total) * 100) : 0;
-          const isDone = total > 0 && unseen === 0 && wrong === 0;
+          const ms = syncDeckMilestone(deck.deckId, false);
+          const isDone = ms.isDone;
+          const isMastered = ms.isMastered;
+          if (isDone) clearedDecksCnt++;
+          if (isMastered) masteredDecksCnt++;
+
           const hasResume = !!(
             loadResumeFor('normal', deck.deckId, 0, state.scope) ||
             loadResumeFor('dayWrong', deck.deckId, 0, state.scope) ||
@@ -5205,13 +5440,19 @@
 
           const cell = document.createElement('button');
           cell.type = 'button';
-          cell.className = 'day-tile' + (isDone ? ' done' : '') + (daysPickedDeckId === deck.deckId ? ' current' : '');
+          const stateCls = isMastered ? ' mastered' : (isDone ? ' done' : '');
+          cell.className = 'day-tile' + stateCls + (daysPickedDeckId === deck.deckId ? ' current' : '');
           if (span2) cell.style.gridColumn = 'span 2';
 
-          const subLbl = isDone
-            ? (gradPct === 100 ? '졸업' : ('완료 ' + gradPct + '%'))
-            : (gradPct > 0 ? (gradPct + '%') : (seenPct > 0 ? ('학습 ' + seenPct + '%') : '미학습'));
+          const gradDateTile = formatMilestoneDate(ms.graduatedAt, 'tile');
+          const clearDateTile = formatMilestoneDate(ms.clearedAt, 'tile');
+          const subLbl = isMastered
+            ? (gradDateTile || '완전졸업')
+            : (isDone
+              ? (clearDateTile ? ('✓' + clearDateTile) : ('완료 ' + gradPct + '%'))
+              : (gradPct > 0 ? (gradPct + '%') : (seenPct > 0 ? ('학습 ' + seenPct + '%') : '미학습')));
 
+          const crownHtml = isMastered ? '<span class="dt-crown">👑</span>' : '';
           const dotsHtml = ((wrong > 0 || leech > 0) || hasResume)
             ? '<span class="dt-dots">' +
                 (hasResume ? '<span class="dt-dot amb"></span>' : '') +
@@ -5220,9 +5461,10 @@
             : '';
 
           cell.innerHTML =
+            crownHtml +
             dotsHtml +
             '<span' + (span2 ? ' style="font-size:11.5px;"' : '') + '>' + escapeHtml(label) + '</span>' +
-            '<span class="dt-sub">' + subLbl + '</span>' +
+            '<span class="dt-sub">' + escapeHtml(subLbl) + '</span>' +
             '<div class="dt-bar"><div class="dt-bar-seen" style="width:' + seenPct + '%"></div><div class="dt-bar-grad" style="width:' + gradPct + '%"></div></div>';
 
           cell.addEventListener('click', () => {
@@ -5255,6 +5497,12 @@
         });
 
         grid.appendChild(frag);
+        if ($('dayBoardSummary')) {
+          $('dayBoardSummary').innerHTML =
+            '<span>격파 <strong>' + clearedDecksCnt + '</strong> / ' + decks.length + '</span>' +
+            '<span>·</span>' +
+            '<span class="gold-txt">👑 완전 졸업 ' + masteredDecksCnt + '</span>';
+        }
         renderDayDetailCard();
       }
 
@@ -5870,6 +6118,7 @@
         const meanEl = $('scanMeanKo');
         if ($('btnScanSpeed')) $('btnScanSpeed').textContent = '속도 ' + scan.speed.toFixed(1) + 'x';
         const showImmediately = scan.manual || !scan.delayReveal;
+        meanEl.classList.remove('reveal-pop');
         if (!showImmediately) {
           meanEl.textContent = '뜻을 떠올려 보세요...';
           meanEl.style.color = 'var(--sub)';
@@ -5880,6 +6129,8 @@
           meanEl.textContent = c.meaning;
           meanEl.style.color = '';
           meanEl.style.fontSize = '';
+          void meanEl.offsetWidth;
+          meanEl.classList.add('reveal-pop');
           $('scanMemoTxt').textContent = c.memo ? c.memo : '';
           renderScanRich();
         }
@@ -5897,9 +6148,12 @@
         if (!scan.active || scan.paused || scan.token !== tk) return;
 
         if (scan.delayReveal) {
+          meanEl.classList.remove('reveal-pop');
+          void meanEl.offsetWidth;
           meanEl.textContent = c.meaning;
           meanEl.style.color = '';
           meanEl.style.fontSize = '';
+          meanEl.classList.add('reveal-pop');
           $('scanMemoTxt').textContent = c.memo ? c.memo : '';
           renderScanRich();
         }
@@ -6956,6 +7210,8 @@ function getDayWrongCards() {
           }
         }
 
+        const touchedDecks = new Set((sess.queue || []).map((x) => x && x.deckId).filter(Boolean));
+        touchedDecks.forEach((dk) => syncDeckMilestone(dk, true));
         saveLocal(true, true);
         $('resultModal').classList.remove('hidden');
         if (hasUnsyncedChanges && cloudCfg.url && cloudCfg.key) pushCloud(false);
@@ -7088,6 +7344,8 @@ function getDayWrongCards() {
               const p = ensureProg(c.id);
               p.grad = true; p.graduatedAt = now; p.leech = false; p.wrongPending = false; p.wrongClearStreak = 0; p.leechClearStreak = 0; p.lv = 4; p.dueAt = 0; p.updatedAt = now;
             });
+            const touchedBulk = new Set(cards.map((c) => c.deckId).filter(Boolean));
+            touchedBulk.forEach((dk) => syncDeckMilestone(dk, false));
             saveLocal(true, false); renderHome(); showToast('🎓 ' + cards.length + '장 일괄 졸업 완료!', 'ok');
           });
         });
@@ -7214,6 +7472,7 @@ function getDayWrongCards() {
             state.dailyUnique = {};
             state.dailyAttempts = {};
             state.deckTimeSec = {};
+            state.deckMilestones = {};
             state.planDay = 1;
             state.planDayUpdatedAt = Date.now();
             state.planChecks = {};
@@ -7338,6 +7597,7 @@ function getDayWrongCards() {
           const now = Date.now();
           p.grad = true; p.graduatedAt = now; p.leech = false; p.wrongPending = false; p.wrongClearStreak = 0; p.leechClearStreak = 0; p.lv = 4; p.dueAt = 0; p.updatedAt = now;
           recordTodayStudy(c.id);
+          syncDeckMilestone(c.deckId, true);
           saveLocal(true, true);
           showToast('🎓 "' + c.word + '" 스캔 중 즉시 졸업!', 'ok');
           scan.token++;
@@ -7486,6 +7746,7 @@ function getDayWrongCards() {
           const now = Date.now();
           p.grad = true; p.graduatedAt = now; p.leech = false; p.wrongPending = false; p.wrongClearStreak = 0; p.leechClearStreak = 0; p.lv = 4; p.dueAt = 0; p.updatedAt = now;
           recordTodayStudy(c.id);
+          syncDeckMilestone(c.deckId, true);
           saveLocal(true, true);
 
           saveResumeState();
@@ -7650,7 +7911,9 @@ function getDayWrongCards() {
 
         $('btnResetCardProg').addEventListener('click', () => {
           if (!editingCardId) return;
+          const resetCardObj = getCardMap().get(editingCardId);
           delete state.progress[editingCardId];
+          if (resetCardObj && resetCardObj.deckId) syncDeckMilestone(resetCardObj.deckId, false);
           saveLocal(true, false);
           $('editModal').classList.add('hidden');
           renderCurrentTab();
@@ -8219,22 +8482,54 @@ function getDayWrongCards() {
 
       function syncCollocSlot() {
         const box = $('fbColloc');
+        const exBox = $('fbExample');
         const fb = $('fbBox');
         if (!box) return;
         if (!fb || fb.classList.contains('hidden') || !sess.active || !sess.queue[sess.idx]) {
           box.classList.add('hidden');
           box.innerHTML = '';
+          if (exBox) { exBox.classList.add('hidden'); exBox.innerHTML = ''; }
           return;
         }
         const c = sess.queue[sess.idx];
+        const collocs = Array.isArray(c.collocations) ? c.collocations.slice(0, 2) : [];
         const diffTip = c.diff || '';
-        if (!diffTip) {
-          box.classList.add('hidden');
-          box.innerHTML = '';
-          return;
+        const parts = [];
+        if (collocs.length) {
+          parts.push(
+            '<div class="scan-colloc-list">' +
+            collocs.map((it) => {
+              if (typeof it === 'string') return '<div class="scan-colloc-row"><span class="scan-colloc-en">' + escapeHtml(it) + '</span></div>';
+              return '<div class="scan-colloc-row"><span class="scan-colloc-en">' + escapeHtml(it.en || '') + '</span>' +
+                (it.ko ? ('<span class="scan-colloc-ko">' + escapeHtml(it.ko) + '</span>') : '') + '</div>';
+            }).join('') +
+            '</div>'
+          );
         }
-        box.innerHTML = '<div style="color:var(--amb);font-weight:700;">차이 · ' + escapeHtml(diffTip) + '</div>';
-        box.classList.remove('hidden');
+        if (diffTip) {
+          parts.push('<div style="color:var(--amb);font-weight:700;' + (collocs.length ? 'margin-top:6px;padding-top:6px;border-top:1px dashed var(--bd2);' : '') + '">차이 · ' + escapeHtml(diffTip) + '</div>');
+        }
+        if (parts.length) {
+          box.innerHTML = parts.join('');
+          box.classList.remove('hidden');
+        } else {
+          box.innerHTML = '';
+          box.classList.add('hidden');
+        }
+
+        if (exBox) {
+          if (c.example) {
+            const escWord = c.word.replace(/[.*+?^${}()|[\]\]/g, '\$&');
+            const hl = escapeHtml(c.example).replace(new RegExp('(' + escWord + '[a-z]*)', 'ig'), '<span class="scan-ex-hl">$1</span>');
+            exBox.innerHTML =
+              '<div style="color:var(--txt);font-weight:700;">' + hl + '</div>' +
+              (c.exampleKo ? ('<div style="color:var(--sub);font-size:11.5px;margin-top:2px;">' + escapeHtml(c.exampleKo) + '</div>') : '');
+            exBox.classList.remove('hidden');
+          } else {
+            exBox.innerHTML = '';
+            exBox.classList.add('hidden');
+          }
+        }
       }
 
       onDomReady(() => {
