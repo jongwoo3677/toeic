@@ -544,45 +544,65 @@
       min-height: 0;
       display: flex;
       flex-direction: column;
-      justify-content: flex-start;
+      justify-content: space-between;
       gap: 10px;
-      padding-top: 2px;
+      padding-top: 4px;
       overflow: hidden;
     }
 
-    .w-card {
-      position: relative;
+    /* Scrollable upper workspace — card HUGS its content (NO giant stretched white slab!) */
+    .stage-scroll {
       flex: 1;
       min-height: 0;
-      width: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.024) 0%, transparent 28%), var(--surface);
-      border: 1px solid var(--bd2);
-      border-radius: 24px;
-      padding: 15px 18px 14px;
-      text-align: center;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), var(--shadow);
-      transition: border-color 0.34s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      justify-content: flex-start;
+      padding: 2px 0 12px;
+    }
+
+    /* 2-Layer Physical Assembly: Crisp Compact Top Card + Tinted Downward Drawer */
+    .card-stack {
+      width: 100%;
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      position: relative;
       touch-action: pan-y;
     }
-    html[data-theme="light"] .w-card {
-      background: var(--surface);
-      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.055), 0 1px 2px rgba(15, 23, 42, 0.04);
+
+    .card-face {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      flex: 0 0 auto;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.028) 0%, transparent 45%), var(--surface);
+      border: 1px solid var(--bd2);
+      border-radius: 22px;
+      padding: 14px 18px 15px;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: border-color 0.34s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.38s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .w-card.ok {
-      border-color: rgba(16, 185, 129, 0.55);
-      box-shadow: inset 0 1px 0 rgba(16, 185, 129, 0.25), 0 0 0 1px rgba(16, 185, 129, 0.12), var(--shadow);
+    html[data-theme="light"] .card-face {
+      background: #FFFFFF;
+      border-color: rgba(15, 23, 42, 0.09);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.065), 0 1px 2px rgba(15, 23, 42, 0.04);
     }
-    .w-card.bad {
-      border-color: rgba(244, 63, 94, 0.55);
-      box-shadow: inset 0 1px 0 rgba(244, 63, 94, 0.22), 0 0 0 1px rgba(244, 63, 94, 0.12), var(--shadow);
+    .card-stack.ok .card-face {
+      border-color: rgba(16, 185, 129, 0.58);
+      box-shadow: 0 10px 26px rgba(16, 185, 129, 0.14), inset 0 1px 0 rgba(16, 185, 129, 0.22);
+    }
+    .card-stack.bad .card-face {
+      border-color: rgba(244, 63, 94, 0.58);
+      box-shadow: 0 10px 26px rgba(244, 63, 94, 0.14), inset 0 1px 0 rgba(244, 63, 94, 0.2);
       animation: softShake 0.32s cubic-bezier(0.36, 0.07, 0.19, 0.97);
     }
-    .w-card.warn {
-      border-color: rgba(245, 158, 11, 0.55);
-      box-shadow: inset 0 1px 0 rgba(245, 158, 11, 0.22), var(--shadow);
+    .card-stack.warn .card-face {
+      border-color: rgba(245, 158, 11, 0.58);
+      box-shadow: 0 10px 26px rgba(245, 158, 11, 0.13);
     }
     @keyframes softShake {
       0%, 100% { transform: translateX(0); }
@@ -592,13 +612,12 @@
     }
 
     .c-top {
-      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      padding-bottom: 11px;
-      margin-bottom: 6px;
+      padding-bottom: 10px;
+      margin-bottom: 4px;
       border-bottom: 1px solid var(--bd);
       flex-wrap: wrap;
     }
@@ -608,23 +627,57 @@
     .acc-tag { padding: 2px 7px; border-radius: 6px; background: var(--eme-soft); color: var(--eme); font-size: 11px; font-weight: 700; }
     .acc-tag.fb { background: var(--amb-soft); color: var(--amb); }
 
-    /* Upper-third optical focal anchor — English word NEVER jumps */
+    /* Compact focal anchor — English word stays 100% locked at top */
     .card-hero-zone {
-      flex-shrink: 0;
-      padding: 14px 0 8px;
+      padding: 12px 0 4px;
     }
-    .card-body-zone {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior: contain;
-      padding: 2px 1px 6px;
+    .w-en-wrap {
+      min-height: 54px;
       display: flex;
       flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+    }
+    .w-en {
+      font-size: clamp(30px, 8vw, 42px);
+      font-weight: 800;
+      letter-spacing: -0.032em;
+      color: var(--txt);
+      overflow-wrap: anywhere;
+      line-height: 1.14;
+    }
+    @keyframes wordArrive {
+      from { opacity: 0; transform: translateY(-4px); filter: blur(2px); }
+      to { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+    .w-en.word-arrive { animation: wordArrive 0.26s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+    .scan-wait-line {
+      min-height: 22px;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--mut);
+      transition: opacity 0.26s ease;
+    }
+    .scan-wait-line.waiting { animation: scanWaitBreathe 2s ease-in-out infinite; }
+    .scan-wait-line.done { opacity: 0.42; font-size: 11px; letter-spacing: 0.04em; }
+
+    .w-blind {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cya);
+      padding: 13px 16px;
+      border-radius: 13px;
+      background: var(--cya-soft);
+      border: 1px dashed rgba(6, 182, 212, 0.45);
     }
 
-    /* Permanently anchored bottom thumb dock (Zero button reflow!) */
+    /* Permanently anchored bottom thumb dock (Zero button jump) */
     .stage-dock {
       flex-shrink: 0;
       display: flex;
@@ -641,50 +694,18 @@
       justify-content: center;
     }
 
-    .w-en-wrap {
-      min-height: 62px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      margin: 0;
-    }
-    .w-en {
-      font-size: clamp(31px, 8.2vw, 43px);
-      font-weight: 800;
-      letter-spacing: -0.032em;
-      color: var(--txt);
-      overflow-wrap: anywhere;
-      line-height: 1.14;
-    }
-    @keyframes wordArrive {
-      from { opacity: 0; transform: translateY(4px); filter: blur(2px); }
-      to { opacity: 1; transform: translateY(0); filter: blur(0); }
-    }
-    .w-en.word-arrive { animation: wordArrive 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .w-blind {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--cya);
-      padding: 14px 18px;
-      border-radius: 13px;
-      background: var(--cya-soft);
-      border: 1px dashed rgba(6, 182, 212, 0.45);
-    }
-
+    /* Voice & Touch areas inside compact card-face */
     .v-area {
-      flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 16px;
-      padding: 8px 0 14px;
-      animation: silkFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+      gap: 12px;
+      padding: 12px 0 4px;
+      animation: silkFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
     .v-orb {
-      width: 88px;
-      height: 88px;
+      width: 82px;
+      height: 82px;
       border-radius: 50%;
       background: var(--pri);
       color: var(--pri-txt);
@@ -692,7 +713,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 10px 26px rgba(99, 102, 241, 0.28);
+      box-shadow: 0 10px 24px rgba(99, 102, 241, 0.28);
       user-select: none;
       -webkit-user-select: none;
       touch-action: none;
@@ -708,17 +729,17 @@
       70% { box-shadow: 0 0 0 16px rgba(139, 92, 246, 0); }
       100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0); }
     }
-    .orb-ico { font-size: 24px; line-height: 1; }
-    .orb-lbl { font-size: 10.5px; font-weight: 800; margin-top: 4px; }
+    .orb-ico { font-size: 22px; line-height: 1; }
+    .orb-lbl { font-size: 10.5px; font-weight: 800; margin-top: 3px; }
 
     .bubble {
       width: 100%;
-      min-height: 38px;
-      padding: 8px 12px;
+      min-height: 36px;
+      padding: 7px 12px;
       border-radius: 11px;
       background: var(--inp);
       border: 1px solid var(--bd);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--sub);
       display: flex;
@@ -728,35 +749,30 @@
     }
 
     .touch-box {
-      flex: 1;
       width: 100%;
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      gap: 10px;
-      padding: 6px 0 10px;
+      gap: 9px;
+      padding: 10px 0 2px;
     }
-    .w-card.fb-open .v-area { display: none; }
+    .card-stack.fb-open .v-area { display: none; }
 
-    /* Choreographed Silk-Glide Motion Language */
+    /* =====================================================================
+       Downward Silk Curtain & Chromatic Answer Drawer (Slides DOWN from under Card)
+       ===================================================================== */
     @keyframes silkFadeIn {
       from { opacity: 0; }
       to { opacity: 1; }
     }
-    @keyframes silkGlide {
-      0% { opacity: 0; transform: translateY(10px); filter: blur(3.5px); }
+    @keyframes silkDrop {
+      0% { opacity: 0; transform: translateY(-9px); filter: blur(2.5px); }
       100% { opacity: 1; transform: translateY(0); filter: blur(0); }
     }
-    @keyframes silkHairline {
-      0% { opacity: 0; transform: scaleX(0.45); }
-      100% { opacity: 1; transform: scaleX(1); }
-    }
     @keyframes scanWaitBreathe {
-      0%, 100% { opacity: 0.42; }
-      50% { opacity: 0.68; }
+      0%, 100% { opacity: 0.38; }
+      50% { opacity: 0.72; }
     }
 
-    /* Editorial Micro-Label */
     .ed-kicker {
       font-size: 9.5px;
       font-weight: 800;
@@ -764,107 +780,181 @@
       text-transform: uppercase;
       color: var(--mut);
       margin-bottom: 5px;
-      display: block;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .ed-kicker .ed-hint {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--cya);
+      opacity: 0.85;
     }
 
-    /* True Height-Interpolated Silk Curtain (Zero Layout Snap) */
-    .reveal-curtain {
+    .answer-curtain {
+      position: relative;
+      z-index: 1;
+      margin-top: -16px;
       display: grid;
       grid-template-rows: 0fr;
       opacity: 0;
-      transform: translateY(10px);
+      transform: translateY(-8px);
+      pointer-events: none;
       transition:
-        grid-template-rows 0.44s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+        grid-template-rows 0.48s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.48s cubic-bezier(0.16, 1, 0.3, 1);
       will-change: grid-template-rows, opacity, transform;
     }
-    .reveal-curtain > .reveal-curtain-inner {
+    .answer-curtain > .answer-curtain-inner {
       overflow: hidden;
       min-height: 0;
     }
-    .reveal-curtain.open {
+    .answer-curtain.open {
       grid-template-rows: 1fr;
       opacity: 1;
       transform: translateY(0);
+      pointer-events: auto;
     }
-    .reveal-curtain.instant,
-    .reveal-curtain.instant * {
+    .answer-curtain.instant,
+    .answer-curtain.instant * {
       transition: none !important;
       animation: none !important;
     }
 
-    /* Feedback inside Card — Staggered Editorial Reveal */
-    .fb-box {
-      position: relative;
-      margin-top: 2px;
-      padding-top: 14px;
+    /* Chromatic Tinted Drawer Surface — visually distinct from the top Word Card! */
+    .answer-drawer {
+      border-radius: 0 0 22px 22px;
+      padding: 27px 16px 16px;
       text-align: left;
+      border: 1px solid rgba(99, 102, 241, 0.24);
+      border-top: none;
+      background: linear-gradient(180deg, #161B2E 0%, #101422 100%);
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
-    .fb-box::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--bd2) 18%, var(--bd2) 82%, transparent);
-      transform-origin: center;
-      animation: silkHairline 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    html[data-theme="oled"] .answer-drawer {
+      background: linear-gradient(180deg, #0D101D 0%, #070910 100%);
+      border-color: rgba(129, 140, 248, 0.28);
     }
-    .fb-box.ok::before { background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.45) 20%, rgba(16, 185, 129, 0.45) 80%, transparent); }
-    .fb-box.bad::before { background: linear-gradient(90deg, transparent, rgba(244, 63, 94, 0.45) 20%, rgba(244, 63, 94, 0.45) 80%, transparent); }
+    html[data-theme="light"] .answer-drawer {
+      background: linear-gradient(180deg, #EEF2FF 0%, #F5F7FF 100%);
+      border-color: rgba(99, 102, 241, 0.22);
+      box-shadow: 0 12px 28px rgba(79, 70, 229, 0.08);
+    }
 
+    /* Correct (Emerald-Mint) & Wrong (Rose-Blush) Recall Drawer Palettes */
+    .answer-drawer.ok {
+      background: linear-gradient(180deg, #0E241E 0%, #0E1719 100%);
+      border-color: rgba(16, 185, 129, 0.34);
+    }
+    html[data-theme="oled"] .answer-drawer.ok {
+      background: linear-gradient(180deg, #071914 0%, #050C0A 100%);
+      border-color: rgba(16, 185, 129, 0.38);
+    }
+    html[data-theme="light"] .answer-drawer.ok {
+      background: linear-gradient(180deg, #ECFDF5 0%, #F4FBF8 100%);
+      border-color: rgba(5, 150, 105, 0.24);
+      box-shadow: 0 12px 28px rgba(5, 150, 105, 0.08);
+    }
+
+    .answer-drawer.bad {
+      background: linear-gradient(180deg, #27131B 0%, #171015 100%);
+      border-color: rgba(244, 63, 94, 0.34);
+    }
+    html[data-theme="oled"] .answer-drawer.bad {
+      background: linear-gradient(180deg, #1B0910 0%, #0D0508 100%);
+      border-color: rgba(244, 63, 94, 0.38);
+    }
+    html[data-theme="light"] .answer-drawer.bad {
+      background: linear-gradient(180deg, #FFF1F2 0%, #FFF7F8 100%);
+      border-color: rgba(225, 29, 72, 0.22);
+      box-shadow: 0 12px 28px rgba(225, 29, 72, 0.07);
+    }
+
+    /* Staggered Downward Cascade inside Open Drawer */
+    .answer-curtain.open .cascade-1 { animation: silkDrop 0.36s cubic-bezier(0.16, 1, 0.3, 1) 0.03s both; }
+    .answer-curtain.open .cascade-2:not(.hidden) { animation: silkDrop 0.40s cubic-bezier(0.16, 1, 0.3, 1) 0.10s both; }
+    .answer-curtain.open .cascade-3:not(.hidden) { animation: silkDrop 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.17s both; }
+    .answer-curtain.open .cascade-4:not(.hidden) { animation: silkDrop 0.44s cubic-bezier(0.16, 1, 0.3, 1) 0.23s both; }
+
+    /* Sub-cards inside Drawer — Distinct Editorial Chromatic Layers */
+    .layer-colloc {
+      padding: 11px 13px;
+      border-radius: 13px;
+      background: rgba(99, 102, 241, 0.085);
+      border: 1px solid rgba(129, 140, 248, 0.22);
+      border-left: 3px solid var(--pri);
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--txt);
+    }
+    html[data-theme="light"] .layer-colloc {
+      background: rgba(255, 255, 255, 0.88);
+      border-color: rgba(99, 102, 241, 0.2);
+      border-left-color: #4F46E5;
+    }
+
+    .layer-diff {
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--amb-soft);
+      border: 1px solid rgba(245, 158, 11, 0.26);
+      border-left: 3px solid var(--amb);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--amb);
+      line-height: 1.48;
+    }
+    html[data-theme="light"] .layer-diff {
+      background: #FFFBEB;
+      border-color: #FDE68A;
+      border-left-color: #D97706;
+      color: #B45309;
+    }
+
+    .layer-ex {
+      padding: 11px 13px;
+      border-radius: 13px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.22);
+      border-left: 3px solid var(--eme);
+      font-size: 12.5px;
+      color: var(--sub);
+      line-height: 1.56;
+      overflow-wrap: anywhere;
+    }
+    html[data-theme="light"] .layer-ex {
+      background: rgba(255, 255, 255, 0.92);
+      border-color: rgba(5, 150, 105, 0.2);
+      border-left-color: #059669;
+    }
+
+    .fb-box { text-align: left; }
     .fb-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
     .fb-tag {
       display: inline-block; padding: 2px 9px; border-radius: 999px;
-      font-size: 11px; font-weight: 800; margin-bottom: 6px;
-      animation: silkGlide 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+      font-size: 11px; font-weight: 800; margin-bottom: 5px;
     }
     .fb-tag.ok { background: var(--eme-soft); color: var(--eme); }
     .fb-tag.bad { background: var(--ros-soft); color: var(--ros); }
     .fb-tag.warn { background: var(--amb-soft); color: var(--amb); }
 
-    .fb-mean {
-      font-size: 19px; font-weight: 800; color: var(--txt); letter-spacing: -0.02em;
-      overflow-wrap: anywhere; line-height: 1.32;
-      animation: silkGlide 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.03s both;
-    }
-    .fb-memo {
-      font-size: 12.5px; color: var(--cya); font-weight: 700; margin-top: 6px;
-      overflow-wrap: anywhere;
-      animation: silkGlide 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
-    }
-    .fb-colloc {
-      margin-top: 10px; padding: 11px 13px; border-radius: 13px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent), var(--inp);
-      border: 1px solid var(--bd); font-size: 12.5px; line-height: 1.5; color: var(--txt);
-    }
-    html[data-theme="light"] .fb-colloc { background: var(--inp); }
-    .fb-colloc:not(.hidden) { animation: silkGlide 0.40s cubic-bezier(0.22, 1, 0.36, 1) 0.09s both; }
-
-    .fb-ex {
-      margin-top: 8px; padding: 11px 13px; border-radius: 13px;
-      background: var(--inp); border: 1px solid var(--bd); border-left: 2.5px solid var(--pri);
-      font-size: 12.5px; color: var(--sub); line-height: 1.54; overflow-wrap: anywhere;
-    }
-    .fb-ex:not(.hidden) { animation: silkGlide 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both; }
-    .fb-sub {
-      font-size: 11.5px; color: var(--mut); margin-top: 8px; overflow-wrap: anywhere;
-      animation: silkGlide 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.20s both;
-    }
-    .fb-auto-bar:not(.hidden),
-    .fb-alias-chips:not(.hidden),
-    .fb-tools {
-      animation: silkGlide 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.21s both;
-    }
+    .fb-mean { font-size: 19px; font-weight: 800; color: var(--txt); letter-spacing: -0.02em; overflow-wrap: anywhere; line-height: 1.32; }
+    .fb-memo { font-size: 12.5px; color: var(--cya); font-weight: 700; margin-top: 5px; overflow-wrap: anywhere; }
+    .fb-sub { font-size: 11.5px; color: var(--mut); overflow-wrap: anywhere; }
 
     .fb-auto-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      margin-top: 9px; padding: 7px 10px; border-radius: 9px;
+      padding: 7px 10px; border-radius: 10px;
       background: var(--cya-soft); font-size: 12px; font-weight: 700; color: var(--cya);
     }
-    .fb-alias-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .fb-alias-chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .alias-chip {
       display: inline-flex; align-items: center; gap: 4px;
       min-height: 30px; padding: 4px 10px; border-radius: 999px;
@@ -873,10 +963,10 @@
       transition: transform 0.08s, background 0.12s;
     }
     .alias-chip:active { transform: scale(0.96); }
-    .fb-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .fb-tools { display: flex; flex-wrap: wrap; gap: 6px; }
     .scan-mode-badge { padding: 2px 7px; border-radius: 6px; background: var(--ros-soft); color: var(--ros); font-size: 11px; font-weight: 800; }
 
-    .srs-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+    .srs-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
     .srs-btn {
       min-height: 38px; padding: 6px 4px; border-radius: 10px;
       border: 1px solid var(--bd2); background: var(--inp);
@@ -890,57 +980,25 @@
       background: var(--pri); color: var(--pri-txt); font-size: 14px; font-weight: 800;
     }
 
-    .scan-mean {
-      min-height: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: clamp(20px, 5.4vw, 25px);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--eme);
-      margin: 2px 0 4px;
-      overflow-wrap: anywhere;
-      transition: color 0.32s ease;
-    }
-    .scan-mean.waiting {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--mut);
-      letter-spacing: -0.01em;
-      animation: scanWaitBreathe 2.1s ease-in-out infinite;
-    }
-    .scan-mean.reveal-pop { animation: silkGlide 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
-
-    .scan-detail-card {
-      margin-top: 10px;
-      padding: 14px 15px;
-      border-radius: 16px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.022), transparent 40%), var(--inp);
-      border: 1px solid var(--bd);
-      text-align: left;
+    .scan-mean-wrap {
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 3px;
     }
-    html[data-theme="light"] .scan-detail-card { background: var(--inp); }
-    .reveal-curtain.open #scanCollocBox:not(.hidden) { animation: silkGlide 0.40s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both; }
-    .reveal-curtain.open #scanDiffBox:not(.hidden) { animation: silkGlide 0.40s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both; }
-    .reveal-curtain.open #scanExBox:not(.hidden) { animation: silkGlide 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both; }
-
+    .scan-mean {
+      font-size: clamp(20px, 5.2vw, 24px);
+      font-weight: 800;
+      letter-spacing: -0.022em;
+      color: var(--txt);
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
     .scan-colloc-list { display: flex; flex-direction: column; gap: 6px; }
     .scan-colloc-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 13px; line-height: 1.48; }
     .scan-colloc-en { font-weight: 800; color: var(--txt); letter-spacing: -0.01em; }
     .scan-colloc-ko { font-size: 12px; font-weight: 600; color: var(--sub); text-align: right; flex-shrink: 0; }
-    .scan-diff {
-      padding: 8px 11px; border-radius: 10px;
-      background: var(--amb-soft); border-left: 2.5px solid var(--amb);
-      font-size: 12px; font-weight: 700; color: var(--amb); line-height: 1.48;
-    }
-    .scan-ex-box { padding-top: 10px; border-top: 1px dashed var(--bd2); display: flex; flex-direction: column; gap: 4px; }
-    .scan-ex-box.no-top { padding-top: 0; border-top: none; }
-    .scan-ex-en { font-size: 13.5px; font-weight: 700; color: var(--txt); line-height: 1.56; letter-spacing: -0.01em; }
-    .scan-ex-ko { font-size: 12px; font-weight: 600; color: var(--sub); line-height: 1.48; }
+    .scan-ex-en { font-size: 13.5px; font-weight: 700; color: var(--txt); line-height: 1.62; letter-spacing: -0.01em; }
+    .scan-ex-ko { font-size: 12px; font-weight: 600; color: var(--sub); line-height: 1.48; margin-top: 4px; }
     .scan-ex-hl {
       background: var(--pri-soft);
       color: var(--pri-ink);
@@ -950,8 +1008,54 @@
       text-decoration: none;
     }
 
+    /* Interactive Clickable Example Words (Tap to Harvest into My Example Vocab) */
+    .ex-tok {
+      display: inline;
+      border-radius: 5px;
+      padding: 1px 2px;
+      cursor: pointer;
+      transition: background 0.14s, color 0.14s;
+    }
+    .ex-tok:hover, .ex-tok:active {
+      background: var(--cya-soft);
+      color: var(--cya);
+    }
+    .ex-tok.scan-ex-hl {
+      padding: 1px 5px;
+    }
+    .ex-tok.saved {
+      border-bottom: 1.5px dotted var(--cya);
+    }
+
+    /* Quick Example Word Collector Modal Styles */
+    .ex-col-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--cya-soft);
+      color: var(--cya);
+      margin-bottom: 10px;
+    }
+    .ex-col-badge.local { background: var(--eme-soft); color: var(--eme); }
+    .ex-col-badge.saved { background: var(--amb-soft); color: var(--amb); }
+    .ex-col-src {
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--inp);
+      border: 1px solid var(--bd);
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--sub);
+    }
+    .ex-col-src strong { color: var(--txt); display: block; margin-bottom: 2px; }
+    .ex-col-row2 { display: grid; grid-template-columns: 1fr 92px; gap: 7px; }
+
     @media (prefers-reduced-motion: reduce) {
-      .reveal-curtain, .reveal-curtain *, .fb-box, .fb-box *, .scan-mean, .w-en, .day-tile.mastered::after {
+      .answer-curtain, .answer-curtain *, .scan-wait-line, .w-en, .day-tile.mastered::after {
         animation: none !important;
         transition: none !important;
       }
@@ -1204,7 +1308,7 @@
       margin-top: 10px; padding: 13px; border-radius: 14px;
       background: var(--inp); border: 1px solid var(--bd2);
       display: flex; flex-direction: column; gap: 9px;
-      animation: silkGlide 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: silkDrop 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
     .day-detail-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
     .day-detail-title { font-size: 13.5px; font-weight: 800; color: var(--txt); }
@@ -1492,6 +1596,7 @@
           <div class="wb-top-row">
             <div class="wb-title num">단어장 <span id="wbCount" style="color:var(--sub); font-weight:700; font-size:13.5px;">0</span></div>
             <div class="btn-row">
+              <button id="btnWbExportMyVocab" class="mini-pill hidden" type="button">⬇️ JSON</button>
               <button id="btnWbQuickScan" class="mini-pill on" type="button">▶ 스캔</button>
               <button id="btnWbExpandAll" class="mini-pill" type="button">상세 펼치기</button>
               <button id="btnWbHideMean" class="mini-pill" type="button">뜻 가리기</button>
@@ -1556,35 +1661,41 @@
         </div>
 
         <div class="arena-stage">
-          <div id="scanCard" class="w-card">
-            <div class="c-top">
-              <div class="c-meta">
-                <span id="scanModeBadge" class="scan-mode-badge hidden">오답 스캔</span>
-                <span id="scanDeckTag">DAY</span>
-                <span id="scanPosTag" class="pos-tag">v.</span>
-                <span id="scanAccentTag" class="acc-tag hidden"></span>
+          <div id="scanStageScroll" class="stage-scroll">
+            <div id="scanCard" class="card-stack">
+              <div class="card-face">
+                <div class="c-top">
+                  <div class="c-meta">
+                    <span id="scanModeBadge" class="scan-mode-badge hidden">오답 스캔</span>
+                    <span id="scanDeckTag">DAY</span>
+                    <span id="scanPosTag" class="pos-tag">v.</span>
+                    <span id="scanAccentTag" class="acc-tag hidden"></span>
+                  </div>
+                  <div class="btn-row">
+                    <button id="btnScanAutoMode" class="mini-pill" type="button">자동</button>
+                    <button id="btnScanDelay" class="mini-pill on" type="button">1초 지연 ON</button>
+                  </div>
+                </div>
+
+                <div class="card-hero-zone">
+                  <div class="w-en-wrap"><div id="scanWordEn" class="w-en">word</div></div>
+                  <div id="scanWaitLine" class="scan-wait-line waiting">뜻을 떠올려 보세요</div>
+                </div>
               </div>
-              <div class="btn-row">
-                <button id="btnScanAutoMode" class="mini-pill" type="button">자동</button>
-                <button id="btnScanDelay" class="mini-pill on" type="button">1초 지연 ON</button>
-              </div>
-            </div>
 
-            <div class="card-hero-zone">
-              <div class="w-en-wrap"><div id="scanWordEn" class="w-en">word</div></div>
-            </div>
+              <div id="scanAnswerCurtain" class="answer-curtain">
+                <div class="answer-curtain-inner">
+                  <div id="scanAnswerDrawer" class="answer-drawer">
+                    <div class="scan-mean-wrap cascade-1">
+                      <span class="ed-kicker" style="color:var(--eme);">MEANING</span>
+                      <div id="scanMeanKo" class="scan-mean">뜻</div>
+                      <div id="scanMemoTxt" class="fb-memo hidden"></div>
+                    </div>
 
-            <div class="card-body-zone">
-              <div id="scanMeanKo" class="scan-mean">뜻</div>
-              <div id="scanMemoTxt" class="fb-memo hidden" style="text-align:center;"></div>
-
-              <div id="scanDetailCurtain" class="reveal-curtain">
-                <div class="reveal-curtain-inner">
-                  <div id="scanDetailCard" class="scan-detail-card">
-                    <div id="scanCollocBox" class="scan-colloc-list hidden"></div>
-                    <div id="scanDiffBox" class="scan-diff hidden"></div>
-                    <div id="scanExBox" class="scan-ex-box hidden">
-                      <span class="ed-kicker">EXAMPLE</span>
+                    <div id="scanCollocBox" class="layer-colloc cascade-2 hidden"></div>
+                    <div id="scanDiffBox" class="layer-diff cascade-3 hidden"></div>
+                    <div id="scanExBox" class="layer-ex cascade-4 hidden">
+                      <span class="ed-kicker" style="color:var(--eme);"><span>EXAMPLE</span><span class="ed-hint">모르는 단어 탭 → 수집</span></span>
                       <div id="scanExEn" class="scan-ex-en"></div>
                       <div id="scanExKo" class="scan-ex-ko"></div>
                     </div>
@@ -1628,80 +1739,86 @@
         <div class="t-track"><div id="timerBar" class="t-fill"></div></div>
 
         <div class="arena-stage">
-          <div id="wordCard" class="w-card">
-            <div class="c-top">
-              <div class="c-meta">
-                <span id="cardDeck">DAY</span>
-                <span id="cardPos" class="pos-tag">v.</span>
-                <span id="cardLv" class="lv-tag">Lv.0</span>
-                <span id="cardAccentTag" class="acc-tag hidden"></span>
-              </div>
-            </div>
-
-            <div class="card-hero-zone">
-              <div class="w-en-wrap">
-                <div id="cardEn" class="w-en">word</div>
-                <div id="cardBlind" class="w-blind hidden">블라인드 모드 — 발음을 듣고 뜻을 답하세요</div>
-              </div>
-            </div>
-
-            <div class="card-body-zone">
-              <div id="voiceArea" class="v-area">
-                <button id="voiceOrb" class="v-orb" type="button">
-                  <span id="orbIco" class="orb-ico">🎤</span>
-                  <span id="orbLbl" class="orb-lbl">준비 중</span>
-                </button>
-                <div id="speechBubble" class="bubble">영어 발음을 듣는 중...</div>
-                <button id="btnPassVoice" class="hidden" type="button"></button>
-              </div>
-
-              <div id="touchArea" class="touch-box hidden">
-                <div id="touchRevealBox" class="fb-box hidden" style="margin-top:0; text-align:center;">
-                  <div id="touchRevealMean" class="fb-mean" style="color:var(--eme);"></div>
-                  <div id="touchRevealMemo" class="fb-memo hidden"></div>
-                </div>
-                <button id="btnTouchReveal" class="btn-main primary" type="button">뜻 확인하기</button>
-                <div id="touchJudgeRow" class="seg-row cols-2 hidden">
-                  <button id="btnTouchWrong" class="btn-main leech" type="button">몰랐어요</button>
-                  <button id="btnTouchRight" class="btn-main grad" type="button">알아요</button>
-                </div>
-              </div>
-
-              <div id="fbBox" class="fb-box hidden">
-                <div class="fb-head">
-                  <div style="min-width:0; flex:1;">
-                    <span id="fbTag" class="fb-tag">정답</span>
-                    <div id="fbMean" class="fb-mean"></div>
-                    <div id="fbMemo" class="fb-memo hidden"></div>
-                    <!-- 콜로케이션·예문 조건부 슬롯 (데이터 없으면 자동 숨김) -->
-                    <div id="fbColloc" class="fb-colloc hidden"></div>
-                    <div id="fbExample" class="fb-ex hidden"></div>
-                    <div id="fbSub" class="fb-sub"></div>
+          <div id="arenaStageScroll" class="stage-scroll">
+            <div id="wordCard" class="card-stack">
+              <div class="card-face">
+                <div class="c-top">
+                  <div class="c-meta">
+                    <span id="cardDeck">DAY</span>
+                    <span id="cardPos" class="pos-tag">v.</span>
+                    <span id="cardLv" class="lv-tag">Lv.0</span>
+                    <span id="cardAccentTag" class="acc-tag hidden"></span>
                   </div>
-                  <span id="fbTime" class="m-chip">0.0s</span>
                 </div>
 
-                <div id="fbAutoBar" class="fb-auto-bar hidden">
-                  <span id="fbAutoTxt">잠시 후 다음 단어로 이동...</span>
-                  <button id="btnCancelAutoNext" class="mini-pill" type="button">멈춤</button>
+                <div class="card-hero-zone">
+                  <div class="w-en-wrap">
+                    <div id="cardEn" class="w-en">word</div>
+                    <div id="cardBlind" class="w-blind hidden">블라인드 모드 — 발음을 듣고 뜻을 답하세요</div>
+                  </div>
                 </div>
 
-                <div id="fbAliasChips" class="fb-alias-chips hidden"></div>
-
-                <div class="fb-tools">
-                  <button id="btnRescueRight" class="chip eme hidden" type="button">맞음(Y)</button>
-                  <button id="btnLearnAlias" class="chip cya hidden" type="button">내 발음 등록(A)</button>
-                  <button id="btnEditCardInFb" class="chip" type="button">메모·뜻 수정</button>
+                <div id="voiceArea" class="v-area">
+                  <button id="voiceOrb" class="v-orb" type="button">
+                    <span id="orbIco" class="orb-ico">🎤</span>
+                    <span id="orbLbl" class="orb-lbl">준비 중</span>
+                  </button>
+                  <div id="speechBubble" class="bubble">영어 발음을 듣는 중...</div>
+                  <button id="btnPassVoice" class="hidden" type="button"></button>
                 </div>
 
-                <div id="srsRow" class="hidden" aria-hidden="true">
-                  <button class="srs-btn" data-grade="1" type="button">1 다시</button>
-                  <button class="srs-btn" data-grade="2" type="button">2 어려움</button>
-                  <button id="btnSrsGrade3" class="srs-btn" data-grade="3" type="button">3 보통</button>
-                  <button class="srs-btn" data-grade="4" type="button">4 빠름</button>
+                <div id="touchArea" class="touch-box hidden">
+                  <div id="touchRevealBox" class="fb-box hidden" style="margin-top:0; text-align:center;">
+                    <div id="touchRevealMean" class="fb-mean" style="color:var(--eme);"></div>
+                    <div id="touchRevealMemo" class="fb-memo hidden"></div>
+                  </div>
+                  <button id="btnTouchReveal" class="btn-main primary" type="button">뜻 확인하기</button>
+                  <div id="touchJudgeRow" class="seg-row cols-2 hidden">
+                    <button id="btnTouchWrong" class="btn-main leech" type="button">몰랐어요</button>
+                    <button id="btnTouchRight" class="btn-main grad" type="button">알아요</button>
+                  </div>
                 </div>
+              </div>
 
-                <button id="btnNextWord" class="hidden" type="button"></button>
+              <div id="arenaAnswerCurtain" class="answer-curtain">
+                <div class="answer-curtain-inner">
+                  <div id="fbBox" class="answer-drawer fb-box hidden">
+                    <div class="fb-head cascade-1">
+                      <div style="min-width:0; flex:1;">
+                        <span id="fbTag" class="fb-tag">정답</span>
+                        <div id="fbMean" class="fb-mean"></div>
+                        <div id="fbMemo" class="fb-memo hidden"></div>
+                      </div>
+                      <span id="fbTime" class="m-chip">0.0s</span>
+                    </div>
+
+                    <div id="fbColloc" class="layer-colloc cascade-2 hidden"></div>
+                    <div id="fbExample" class="layer-ex cascade-3 hidden"></div>
+                    <div id="fbSub" class="fb-sub cascade-4"></div>
+
+                    <div id="fbAutoBar" class="fb-auto-bar cascade-4 hidden">
+                      <span id="fbAutoTxt">잠시 후 다음 단어로 이동...</span>
+                      <button id="btnCancelAutoNext" class="mini-pill" type="button">멈춤</button>
+                    </div>
+
+                    <div id="fbAliasChips" class="fb-alias-chips cascade-4 hidden"></div>
+
+                    <div class="fb-tools cascade-4">
+                      <button id="btnRescueRight" class="chip eme hidden" type="button">맞음(Y)</button>
+                      <button id="btnLearnAlias" class="chip cya hidden" type="button">내 발음 등록(A)</button>
+                      <button id="btnEditCardInFb" class="chip" type="button">메모·뜻 수정</button>
+                    </div>
+
+                    <div id="srsRow" class="hidden" aria-hidden="true">
+                      <button class="srs-btn" data-grade="1" type="button">1 다시</button>
+                      <button class="srs-btn" data-grade="2" type="button">2 어려움</button>
+                      <button id="btnSrsGrade3" class="srs-btn" data-grade="3" type="button">3 보통</button>
+                      <button class="srs-btn" data-grade="4" type="button">4 빠름</button>
+                    </div>
+
+                    <button id="btnNextWord" class="hidden" type="button"></button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -1933,6 +2050,7 @@
           <div class="panel">
             <div class="sec-head"><div class="sec-title">파일 백업 · 복원</div></div>
             <div style="display:flex; flex-direction:column; gap:8px;">
+              <button id="btnExportMyVocab" class="chip pri" style="width:100%; min-height:40px;" type="button">📌 예문 수집 단어장 따로 내보내기 (.json)</button>
               <button id="btnExportBackup" class="chip eme" style="width:100%; min-height:40px;" type="button">전체 진도 + 단어장 백업 (.json)</button>
               <label class="chip cya" style="width:100%; min-height:40px; cursor:pointer;" for="backupFileInput">
                 백업 파일 복원하기
@@ -1967,6 +2085,57 @@
       <button id="btnSlotsStartAll" class="btn-hero-primary" style="height:44px; font-size:14px; margin-bottom:10px;" type="button">오늘 전체 복습 시작</button>
       <div id="slotsSheetList" style="overflow-y:auto; max-height:46dvh; border-top:1px solid var(--bd);"></div>
       <button id="btnSlotsAllDue" class="btn-hero-ghost" style="margin-top:10px; width:100%;" type="button">기한 복습 (전체 Due 0장)</button>
+    </div>
+  </div>
+
+  <!-- 예문 모르는 단어 원탭 수집 모달 -->
+  <div id="exWordModal" class="modal-bg sheet-bg hidden">
+    <div class="sheet-box">
+      <div class="sheet-handle"></div>
+      <div class="sec-head" style="margin-bottom:8px;">
+        <div class="btn-row">
+          <h3 id="exColTitle" style="margin:0; font-size:17px; font-weight:800; letter-spacing:-0.02em;">word</h3>
+          <button id="btnExColSpeak" class="mini-pill" type="button">🔊 듣기</button>
+          <button id="btnExColBase" class="mini-pill on hidden" type="button">원형 적용</button>
+        </div>
+        <button id="btnCloseExCol" class="mini-pill" type="button">닫기</button>
+      </div>
+
+      <div id="exColStatus" class="ex-col-badge">🌐 뜻 자동 조회 중...</div>
+
+      <div style="display:flex; flex-direction:column; gap:9px;">
+        <div class="ex-col-row2">
+          <div>
+            <span class="cfg-lbl">저장할 영어 단어</span>
+            <input id="exColWordIn" class="txt-in" type="text" autocomplete="off" />
+          </div>
+          <div>
+            <span class="cfg-lbl">품사</span>
+            <select id="exColPosSel" class="txt-in">
+              <option value="v.">v.</option>
+              <option value="n.">n.</option>
+              <option value="a.">a.</option>
+              <option value="ad.">ad.</option>
+              <option value="phr.">phr.</option>
+              <option value="prep.">prep.</option>
+              <option value="conj.">conj.</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <span class="cfg-lbl">한국어 뜻 (자동 조회 · 수정 가능)</span>
+          <input id="exColMeanIn" class="txt-in" type="text" placeholder="한국어 뜻 입력..." />
+        </div>
+        <div id="exColSrcBox" class="ex-col-src hidden">
+          <strong id="exColSrcEn"></strong>
+          <span id="exColSrcKo"></span>
+        </div>
+        <button id="btnExColSave" class="btn-hero-primary" style="height:44px; font-size:14px;" type="button">📌 예문 수집 단어장에 추가</button>
+        <div class="seg-row cols-2">
+          <button id="btnExColExport" class="chip cya" style="min-height:38px;" type="button">⬇️ JSON 파일 저장</button>
+          <button id="btnExColOpenWb" class="chip" style="min-height:38px;" type="button">📖 내 예문 단어장</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2552,9 +2721,28 @@
           const ld = lMap.get(id);
           const rd = rMap.get(id);
           if (ld && rd) {
-            const lm = normMetaEntry((local.deckMeta || {})[id]);
-            const rm = normMetaEntry((remote.deckMeta || {})[id]);
-            mergedDecks.push(rm.updatedAt > lm.updatedAt ? rd : ld);
+            if (id === 'myvocab') {
+              const seenIt = new Set();
+              const unionItems = [];
+              const addIt = (it) => {
+                if (!it || !it.word) return;
+                const k = String(it.word).trim().toLowerCase() + '::' + String(it.pos || 'v.').trim().toLowerCase();
+                if (seenIt.has(k)) return;
+                seenIt.add(k);
+                unionItems.push(it);
+              };
+              const lm = normMetaEntry((local.deckMeta || {})[id]);
+              const rm = normMetaEntry((remote.deckMeta || {})[id]);
+              const firstD = rm.updatedAt > lm.updatedAt ? rd : ld;
+              const secondD = rm.updatedAt > lm.updatedAt ? ld : rd;
+              (firstD.items || []).forEach(addIt);
+              (secondD.items || []).forEach(addIt);
+              mergedDecks.push({ deckId: 'myvocab', title: firstD.title || '📌 예문 수집 단어장', items: unionItems });
+            } else {
+              const lm = normMetaEntry((local.deckMeta || {})[id]);
+              const rm = normMetaEntry((remote.deckMeta || {})[id]);
+              mergedDecks.push(rm.updatedAt > lm.updatedAt ? rd : ld);
+            }
           } else {
             mergedDecks.push(ld || rd);
           }
@@ -5051,7 +5239,7 @@
               history.pushState({ __toeicGuard: true }, '');
               return;
             }
-            const modals = ['confirmModal', 'editModal', 'resultModal', 'slotsSheet', 'settingsSheet'];
+            const modals = ['confirmModal', 'exWordModal', 'editModal', 'resultModal', 'slotsSheet', 'settingsSheet'];
             for (let i = 0; i < modals.length; i++) {
               const m = $(modals[i]);
               if (m && !m.classList.contains('hidden')) {
@@ -5592,6 +5780,35 @@
           : (cleared ? '✅ 격파 완료' : ('진행 중 · 남은 ' + unseen + '장'));
         acts.appendChild(badge);
 
+        if (deck.deckId === 'myvocab') {
+          const btnMyRec = document.createElement('button');
+          btnMyRec.type = 'button';
+          btnMyRec.className = 'chip pri';
+          btnMyRec.textContent = '🎤 즉답';
+          btnMyRec.addEventListener('click', () => {
+            state.selectedDeck = 'myvocab';
+            saveLocal(false, false);
+            startRecallSession('normal');
+          });
+          const btnMySc = document.createElement('button');
+          btnMySc.type = 'button';
+          btnMySc.className = 'chip cya';
+          btnMySc.textContent = '⚡ 스캔';
+          btnMySc.addEventListener('click', () => {
+            state.selectedDeck = 'myvocab';
+            saveLocal(false, false);
+            startScanSession();
+          });
+          const btnMyExp = document.createElement('button');
+          btnMyExp.type = 'button';
+          btnMyExp.className = 'chip eme';
+          btnMyExp.textContent = '⬇️ JSON';
+          btnMyExp.addEventListener('click', exportMyVocabJson);
+          acts.appendChild(btnMyRec);
+          acts.appendChild(btnMySc);
+          acts.appendChild(btnMyExp);
+        }
+
         const btnWb = document.createElement('button');
         btnWb.type = 'button';
         btnWb.className = 'chip';
@@ -5711,11 +5928,12 @@
           }
         }
 
-        // 커스텀/체험 덱(1~30 외)도 타일로 표시
+        // 커스텀/체험 덱(1~30 외)도 타일로 표시 (예문 수집 단어장 포함)
         decks.forEach((d) => {
           const dn = getDeckDayNum(d.deckId);
           if ((dn >= 1 && dn <= 30) || (hasNumbered && String(d.deckId).startsWith('sample'))) return;
-          frag.appendChild(makeTile(d, d.deckId.toUpperCase(), true));
+          const tileLbl = d.deckId === 'myvocab' ? '📌 예문수집' : d.deckId.toUpperCase();
+          frag.appendChild(makeTile(d, tileLbl, true));
         });
 
         grid.appendChild(frag);
@@ -5850,8 +6068,8 @@
               eBox.className = 'wb-ex-box' + (!hasColloc && !c.diff && !c.memo ? ' no-top' : '');
               const eEn = document.createElement('div');
               eEn.className = 'wb-ex-en';
-              const escW = c.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-              eEn.innerHTML = escapeHtml(c.example).replace(new RegExp('(' + escW + '[a-z]*)', 'ig'), '<span class="scan-ex-hl">$1</span>');
+              eEn.dataset.cardId = c.id;
+              eEn.innerHTML = renderInteractiveExampleHtml(c.example, c.word);
               eBox.appendChild(eEn);
               if (c.exampleKo) {
                 const eKo = document.createElement('div');
@@ -6295,11 +6513,15 @@
         scanWordEl.textContent = c.word;
         void scanWordEl.offsetWidth;
         scanWordEl.classList.add('word-arrive');
-        const scanBody = document.querySelector('#scanCard .card-body-zone');
-        if (scanBody) scanBody.scrollTop = 0;
+        const scanScroll = $('scanStageScroll');
+        if (scanScroll) scanScroll.scrollTop = 0;
 
-        const resetScanCurtain = () => {
-          const cur = $('scanDetailCurtain');
+        const cur = $('scanAnswerCurtain');
+        const waitEl = $('scanWaitLine');
+        const meanEl = $('scanMeanKo');
+        const memoEl = $('scanMemoTxt');
+
+        const closeScanDrawerInstant = () => {
           if (!cur) return;
           cur.classList.add('instant');
           cur.classList.remove('open');
@@ -6307,8 +6529,10 @@
           cur.classList.remove('instant');
         };
 
-        const renderScanRich = () => {
-          const cur = $('scanDetailCurtain');
+        const openScanDrawerSmooth = () => {
+          meanEl.textContent = c.meaning;
+          if (memoEl) { memoEl.textContent = c.memo ? c.memo : ''; memoEl.classList.toggle('hidden', !c.memo); }
+
           const cBox = $('scanCollocBox');
           const dBox = $('scanDiffBox');
           const eBox = $('scanExBox');
@@ -6319,10 +6543,10 @@
 
           if (cBox) {
             if (collocs.length) {
-              cBox.innerHTML = '<span class="ed-kicker">COLLOCATIONS</span>' + collocs.map((it) => {
+              cBox.innerHTML = '<span class="ed-kicker" style="color:var(--pri-ink);">COLLOCATIONS</span><div class="scan-colloc-list">' + collocs.map((it) => {
                 if (typeof it === 'string') return '<div class="scan-colloc-row"><span class="scan-colloc-en">' + escapeHtml(it) + '</span></div>';
                 return '<div class="scan-colloc-row"><span class="scan-colloc-en">' + escapeHtml(it.en || '') + '</span>' + (it.ko ? ('<span class="scan-colloc-ko">' + escapeHtml(it.ko) + '</span>') : '') + '</div>';
-              }).join('');
+              }).join('') + '</div>';
               cBox.classList.remove('hidden');
             } else {
               cBox.innerHTML = '';
@@ -6331,7 +6555,7 @@
           }
           if (dBox) {
             if (diffTxt) {
-              dBox.innerHTML = '<span class="ed-kicker" style="color:var(--amb);opacity:0.85;">USAGE NOTE</span>' + escapeHtml(diffTxt);
+              dBox.innerHTML = '<span class="ed-kicker" style="color:var(--amb);">USAGE NOTE</span>' + escapeHtml(diffTxt);
               dBox.classList.remove('hidden');
             } else {
               dBox.innerHTML = '';
@@ -6340,49 +6564,35 @@
           }
           if (eBox) {
             if (exEn) {
-              const escWord = c.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-              const re = new RegExp('(' + escWord + '[a-z]*)', 'ig');
-              $('scanExEn').innerHTML = escapeHtml(exEn).replace(re, '<span class="scan-ex-hl">$1</span>');
+              $('scanExEn').dataset.cardId = c.id;
+              $('scanExEn').innerHTML = renderInteractiveExampleHtml(exEn, c.word);
               $('scanExKo').textContent = exKo;
               $('scanExKo').classList.toggle('hidden', !exKo);
-              eBox.classList.toggle('no-top', !collocs.length && !diffTxt);
               eBox.classList.remove('hidden');
             } else {
               eBox.classList.add('hidden');
             }
           }
+          if (waitEl) {
+            waitEl.className = 'scan-wait-line done';
+            waitEl.textContent = '▾';
+          }
           if (cur) {
-            const hasAny = !!(collocs.length || diffTxt || exEn);
-            cur.classList.toggle('hidden', !hasAny);
-            if (hasAny) {
-              cur.classList.add('instant');
-              cur.classList.remove('open');
-              void cur.offsetHeight;
-              cur.classList.remove('instant');
-              requestAnimationFrame(() => {
-                if (scan.active && scan.token === tk) cur.classList.add('open');
-              });
-            }
+            closeScanDrawerInstant();
+            requestAnimationFrame(() => {
+              if (scan.active && scan.token === tk) cur.classList.add('open');
+            });
           }
         };
 
         markStudyActivity();
-        const meanEl = $('scanMeanKo');
-        const memoEl = $('scanMemoTxt');
         if ($('btnScanSpeed')) $('btnScanSpeed').textContent = '속도 ' + scan.speed.toFixed(1) + 'x';
         const showImmediately = scan.manual || !scan.delayReveal;
-        meanEl.classList.remove('reveal-pop', 'waiting');
         if (!showImmediately) {
-          meanEl.textContent = '뜻을 떠올려 보세요';
-          meanEl.classList.add('waiting');
-          if (memoEl) { memoEl.textContent = ''; memoEl.classList.add('hidden'); }
-          resetScanCurtain();
+          if (waitEl) { waitEl.className = 'scan-wait-line waiting'; waitEl.textContent = '뜻을 떠올려 보세요'; }
+          closeScanDrawerInstant();
         } else {
-          meanEl.textContent = c.meaning;
-          void meanEl.offsetWidth;
-          meanEl.classList.add('reveal-pop');
-          if (memoEl) { memoEl.textContent = c.memo ? c.memo : ''; memoEl.classList.toggle('hidden', !c.memo); }
-          renderScanRich();
+          openScanDrawerSmooth();
         }
 
         await speakText(cleanEnglishForTts(c.word), 'en-US', (state.settings.rate || 1.0) * (scan.manual ? 1.0 : scan.speed), {
@@ -6398,12 +6608,7 @@
         if (!scan.active || scan.paused || scan.token !== tk) return;
 
         if (scan.delayReveal) {
-          meanEl.classList.remove('reveal-pop', 'waiting');
-          void meanEl.offsetWidth;
-          meanEl.textContent = c.meaning;
-          meanEl.classList.add('reveal-pop');
-          if (memoEl) { memoEl.textContent = c.memo ? c.memo : ''; memoEl.classList.toggle('hidden', !c.memo); }
-          renderScanRich();
+          openScanDrawerSmooth();
         }
 
         await speakText(c.meaning.replace(/\([^)]*\)/g, ''), 'ko-KR', Math.min(1.3, 1.08 * scan.speed));
@@ -6785,7 +6990,7 @@ function getDayWrongCards() {
         setAccentBadge('cardAccentTag', null);
         if (pocketLocked) updatePocketStatusText();
 
-        $('wordCard').className = 'w-card';
+        $('wordCard').className = 'card-stack';
         $('cardDeck').textContent = c.deckTitle;
         $('cardPos').textContent = c.pos;
         $('cardLv').textContent = p.grad
@@ -6806,8 +7011,15 @@ function getDayWrongCards() {
         setTimerBarRatio(1);
         $('typeInput').value = '';
 
-        const arenaBody = document.querySelector('#wordCard .card-body-zone');
-        if (arenaBody) arenaBody.scrollTop = 0;
+        const arenaScroll = $('arenaStageScroll');
+        if (arenaScroll) arenaScroll.scrollTop = 0;
+        const arenaCur = $('arenaAnswerCurtain');
+        if (arenaCur) {
+          arenaCur.classList.add('instant');
+          arenaCur.classList.remove('open');
+          void arenaCur.offsetHeight;
+          arenaCur.classList.remove('instant');
+        }
         if (state.blindMode) {
           $('cardEn').classList.add('hidden');
           $('cardBlind').classList.remove('hidden');
@@ -7046,7 +7258,7 @@ function getDayWrongCards() {
             abortRec(false);
             playTone('warn');
             vibrate([30, 40, 30]);
-            $('wordCard').className = 'w-card warn';
+            $('wordCard').className = 'card-stack warn';
             $('speechBubble').textContent = '🟡 "' + res.text + '" — ' + res.reason;
             $('speechBubble').style.color = '#fcd34d';
             showToast('🟡 ' + res.reason);
@@ -7132,8 +7344,8 @@ function getDayWrongCards() {
         $('cardBlind').classList.add('hidden');
         $('touchArea').classList.add('hidden');
 
-        $('wordCard').className = 'w-card fb-open ' + (res.ok ? 'ok' : 'bad');
-        $('fbBox').className = 'fb-box ' + (res.ok ? 'ok' : 'bad');
+        $('wordCard').className = 'card-stack fb-open ' + (res.ok ? 'ok' : 'bad');
+        $('fbBox').className = 'answer-drawer fb-box ' + (res.ok ? 'ok' : 'bad');
         $('fbTag').className = 'fb-tag ' + (res.ok ? 'ok' : 'bad');
         $('fbTag').textContent = srsRes.autoGraduated
           ? '🎓 자동 졸업!'
@@ -7172,6 +7384,16 @@ function getDayWrongCards() {
         $('hudProg').textContent = (sess.idx + 1) + ' / ' + sess.queue.length;
         $('fbTime').textContent = elapsedSec.toFixed(1) + 's';
         $('fbBox').classList.remove('hidden');
+        const arenaCurOpen = $('arenaAnswerCurtain');
+        if (arenaCurOpen) {
+          arenaCurOpen.classList.add('instant');
+          arenaCurOpen.classList.remove('open');
+          void arenaCurOpen.offsetHeight;
+          arenaCurOpen.classList.remove('instant');
+          requestAnimationFrame(() => {
+            if (sess.active && sess.waitingNext) arenaCurOpen.classList.add('open');
+          });
+        }
 
         markStudyActivity();
         if ($('btnRescueRight')) $('btnRescueRight').classList.toggle('hidden', res.ok);
@@ -7303,8 +7525,8 @@ function getDayWrongCards() {
         saveLocal(true, true);
         saveResumeState();
 
-        $('wordCard').className = 'w-card fb-open ' + (isOk ? 'ok' : 'bad');
-        $('fbBox').className = 'fb-box ' + (isOk ? 'ok' : 'bad');
+        $('wordCard').className = 'card-stack fb-open ' + (isOk ? 'ok' : 'bad');
+        $('fbBox').className = 'answer-drawer fb-box ' + (isOk ? 'ok' : 'bad');
         $('fbTag').className = 'fb-tag ' + (isOk ? 'ok' : 'bad');
         $('fbTag').textContent = newGrade === 5
           ? '🎓 졸업 처리됨'
@@ -8203,7 +8425,7 @@ function getDayWrongCards() {
           markStudyActivity();
           if (scan.active) {
             const tag = (document.activeElement && document.activeElement.tagName) || '';
-            if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
             if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); $('btnScanNext').click(); }
             else if (e.key === 'ArrowLeft') { e.preventDefault(); $('btnScanPrev').click(); }
             else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); $('btnScanReplay').click(); }
@@ -8212,7 +8434,7 @@ function getDayWrongCards() {
           }
           if (!sess.active) return;
           const tag = (document.activeElement && document.activeElement.tagName) || '';
-          if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
           if (e.key === ' ') { e.preventDefault(); if (sess.waitingNext) nextRecallCard(); else $('voiceOrb').click(); }
           else if (e.key === 'Enter' && sess.waitingNext) { e.preventDefault(); nextRecallCard(); }
           else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); $('btnArenaReplay').click(); }
@@ -8731,6 +8953,12 @@ function getDayWrongCards() {
         const saved = loadScanResumeState(sel.value || 'all', state.scope);
         btn.className = saved ? 'mini-pill on' : 'mini-pill';
         btn.textContent = saved ? ('▶ 이어스캔 ' + (saved.idx + 1) + '/' + saved.queue.length) : '▶ 스캔';
+        const expBtn = $('btnWbExportMyVocab');
+        if (expBtn) {
+          const mv = (state.decks || []).find((d) => d.deckId === 'myvocab');
+          const showExp = (sel.value === 'myvocab') && mv && (mv.items || []).length > 0;
+          expBtn.classList.toggle('hidden', !showExp);
+        }
       }
 
       function syncCollocSlot() {
@@ -8750,7 +8978,7 @@ function getDayWrongCards() {
         const parts = [];
         if (collocs.length) {
           parts.push(
-            '<span class="ed-kicker">COLLOCATIONS</span>' +
+            '<span class="ed-kicker" style="color:var(--pri-ink);">COLLOCATIONS</span>' +
             '<div class="scan-colloc-list">' +
             collocs.map((it) => {
               if (typeof it === 'string') return '<div class="scan-colloc-row"><span class="scan-colloc-en">' + escapeHtml(it) + '</span></div>';
@@ -8761,7 +8989,7 @@ function getDayWrongCards() {
           );
         }
         if (diffTip) {
-          parts.push('<div style="color:var(--amb);font-weight:700;font-size:12px;' + (collocs.length ? 'margin-top:8px;padding-top:8px;border-top:1px dashed var(--bd2);' : '') + '"><span class="ed-kicker" style="color:var(--amb);opacity:0.85;">USAGE NOTE</span>' + escapeHtml(diffTip) + '</div>');
+          parts.push('<div style="color:var(--amb);font-weight:700;font-size:12px;' + (collocs.length ? 'margin-top:8px;padding-top:8px;border-top:1px dashed var(--bd2);' : '') + '"><span class="ed-kicker" style="color:var(--amb);">USAGE NOTE</span>' + escapeHtml(diffTip) + '</div>');
         }
         if (parts.length) {
           box.innerHTML = parts.join('');
@@ -8773,18 +9001,289 @@ function getDayWrongCards() {
 
         if (exBox) {
           if (c.example) {
-            const escWord = c.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            const hl = escapeHtml(c.example).replace(new RegExp('(' + escWord + '[a-z]*)', 'ig'), '<span class="scan-ex-hl">$1</span>');
+            exBox.dataset.cardId = c.id;
             exBox.innerHTML =
-              '<span class="ed-kicker">EXAMPLE</span>' +
-              '<div style="color:var(--txt);font-weight:700;line-height:1.52;">' + hl + '</div>' +
-              (c.exampleKo ? ('<div style="color:var(--sub);font-size:11.5px;margin-top:3px;line-height:1.45;">' + escapeHtml(c.exampleKo) + '</div>') : '');
+              '<span class="ed-kicker" style="color:var(--eme);"><span>EXAMPLE</span><span class="ed-hint">모르는 단어 탭 → 수집</span></span>' +
+              '<div class="scan-ex-en" data-card-id="' + escapeHtml(c.id) + '">' + renderInteractiveExampleHtml(c.example, c.word) + '</div>' +
+              (c.exampleKo ? ('<div class="scan-ex-ko">' + escapeHtml(c.exampleKo) + '</div>') : '');
             exBox.classList.remove('hidden');
           } else {
             exBox.innerHTML = '';
             exBox.classList.add('hidden');
           }
         }
+      }
+
+      // ===== 예문 모르는 단어 원탭 수집 → 나만의 예문 단어장 (myvocab) & JSON 파일 내보내기 =====
+      let exColLookupSeq = 0;
+      let exColCtx = { word: '', baseWord: '', example: '', exampleKo: '', sourceTitle: '' };
+
+      function getMyVocabDeck() {
+        return (state.decks || []).find((d) => d.deckId === 'myvocab') || null;
+      }
+
+      function isWordInMyVocab(wordStr) {
+        const mv = getMyVocabDeck();
+        if (!mv || !Array.isArray(mv.items) || !mv.items.length) return false;
+        const w = String(wordStr || '').trim().toLowerCase();
+        if (!w) return false;
+        return mv.items.some((it) => it && String(it.word || '').trim().toLowerCase() === w);
+      }
+
+      function guessBaseLemma(raw) {
+        const w = String(raw || '').trim().toLowerCase();
+        if (w.length < 4) return '';
+        if (w.endsWith('ies') && w.length > 4) return w.slice(0, -3) + 'y';
+        if (w.endsWith('ied') && w.length > 4) return w.slice(0, -3) + 'y';
+        if (w.endsWith('ing') && w.length > 5) {
+          const st = w.slice(0, -3);
+          if (st.length >= 3 && st[st.length - 1] === st[st.length - 2] && !/[lsz]$/.test(st)) return st.slice(0, -1);
+          return st;
+        }
+        if (w.endsWith('ed') && w.length > 4) {
+          const st = w.slice(0, -2);
+          if (st.length >= 3 && st[st.length - 1] === st[st.length - 2] && !/[lsz]$/.test(st)) return st.slice(0, -1);
+          return st;
+        }
+        if (w.endsWith('es') && w.length > 4 && /(sh|ch|x|z|s|o)es$/.test(w)) return w.slice(0, -2);
+        if (w.endsWith('s') && !w.endsWith('ss') && !w.endsWith('us') && !w.endsWith('is')) return w.slice(0, -1);
+        return '';
+      }
+
+      function findLocalCardMatch(raw) {
+        const w = String(raw || '').trim().toLowerCase();
+        if (!w) return null;
+        const all = getAllCards();
+        const cands = [w];
+        const g = guessBaseLemma(w);
+        if (g) {
+          cands.push(g);
+          if (!g.endsWith('e')) cands.push(g + 'e');
+        }
+        for (let i = 0; i < cands.length; i++) {
+          const hit = all.find((c) => c.wordLower === cands[i] && c.deckId !== 'myvocab');
+          if (hit) return hit;
+        }
+        return null;
+      }
+
+      function renderInteractiveExampleHtml(exampleStr, targetWord) {
+        const raw = String(exampleStr || '');
+        if (!raw) return '';
+        const targetClean = String(targetWord || '').trim().toLowerCase();
+        const targetWords = targetClean.split(/\s+/).filter((x) => x.length >= 2);
+        const mv = getMyVocabDeck();
+        const savedSet = new Set((mv && mv.items ? mv.items : []).map((it) => String(it.word || '').trim().toLowerCase()));
+
+        let out = '';
+        let lastIdx = 0;
+        const re = /[A-Za-z]+(?:['-][A-Za-z]+)*/g;
+        let m;
+        while ((m = re.exec(raw)) !== null) {
+          if (m.index > lastIdx) out += escapeHtml(raw.slice(lastIdx, m.index));
+          const tok = m[0];
+          const low = tok.toLowerCase();
+          const isTarget = !!(targetClean && (low === targetClean || (targetClean.length >= 3 && low.startsWith(targetClean)) || (targetWords.length > 1 && targetWords.includes(low))));
+          const isSaved = savedSet.has(low) || (guessBaseLemma(low) && savedSet.has(guessBaseLemma(low)));
+          const cls = 'ex-tok' + (isTarget ? ' scan-ex-hl' : '') + (isSaved ? ' saved' : '');
+          out += '<span class="' + cls + '" data-ex-word="' + escapeHtml(tok) + '">' + escapeHtml(tok) + '</span>';
+          lastIdx = m.index + tok.length;
+        }
+        if (lastIdx < raw.length) out += escapeHtml(raw.slice(lastIdx));
+        return out;
+      }
+
+      function exportMyVocabJson() {
+        const mv = getMyVocabDeck();
+        if (!mv || !Array.isArray(mv.items) || !mv.items.length) {
+          showToast('아직 예문에서 수집한 단어가 없습니다. 예문의 모르는 단어를 탭해 추가해 보세요!', '', 2600);
+          return;
+        }
+        const payload = {
+          deckId: 'myvocab',
+          title: mv.title || '📌 예문 수집 단어장',
+          exportedAt: new Date().toISOString(),
+          items: mv.items
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'toeic_myvocab_' + todayKey(0) + '.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('⬇️ 예문 수집 단어장 (' + mv.items.length + '단어) JSON 파일 저장 완료!', 'ok', 2600);
+      }
+
+      async function lookupWordOnline(word) {
+        const q = String(word || '').trim().toLowerCase();
+        if (!q) return { meaning: '', pos: '' };
+        const fetchWithTimeout = (url, ms) => {
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const t = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, ms) : null;
+          return fetch(url, { signal: ctrl ? ctrl.signal : undefined })
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null)
+            .finally(() => { if (t) clearTimeout(t); });
+        };
+
+        const [trJson, dictJson] = await Promise.all([
+          fetchWithTimeout('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(q) + '&langpair=en|ko', 2600),
+          fetchWithTimeout('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(q), 2200)
+        ]);
+
+        let meaning = '';
+        if (trJson && trJson.responseData && trJson.responseData.translatedText) {
+          const txt = String(trJson.responseData.translatedText).trim();
+          if (txt && txt.toLowerCase() !== q && !/MYMEMORY WARNING/i.test(txt)) {
+            meaning = txt.replace(/\.+$/, '');
+          }
+        }
+        let pos = '';
+        if (Array.isArray(dictJson) && dictJson[0] && Array.isArray(dictJson[0].meanings) && dictJson[0].meanings[0]) {
+          const pRaw = String(dictJson[0].meanings[0].partOfSpeech || '').toLowerCase();
+          if (pRaw === 'verb') pos = 'v.';
+          else if (pRaw === 'noun') pos = 'n.';
+          else if (pRaw === 'adjective') pos = 'a.';
+          else if (pRaw === 'adverb') pos = 'ad.';
+          else if (pRaw === 'preposition') pos = 'prep.';
+          else if (pRaw === 'conjunction') pos = 'conj.';
+        }
+        return { meaning, pos };
+      }
+
+      async function openExWordCollector(rawWord, sourceCard) {
+        const cleaned = String(rawWord || '').replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, '').trim();
+        if (!cleaned) return;
+        const mySeq = ++exColLookupSeq;
+
+        // Pause running auto-scan / recall auto-next cleanly so user can inspect freely
+        if (scan.active && !scan.paused && !scan.manual) {
+          scan.paused = true;
+          scan.token++;
+          stopTts();
+          if ($('btnScanPause')) $('btnScanPause').textContent = '▶ 재개';
+        }
+        if (sess.active && sess.waitingNext) {
+          cancelAutoNext(false);
+        }
+
+        const localHit = findLocalCardMatch(cleaned);
+        const guessedBase = localHit && localHit.wordLower !== cleaned.toLowerCase()
+          ? localHit.word
+          : (guessBaseLemma(cleaned) || '');
+        const alreadySaved = isWordInMyVocab(cleaned) || (guessedBase && isWordInMyVocab(guessedBase));
+
+        exColCtx = {
+          word: cleaned,
+          baseWord: guessedBase,
+          example: (sourceCard && sourceCard.example) || '',
+          exampleKo: (sourceCard && sourceCard.exampleKo) || '',
+          sourceTitle: (sourceCard && sourceCard.deckTitle) || ''
+        };
+
+        $('exColTitle').textContent = cleaned;
+        $('exColWordIn').value = localHit ? localHit.word : cleaned;
+        $('exColPosSel').value = localHit ? localHit.pos : 'v.';
+        $('exColMeanIn').value = localHit ? localHit.meaning : '';
+
+        const baseBtn = $('btnExColBase');
+        if (baseBtn) {
+          if (guessedBase && guessedBase.toLowerCase() !== $('exColWordIn').value.toLowerCase()) {
+            baseBtn.textContent = '원형: ' + guessedBase;
+            baseBtn.classList.remove('hidden');
+          } else {
+            baseBtn.classList.add('hidden');
+          }
+        }
+
+        if ($('exColSrcBox')) {
+          if (exColCtx.example) {
+            $('exColSrcEn').textContent = exColCtx.example;
+            $('exColSrcKo').textContent = exColCtx.exampleKo || '';
+            $('exColSrcBox').classList.remove('hidden');
+          } else {
+            $('exColSrcBox').classList.add('hidden');
+          }
+        }
+
+        const stEl = $('exColStatus');
+        if (alreadySaved) {
+          stEl.className = 'ex-col-badge saved';
+          stEl.textContent = '✨ 이미 예문 수집 단어장에 저장된 단어 (수정 가능)';
+        } else if (localHit) {
+          stEl.className = 'ex-col-badge local';
+          stEl.textContent = '💡 ' + localHit.deckTitle + '에 있는 단어 · 바로 불러옴';
+        } else {
+          stEl.className = 'ex-col-badge';
+          stEl.textContent = '🌐 온라인 뜻 · 품사 자동 조회 중...';
+        }
+
+        const mv = getMyVocabDeck();
+        const mvCnt = mv && mv.items ? mv.items.length : 0;
+        $('btnExColExport').textContent = '⬇️ JSON 저장 (' + mvCnt + ')';
+        $('exWordModal').classList.remove('hidden');
+
+        if (!localHit) {
+          const found = await lookupWordOnline($('exColWordIn').value || cleaned);
+          if (mySeq !== exColLookupSeq) return;
+          if (found.pos && $('exColPosSel')) $('exColPosSel').value = found.pos;
+          if (found.meaning && !$('exColMeanIn').value.trim()) {
+            $('exColMeanIn').value = found.meaning;
+            if (!alreadySaved) {
+              stEl.className = 'ex-col-badge local';
+              stEl.textContent = '✅ 뜻 자동 조회 완료 — 확인 후 추가하세요';
+            }
+          } else if (!alreadySaved) {
+            stEl.className = 'ex-col-badge';
+            stEl.textContent = '✏️ 뜻을 직접 입력해 예문 단어장에 저장하세요';
+          }
+        }
+      }
+
+      function saveExWordToMyVocab() {
+        const w = ($('exColWordIn').value || '').trim();
+        const pos = $('exColPosSel').value || 'v.';
+        const m = ($('exColMeanIn').value || '').trim();
+        if (!w || !m) {
+          showToast('⚠️ 영어 단어와 한국어 뜻을 모두 입력해 주세요.', 'err');
+          return;
+        }
+        let mv = getMyVocabDeck();
+        if (!mv) {
+          mv = { deckId: 'myvocab', title: '📌 예문 수집 단어장', items: [] };
+          state.decks.push(mv);
+        }
+        const keyLower = w.toLowerCase();
+        const existIdx = mv.items.findIndex((it) => it && String(it.word || '').trim().toLowerCase() === keyLower && normPos(it.pos) === normPos(pos));
+        const newItem = {
+          word: w,
+          pos,
+          meaning: m,
+          section: '필수 어휘'
+        };
+        if (exColCtx.example) newItem.example = exColCtx.example;
+        if (exColCtx.exampleKo) newItem.exampleKo = exColCtx.exampleKo;
+
+        if (existIdx >= 0) {
+          mv.items[existIdx] = Object.assign({}, mv.items[existIdx], newItem);
+        } else {
+          mv.items.unshift(newItem);
+        }
+
+        const prevM = normMetaEntry(state.deckMeta['myvocab']);
+        state.deckMeta['myvocab'] = { updatedAt: Date.now(), deletedAt: prevM.deletedAt };
+        invalidateCardCache();
+        saveLocal(true, false, true);
+
+        // Visually mark all matching tokens on screen as saved
+        document.querySelectorAll('.ex-tok').forEach((el) => {
+          const tw = String(el.dataset.exWord || '').toLowerCase();
+          if (tw === keyLower || guessBaseLemma(tw) === keyLower) el.classList.add('saved');
+        });
+        updateWbQuickScanBtn();
+        $('exWordModal').classList.add('hidden');
+        showToast('📌 "' + w + '" 예문 단어장에 저장됨 (총 ' + mv.items.length + '단어)', 'ok', 2600);
       }
 
       onDomReady(() => {
@@ -8858,7 +9357,7 @@ function getDayWrongCards() {
         if ($('wbList')) {
           $('wbList').addEventListener('click', (e) => {
             const row = e.target.closest('.w-row.compact-row');
-            if (!row || e.target.closest('button, .masked')) return;
+            if (!row || e.target.closest('button, .masked, .ex-tok')) return;
             row.classList.toggle('expanded');
           });
 
@@ -8869,11 +9368,63 @@ function getDayWrongCards() {
         if ($('btnCloudSync')) new MutationObserver(syncHeaderChrome).observe($('btnCloudSync'), { attributes: true, attributeFilter: ['class'] });
         if ($('fbBox')) new MutationObserver(syncCollocSlot).observe($('fbBox'), { attributes: true, attributeFilter: ['class'] });
 
+        // 예문 속 모르는 단어 원탭 수집 (스캔 · 즉답 · 단어장 전역 위임)
+        document.addEventListener('click', (e) => {
+          const tok = e.target.closest('.ex-tok');
+          if (!tok) return;
+          e.stopPropagation();
+          const rawW = tok.dataset.exWord || tok.textContent || '';
+          let srcCard = null;
+          const holder = tok.closest('[data-card-id]');
+          if (holder && holder.dataset.cardId) {
+            srcCard = getCardMap().get(holder.dataset.cardId) || null;
+          }
+          if (!srcCard && scan.active && scan.queue[scan.idx]) srcCard = scan.queue[scan.idx];
+          if (!srcCard && sess.active && sess.queue[sess.idx]) srcCard = sess.queue[sess.idx];
+          openExWordCollector(rawW, srcCard);
+        });
+
+        if ($('btnCloseExCol')) $('btnCloseExCol').addEventListener('click', () => $('exWordModal').classList.add('hidden'));
+        if ($('exWordModal')) $('exWordModal').addEventListener('click', (e) => { if (e.target.id === 'exWordModal') $('exWordModal').classList.add('hidden'); });
+        if ($('btnExColSpeak')) $('btnExColSpeak').addEventListener('click', () => {
+          const w = ($('exColWordIn').value || exColCtx.word || '').trim();
+          if (w) { unlockAudio(); speakText(cleanEnglishForTts(w), 'en-US', state.settings.rate || 1.0); }
+        });
+        if ($('btnExColBase')) $('btnExColBase').addEventListener('click', async () => {
+          if (!exColCtx.baseWord) return;
+          $('exColWordIn').value = exColCtx.baseWord;
+          $('btnExColBase').classList.add('hidden');
+          const hit = findLocalCardMatch(exColCtx.baseWord);
+          if (hit) {
+            $('exColPosSel').value = hit.pos;
+            $('exColMeanIn').value = hit.meaning;
+          } else {
+            const res = await lookupWordOnline(exColCtx.baseWord);
+            if (res.pos) $('exColPosSel').value = res.pos;
+            if (res.meaning) $('exColMeanIn').value = res.meaning;
+          }
+        });
+        if ($('btnExColSave')) $('btnExColSave').addEventListener('click', saveExWordToMyVocab);
+        if ($('btnExColExport')) $('btnExColExport').addEventListener('click', exportMyVocabJson);
+        if ($('btnExColOpenWb')) $('btnExColOpenWb').addEventListener('click', () => {
+          $('exWordModal').classList.add('hidden');
+          if (scan.active) exitScan();
+          else if (sess.active) exitArena();
+          showScreen('wordbook');
+          if ($('wbDeckSel') && getMyVocabDeck()) {
+            $('wbDeckSel').value = 'myvocab';
+            renderWordbook(true);
+          }
+        });
+        if ($('btnWbExportMyVocab')) $('btnWbExportMyVocab').addEventListener('click', exportMyVocabJson);
+        if ($('btnExportMyVocab')) $('btnExportMyVocab').addEventListener('click', exportMyVocabJson);
+
         // Escape 키로 열린 시트 닫기
         document.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
             closeSettingsSheet();
             if ($('slotsSheet')) $('slotsSheet').classList.add('hidden');
+            if ($('exWordModal')) $('exWordModal').classList.add('hidden');
           }
         });
       });
