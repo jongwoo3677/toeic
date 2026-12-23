@@ -545,41 +545,60 @@
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
-      padding-top: 6px;
+      gap: 10px;
+      padding-top: 2px;
       overflow: hidden;
     }
 
     .w-card {
+      position: relative;
+      flex: 1;
+      min-height: 0;
       width: 100%;
-      max-height: 100%;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior: contain;
-      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.024) 0%, transparent 28%), var(--surface);
       border: 1px solid var(--bd2);
-      border-radius: 22px;
-      padding: 18px 18px 20px;
+      border-radius: 24px;
+      padding: 15px 18px 14px;
       text-align: center;
-      box-shadow: var(--shadow);
-      transition: border-color 0.15s;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), var(--shadow);
+      transition: border-color 0.34s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1);
       touch-action: pan-y;
     }
-    .w-card.ok { border-color: var(--eme); }
-    .w-card.bad { border-color: var(--ros); animation: shake 0.26s ease; }
-    .w-card.warn { border-color: var(--amb); }
-    @keyframes shake {
+    html[data-theme="light"] .w-card {
+      background: var(--surface);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.055), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .w-card.ok {
+      border-color: rgba(16, 185, 129, 0.55);
+      box-shadow: inset 0 1px 0 rgba(16, 185, 129, 0.25), 0 0 0 1px rgba(16, 185, 129, 0.12), var(--shadow);
+    }
+    .w-card.bad {
+      border-color: rgba(244, 63, 94, 0.55);
+      box-shadow: inset 0 1px 0 rgba(244, 63, 94, 0.22), 0 0 0 1px rgba(244, 63, 94, 0.12), var(--shadow);
+      animation: softShake 0.32s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+    .w-card.warn {
+      border-color: rgba(245, 158, 11, 0.55);
+      box-shadow: inset 0 1px 0 rgba(245, 158, 11, 0.22), var(--shadow);
+    }
+    @keyframes softShake {
       0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-5px); }
-      75% { transform: translateX(5px); }
+      20% { transform: translateX(-4px); }
+      45% { transform: translateX(4px); }
+      70% { transform: translateX(-2px); }
     }
 
     .c-top {
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      padding-bottom: 12px;
-      margin-bottom: 14px;
+      padding-bottom: 11px;
+      margin-bottom: 6px;
       border-bottom: 1px solid var(--bd);
       flex-wrap: wrap;
     }
@@ -589,22 +608,60 @@
     .acc-tag { padding: 2px 7px; border-radius: 6px; background: var(--eme-soft); color: var(--eme); font-size: 11px; font-weight: 700; }
     .acc-tag.fb { background: var(--amb-soft); color: var(--amb); }
 
+    /* Upper-third optical focal anchor — English word NEVER jumps */
+    .card-hero-zone {
+      flex-shrink: 0;
+      padding: 14px 0 8px;
+    }
+    .card-body-zone {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 2px 1px 6px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Permanently anchored bottom thumb dock (Zero button reflow!) */
+    .stage-dock {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-top: 2px;
+    }
+    .stage-dock .thumb-bar { margin-top: 0; }
+    .stage-dock .fb-next-btn { margin-top: 0; }
+    .dock-undo-slot {
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     .w-en-wrap {
-      min-height: 68px;
+      min-height: 62px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      margin: 4px 0 12px;
+      margin: 0;
     }
     .w-en {
-      font-size: clamp(30px, 8vw, 44px);
+      font-size: clamp(31px, 8.2vw, 43px);
       font-weight: 800;
-      letter-spacing: -0.03em;
+      letter-spacing: -0.032em;
       color: var(--txt);
       overflow-wrap: anywhere;
-      line-height: 1.15;
+      line-height: 1.14;
     }
+    @keyframes wordArrive {
+      from { opacity: 0; transform: translateY(4px); filter: blur(2px); }
+      to { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+    .w-en.word-arrive { animation: wordArrive 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
     .w-blind {
       font-size: 13px;
       font-weight: 700;
@@ -615,7 +672,16 @@
       border: 1px dashed rgba(6, 182, 212, 0.45);
     }
 
-    .v-area { display: flex; flex-direction: column; align-items: center; gap: 14px; margin: 6px 0 4px; }
+    .v-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 8px 0 14px;
+      animation: silkFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
     .v-orb {
       width: 88px;
       height: 88px;
@@ -661,37 +727,137 @@
       overflow-wrap: anywhere;
     }
 
-    .touch-box { width: 100%; display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+    .touch-box {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+      padding: 6px 0 10px;
+    }
     .w-card.fb-open .v-area { display: none; }
 
-    @keyframes slideReveal {
-      from { opacity: 0; transform: translateY(9px); }
-      to { opacity: 1; transform: translateY(0); }
+    /* Choreographed Silk-Glide Motion Language */
+    @keyframes silkFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes silkGlide {
+      0% { opacity: 0; transform: translateY(10px); filter: blur(3.5px); }
+      100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+    @keyframes silkHairline {
+      0% { opacity: 0; transform: scaleX(0.45); }
+      100% { opacity: 1; transform: scaleX(1); }
+    }
+    @keyframes scanWaitBreathe {
+      0%, 100% { opacity: 0.42; }
+      50% { opacity: 0.68; }
     }
 
-    /* Feedback inside Card (Hairline Flat Reveal) */
-    .fb-box {
-      margin-top: 4px;
-      padding-top: 12px;
-      border-top: 1px solid var(--bd);
-      text-align: left;
-      animation: slideReveal 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+    /* Editorial Micro-Label */
+    .ed-kicker {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.085em;
+      text-transform: uppercase;
+      color: var(--mut);
+      margin-bottom: 5px;
+      display: block;
     }
-    .fb-colloc:not(.hidden) { animation: slideReveal 0.24s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both; }
-    .fb-ex:not(.hidden) { animation: slideReveal 0.24s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both; }
-    .fb-box.ok { border-top-color: rgba(16, 185, 129, 0.35); }
-    .fb-box.bad { border-top-color: rgba(244, 63, 94, 0.35); }
+
+    /* True Height-Interpolated Silk Curtain (Zero Layout Snap) */
+    .reveal-curtain {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transform: translateY(10px);
+      transition:
+        grid-template-rows 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: grid-template-rows, opacity, transform;
+    }
+    .reveal-curtain > .reveal-curtain-inner {
+      overflow: hidden;
+      min-height: 0;
+    }
+    .reveal-curtain.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-curtain.instant,
+    .reveal-curtain.instant * {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    /* Feedback inside Card — Staggered Editorial Reveal */
+    .fb-box {
+      position: relative;
+      margin-top: 2px;
+      padding-top: 14px;
+      text-align: left;
+    }
+    .fb-box::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--bd2) 18%, var(--bd2) 82%, transparent);
+      transform-origin: center;
+      animation: silkHairline 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .fb-box.ok::before { background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.45) 20%, rgba(16, 185, 129, 0.45) 80%, transparent); }
+    .fb-box.bad::before { background: linear-gradient(90deg, transparent, rgba(244, 63, 94, 0.45) 20%, rgba(244, 63, 94, 0.45) 80%, transparent); }
+
     .fb-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-    .fb-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; margin-bottom: 5px; }
+    .fb-tag {
+      display: inline-block; padding: 2px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; margin-bottom: 6px;
+      animation: silkGlide 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
     .fb-tag.ok { background: var(--eme-soft); color: var(--eme); }
     .fb-tag.bad { background: var(--ros-soft); color: var(--ros); }
     .fb-tag.warn { background: var(--amb-soft); color: var(--amb); }
 
-    .fb-mean { font-size: 18px; font-weight: 800; color: var(--txt); letter-spacing: -0.015em; overflow-wrap: anywhere; }
-    .fb-memo { font-size: 12.5px; color: var(--cya); font-weight: 700; margin-top: 5px; overflow-wrap: anywhere; }
-    .fb-colloc { margin-top: 8px; padding: 9px 11px; border-radius: 10px; background: var(--inp); border: 1px solid var(--bd); font-size: 12.5px; line-height: 1.5; color: var(--txt); }
-    .fb-ex { margin-top: 7px; padding: 8px 11px; border-radius: 10px; background: var(--inp); border: 1px solid var(--bd); font-size: 12.5px; color: var(--sub); line-height: 1.48; overflow-wrap: anywhere; }
-    .fb-sub { font-size: 12px; color: var(--mut); margin-top: 5px; overflow-wrap: anywhere; }
+    .fb-mean {
+      font-size: 19px; font-weight: 800; color: var(--txt); letter-spacing: -0.02em;
+      overflow-wrap: anywhere; line-height: 1.32;
+      animation: silkGlide 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.03s both;
+    }
+    .fb-memo {
+      font-size: 12.5px; color: var(--cya); font-weight: 700; margin-top: 6px;
+      overflow-wrap: anywhere;
+      animation: silkGlide 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+    }
+    .fb-colloc {
+      margin-top: 10px; padding: 11px 13px; border-radius: 13px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent), var(--inp);
+      border: 1px solid var(--bd); font-size: 12.5px; line-height: 1.5; color: var(--txt);
+    }
+    html[data-theme="light"] .fb-colloc { background: var(--inp); }
+    .fb-colloc:not(.hidden) { animation: silkGlide 0.40s cubic-bezier(0.22, 1, 0.36, 1) 0.09s both; }
+
+    .fb-ex {
+      margin-top: 8px; padding: 11px 13px; border-radius: 13px;
+      background: var(--inp); border: 1px solid var(--bd); border-left: 2.5px solid var(--pri);
+      font-size: 12.5px; color: var(--sub); line-height: 1.54; overflow-wrap: anywhere;
+    }
+    .fb-ex:not(.hidden) { animation: silkGlide 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both; }
+    .fb-sub {
+      font-size: 11.5px; color: var(--mut); margin-top: 8px; overflow-wrap: anywhere;
+      animation: silkGlide 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.20s both;
+    }
+    .fb-auto-bar:not(.hidden),
+    .fb-alias-chips:not(.hidden),
+    .fb-tools {
+      animation: silkGlide 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.21s both;
+    }
 
     .fb-auto-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -725,32 +891,71 @@
     }
 
     .scan-mean {
-      min-height: 36px;
+      min-height: 40px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: clamp(20px, 5.5vw, 26px);
+      font-size: clamp(20px, 5.4vw, 25px);
       font-weight: 800;
+      letter-spacing: -0.02em;
       color: var(--eme);
-      margin: 4px 0 10px;
+      margin: 2px 0 4px;
       overflow-wrap: anywhere;
+      transition: color 0.32s ease;
     }
-    .scan-mean.reveal-pop { animation: slideReveal 0.22s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .scan-mean.waiting {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--mut);
+      letter-spacing: -0.01em;
+      animation: scanWaitBreathe 2.1s ease-in-out infinite;
+    }
+    .scan-mean.reveal-pop { animation: silkGlide 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
     .scan-detail-card {
-      margin-top: 10px; padding: 13px 14px; border-radius: 14px;
-      background: var(--inp); border: 1px solid var(--bd2); text-align: left;
-      display: flex; flex-direction: column; gap: 10px;
-      animation: slideReveal 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+      margin-top: 10px;
+      padding: 14px 15px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.022), transparent 40%), var(--inp);
+      border: 1px solid var(--bd);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
     }
+    html[data-theme="light"] .scan-detail-card { background: var(--inp); }
+    .reveal-curtain.open #scanCollocBox:not(.hidden) { animation: silkGlide 0.40s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both; }
+    .reveal-curtain.open #scanDiffBox:not(.hidden) { animation: silkGlide 0.40s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both; }
+    .reveal-curtain.open #scanExBox:not(.hidden) { animation: silkGlide 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both; }
+
     .scan-colloc-list { display: flex; flex-direction: column; gap: 6px; }
-    .scan-colloc-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; line-height: 1.45; }
-    .scan-colloc-en { font-weight: 800; color: var(--txt); }
+    .scan-colloc-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 13px; line-height: 1.48; }
+    .scan-colloc-en { font-weight: 800; color: var(--txt); letter-spacing: -0.01em; }
     .scan-colloc-ko { font-size: 12px; font-weight: 600; color: var(--sub); text-align: right; flex-shrink: 0; }
-    .scan-diff { padding: 7px 10px; border-radius: 9px; background: var(--amb-soft); border-left: 3px solid var(--amb); font-size: 12px; font-weight: 700; color: var(--amb); }
-    .scan-ex-box { padding-top: 8px; border-top: 1px dashed var(--bd2); display: flex; flex-direction: column; gap: 3px; }
-    .scan-ex-en { font-size: 13.5px; font-weight: 700; color: var(--txt); line-height: 1.5; }
-    .scan-ex-ko { font-size: 12px; font-weight: 600; color: var(--sub); line-height: 1.45; }
-    .scan-ex-hl { color: var(--pri-ink); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+    .scan-diff {
+      padding: 8px 11px; border-radius: 10px;
+      background: var(--amb-soft); border-left: 2.5px solid var(--amb);
+      font-size: 12px; font-weight: 700; color: var(--amb); line-height: 1.48;
+    }
+    .scan-ex-box { padding-top: 10px; border-top: 1px dashed var(--bd2); display: flex; flex-direction: column; gap: 4px; }
+    .scan-ex-box.no-top { padding-top: 0; border-top: none; }
+    .scan-ex-en { font-size: 13.5px; font-weight: 700; color: var(--txt); line-height: 1.56; letter-spacing: -0.01em; }
+    .scan-ex-ko { font-size: 12px; font-weight: 600; color: var(--sub); line-height: 1.48; }
+    .scan-ex-hl {
+      background: var(--pri-soft);
+      color: var(--pri-ink);
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 5px;
+      text-decoration: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal-curtain, .reveal-curtain *, .fb-box, .fb-box *, .scan-mean, .w-en, .day-tile.mastered::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
 
     .wb-detail-block { display: flex; flex-direction: column; gap: 8px; padding: 10px 11px; border-radius: 11px; background: var(--inp); border: 1px solid var(--bd); }
     .wb-colloc-list { display: flex; flex-direction: column; gap: 5px; }
@@ -946,14 +1151,14 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.24) 48%, transparent 74%);
-      transform: translateX(-130%);
-      animation: masteredShimmer 4.2s ease-in-out infinite;
+      background: linear-gradient(115deg, transparent 24%, rgba(255, 255, 255, 0.17) 48%, transparent 72%);
+      transform: translateX(-135%);
+      animation: masteredShimmer 5.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
       pointer-events: none;
     }
     @keyframes masteredShimmer {
-      0%, 62% { transform: translateX(-130%); }
-      100% { transform: translateX(130%); }
+      0%, 68% { transform: translateX(-135%); }
+      100% { transform: translateX(135%); }
     }
     .day-tile .dt-crown {
       position: absolute;
@@ -996,9 +1201,10 @@
     .day-legend i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 3px; vertical-align: middle; }
 
     .day-detail-card {
-      margin-top: 10px; padding: 12px; border-radius: 13px;
+      margin-top: 10px; padding: 13px; border-radius: 14px;
       background: var(--inp); border: 1px solid var(--bd2);
       display: flex; flex-direction: column; gap: 9px;
+      animation: silkGlide 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .day-detail-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
     .day-detail-title { font-size: 13.5px; font-weight: 800; color: var(--txt); }
@@ -1364,30 +1570,41 @@
               </div>
             </div>
 
-            <div class="w-en-wrap"><div id="scanWordEn" class="w-en">word</div></div>
-            <div id="scanMeanKo" class="scan-mean">뜻</div>
-            <div id="scanMemoTxt" class="fb-memo" style="text-align:center;"></div>
-
-            <div id="scanDetailCard" class="scan-detail-card hidden">
-              <div id="scanCollocBox" class="scan-colloc-list hidden"></div>
-              <div id="scanDiffBox" class="scan-diff hidden"></div>
-              <div id="scanExBox" class="scan-ex-box hidden">
-                <div id="scanExEn" class="scan-ex-en"></div>
-                <div id="scanExKo" class="scan-ex-ko"></div>
-              </div>
+            <div class="card-hero-zone">
+              <div class="w-en-wrap"><div id="scanWordEn" class="w-en">word</div></div>
             </div>
 
+            <div class="card-body-zone">
+              <div id="scanMeanKo" class="scan-mean">뜻</div>
+              <div id="scanMemoTxt" class="fb-memo hidden" style="text-align:center;"></div>
+
+              <div id="scanDetailCurtain" class="reveal-curtain">
+                <div class="reveal-curtain-inner">
+                  <div id="scanDetailCard" class="scan-detail-card">
+                    <div id="scanCollocBox" class="scan-colloc-list hidden"></div>
+                    <div id="scanDiffBox" class="scan-diff hidden"></div>
+                    <div id="scanExBox" class="scan-ex-box hidden">
+                      <span class="ed-kicker">EXAMPLE</span>
+                      <div id="scanExEn" class="scan-ex-en"></div>
+                      <div id="scanExKo" class="scan-ex-ko"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stage-dock">
             <div class="thumb-bar">
               <button id="btnScanPrev" class="thumb-btn" type="button">← 이전</button>
               <button id="btnScanMaster" class="thumb-btn grad" type="button">졸업</button>
               <button id="btnScanNext" class="thumb-btn pass" type="button">다음 →</button>
             </div>
-
-            <div class="btn-row" style="justify-content:center; margin-top:8px;">
+            <div class="btn-row" style="justify-content:center;">
               <button id="btnScanReplay" class="chip" style="flex:1; min-height:36px;" type="button">🔊 듣기</button>
               <button id="btnScanSpeed" class="chip" style="flex:1; min-height:36px;" type="button">속도 1.0x</button>
             </div>
-            <button id="btnScanToRecall" class="fb-next-btn" style="margin-top:8px;" type="button">바로 즉답 시작 →</button>
+            <button id="btnScanToRecall" class="fb-next-btn" type="button">바로 즉답 시작 →</button>
           </div>
         </div>
       </section>
@@ -1421,75 +1638,81 @@
               </div>
             </div>
 
-            <div class="w-en-wrap">
-              <div id="cardEn" class="w-en">word</div>
-              <div id="cardBlind" class="w-blind hidden">블라인드 모드 — 발음을 듣고 뜻을 답하세요</div>
-            </div>
-
-            <div id="voiceArea" class="v-area">
-              <button id="voiceOrb" class="v-orb" type="button">
-                <span id="orbIco" class="orb-ico">🎤</span>
-                <span id="orbLbl" class="orb-lbl">준비 중</span>
-              </button>
-              <div id="speechBubble" class="bubble">영어 발음을 듣는 중...</div>
-              <button id="btnPassVoice" class="hidden" type="button"></button>
-            </div>
-
-            <div id="touchArea" class="touch-box hidden">
-              <div id="touchRevealBox" class="fb-box hidden" style="margin-top:0; text-align:center;">
-                <div id="touchRevealMean" class="fb-mean" style="color:var(--eme);"></div>
-                <div id="touchRevealMemo" class="fb-memo hidden"></div>
-              </div>
-              <button id="btnTouchReveal" class="btn-main primary" type="button">뜻 확인하기</button>
-              <div id="touchJudgeRow" class="seg-row cols-2 hidden">
-                <button id="btnTouchWrong" class="btn-main leech" type="button">몰랐어요</button>
-                <button id="btnTouchRight" class="btn-main grad" type="button">알아요</button>
+            <div class="card-hero-zone">
+              <div class="w-en-wrap">
+                <div id="cardEn" class="w-en">word</div>
+                <div id="cardBlind" class="w-blind hidden">블라인드 모드 — 발음을 듣고 뜻을 답하세요</div>
               </div>
             </div>
 
-            <div id="fbBox" class="fb-box hidden">
-              <div class="fb-head">
-                <div style="min-width:0; flex:1;">
-                  <span id="fbTag" class="fb-tag">정답</span>
-                  <div id="fbMean" class="fb-mean"></div>
-                  <div id="fbMemo" class="fb-memo hidden"></div>
-                  <!-- 콜로케이션·예문 조건부 슬롯 (데이터 없으면 자동 숨김) -->
-                  <div id="fbColloc" class="fb-colloc hidden"></div>
-                  <div id="fbExample" class="fb-ex hidden"></div>
-                  <div id="fbSub" class="fb-sub"></div>
+            <div class="card-body-zone">
+              <div id="voiceArea" class="v-area">
+                <button id="voiceOrb" class="v-orb" type="button">
+                  <span id="orbIco" class="orb-ico">🎤</span>
+                  <span id="orbLbl" class="orb-lbl">준비 중</span>
+                </button>
+                <div id="speechBubble" class="bubble">영어 발음을 듣는 중...</div>
+                <button id="btnPassVoice" class="hidden" type="button"></button>
+              </div>
+
+              <div id="touchArea" class="touch-box hidden">
+                <div id="touchRevealBox" class="fb-box hidden" style="margin-top:0; text-align:center;">
+                  <div id="touchRevealMean" class="fb-mean" style="color:var(--eme);"></div>
+                  <div id="touchRevealMemo" class="fb-memo hidden"></div>
                 </div>
-                <span id="fbTime" class="m-chip">0.0s</span>
+                <button id="btnTouchReveal" class="btn-main primary" type="button">뜻 확인하기</button>
+                <div id="touchJudgeRow" class="seg-row cols-2 hidden">
+                  <button id="btnTouchWrong" class="btn-main leech" type="button">몰랐어요</button>
+                  <button id="btnTouchRight" class="btn-main grad" type="button">알아요</button>
+                </div>
               </div>
 
-              <div id="fbAutoBar" class="fb-auto-bar hidden">
-                <span id="fbAutoTxt">잠시 후 다음 단어로 이동...</span>
-                <button id="btnCancelAutoNext" class="mini-pill" type="button">멈춤</button>
+              <div id="fbBox" class="fb-box hidden">
+                <div class="fb-head">
+                  <div style="min-width:0; flex:1;">
+                    <span id="fbTag" class="fb-tag">정답</span>
+                    <div id="fbMean" class="fb-mean"></div>
+                    <div id="fbMemo" class="fb-memo hidden"></div>
+                    <!-- 콜로케이션·예문 조건부 슬롯 (데이터 없으면 자동 숨김) -->
+                    <div id="fbColloc" class="fb-colloc hidden"></div>
+                    <div id="fbExample" class="fb-ex hidden"></div>
+                    <div id="fbSub" class="fb-sub"></div>
+                  </div>
+                  <span id="fbTime" class="m-chip">0.0s</span>
+                </div>
+
+                <div id="fbAutoBar" class="fb-auto-bar hidden">
+                  <span id="fbAutoTxt">잠시 후 다음 단어로 이동...</span>
+                  <button id="btnCancelAutoNext" class="mini-pill" type="button">멈춤</button>
+                </div>
+
+                <div id="fbAliasChips" class="fb-alias-chips hidden"></div>
+
+                <div class="fb-tools">
+                  <button id="btnRescueRight" class="chip eme hidden" type="button">맞음(Y)</button>
+                  <button id="btnLearnAlias" class="chip cya hidden" type="button">내 발음 등록(A)</button>
+                  <button id="btnEditCardInFb" class="chip" type="button">메모·뜻 수정</button>
+                </div>
+
+                <div id="srsRow" class="hidden" aria-hidden="true">
+                  <button class="srs-btn" data-grade="1" type="button">1 다시</button>
+                  <button class="srs-btn" data-grade="2" type="button">2 어려움</button>
+                  <button id="btnSrsGrade3" class="srs-btn" data-grade="3" type="button">3 보통</button>
+                  <button class="srs-btn" data-grade="4" type="button">4 빠름</button>
+                </div>
+
+                <button id="btnNextWord" class="hidden" type="button"></button>
               </div>
-
-              <div id="fbAliasChips" class="fb-alias-chips hidden"></div>
-
-              <div class="fb-tools">
-                <button id="btnRescueRight" class="chip eme hidden" type="button">맞음(Y)</button>
-                <button id="btnLearnAlias" class="chip cya hidden" type="button">내 발음 등록(A)</button>
-                <button id="btnEditCardInFb" class="chip" type="button">메모·뜻 수정</button>
-              </div>
-
-              <div id="srsRow" class="hidden" aria-hidden="true">
-                <button class="srs-btn" data-grade="1" type="button">1 다시</button>
-                <button class="srs-btn" data-grade="2" type="button">2 어려움</button>
-                <button id="btnSrsGrade3" class="srs-btn" data-grade="3" type="button">3 보통</button>
-                <button class="srs-btn" data-grade="4" type="button">4 빠름</button>
-              </div>
-
-              <button id="btnNextWord" class="hidden" type="button"></button>
             </div>
+          </div>
 
+          <div class="stage-dock">
             <div class="thumb-bar">
               <button id="btnArenaReplay" class="thumb-btn" type="button">듣기</button>
               <button id="btnArenaMaster" class="thumb-btn grad" type="button">졸업</button>
               <button id="btnArenaThumbThird" class="thumb-btn pass" type="button">패스</button>
             </div>
-            <div class="btn-row" style="justify-content:center; margin-top:8px;">
+            <div class="dock-undo-slot">
               <button id="btnUndoStep" class="mini-pill hidden" type="button">↩ 되돌리기 (Z)</button>
             </div>
           </div>
@@ -6067,10 +6290,25 @@
         $('scanProg').textContent = (scan.idx + 1) + ' / ' + scan.queue.length;
         $('scanDeckTag').textContent = c.deckTitle;
         $('scanPosTag').textContent = c.pos;
-        $('scanWordEn').textContent = c.word;
+        const scanWordEl = $('scanWordEn');
+        scanWordEl.classList.remove('word-arrive');
+        scanWordEl.textContent = c.word;
+        void scanWordEl.offsetWidth;
+        scanWordEl.classList.add('word-arrive');
+        const scanBody = document.querySelector('#scanCard .card-body-zone');
+        if (scanBody) scanBody.scrollTop = 0;
+
+        const resetScanCurtain = () => {
+          const cur = $('scanDetailCurtain');
+          if (!cur) return;
+          cur.classList.add('instant');
+          cur.classList.remove('open');
+          void cur.offsetHeight;
+          cur.classList.remove('instant');
+        };
 
         const renderScanRich = () => {
-          const detail = $('scanDetailCard');
+          const cur = $('scanDetailCurtain');
           const cBox = $('scanCollocBox');
           const dBox = $('scanDiffBox');
           const eBox = $('scanExBox');
@@ -6081,7 +6319,7 @@
 
           if (cBox) {
             if (collocs.length) {
-              cBox.innerHTML = collocs.map((it) => {
+              cBox.innerHTML = '<span class="ed-kicker">COLLOCATIONS</span>' + collocs.map((it) => {
                 if (typeof it === 'string') return '<div class="scan-colloc-row"><span class="scan-colloc-en">' + escapeHtml(it) + '</span></div>';
                 return '<div class="scan-colloc-row"><span class="scan-colloc-en">' + escapeHtml(it.en || '') + '</span>' + (it.ko ? ('<span class="scan-colloc-ko">' + escapeHtml(it.ko) + '</span>') : '') + '</div>';
               }).join('');
@@ -6092,8 +6330,13 @@
             }
           }
           if (dBox) {
-            if (diffTxt) { dBox.textContent = '차이 · ' + diffTxt; dBox.classList.remove('hidden'); }
-            else { dBox.textContent = ''; dBox.classList.add('hidden'); }
+            if (diffTxt) {
+              dBox.innerHTML = '<span class="ed-kicker" style="color:var(--amb);opacity:0.85;">USAGE NOTE</span>' + escapeHtml(diffTxt);
+              dBox.classList.remove('hidden');
+            } else {
+              dBox.innerHTML = '';
+              dBox.classList.add('hidden');
+            }
           }
           if (eBox) {
             if (exEn) {
@@ -6102,35 +6345,43 @@
               $('scanExEn').innerHTML = escapeHtml(exEn).replace(re, '<span class="scan-ex-hl">$1</span>');
               $('scanExKo').textContent = exKo;
               $('scanExKo').classList.toggle('hidden', !exKo);
+              eBox.classList.toggle('no-top', !collocs.length && !diffTxt);
               eBox.classList.remove('hidden');
             } else {
               eBox.classList.add('hidden');
             }
           }
-          if (detail) {
-            const hasAny = collocs.length || diffTxt || exEn;
-            detail.classList.toggle('hidden', !hasAny);
+          if (cur) {
+            const hasAny = !!(collocs.length || diffTxt || exEn);
+            cur.classList.toggle('hidden', !hasAny);
+            if (hasAny) {
+              cur.classList.add('instant');
+              cur.classList.remove('open');
+              void cur.offsetHeight;
+              cur.classList.remove('instant');
+              requestAnimationFrame(() => {
+                if (scan.active && scan.token === tk) cur.classList.add('open');
+              });
+            }
           }
         };
 
         markStudyActivity();
         const meanEl = $('scanMeanKo');
+        const memoEl = $('scanMemoTxt');
         if ($('btnScanSpeed')) $('btnScanSpeed').textContent = '속도 ' + scan.speed.toFixed(1) + 'x';
         const showImmediately = scan.manual || !scan.delayReveal;
-        meanEl.classList.remove('reveal-pop');
+        meanEl.classList.remove('reveal-pop', 'waiting');
         if (!showImmediately) {
-          meanEl.textContent = '뜻을 떠올려 보세요...';
-          meanEl.style.color = 'var(--sub)';
-          meanEl.style.fontSize = '15px';
-          $('scanMemoTxt').textContent = '';
-          if ($('scanDetailCard')) $('scanDetailCard').classList.add('hidden');
+          meanEl.textContent = '뜻을 떠올려 보세요';
+          meanEl.classList.add('waiting');
+          if (memoEl) { memoEl.textContent = ''; memoEl.classList.add('hidden'); }
+          resetScanCurtain();
         } else {
           meanEl.textContent = c.meaning;
-          meanEl.style.color = '';
-          meanEl.style.fontSize = '';
           void meanEl.offsetWidth;
           meanEl.classList.add('reveal-pop');
-          $('scanMemoTxt').textContent = c.memo ? c.memo : '';
+          if (memoEl) { memoEl.textContent = c.memo ? c.memo : ''; memoEl.classList.toggle('hidden', !c.memo); }
           renderScanRich();
         }
 
@@ -6147,13 +6398,11 @@
         if (!scan.active || scan.paused || scan.token !== tk) return;
 
         if (scan.delayReveal) {
-          meanEl.classList.remove('reveal-pop');
+          meanEl.classList.remove('reveal-pop', 'waiting');
           void meanEl.offsetWidth;
           meanEl.textContent = c.meaning;
-          meanEl.style.color = '';
-          meanEl.style.fontSize = '';
           meanEl.classList.add('reveal-pop');
-          $('scanMemoTxt').textContent = c.memo ? c.memo : '';
+          if (memoEl) { memoEl.textContent = c.memo ? c.memo : ''; memoEl.classList.toggle('hidden', !c.memo); }
           renderScanRich();
         }
 
@@ -6557,12 +6806,18 @@ function getDayWrongCards() {
         setTimerBarRatio(1);
         $('typeInput').value = '';
 
+        const arenaBody = document.querySelector('#wordCard .card-body-zone');
+        if (arenaBody) arenaBody.scrollTop = 0;
         if (state.blindMode) {
           $('cardEn').classList.add('hidden');
           $('cardBlind').classList.remove('hidden');
         } else {
-          $('cardEn').textContent = c.word;
-          $('cardEn').classList.remove('hidden');
+          const ce = $('cardEn');
+          ce.classList.remove('word-arrive');
+          ce.textContent = c.word;
+          ce.classList.remove('hidden');
+          void ce.offsetWidth;
+          ce.classList.add('word-arrive');
           $('cardBlind').classList.add('hidden');
         }
 
@@ -8495,6 +8750,7 @@ function getDayWrongCards() {
         const parts = [];
         if (collocs.length) {
           parts.push(
+            '<span class="ed-kicker">COLLOCATIONS</span>' +
             '<div class="scan-colloc-list">' +
             collocs.map((it) => {
               if (typeof it === 'string') return '<div class="scan-colloc-row"><span class="scan-colloc-en">' + escapeHtml(it) + '</span></div>';
@@ -8505,7 +8761,7 @@ function getDayWrongCards() {
           );
         }
         if (diffTip) {
-          parts.push('<div style="color:var(--amb);font-weight:700;' + (collocs.length ? 'margin-top:6px;padding-top:6px;border-top:1px dashed var(--bd2);' : '') + '">차이 · ' + escapeHtml(diffTip) + '</div>');
+          parts.push('<div style="color:var(--amb);font-weight:700;font-size:12px;' + (collocs.length ? 'margin-top:8px;padding-top:8px;border-top:1px dashed var(--bd2);' : '') + '"><span class="ed-kicker" style="color:var(--amb);opacity:0.85;">USAGE NOTE</span>' + escapeHtml(diffTip) + '</div>');
         }
         if (parts.length) {
           box.innerHTML = parts.join('');
@@ -8520,8 +8776,9 @@ function getDayWrongCards() {
             const escWord = c.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
             const hl = escapeHtml(c.example).replace(new RegExp('(' + escWord + '[a-z]*)', 'ig'), '<span class="scan-ex-hl">$1</span>');
             exBox.innerHTML =
-              '<div style="color:var(--txt);font-weight:700;">' + hl + '</div>' +
-              (c.exampleKo ? ('<div style="color:var(--sub);font-size:11.5px;margin-top:2px;">' + escapeHtml(c.exampleKo) + '</div>') : '');
+              '<span class="ed-kicker">EXAMPLE</span>' +
+              '<div style="color:var(--txt);font-weight:700;line-height:1.52;">' + hl + '</div>' +
+              (c.exampleKo ? ('<div style="color:var(--sub);font-size:11.5px;margin-top:3px;line-height:1.45;">' + escapeHtml(c.exampleKo) + '</div>') : '');
             exBox.classList.remove('hidden');
           } else {
             exBox.innerHTML = '';
