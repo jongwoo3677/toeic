@@ -263,18 +263,18 @@
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior: contain;
-      padding: 14px 0 18px;
+      padding: 10px 0 10px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     /* Slim Daily Progress Block */
     .h1-progress {
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      padding: 2px 2px 10px;
+      gap: 6px;
+      padding: 0 2px 8px;
       border-bottom: 1px solid var(--bd);
     }
     .h1-prog-top {
@@ -301,29 +301,15 @@
     }
     .h1-micro-stats strong { color: var(--sub); font-weight: 800; }
 
-    /* Interrupted Session Resume Strip */
-    .resume-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 13px;
-      background: var(--pri-soft);
-      border: 1px solid var(--pri);
-    }
-    .resume-title { font-size: 12.5px; font-weight: 800; color: var(--txt); }
-    .resume-sub { font-size: 11.5px; color: var(--sub); margin-top: 1px; }
-
     /* H1 Primary Hero Card */
     .h1-hero {
       background: var(--surface);
       border: 1px solid var(--bd2);
-      border-radius: 20px;
-      padding: 18px;
+      border-radius: 18px;
+      padding: 15px 16px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 11px;
       box-shadow: var(--shadow);
     }
     .h1-hero-top {
@@ -399,7 +385,7 @@
 
     .btn-hero-primary {
       width: 100%;
-      height: 50px;
+      height: 46px;
       border-radius: 13px;
       background: var(--pri);
       color: var(--pri-txt);
@@ -450,8 +436,8 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 88px;
-      padding: 14px 15px;
+      min-height: 78px;
+      padding: 12px 14px;
       border-radius: 16px;
       background: var(--surface);
       border: 1px solid var(--bd);
@@ -474,9 +460,9 @@
     .h1-util-strip {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       gap: 6px;
-      padding: 8px 2px 0;
+      padding: 6px 2px 0;
       border-top: 1px solid var(--bd);
     }
     .util-link {
@@ -719,12 +705,18 @@
     .scan-ex-ko { font-size: 12px; font-weight: 600; color: var(--sub); line-height: 1.45; }
     .scan-ex-hl { color: var(--pri-ink); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
 
-    .wb-detail-block { display: flex; flex-direction: column; gap: 7px; }
-    .wb-colloc-line { font-size: 12px; line-height: 1.45; color: var(--txt); }
-    .wb-colloc-line strong { font-weight: 800; color: var(--pri-ink); }
-    .wb-diff-line { font-size: 11.5px; font-weight: 700; color: var(--amb); }
-    .wb-ex-en { font-size: 12.5px; font-weight: 700; color: var(--txt); line-height: 1.45; }
-    .wb-ex-ko { font-size: 11.5px; color: var(--sub); }
+    .wb-detail-block { display: flex; flex-direction: column; gap: 8px; padding: 10px 11px; border-radius: 11px; background: var(--inp); border: 1px solid var(--bd); }
+    .wb-colloc-list { display: flex; flex-direction: column; gap: 5px; }
+    .wb-colloc-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 12.5px; line-height: 1.45; }
+    .wb-colloc-en { font-weight: 800; color: var(--pri-ink); }
+    .wb-colloc-ko { font-size: 11.5px; font-weight: 600; color: var(--sub); text-align: right; flex-shrink: 0; }
+    .wb-diff-line { padding: 6px 9px; border-radius: 8px; background: var(--amb-soft); border-left: 3px solid var(--amb); font-size: 11.5px; font-weight: 700; color: var(--amb); line-height: 1.4; }
+    .wb-ex-box { display: flex; flex-direction: column; gap: 2px; padding-top: 6px; border-top: 1px dashed var(--bd2); }
+    .wb-ex-box.no-top { padding-top: 0; border-top: none; }
+    .wb-ex-en { font-size: 12.5px; font-weight: 700; color: var(--txt); line-height: 1.48; }
+    .wb-ex-ko { font-size: 11.5px; color: var(--sub); line-height: 1.42; }
+    .wb-has-tag { display: inline-flex; align-items: center; gap: 2px; margin-left: 5px; padding: 1px 6px; border-radius: 999px; background: var(--pri-soft); color: var(--pri-ink); font-size: 10px; font-weight: 700; vertical-align: middle; }
+    .w-row.compact-row.expanded .wb-has-tag { background: var(--pri); color: var(--pri-txt); }
 
     .thumb-bar {
       display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 12px;
@@ -807,7 +799,7 @@
     .wb-memo-tag { font-size: 11.5px; color: var(--cya); margin-top: 4px; font-weight: 600; overflow-wrap: anywhere; }
     .wb-ex-tag { font-size: 11.5px; color: var(--sub); margin-top: 3px; font-style: italic; overflow-wrap: anywhere; }
     .w-row.compact-row .wb-detail-wrap { display: none; }
-    .w-row.compact-row.expanded .wb-detail-wrap { display: block; margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--bd); }
+    .w-row.compact-row.expanded .wb-detail-wrap { display: block; margin-top: 8px; }
 
     /* =====================================================================
        8. Shared Controls & Settings Sheet Sections
@@ -1063,17 +1055,6 @@
           </div>
         </div>
 
-        <div id="resumeCard" class="resume-card hidden">
-          <div style="min-width:0; flex:1;">
-            <div id="resumeTitleTxt" class="resume-title">진행 중이던 세션</div>
-            <div id="resumeInfoTxt" class="resume-sub"></div>
-          </div>
-          <div class="btn-row">
-            <button id="btnResumeGo" class="chip pri" type="button">이어 풀기</button>
-            <button id="btnResumeDiscard" class="chip" style="padding:4px 8px;" type="button">✕</button>
-          </div>
-        </div>
-
         <!-- H1 메인 컨트롤 카드 -->
         <div class="h1-hero">
           <div class="h1-hero-top">
@@ -1122,7 +1103,6 @@
 
         <div class="h1-util-strip">
           <button id="h1AllWrongLink" class="util-link num" type="button">전체 오답 0</button>
-          <button id="btnOpenSlotsSheet" class="util-link" type="button">복습 슬롯 상세</button>
         </div>
 
         <!-- 원본 엔진 100% 호환 브리지 (화면 미노출) -->
@@ -1587,18 +1567,19 @@
     </div>
   </div>
 
-  <!-- ================= OVERLAY 3: 에빙하우스 복습 슬롯 상세 시트 ================= -->
+  <!-- ================= OVERLAY 3: 에빙하우스 복습 통합 시트 ================= -->
   <div id="slotsSheet" class="modal-bg sheet-bg hidden">
     <div class="sheet-box">
       <div class="sheet-handle"></div>
-      <div class="sec-head" style="margin-bottom:6px;">
+      <div class="sec-head" style="margin-bottom:10px;">
         <div>
-          <div class="sec-title">오늘 에빙하우스 복습 슬롯</div>
+          <div class="sec-title">에빙하우스 복습</div>
           <div id="slotsSheetSub" class="sec-sub">+1 · +3 · +7 · +14일 전 미졸업 전체</div>
         </div>
         <button id="btnCloseSlots" class="mini-pill" type="button">닫기</button>
       </div>
-      <div id="slotsSheetList" style="overflow-y:auto; max-height:55dvh;"></div>
+      <button id="btnSlotsStartAll" class="btn-hero-primary" style="height:44px; font-size:14px; margin-bottom:10px;" type="button">오늘 전체 복습 시작</button>
+      <div id="slotsSheetList" style="overflow-y:auto; max-height:50dvh; border-top:1px solid var(--bd);"></div>
     </div>
   </div>
 
@@ -2495,6 +2476,38 @@
       }
 
 
+      function normalizeCollocations(rawObj) {
+        if (!rawObj) return [];
+        const srcVal = Array.isArray(rawObj)
+          ? rawObj
+          : (rawObj.collocations || rawObj.collocation || rawObj.collocs || rawObj.collo || rawObj.chunks || null);
+        if (!srcVal) return [];
+        const arr = Array.isArray(srcVal)
+          ? srcVal
+          : (typeof srcVal === 'string' ? srcVal.split(/\r?\n|;|\s*\/\s*/).map((s) => s.trim()).filter(Boolean) : []);
+        const out = [];
+        arr.forEach((entry) => {
+          if (!entry) return;
+          if (typeof entry === 'string') {
+            const s = entry.trim();
+            if (!s) return;
+            const sepM = s.match(/^(.+?)\s*(?:—|–| - |:)\s*(.+)$/);
+            if (sepM) {
+              out.push({ en: sepM[1].trim(), ko: sepM[2].trim() });
+            } else {
+              const parM = s.match(/^([^(]+?)\s*\(([^)]*[가-힣][^)]*)\)\s*$/);
+              if (parM) out.push({ en: parM[1].trim(), ko: parM[2].trim() });
+              else out.push({ en: s, ko: '' });
+            }
+          } else if (typeof entry === 'object') {
+            const en = String(entry.en || entry.phrase || entry.expr || entry.expression || entry.text || '').trim();
+            const ko = String(entry.ko || entry.meaning || entry.translation || entry.kr || '').trim();
+            if (en) out.push({ en, ko });
+          }
+        });
+        return out;
+      }
+
       function parsePackJsonWithReport(json) {
         const report = { decks: 0, words: 0, duplicates: 0, skippedInvalid: 0, posAutoFixed: 0, examples: 0 };
         let rawList = [];
@@ -2546,7 +2559,7 @@
           if (Array.isArray(raw.items)) {
             raw.items.forEach((it) => {
               if (!it || typeof it !== 'object') { report.skippedInvalid++; return; }
-              pushItem(it.word, it.pos, it.meaning, it.section, it.example, it.exampleKo, it.memo, it.extraPos, it.collocations, it.diff, it.tip);
+              pushItem(it.word, it.pos, it.meaning, it.section, it.example, it.exampleKo, it.memo, it.extraPos, normalizeCollocations(it), it.diff || it.confused || it.difference, it.tip);
             });
           } else if (Array.isArray(raw.sections)) {
             raw.sections.forEach((sec) => {
@@ -2560,7 +2573,7 @@
                   else report.skippedInvalid++;
                 });
               } else if (sec && Array.isArray(sec.items)) {
-                sec.items.forEach((it) => pushItem(it.word, it.pos, it.meaning, secName, it.example, it.exampleKo, it.memo, it.extraPos, it.collocations, it.diff, it.tip));
+                sec.items.forEach((it) => pushItem(it.word, it.pos, it.meaning, secName, it.example, it.exampleKo, it.memo, it.extraPos, normalizeCollocations(it), it.diff || it.confused || it.difference, it.tip));
               }
             });
           }
@@ -2628,8 +2641,9 @@
                 memoLower: finalMemo.toLowerCase(),
                 example: it.example || '',
                 exampleKo: it.exampleKo || '',
-                collocations: Array.isArray(it.collocations) ? it.collocations : [],
-                diff: it.diff || it.tip || '',
+                collocations: normalizeCollocations(it),
+                collocLower: normalizeCollocations(it).map((x) => (x.en + ' ' + x.ko).toLowerCase()).join(' '),
+                diff: String(it.diff || it.tip || it.confused || it.difference || '').trim(),
                 section: it.section || '필수 어휘',
                 otherPosMeanings: []
               };
@@ -4732,18 +4746,6 @@
         $('kpiGrad').textContent = String(stats.grad);
         $('kpiTotal').textContent = String(stats.total);
 
-        const resObj = loadResumeState();
-        const resCard = $('resumeCard');
-        if (resObj && resCard) {
-          if ($('resumeTitleTxt')) $('resumeTitleTxt').textContent = '진행 중 · ' + formatResumeLabel(resObj);
-          $('resumeInfoTxt').textContent = (resObj.idx + 1) + ' / ' + resObj.queue.length + '장째 · 정답 ' + resObj.correct + '/' + resObj.answered;
-          resCard.dataset.resumeKey = resObj.key || '';
-          resCard.classList.remove('hidden');
-        } else if (resCard) {
-          resCard.dataset.resumeKey = '';
-          resCard.classList.add('hidden');
-        }
-
         $('planDayBadge').textContent = planDay <= 15 ? (planDay + ' / 15일 차') : ('복습 주간 ' + planDay + '일 차');
         $('planDayRangeTxt').textContent = newDayNums.length
           ? ('오늘 신규: DAY ' + newDayNums[0] + ', DAY ' + newDayNums[1])
@@ -5214,7 +5216,7 @@
            if (st === 'wrong' && !isWrongPending(p)) continue;
           if (st === 'leech' && !p.leech) continue;
           if (st === 'grad' && !p.grad) continue;
-          if (q && !c.wordLower.includes(q) && !c.meaningLower.includes(q) && !c.memoLower.includes(q)) continue;
+          if (q && !c.wordLower.includes(q) && !c.meaningLower.includes(q) && !c.memoLower.includes(q) && !(c.collocLower && c.collocLower.includes(q))) continue;
           filtered.push(c);
         }
 
@@ -5251,9 +5253,15 @@
 
           const info = document.createElement('div');
           info.style.minWidth = '0';
+          const hasColloc = Array.isArray(c.collocations) && c.collocations.length > 0;
+          const hasDetail = !!(c.memo || hasColloc || c.diff || c.example);
+
           const enEl = document.createElement('div');
           enEl.className = 'w-row-en';
-          enEl.innerHTML = escapeHtml(c.word) + ' <span style="font-size:11px;color:var(--sub);font-weight:700;">' + escapeHtml(c.pos) + '</span>';
+          const badgeTxt = hasColloc && c.example ? '연어·예문 ▾' : (hasColloc ? '연어 ▾' : (c.example ? '예문 ▾' : (hasDetail ? '메모 ▾' : '')));
+          enEl.innerHTML = escapeHtml(c.word) +
+            ' <span style="font-size:11px;color:var(--sub);font-weight:700;">' + escapeHtml(c.pos) + '</span>' +
+            (badgeTxt ? ('<span class="wb-has-tag">' + badgeTxt + '</span>') : '');
 
           const koEl = document.createElement('div');
           koEl.className = 'w-row-ko' + (wbHideMean ? ' masked' : '');
@@ -5262,23 +5270,21 @@
 
           info.appendChild(enEl);
           info.appendChild(koEl);
-          if (c.memo || (c.collocations && c.collocations.length) || c.diff || c.example) {
+          if (hasDetail) {
+            row.classList.add('compact-row');
+            row.style.cursor = 'pointer';
+            const wrap = document.createElement('div');
+            wrap.className = 'wb-detail-wrap';
             const det = document.createElement('div');
             det.className = 'wb-detail-block';
-            if (c.memo) {
-              const mEl = document.createElement('div');
-              mEl.className = 'wb-memo-tag';
-              mEl.textContent = c.memo;
-              det.appendChild(mEl);
-            }
-            if (Array.isArray(c.collocations) && c.collocations.length) {
-              const colEl = document.createElement('div');
-              colEl.className = 'wb-colloc-line';
-              colEl.innerHTML = c.collocations.map((it) => {
-                if (typeof it === 'string') return '<strong>' + escapeHtml(it) + '</strong>';
-                return '<strong>' + escapeHtml(it.en || '') + '</strong>' + (it.ko ? (' (' + escapeHtml(it.ko) + ')') : '');
-              }).join(' · ');
-              det.appendChild(colEl);
+            if (hasColloc) {
+              const colList = document.createElement('div');
+              colList.className = 'wb-colloc-list';
+              colList.innerHTML = c.collocations.map((it) =>
+                '<div class="wb-colloc-row"><span class="wb-colloc-en">• ' + escapeHtml(it.en) + '</span>' +
+                (it.ko ? ('<span class="wb-colloc-ko">' + escapeHtml(it.ko) + '</span>') : '') + '</div>'
+              ).join('');
+              det.appendChild(colList);
             }
             if (c.diff) {
               const dEl = document.createElement('div');
@@ -5286,19 +5292,31 @@
               dEl.textContent = '차이 · ' + c.diff;
               det.appendChild(dEl);
             }
+            if (c.memo) {
+              const mEl = document.createElement('div');
+              mEl.className = 'wb-memo-tag';
+              mEl.style.marginTop = '0';
+              mEl.textContent = '💡 ' + c.memo;
+              det.appendChild(mEl);
+            }
             if (c.example) {
+              const eBox = document.createElement('div');
+              eBox.className = 'wb-ex-box' + (!hasColloc && !c.diff && !c.memo ? ' no-top' : '');
               const eEn = document.createElement('div');
               eEn.className = 'wb-ex-en';
-              eEn.textContent = c.example;
-              det.appendChild(eEn);
+              const escW = c.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+              eEn.innerHTML = escapeHtml(c.example).replace(new RegExp('(' + escW + '[a-z]*)', 'ig'), '<span class="scan-ex-hl">$1</span>');
+              eBox.appendChild(eEn);
               if (c.exampleKo) {
                 const eKo = document.createElement('div');
                 eKo.className = 'wb-ex-ko';
                 eKo.textContent = c.exampleKo;
-                det.appendChild(eKo);
+                eBox.appendChild(eKo);
               }
+              det.appendChild(eBox);
             }
-            info.appendChild(det);
+            wrap.appendChild(det);
+            info.appendChild(wrap);
           }
 
           left.appendChild(spk);
@@ -5330,6 +5348,7 @@
         }
         list.appendChild(frag);
 
+        if (typeof updateWbQuickScanBtn === 'function') updateWbQuickScanBtn();
         const moreBtn = $('btnWbMore');
         if (filtered.length > wbLimit) {
           moreBtn.classList.remove('hidden');
@@ -6829,14 +6848,7 @@ function getDayWrongCards() {
           showToast('✅ 블루투스 이어폰 모드: ' + (state.settings.btMode ? 'ON (+350ms)' : 'OFF'), 'ok');
         });
 
-        $('btnResumeGo').addEventListener('click', () => resumeRecallSession());
-        $('btnResumeDiscard').addEventListener('click', () => {
-          const rk = $('resumeCard') && $('resumeCard').dataset.resumeKey;
-          clearResumeState(rk || '');
-          renderHome();
-          if (typeof syncH1Home === 'function') syncH1Home();
-          showToast('이어 풀기 기록을 지웠습니다.');
-        });
+
 
         $('btnBulkMaster').addEventListener('click', () => {
           const cards = getScopedCards().filter((c) => !readProg(c.id).grad);
@@ -7814,16 +7826,35 @@ function getDayWrongCards() {
         syncH1Home();
       }
 
-      // ===== 에빙하우스 복습 슬롯 상세 시트 =====
+      // ===== 에빙하우스 복습 통합 시트 (전체 시작 + 슬롯별 드릴다운) =====
       function openSlotsSheet() {
         const planDay = Math.max(1, Math.min(29, Number(state.planDay) || 1));
         const rev = getAllPlanReviewCards(planDay);
         const active = rev.slotsInfo.filter((s) => s.targetStep >= 1);
+        const resPlanRev = loadResumeFor('planReview', null, 0, state.scope);
+
+        const btnAll = $('btnSlotsStartAll');
+        if (btnAll) {
+          if (resPlanRev) {
+            btnAll.disabled = false;
+            btnAll.textContent = '전체 에빙하우스 복습 이어풀기 (' + (resPlanRev.idx + 1) + '/' + resPlanRev.queue.length + ')';
+            btnAll.onclick = () => { $('slotsSheet').classList.add('hidden'); startRecallSession('planReview'); };
+          } else if (rev.cards.length > 0) {
+            btnAll.disabled = false;
+            btnAll.textContent = '오늘 전체 에빙하우스 복습 시작 (' + Math.min(state.batchSize, rev.cards.length) + ' / ' + rev.cards.length + '장)';
+            btnAll.onclick = () => { $('slotsSheet').classList.add('hidden'); startRecallSession('planReview'); };
+          } else {
+            btnAll.disabled = true;
+            btnAll.textContent = '오늘 에빙하우스 복습 완료 (0장)';
+            btnAll.onclick = null;
+          }
+        }
+
         const list = $('slotsSheetList');
         if (!list) return;
         list.innerHTML = '';
         if (!active.length) {
-          list.innerHTML = '<div style="padding:20px;text-align:center;color:var(--sub);font-size:13px;">1일 차에는 복습 슬롯이 없습니다.</div>';
+          list.innerHTML = '<div style="padding:18px;text-align:center;color:var(--sub);font-size:13px;">1일 차에는 복습 슬롯이 없습니다. 오늘 신규 2Day에 집중하세요.</div>';
         } else {
           active.forEach((info) => {
             const cnt = info.cards.length;
@@ -7860,25 +7891,6 @@ function getDayWrongCards() {
         const saved = loadScanResumeState(sel.value || 'all', state.scope);
         btn.className = saved ? 'mini-pill on' : 'mini-pill';
         btn.textContent = saved ? ('▶ 이어스캔 ' + (saved.idx + 1) + '/' + saved.queue.length) : '▶ 자동 스캔';
-      }
-
-      function compactWordbookRows() {
-        const list = $('wbList');
-        if (!list) return;
-        list.querySelectorAll('.w-row').forEach((row) => {
-          if (row.dataset.compacted === '1') return;
-          row.dataset.compacted = '1';
-          const extras = row.querySelectorAll('.wb-detail-block, .wb-memo-tag, .wb-ex-tag');
-          if (!extras.length) return;
-          const wrap = document.createElement('div');
-          wrap.className = 'wb-detail-wrap';
-          const parent = extras[0].parentNode;
-          extras.forEach((el) => wrap.appendChild(el));
-          parent.appendChild(wrap);
-          row.classList.add('compact-row');
-          row.style.cursor = 'pointer';
-        });
-        updateWbQuickScanBtn();
       }
 
       function syncCollocSlot() {
@@ -7933,13 +7945,11 @@ function getDayWrongCards() {
         $('h1BlindBtn').addEventListener('click', () => $('btnToggleBlind').click());
         $('h1PrevDay').addEventListener('click', () => { h1HeroSlotIdx = 0; h1HeroManualPick = false; $('btnPlanPrev').click(); });
         $('h1NextDay').addEventListener('click', () => { h1HeroSlotIdx = 0; h1HeroManualPick = false; $('btnPlanNextMain').click(); });
-        $('h1TilePlanRev').addEventListener('click', () => $('btnStartPlanReview').click());
+        $('h1TilePlanRev').addEventListener('click', openSlotsSheet);
         $('h1TileAllDue').addEventListener('click', () => $('btnStartAllDue').click());
         $('h1TileLeech').addEventListener('click', () => $('btnStartLeech').click());
         $('h1TileGrad').addEventListener('click', () => $('btnStartGradReview').click());
         $('h1AllWrongLink').addEventListener('click', () => $('btnStartAllWrong').click());
-
-        $('btnOpenSlotsSheet').addEventListener('click', openSlotsSheet);
         $('btnCloseSlots').addEventListener('click', () => $('slotsSheet').classList.add('hidden'));
         $('slotsSheet').addEventListener('click', (e) => { if (e.target.id === 'slotsSheet') $('slotsSheet').classList.add('hidden'); });
 
@@ -7966,7 +7976,7 @@ function getDayWrongCards() {
             if (!row || e.target.closest('button, .masked')) return;
             row.classList.toggle('expanded');
           });
-          new MutationObserver(compactWordbookRows).observe($('wbList'), { childList: true });
+
         }
 
         // 원본 renderHome() / 동기화 / 피드백 상태 변화 자동 반영 (무한 루프 없음)
