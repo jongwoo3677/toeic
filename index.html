@@ -830,21 +830,63 @@
     .alias-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 2px; border-bottom: 1px solid var(--bd); font-size: 12.5px; }
 
     .upload-drop {
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
-      width: 100%; padding: 16px 14px; border-radius: 12px; text-align: center;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      width: 100%; padding: 11px 13px; border-radius: 12px;
       border: 1.5px dashed var(--bd2); background: var(--inp); cursor: pointer;
+      transition: background 0.14s, border-color 0.14s;
     }
+    .upload-drop:hover { background: var(--surface-2); border-color: var(--pri); }
     .upload-report { margin-top: 8px; padding: 9px 11px; border-radius: 10px; background: var(--eme-soft); font-size: 12px; color: var(--eme); font-weight: 700; line-height: 1.5; }
-    .day-list { display: flex; flex-direction: column; border-top: 1px solid var(--bd); }
-    .day-row { display: flex; flex-direction: column; gap: 6px; padding: 10px 2px; border-bottom: 1px solid var(--bd); }
-    .day-row-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .day-row-title { font-size: 13.5px; font-weight: 800; color: var(--txt); }
-    .day-row-sub { font-size: 11.5px; color: var(--sub); }
-    .dc-bar { height: 4px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
-    .dc-bar > div { height: 100%; background: var(--eme); }
-    .dc-due { font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--amb-soft); color: var(--amb); }
-    .dc-leech { font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--ros-soft); color: var(--ros); }
-    .day-row-acts { display: flex; gap: 6px; }
+
+    /* 5x6 Tile Grid with Built-in Progress Bar Graphs */
+    .day-tile-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    .day-tile {
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      height: 56px; padding: 0 2px 6px; border-radius: 11px; overflow: hidden;
+      border: 1px solid var(--bd2); background: var(--inp);
+      color: var(--txt); font-size: 13.5px; font-weight: 800; font-variant-numeric: tabular-nums;
+      transition: transform 0.08s, border-color 0.14s, background 0.14s;
+    }
+    .day-tile:active { transform: scale(0.95); }
+    .day-tile .dt-sub { font-size: 9.5px; font-weight: 700; color: var(--mut); margin-top: 1px; line-height: 1; }
+    .day-tile.empty { opacity: 0.34; border-style: dashed; }
+    .day-tile.done { background: var(--eme-soft); border-color: rgba(16, 185, 129, 0.42); color: var(--eme); }
+    .day-tile.done .dt-sub { color: var(--eme); }
+    .day-tile.current { border: 1.5px solid var(--pri); background: var(--pri-soft); color: var(--pri-ink); }
+    .day-tile .dt-dots { position: absolute; top: 5px; right: 5px; display: flex; gap: 3px; }
+    .day-tile .dt-dot { width: 5px; height: 5px; border-radius: 50%; }
+    .day-tile .dt-dot.ros { background: var(--ros); }
+    .day-tile .dt-dot.amb { background: var(--amb); }
+    .day-tile .dt-bar {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 4px;
+      background: var(--surface-2); overflow: hidden;
+    }
+    .day-tile .dt-bar-seen {
+      position: absolute; left: 0; top: 0; bottom: 0;
+      background: var(--pri); opacity: 0.45; transition: width 0.2s ease;
+    }
+    .day-tile .dt-bar-grad {
+      position: absolute; left: 0; top: 0; bottom: 0;
+      background: var(--eme); transition: width 0.2s ease;
+    }
+
+    .day-legend { display: flex; align-items: center; gap: 8px; font-size: 10.5px; font-weight: 700; color: var(--mut); }
+    .day-legend i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 3px; vertical-align: middle; }
+
+    .day-detail-card {
+      margin-top: 10px; padding: 12px; border-radius: 13px;
+      background: var(--inp); border: 1px solid var(--bd2);
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .day-detail-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .day-detail-title { font-size: 13.5px; font-weight: 800; color: var(--txt); }
+    .day-detail-sub { font-size: 11.5px; color: var(--sub); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .day-detail-bar { position: relative; height: 5px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+    .day-detail-bar .dt-bar-seen { position: absolute; left: 0; top: 0; bottom: 0; background: var(--pri); opacity: 0.45; }
+    .day-detail-bar .dt-bar-grad { position: absolute; left: 0; top: 0; bottom: 0; background: var(--eme); }
+    .day-detail-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+    .day-detail-acts .chip { flex: 1; min-height: 36px; min-width: 72px; }
+    .q-sub.resume-on { color: var(--amb); font-weight: 800; }
 
     /* =====================================================================
        9. Minimal 3-Tab Bottom Bar (Home · Arena · Wordbook)
@@ -908,20 +950,6 @@
     .sheet-handle { width: 36px; height: 4px; border-radius: 999px; background: var(--bd2); margin: 0 auto 12px; flex-shrink: 0; }
     .sheet-scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-top: 6px; }
 
-    /* 5x6 Locker Grid */
-    .locker-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; overflow-y: auto; padding: 4px 0 8px; }
-    .locker-cell {
-      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      height: 54px; border-radius: 12px; border: 1px solid var(--bd2); background: var(--inp);
-      color: var(--txt); font-size: 13.5px; font-weight: 800; font-variant-numeric: tabular-nums;
-      transition: transform 0.08s, border-color 0.14s, background 0.14s;
-    }
-    .locker-cell:active { transform: scale(0.95); }
-    .locker-cell .lc-sub { font-size: 9.5px; font-weight: 700; color: var(--mut); margin-top: 1px; }
-    .locker-cell.empty { opacity: 0.36; border-style: dashed; }
-    .locker-cell.done { background: var(--eme-soft); border-color: rgba(16, 185, 129, 0.42); color: var(--eme); }
-    .locker-cell.current { border: 1.5px solid var(--pri); background: var(--pri-soft); color: var(--pri-ink); }
-    .locker-cell .lc-dot { position: absolute; top: 6px; right: 6px; width: 5px; height: 5px; border-radius: 50%; background: var(--ros); }
 
     .slot-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 2px; border-bottom: 1px solid var(--bd); gap: 8px; }
     .slot-row:last-child { border-bottom: none; }
@@ -1001,7 +1029,7 @@
 
         <div id="resumeCard" class="resume-card hidden">
           <div style="min-width:0; flex:1;">
-            <div class="resume-title">진행 중이던 세션</div>
+            <div id="resumeTitleTxt" class="resume-title">진행 중이던 세션</div>
             <div id="resumeInfoTxt" class="resume-sub"></div>
           </div>
           <div class="btn-row">
@@ -1040,19 +1068,19 @@
         <div class="h1-grid">
           <button id="h1TilePlanRev" class="q-tile" type="button">
             <div class="q-head"><span class="q-dot amb"></span><span>에빙하우스 복습</span></div>
-            <div class="q-foot"><strong id="h1DueNum" class="q-num num">0</strong><span class="q-sub">+1·3·7·14일</span></div>
+            <div class="q-foot"><strong id="h1DueNum" class="q-num num">0</strong><span id="h1DueSub" class="q-sub">+1·3·7·14일</span></div>
           </button>
           <button id="h1TileAllDue" class="q-tile" type="button">
             <div class="q-head"><span class="q-dot cya"></span><span>기한 복습</span></div>
-            <div class="q-foot"><strong id="h1OverdueNum" class="q-num num">0</strong><span class="q-sub">전체 Due</span></div>
+            <div class="q-foot"><strong id="h1OverdueNum" class="q-num num">0</strong><span id="h1OverdueSub" class="q-sub">전체 Due</span></div>
           </button>
           <button id="h1TileLeech" class="q-tile" type="button">
             <div class="q-head"><span class="q-dot ros"></span><span>거머리 격리</span></div>
-            <div class="q-foot"><strong id="h1LeechNum" class="q-num num">0</strong><span class="q-sub">반복 오답</span></div>
+            <div class="q-foot"><strong id="h1LeechNum" class="q-num num">0</strong><span id="h1LeechSub" class="q-sub">반복 오답</span></div>
           </button>
           <button id="h1TileGrad" class="q-tile" type="button">
             <div class="q-head"><span class="q-dot eme"></span><span>졸업 점검</span></div>
-            <div class="q-foot"><strong id="h1GradNum" class="q-num num">0</strong><span class="q-sub">Lv.4 검증</span></div>
+            <div class="q-foot"><strong id="h1GradNum" class="q-num num">0</strong><span id="h1GradSub" class="q-sub">Lv.4 검증</span></div>
           </button>
         </div>
 
@@ -1284,29 +1312,6 @@
     </nav>
   </div>
 
-  <!-- ================= OVERLAY 1: 5x6 사물함 Day 선택 시트 ================= -->
-  <div id="lockerSheet" class="modal-bg sheet-bg hidden">
-    <div class="sheet-box">
-      <div class="sheet-handle"></div>
-      <div class="sec-head" style="margin-bottom:8px;">
-        <div>
-          <div class="sec-title">Day 1 ~ 30 사물함</div>
-          <div id="lockerSub" class="sec-sub">완료(초록) · 오답 남음(빨간 점)</div>
-        </div>
-        <div class="btn-row">
-          <button id="btnLockerAddPack" class="mini-pill" type="button">+ JSON</button>
-          <button id="btnCloseLocker" class="mini-pill" type="button">닫기</button>
-        </div>
-      </div>
-      <div id="lockerGrid" class="locker-grid"></div>
-      <div class="seg-row" style="margin-top:10px;">
-        <button id="btnLockerStartRecall" class="chip pri" style="min-height:40px;" type="button">즉답 시작</button>
-        <button id="btnLockerStartScan" class="chip cya" style="min-height:40px;" type="button">자동 스캔</button>
-        <button id="btnLockerOpenWb" class="chip" style="min-height:40px;" type="button">단어장</button>
-      </div>
-    </div>
-  </div>
-
   <!-- ================= OVERLAY 2: 통합 설정 · 동기화 · 단어팩 시트 ================= -->
   <div id="settingsSheet" class="modal-bg sheet-bg hidden">
     <div class="sheet-box" style="height:84dvh;">
@@ -1503,24 +1508,28 @@
           </div>
         </section>
 
-        <!-- Pane C: 단어팩 JSON 관리 -->
+        <!-- Pane C: 단어팩 JSON 관리 (5x6 타일 그리드 + 진행률 그래프 일체형) -->
         <section id="viewDays" class="hidden">
-          <div class="panel">
-            <div class="sec-head"><div class="sec-title">JSON 단어팩 업로드</div><span class="sec-sub">복수 선택 가능</span></div>
+          <div class="panel" style="padding:10px 12px;">
             <label class="upload-drop" for="jsonFileInput">
-              <strong style="font-size:13.5px; color:var(--txt);">.json 파일 선택하기</strong>
-              <span style="font-size:11.5px; color:var(--sub);">DAY 1~30 파일을 올리면 자동 검증·정렬됩니다</span>
+              <strong style="font-size:13px; color:var(--txt);">+ JSON 단어팩 올리기</strong>
+              <span style="font-size:11px; color:var(--sub);">DAY 1~30 복수 선택</span>
               <input id="jsonFileInput" type="file" accept=".json,application/json" multiple class="hidden" />
             </label>
             <div id="uploadLog" class="upload-report hidden"></div>
           </div>
           <div class="panel">
-            <div class="sec-head">
+            <div class="sec-head" style="margin-bottom:8px;">
               <div class="sec-title">등록된 Day (<span id="dayTotalBadge">0</span>)</div>
-              <button id="btnOpenLocker" class="mini-pill" type="button">5×6 사물함</button>
+              <div class="day-legend">
+                <span><i style="background:var(--pri);opacity:0.55;"></i>학습</span>
+                <span><i style="background:var(--eme);"></i>졸업</span>
+                <span><i style="background:var(--ros);"></i>오답</span>
+                <span><i style="background:var(--amb);"></i>이어풀기</span>
+              </div>
             </div>
-            <input id="daySearchIn" class="txt-in" type="search" placeholder="Day 번호 또는 이름 검색..." style="margin-bottom:8px;" />
-            <div id="dayGrid" class="day-list"></div>
+            <div id="dayGrid" class="day-tile-grid"></div>
+            <div id="dayDetailCard" class="day-detail-card hidden"></div>
           </div>
         </section>
       </div>
@@ -1824,6 +1833,7 @@
       const CLOUD_KEY = 'toeic_pwa_cloud_cfg_v5';
       const DEVICE_IMODE_KEY = 'toeic_pwa_imode_v5';
       const RESUME_KEY = 'toeic_pwa_resume_v6';
+      const RESUME_MAP_KEY = 'toeic_pwa_resume_map_v1';
       const SCAN_RESUME_KEY = 'toeic_pwa_scan_resume_v1';
 
       // 15일 완성 에빙하우스: [+1, +3, +7, +14]일 전 · Cap 없음 · 미졸업 전체 복습
@@ -2236,13 +2246,115 @@
         return out;
       }
 
+      function getResumeKey(mode, deckId, slotOffset, scope) {
+        const m = mode || 'normal';
+        const sc = scope != null ? scope : (state.scope || 'all');
+        if (m === 'planSlot') return 'planSlot|' + (Number(slotOffset) || 1) + '|' + sc;
+        if (m === 'normal' || m === 'dayWrong' || m === 'scanBatch') {
+          const dk = deckId != null ? deckId : (state.selectedDeck || 'all');
+          return m + '|' + dk + '|' + sc;
+        }
+        return m + '|' + sc;
+      }
+
+      function readResumeMap() {
+        let map = {};
+        try {
+          const raw = safeStore.get(RESUME_MAP_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') map = parsed;
+          }
+        } catch (e) {}
+        // 기존 단일 키(v6)가 남아 있으면 자동 이관
+        try {
+          const legRaw = safeStore.get(RESUME_KEY);
+          if (legRaw) {
+            const d = JSON.parse(legRaw);
+            if (d && Array.isArray(d.queueIds) && d.queueIds.length) {
+              const k = d.key || getResumeKey(d.mode, d.selectedDeck || state.selectedDeck, d.planSlotOffset, d.scope || state.scope);
+              if (!map[k]) map[k] = Object.assign({ key: k, selectedDeck: d.selectedDeck || state.selectedDeck, scope: d.scope || state.scope }, d);
+              safeStore.set(RESUME_MAP_KEY, JSON.stringify(map));
+            }
+            safeStore.remove(RESUME_KEY);
+          }
+        } catch (e) {}
+        return map;
+      }
+
+      function writeResumeMap(map) {
+        try {
+          const keys = Object.keys(map || {});
+          if (!keys.length) { safeStore.remove(RESUME_MAP_KEY); return; }
+          // 최근 25개까지만 유지
+          if (keys.length > 25) {
+            keys.sort((a, b) => (Number(map[b].savedAt) || 0) - (Number(map[a].savedAt) || 0));
+            keys.slice(25).forEach((k) => delete map[k]);
+          }
+          safeStore.set(RESUME_MAP_KEY, JSON.stringify(map));
+        } catch (e) {}
+      }
+
+      function formatResumeLabel(d) {
+        if (!d) return '즉답 훈련';
+        const m = d.mode || 'normal';
+        if (m === 'planReview') return '에빙하우스 복습';
+        if (m === 'planSlot') return (d.planSlotOffset || 1) + '일 전 복습';
+        if (m === 'allDue') return '기한 복습';
+        if (m === 'gradReview') return '졸업 점검';
+        if (m === 'leech') return '거머리 격리';
+        const dk = d.selectedDeck || 'all';
+        const dn = getDeckDayNum(dk);
+        const dayLbl = dk === 'all' ? '전체' : (dn > 0 ? ('DAY ' + dn) : (d.deckTitle || dk.toUpperCase()));
+        if (m === 'dayWrong') return dayLbl + ' 오답';
+        return dayLbl + ' 즉답';
+      }
+
+      function hydrateResumeEntry(d, key, mapObj) {
+        if (!d || !Array.isArray(d.queueIds) || !d.queueIds.length) return null;
+        const cardMap = getCardMap();
+        const rawIdx = Math.max(0, Number(d.idx) || 0);
+        const queue = [];
+        let adjIdx = 0;
+
+        for (let i = 0; i < d.queueIds.length; i++) {
+          const c = cardMap.get(d.queueIds[i]);
+          if (!c) continue;
+          const p = readProg(c.id);
+          // 이미 해결/졸업된 카드는 남은 구간(i >= rawIdx)에서 자동 제외해 깔끔하게 이어풀기
+          if (i >= rawIdx) {
+            if (d.mode !== 'gradReview' && p.grad) continue;
+            if (d.mode === 'dayWrong' && !isWrongPending(p)) continue;
+            if (d.mode === 'leech' && !p.leech) continue;
+          }
+          if (i < rawIdx) adjIdx++;
+          queue.push(c);
+        }
+
+        if (!queue.length || adjIdx >= queue.length) {
+          if (mapObj && key && mapObj[key]) {
+            delete mapObj[key];
+            writeResumeMap(mapObj);
+          }
+          return null;
+        }
+        return Object.assign({}, d, { key, queue, idx: adjIdx });
+      }
+
       function saveResumeState() {
         try {
           if (!sess || !sess.active || !sess.queue || !sess.queue.length) return;
+          const key = sess.resumeKey || getResumeKey(sess.mode, sess.selectedDeck || state.selectedDeck, sess.planSlotOffset, sess.scope || state.scope);
           const nextIdx = sess.waitingNext ? sess.idx + 1 : sess.idx;
-          if (nextIdx >= sess.queue.length) { clearResumeState(); return; }
-          const payload = {
+          if (nextIdx >= sess.queue.length) { clearResumeState(key); return; }
+          const deckObj = (state.decks || []).find((x) => x.deckId === (sess.selectedDeck || state.selectedDeck));
+          const map = readResumeMap();
+          map[key] = {
+            key,
             mode: sess.mode,
+            selectedDeck: sess.selectedDeck || state.selectedDeck || 'all',
+            deckTitle: deckObj ? deckObj.title : '',
+            scope: sess.scope || state.scope || 'all',
             planSlotOffset: sess.planSlotOffset || 0,
             queueIds: sess.queue.map((c) => c.id),
             idx: nextIdx,
@@ -2256,31 +2368,51 @@
             times: sess.times.slice(-200),
             savedAt: Date.now()
           };
-          safeStore.set(RESUME_KEY, JSON.stringify(payload));
+          writeResumeMap(map);
         } catch (e) {}
       }
 
-      function loadResumeState() {
+      function loadResumeFor(mode, deckId, slotOffset, scope) {
         try {
-          const raw = safeStore.get(RESUME_KEY);
-          if (!raw) return null;
-          const d = JSON.parse(raw);
-          if (!d || !Array.isArray(d.queueIds) || !d.queueIds.length) return null;
-          const map = getCardMap();
-          const queue = d.queueIds.map((id) => map.get(id)).filter(Boolean);
-          const idx = Math.max(0, Number(d.idx) || 0);
-          if (!queue.length || idx >= queue.length) {
-            clearResumeState();
-            return null;
-          }
-          return Object.assign({}, d, { queue, idx });
+          const map = readResumeMap();
+          const key = getResumeKey(mode, deckId, slotOffset, scope);
+          if (!map[key]) return null;
+          return hydrateResumeEntry(map[key], key, map);
         } catch (e) {
           return null;
         }
       }
 
-      function clearResumeState() {
-        safeStore.remove(RESUME_KEY);
+      function loadResumeState() {
+        try {
+          const map = readResumeMap();
+          const keys = Object.keys(map).sort((a, b) => (Number(map[b].savedAt) || 0) - (Number(map[a].savedAt) || 0));
+          for (let i = 0; i < keys.length; i++) {
+            const h = hydrateResumeEntry(map[keys[i]], keys[i], map);
+            if (h) return h;
+          }
+          return null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function clearResumeState(key) {
+        if (key === '__ALL__') {
+          safeStore.remove(RESUME_MAP_KEY);
+          safeStore.remove(RESUME_KEY);
+          return;
+        }
+        const map = readResumeMap();
+        if (key) {
+          delete map[key];
+          writeResumeMap(map);
+          return;
+        }
+        if (sess && sess.resumeKey && map[sess.resumeKey]) {
+          delete map[sess.resumeKey];
+          writeResumeMap(map);
+        }
       }
 
       // =========================================================================
@@ -2546,7 +2678,7 @@
             osc.stop(now + start + dur + 0.02);
           };
           if (type === 'ready') {
-            beep(880, 0, 0.08, 0.09, 'sine');
+            beep(880, 0, 0.045, 0.08, 'sine');
           } else if (type === 'ok') {
             beep(660, 0, 0.09, 0.1, 'sine');
             beep(990, 0.08, 0.14, 0.1, 'sine');
@@ -2804,30 +2936,42 @@
         });
       }
 
-      function playMp3Url(url, rate) {
+      function playMp3Url(url, rate, earlyResolveMs) {
         return new Promise((resolve) => {
           stopTts(true);
           let settled = false;
           let startTimer = null;
-          const finish = (ok) => {
+          let tailIv = null;
+          const earlyMs = Math.max(0, Number(earlyResolveMs) || 0);
+          const finish = (ok, keepTail) => {
             if (settled) return;
             settled = true;
             clearTimeout(startTimer);
+            clearInterval(tailIv);
             clearTimeout(activeTtsTimer);
             activeTtsTimer = null;
             if (activeTtsDone === onStop) activeTtsDone = null;
             if (activeAudio) {
-              activeAudio.onplaying = null;
-              activeAudio.onended = null;
-              activeAudio.onerror = null;
-              if (!ok) {
-                try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (e) {}
+              const ref = activeAudio;
+              ref.onplaying = null;
+              ref.onerror = null;
+              if (keepTail && ok) {
+                // MP3 끝 무음 구간(~140ms)을 겹쳐 STT를 미리 열되 오디오는 자연 종료
+                ref.onended = () => {
+                  ref.onended = null;
+                  if (activeAudio === ref) activeAudio = null;
+                };
+              } else {
+                ref.onended = null;
+                if (!ok) {
+                  try { ref.pause(); ref.currentTime = 0; } catch (e) {}
+                }
+                activeAudio = null;
               }
-              activeAudio = null;
             }
             resolve(!!ok);
           };
-          const onStop = () => finish(true);
+          const onStop = () => finish(true, false);
           activeTtsDone = onStop;
 
           try {
@@ -2838,20 +2982,33 @@
               preloadedAudioMap.set(url, audio);
             }
             try { audio.pause(); audio.currentTime = 0; } catch (e) {}
-            audio.playbackRate = Math.max(0.75, Math.min(1.5, Number(rate) || 1.0));
+            const playRate = Math.max(0.75, Math.min(1.5, Number(rate) || 1.0));
+            audio.playbackRate = playRate;
             activeAudio = audio;
-            audio.onplaying = () => { clearTimeout(startTimer); };
-            audio.onended = () => finish(true);
-            audio.onerror = () => finish(false);
+            audio.onplaying = () => {
+              clearTimeout(startTimer);
+              if (earlyMs > 0) {
+                clearInterval(tailIv);
+                tailIv = setInterval(() => {
+                  if (settled || !audio || audio.paused) { clearInterval(tailIv); return; }
+                  if (isFinite(audio.duration) && audio.duration >= 0.55) {
+                    const remRealMs = ((audio.duration - audio.currentTime) * 1000) / playRate;
+                    if (remRealMs <= earlyMs) finish(true, true);
+                  }
+                }, 35);
+              }
+            };
+            audio.onended = () => finish(true, false);
+            audio.onerror = () => finish(false, false);
             // 650ms 안에 재생이 안 시작되면 즉시 TTS 폴백
-            startTimer = setTimeout(() => finish(false), 650);
-            activeTtsTimer = setTimeout(() => finish(false), 4500);
+            startTimer = setTimeout(() => finish(false, false), 650);
+            activeTtsTimer = setTimeout(() => finish(false, false), 4500);
             const playPromise = audio.play();
             if (playPromise && typeof playPromise.catch === 'function') {
-              playPromise.catch(() => finish(false));
+              playPromise.catch(() => finish(false, false));
             }
           } catch (e) {
-            finish(false);
+            finish(false, false);
           }
         });
       }
@@ -2944,13 +3101,14 @@
           ? ((opts && opts.fixedLang) || (state.settings.accentMix ? pickAccentLang() : (lang || 'en-US')))
           : (lang || 'ko-KR');
         const reqCode = isEn ? langToAccentCode(targetLang) : '';
+        const earlyMs = (opts && Number(opts.earlyResolveMs)) || 0;
 
         if (isEn && state.settings.nativeAudio !== false) {
           // 1순위: 로컬 edge-tts MP3 팩 (./audio/index.json)
           const localHit = pickLocalAudioEntry(str, targetLang);
           if (localHit) {
             if (onMeta) onMeta({ code: localHit.code, source: '로컬', fallback: !localHit.exact && !state.settings.accentMix });
-            const played = await playMp3Url(localHit.url, rate);
+            const played = await playMp3Url(localHit.url, rate, earlyMs);
             if (played || mySeq !== ttsSeq) return;
           }
 
@@ -2966,7 +3124,7 @@
 
           if (urls && urls[reqCode]) {
             if (onMeta) onMeta({ code: reqCode, source: '사전', fallback: false });
-            const played = await playMp3Url(urls[reqCode], rate);
+            const played = await playMp3Url(urls[reqCode], rate, earlyMs);
             if (played || mySeq !== ttsSeq) return;
           }
 
@@ -2982,7 +3140,7 @@
             if (altUrl) {
               const actualCode = detectUrlAccentCode(altUrl);
               if (onMeta) onMeta({ code: actualCode, source: actualCode === reqCode ? '사전' : '대체', fallback: actualCode !== reqCode });
-              const played = await playMp3Url(altUrl, rate);
+              const played = await playMp3Url(altUrl, rate, earlyMs);
               if (played || mySeq !== ttsSeq) return;
             }
           }
@@ -3779,6 +3937,7 @@
       function startRec(opts) {
         const isRetry = !!(opts && opts.isRetry);
         const syncTimer = !!(opts && opts.syncTimer);
+        const keepAudioTail = !!(opts && opts.keepAudioTail);
         if (!SR) {
           const msg = 'ℹ️ 이 브라우저는 음성 인식을 지원하지 않습니다. Chrome으로 열거나 설정에서 터치/타자 모드를 사용해 주세요.';
           showMicDiag(msg); showToast(msg, 'err', 3500);
@@ -3793,7 +3952,7 @@
         }
 
         if (rec || isListening || isStartingRec) abortRec(false);
-        stopTts();
+        if (!keepAudioTail) stopTts();
 
         const mySeq = ++recSeq;
         if (!isRetry) recRetryCount = 0;
@@ -4290,7 +4449,7 @@
               history.pushState({ __toeicGuard: true }, '');
               return;
             }
-            const modals = ['confirmModal', 'editModal', 'resultModal', 'slotsSheet', 'lockerSheet', 'settingsSheet'];
+            const modals = ['confirmModal', 'editModal', 'resultModal', 'slotsSheet', 'settingsSheet'];
             for (let i = 0; i < modals.length; i++) {
               const m = $(modals[i]);
               if (m && !m.classList.contains('hidden')) {
@@ -4353,7 +4512,6 @@
         if ($('bottomNav')) $('bottomNav').classList.toggle('hidden', isSession);
         if (isSession) {
           if ($('settingsSheet')) $('settingsSheet').classList.add('hidden');
-          if ($('lockerSheet')) $('lockerSheet').classList.add('hidden');
           if ($('slotsSheet')) $('slotsSheet').classList.add('hidden');
         }
         document.body.classList.toggle('screen-wordbook', currentTab === 'wordbook');
@@ -4524,14 +4682,12 @@
         const resObj = loadResumeState();
         const resCard = $('resumeCard');
         if (resObj && resCard) {
-          const modeTxt = resObj.mode === 'planReview' ? '에빙하우스 복습'
-            : (resObj.mode === 'planSlot' ? (resObj.planSlotOffset + '일 전 복습')
-              : (resObj.mode === 'allDue' ? '기한 도래 복습'
-                : (resObj.mode === 'gradReview' ? '졸업 단어 점검'
-                  : (resObj.mode === 'leech' ? '거머리 시험' : '즉답 훈련'))));
-          $('resumeInfoTxt').textContent = modeTxt + ' · ' + (resObj.idx + 1) + ' / ' + resObj.queue.length + '장째 (정답 ' + resObj.correct + '/' + resObj.answered + ')';
+          if ($('resumeTitleTxt')) $('resumeTitleTxt').textContent = '진행 중 · ' + formatResumeLabel(resObj);
+          $('resumeInfoTxt').textContent = (resObj.idx + 1) + ' / ' + resObj.queue.length + '장째 · 정답 ' + resObj.correct + '/' + resObj.answered;
+          resCard.dataset.resumeKey = resObj.key || '';
           resCard.classList.remove('hidden');
         } else if (resCard) {
+          resCard.dataset.resumeKey = '';
           resCard.classList.add('hidden');
         }
 
@@ -4746,22 +4902,156 @@
         $('btnToggleBlind').classList.toggle('cya', state.blindMode);
       }
 
+      let daysPickedDeckId = '';
+
+      function renderDayDetailCard() {
+        const box = $('dayDetailCard');
+        if (!box) return;
+        const deck = (state.decks || []).find((d) => d.deckId === daysPickedDeckId);
+        if (!deck) {
+          box.classList.add('hidden');
+          box.innerHTML = '';
+          return;
+        }
+        const cards = getDeckCards(deck.deckId).filter((c) => state.scope === 'all' || c.section === state.scope);
+        let grad = 0, unseen = 0, wrong = 0, leech = 0;
+        for (let i = 0; i < cards.length; i++) {
+          const p = readProg(cards[i].id);
+          if (p.grad) grad++;
+          else {
+            if (!p.updatedAt && p.lv === 0) unseen++;
+            if (isWrongPending(p)) wrong++;
+            if (p.leech) leech++;
+          }
+        }
+        const total = cards.length;
+        const seen = Math.max(0, total - unseen);
+        const seenPct = total ? Math.round((seen / total) * 100) : 0;
+        const gradPct = total ? Math.round((grad / total) * 100) : 0;
+        const savedRec = loadResumeFor('normal', deck.deckId, 0, state.scope);
+        const savedWrong = loadResumeFor('dayWrong', deck.deckId, 0, state.scope);
+        const savedSc = loadScanResumeState(deck.deckId, state.scope);
+
+        box.innerHTML = '';
+        const top = document.createElement('div');
+        top.className = 'day-detail-top';
+        top.innerHTML =
+          '<div style="min-width:0;flex:1;">' +
+            '<div class="day-detail-title">' + escapeHtml(deck.title) + '</div>' +
+            '<div class="day-detail-sub">총 ' + total + '장 · 학습 ' + seen + ' (' + seenPct + '%) · 졸업 ' + grad + ' (' + gradPct + '%)' +
+              (wrong > 0 ? (' · 오답 ' + wrong) : '') + (leech > 0 ? (' · 거머리 ' + leech) : '') +
+            '</div>' +
+          '</div>';
+
+        const btnDel = document.createElement('button');
+        btnDel.type = 'button';
+        btnDel.className = 'mini-pill';
+        btnDel.style.color = 'var(--ros)';
+        btnDel.textContent = '삭제';
+        btnDel.addEventListener('click', () => {
+          openConfirm('Day 삭제', '"' + deck.title + '"을(를) 목록에서 삭제할까요?', () => {
+            state.decks = state.decks.filter((x) => x.deckId !== deck.deckId);
+            const prevM = normMetaEntry(state.deckMeta[deck.deckId]);
+            state.deckMeta[deck.deckId] = { updatedAt: prevM.updatedAt, deletedAt: Date.now() };
+            if (state.selectedDeck === deck.deckId) state.selectedDeck = 'all';
+            if (daysPickedDeckId === deck.deckId) daysPickedDeckId = '';
+            invalidateCardCache();
+            saveLocal(true, false, true);
+            renderDaysTab();
+            showToast('삭제되었습니다.');
+          });
+        });
+        top.appendChild(btnDel);
+
+        const bar = document.createElement('div');
+        bar.className = 'day-detail-bar';
+        bar.innerHTML = '<div class="dt-bar-seen" style="width:' + seenPct + '%"></div><div class="dt-bar-grad" style="width:' + gradPct + '%"></div>';
+
+        const acts = document.createElement('div');
+        acts.className = 'day-detail-acts';
+
+        const btnRec = document.createElement('button');
+        btnRec.type = 'button';
+        btnRec.className = savedRec ? 'chip amb' : 'chip pri';
+        btnRec.textContent = savedRec
+          ? ('이어풀기 ' + (savedRec.idx + 1) + '/' + savedRec.queue.length)
+          : (unseen > 0 ? ('즉답 ' + Math.min(state.batchSize, unseen) + '장') : '재복습');
+        btnRec.addEventListener('click', () => {
+          state.selectedDeck = deck.deckId;
+          saveLocal(false, false);
+          startRecallSession('normal');
+        });
+
+        const btnSc = document.createElement('button');
+        btnSc.type = 'button';
+        btnSc.className = savedSc ? 'chip amb' : 'chip cya';
+        btnSc.textContent = savedSc
+          ? ('이어스캔 ' + (savedSc.idx + 1) + '/' + savedSc.queue.length)
+          : '자동 스캔';
+        btnSc.addEventListener('click', () => {
+          state.selectedDeck = deck.deckId;
+          saveLocal(false, false);
+          startScanSession();
+        });
+
+        acts.appendChild(btnRec);
+        acts.appendChild(btnSc);
+
+        if (wrong > 0) {
+          const btnW = document.createElement('button');
+          btnW.type = 'button';
+          btnW.className = savedWrong ? 'chip amb' : 'chip ros';
+          btnW.textContent = savedWrong
+            ? ('오답 ' + (savedWrong.idx + 1) + '/' + savedWrong.queue.length)
+            : ('오답 ' + wrong);
+          btnW.addEventListener('click', () => {
+            state.selectedDeck = deck.deckId;
+            saveLocal(false, false);
+            startRecallSession('dayWrong');
+          });
+          acts.appendChild(btnW);
+        }
+
+        const btnWb = document.createElement('button');
+        btnWb.type = 'button';
+        btnWb.className = 'chip';
+        btnWb.textContent = '단어장';
+        btnWb.addEventListener('click', () => {
+          state.selectedDeck = deck.deckId;
+          saveLocal(false, false);
+          if ($('settingsSheet')) $('settingsSheet').classList.add('hidden');
+          showScreen('wordbook');
+          if ($('wbDeckSel')) { $('wbDeckSel').value = deck.deckId; renderWordbook(true); }
+        });
+        acts.appendChild(btnWb);
+
+        box.appendChild(top);
+        box.appendChild(bar);
+        box.appendChild(acts);
+        box.classList.remove('hidden');
+      }
+
       function renderDaysTab() {
-        const q = ($('daySearchIn').value || '').trim().toLowerCase();
-        const now = Date.now();
-        const decks = state.decks.filter((d) => !q || d.title.toLowerCase().includes(q) || d.deckId.toLowerCase().includes(q));
-        $('dayTotalBadge').textContent = String(state.decks.length);
+        const decks = state.decks || [];
+        $('dayTotalBadge').textContent = String(decks.length);
+
+        const exists = (id) => decks.some((d) => d.deckId === id);
+        if (!daysPickedDeckId || !exists(daysPickedDeckId)) {
+          if (state.selectedDeck && state.selectedDeck !== 'all' && exists(state.selectedDeck)) {
+            daysPickedDeckId = state.selectedDeck;
+          } else {
+            const firstToday = getPlanNewDayNums(state.planDay).map(findDeckByDayNum).find(Boolean);
+            daysPickedDeckId = firstToday ? firstToday.deckId : ((decks[0] && decks[0].deckId) || '');
+          }
+        }
 
         const grid = $('dayGrid');
         grid.innerHTML = '';
-        if (!decks.length) {
-          grid.innerHTML = '<div style="padding:26px;text-align:center;color:var(--sub);font-size:13px;">등록된 Day가 없습니다. 위에서 .json 단어팩을 올려보세요!</div>';
-          return;
-        }
-
         const frag = document.createDocumentFragment();
-        decks.forEach((d) => {
-          const cards = getDeckCards(d.deckId);
+        let hasNumbered = false;
+
+        const makeTile = (deck, label, span2) => {
+          const cards = getDeckCards(deck.deckId).filter((c) => state.scope === 'all' || c.section === state.scope);
           let grad = 0, unseen = 0, wrong = 0, leech = 0;
           for (let i = 0; i < cards.length; i++) {
             const p = readProg(cards[i].id);
@@ -4772,86 +5062,70 @@
               if (p.leech) leech++;
             }
           }
-          const pct = cards.length ? Math.round((grad / cards.length) * 100) : 0;
+          const total = cards.length;
+          const seen = Math.max(0, total - unseen);
+          const seenPct = total ? Math.round((seen / total) * 100) : 0;
+          const gradPct = total ? Math.round((grad / total) * 100) : 0;
+          const isDone = total > 0 && unseen === 0 && wrong === 0;
+          const hasResume = !!(
+            loadResumeFor('normal', deck.deckId, 0, state.scope) ||
+            loadResumeFor('dayWrong', deck.deckId, 0, state.scope) ||
+            loadScanResumeState(deck.deckId, state.scope)
+          );
 
-          const row = document.createElement('div');
-          row.className = 'day-row' + (state.selectedDeck === d.deckId ? ' active' : '');
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.className = 'day-tile' + (isDone ? ' done' : '') + (daysPickedDeckId === deck.deckId ? ' current' : '');
+          if (span2) cell.style.gridColumn = 'span 2';
 
-          const isDayCleared = cards.length > 0 && unseen === 0 && wrong === 0;
-          const badges = isDayCleared
-            ? '<span class="dc-due" style="background:rgba(16,185,129,0.2);color:#6ee7b7;">✅ 완료</span>'
-            : ((leech > 0 ? '<span class="dc-leech">🩸 거머리 ' + leech + '</span>' : '') +
-               (wrong > 0 ? '<span class="dc-leech">🔥 오답 ' + wrong + '</span>' : '') +
-               (unseen > 0 ? '<span class="dc-due">미학습 ' + unseen + '</span>' : ''));
-          const weakTxt = wrong > 0 ? (' · 오답 ' + wrong + '장') : '';
+          const subLbl = isDone
+            ? (gradPct === 100 ? '졸업' : ('완료 ' + gradPct + '%'))
+            : (gradPct > 0 ? (gradPct + '%') : (seenPct > 0 ? ('학습 ' + seenPct + '%') : '미학습'));
 
-          const top = document.createElement('div');
-          top.className = 'day-row-top';
-          top.innerHTML =
-            '<div style="min-width:0;flex:1;">' +
-              '<div class="day-row-title">' + escapeHtml(d.title) + '</div>' +
-              '<div class="day-row-sub">총 ' + cards.length + '장 · 졸업 ' + grad + '장 (' + pct + '%)' + weakTxt + '</div>' +
-            '</div>' +
-            (badges ? '<div class="btn-row" style="flex-shrink:0;">' + badges + '</div>' : '');
+          const dotsHtml = ((wrong > 0 || leech > 0) || hasResume)
+            ? '<span class="dt-dots">' +
+                (hasResume ? '<span class="dt-dot amb"></span>' : '') +
+                ((wrong > 0 || leech > 0) ? '<span class="dt-dot ros"></span>' : '') +
+              '</span>'
+            : '';
 
-          const bar = document.createElement('div');
-          bar.className = 'dc-bar';
-          bar.innerHTML = '<div style="width:' + pct + '%"></div>';
+          cell.innerHTML =
+            dotsHtml +
+            '<span' + (span2 ? ' style="font-size:11.5px;"' : '') + '>' + escapeHtml(label) + '</span>' +
+            '<span class="dt-sub">' + subLbl + '</span>' +
+            '<div class="dt-bar"><div class="dt-bar-seen" style="width:' + seenPct + '%"></div><div class="dt-bar-grad" style="width:' + gradPct + '%"></div></div>';
 
-          const acts = document.createElement('div');
-          acts.className = 'day-row-acts';
-
-          const btnSel = document.createElement('button');
-          btnSel.type = 'button';
-          btnSel.className = 'chip pri';
-          btnSel.style.flex = '1';
-          btnSel.textContent = '🎤 바로 학습';
-          btnSel.addEventListener('click', () => {
-            state.selectedDeck = d.deckId;
-            saveLocal(false, false);
-            startRecallSession('normal');
+          cell.addEventListener('click', () => {
+            daysPickedDeckId = deck.deckId;
+            renderDaysTab();
           });
+          return cell;
+        };
 
-          const savedSc = loadScanResumeState(d.deckId, state.scope);
-          const btnScan = document.createElement('button');
-          btnScan.type = 'button';
-          btnScan.className = savedSc ? 'chip amb' : 'chip cya';
-          btnScan.textContent = savedSc
-            ? ('⚡ 이어스캔 ' + (savedSc.idx + 1) + '/' + savedSc.queue.length)
-            : '⚡ 스캔';
-          btnScan.addEventListener('click', () => {
-            state.selectedDeck = d.deckId;
-            saveLocal(false, false);
-            startScanSession();
-          });
+        for (let dn = 1; dn <= 30; dn++) {
+          const deck = findDeckByDayNum(dn);
+          if (!deck) {
+            const cell = document.createElement('button');
+            cell.type = 'button';
+            cell.className = 'day-tile empty';
+            cell.innerHTML = '<span>' + dn + '</span><span class="dt-sub">-</span><div class="dt-bar"></div>';
+            cell.addEventListener('click', () => showToast('DAY ' + dn + ' 미등록 — 위에서 JSON을 올려주세요.', '', 1800));
+            frag.appendChild(cell);
+          } else {
+            hasNumbered = true;
+            frag.appendChild(makeTile(deck, String(dn), false));
+          }
+        }
 
-          const btnDel = document.createElement('button');
-          btnDel.type = 'button';
-          btnDel.className = 'chip ros';
-          btnDel.textContent = '삭제';
-          btnDel.addEventListener('click', () => {
-            openConfirm('Day 삭제', '"' + d.title + '"을(를) 목록에서 삭제할까요?', () => {
-              state.decks = state.decks.filter((x) => x.deckId !== d.deckId);
-              const prevM = normMetaEntry(state.deckMeta[d.deckId]);
-              state.deckMeta[d.deckId] = { updatedAt: prevM.updatedAt, deletedAt: Date.now() };
-              if (state.selectedDeck === d.deckId) state.selectedDeck = 'all';
-              invalidateCardCache();
-              saveLocal(true, false, true);
-              renderDaysTab();
-              showToast('삭제되었습니다.');
-            });
-          });
-
-          acts.appendChild(btnSel);
-          acts.appendChild(btnScan);
-          acts.appendChild(btnDel);
-
-          row.appendChild(top);
-          row.appendChild(bar);
-          row.appendChild(acts);
-          frag.appendChild(row);
+        // 커스텀/체험 덱(1~30 외)도 타일로 표시
+        decks.forEach((d) => {
+          const dn = getDeckDayNum(d.deckId);
+          if ((dn >= 1 && dn <= 30) || (hasNumbered && String(d.deckId).startsWith('sample'))) return;
+          frag.appendChild(makeTile(d, d.deckId.toUpperCase(), true));
         });
+
         grid.appendChild(frag);
+        renderDayDetailCard();
       }
 
       function syncWordbookDeckOptions() {
@@ -5368,6 +5642,9 @@
       const sess = {
         active: false,
         mode: 'normal',
+        resumeKey: '',
+        selectedDeck: 'all',
+        scope: 'all',
         planSlotOffset: 0,
         queue: [],
         idx: 0,
@@ -5558,25 +5835,39 @@ function getDayWrongCards() {
         return { queue: shuffle(picked), summary: picked.length ? ('재복습 ' + picked.length + '장') : '' };
       }
 
-      function startRecallSession(mode, extraParam) {
+      function startRecallSession(mode, extraParam, opts) {
         unlockAudio();
-        const built = buildRecallQueue(mode || 'normal', extraParam);
+        const m = mode || 'normal';
+        const slotOff = m === 'planSlot' ? (Number(extraParam) || 1) : 0;
+        const fresh = !!(opts && opts.fresh);
+        if (!fresh && m !== 'scanBatch') {
+          const saved = loadResumeFor(m, state.selectedDeck, slotOff, state.scope);
+          if (saved) {
+            resumeRecallSession(saved);
+            return;
+          }
+        }
+        const built = buildRecallQueue(m, extraParam);
         const q = built.queue;
         if (!q.length) {
-          const emptyMsg = mode === 'planReview' || mode === 'planSlot'
+          const emptyMsg = m === 'planReview' || m === 'planSlot'
             ? '🎉 오늘 에빙하우스 복습을 모두 마쳤습니다!'
-            : (mode === 'allDue' ? '🎉 현재 기한이 도래한 복습 단어가 없습니다!'
-              : (mode === 'gradReview' ? '🎓 아직 졸업한 단어가 없습니다.'
-                : (mode === 'leech' ? '🎉 거머리 단어가 없습니다!'
-                  : (mode === 'dayWrong' ? '🎉 틀린 단어가 없습니다!' : '출제할 단어가 없습니다. Day나 필터를 확인하세요.'))));
+            : (m === 'allDue' ? '🎉 현재 기한이 도래한 복습 단어가 없습니다!'
+              : (m === 'gradReview' ? '🎓 아직 졸업한 단어가 없습니다.'
+                : (m === 'leech' ? '🎉 거머리 단어가 없습니다!'
+                  : (m === 'dayWrong' ? '🎉 틀린 단어가 없습니다!' : '출제할 단어가 없습니다. Day나 필터를 확인하세요.'))));
           showToast(emptyMsg, 'ok');
           return;
         }
-        clearResumeState();
+        const rKey = getResumeKey(m, state.selectedDeck, slotOff, state.scope);
+        clearResumeState(rKey);
         showMicDiag('');
         sess.active = true;
-        sess.mode = mode || 'normal';
-        sess.planSlotOffset = mode === 'planSlot' ? (Number(extraParam) || 1) : 0;
+        sess.mode = m;
+        sess.resumeKey = rKey;
+        sess.selectedDeck = state.selectedDeck || 'all';
+        sess.scope = state.scope || 'all';
+        sess.planSlotOffset = slotOff;
         sess.queue = q;
         sess.idx = 0;
         sess.paused = false;
@@ -5600,17 +5891,21 @@ function getDayWrongCards() {
         loadRecallCard();
       }
 
-      function resumeRecallSession() {
+      function resumeRecallSession(explicitSaved) {
         unlockAudio();
-        const d = loadResumeState();
+        const d = (explicitSaved && explicitSaved.queue) ? explicitSaved : loadResumeState();
         if (!d) {
           showToast('이어 풀 세션 정보가 없습니다.', 'err');
           renderHome();
           return;
         }
+        if (d.selectedDeck) state.selectedDeck = d.selectedDeck;
         showMicDiag('');
         sess.active = true;
         sess.mode = d.mode || 'normal';
+        sess.resumeKey = d.key || getResumeKey(d.mode, d.selectedDeck, d.planSlotOffset, d.scope);
+        sess.selectedDeck = d.selectedDeck || state.selectedDeck || 'all';
+        sess.scope = d.scope || state.scope || 'all';
         sess.planSlotOffset = Number(d.planSlotOffset) || 0;
         sess.queue = d.queue;
         sess.idx = d.idx;
@@ -5633,7 +5928,7 @@ function getDayWrongCards() {
         $('btnArenaPause').textContent = '⏸';
         showScreen('arena');
         requestWakeLock();
-        showToast('▶️ ' + (sess.idx + 1) + ' / ' + sess.queue.length + '장부터 이어서 시작합니다!', 'ok');
+        showToast('▶️ ' + formatResumeLabel(d) + ' · ' + (sess.idx + 1) + ' / ' + sess.queue.length + '장부터 이어 풀기!', 'ok');
         for (let k = 0; k < 3; k++) {
           if (sess.queue[sess.idx + k]) prefetchNativeAudio(sess.queue[sess.idx + k].word);
         }
@@ -5719,29 +6014,27 @@ function getDayWrongCards() {
         $('speechBubble').textContent = '🔊 영어 발음을 들려드리는 중...';
         $('speechBubble').style.color = '#818cf8';
 
-        await sleep(30);
-        if (!sess.active || sess.token !== tk || sess.paused) return;
+        const btOn = !!state.settings.btMode;
+        const useOverlap = !btOn && deviceInputMode === 'handsfree';
         await speakText(cleanEnglishForTts(c.word), 'en-US', state.settings.rate || 1.0, {
           fixedLang: sess.cardAccent,
+          earlyResolveMs: useOverlap ? 140 : 0,
           onMeta: (m) => setAccentBadge('cardAccentTag', m)
         });
         if (!sess.active || sess.token !== tk || sess.paused || sess.waitingNext) return;
 
-        const btOn = !!state.settings.btMode;
-        await sleep(btOn ? 420 : 70);
-        if (!sess.active || sess.token !== tk || sess.paused || sess.waitingNext) return;
+        if (btOn) {
+          await sleep(380);
+          if (!sess.active || sess.token !== tk || sess.paused || sess.waitingNext) return;
+        }
 
         if (deviceInputMode === 'handsfree') {
-          if (!btOn) {
-            playTone('ready');
-            await sleep(65);
-            if (!sess.active || sess.token !== tk || sess.paused || sess.waitingNext) return;
-          }
+          if (!btOn) playTone('ready');
           sess.startTs = performance.now();
           $('speechBubble').textContent = '🎤 마이크 여는 중...';
           $('speechBubble').style.color = '#94a3b8';
           startCountdown(6500);
-          startRec({ syncTimer: true });
+          startRec({ syncTimer: true, keepAudioTail: useOverlap });
         } else if (deviceInputMode === 'ptt') {
           setArenaOrb('idle');
           sess.startTs = performance.now();
@@ -6210,7 +6503,7 @@ function getDayWrongCards() {
 
       function finishRecall() {
         exitPocketLock(false);
-        clearResumeState();
+        clearResumeState(sess.resumeKey);
         sess.active = false;
         sess.token++;
         stopSessionTimers();
@@ -6403,11 +6696,13 @@ function getDayWrongCards() {
           showToast('✅ 블루투스 이어폰 모드: ' + (state.settings.btMode ? 'ON (+350ms)' : 'OFF'), 'ok');
         });
 
-        $('btnResumeGo').addEventListener('click', resumeRecallSession);
+        $('btnResumeGo').addEventListener('click', () => resumeRecallSession());
         $('btnResumeDiscard').addEventListener('click', () => {
-          clearResumeState();
+          const rk = $('resumeCard') && $('resumeCard').dataset.resumeKey;
+          clearResumeState(rk || '');
           renderHome();
-          showToast('이전 세션 이어 풀기를 닫았습니다.');
+          if (typeof syncH1Home === 'function') syncH1Home();
+          showToast('이어 풀기 기록을 지웠습니다.');
         });
 
         $('btnBulkMaster').addEventListener('click', () => {
@@ -6423,7 +6718,7 @@ function getDayWrongCards() {
           });
         });
 
-        $('daySearchIn').addEventListener('input', debounce(renderDaysTab, 180));
+
         $('jsonFileInput').addEventListener('change', async (e) => {
           const input = e.target;
           const files = Array.from(input.files || []);
@@ -6550,7 +6845,7 @@ function getDayWrongCards() {
             state.scanCursor = {};
             state.scanStates = {};
             safeStore.remove(SCAN_RESUME_KEY);
-            clearResumeState();
+            clearResumeState('__ALL__');
             saveLocal(true, false);
             renderCurrentTab();
             showToast('🗑️ 학습 진도가 초기화되었습니다.');
@@ -6597,8 +6892,8 @@ function getDayWrongCards() {
         $('wbStatusSel').addEventListener('change', () => { wbLimit = 50; renderWordbook(true); });
         $('btnWbHideMean').addEventListener('click', () => {
           wbHideMean = !wbHideMean;
-          $('btnWbHideMean').textContent = wbHideMean ? '👁️ 뜻 보이기' : '🙈 뜻 가리기';
-          $('btnWbHideMean').classList.toggle('pri', wbHideMean);
+          $('btnWbHideMean').textContent = wbHideMean ? '뜻 보이기' : '뜻 가리기';
+          $('btnWbHideMean').classList.toggle('on', wbHideMean);
           renderWordbook(false);
         });
         $('btnWbMore').addEventListener('click', () => { wbLimit += 50; renderWordbook(false); });
@@ -6730,10 +7025,10 @@ function getDayWrongCards() {
               setArenaOrb('idle');
             } else if (deviceInputMode === 'handsfree') {
               sess.startTs = performance.now();
-              $('speechBubble').textContent = '🎙️ 듣는 중 — 지금 한국어 뜻을 말씀하세요!';
-              $('speechBubble').style.color = '#c4b5fd';
+              $('speechBubble').textContent = '🎤 마이크 여는 중...';
+              $('speechBubble').style.color = '#94a3b8';
               startCountdown(6500);
-              startRec();
+              startRec({ syncTimer: true });
             } else {
               setArenaOrb('idle');
               $('speechBubble').textContent = '👆 마이크 버튼을 꾹 누른 채 뜻을 말하세요.';
@@ -7086,7 +7381,7 @@ function getDayWrongCards() {
       };
       let currentTheme = 'dark';
       let h1HeroSlotIdx = 0; // 오늘 2Day 중 Hero가 가리키는 인덱스 (0 or 1)
-      let lockerPickedDeckId = '';
+      let h1HeroManualPick = false;
       let activeSettingsPane = 'settings';
 
       function applyTheme(theme, notify) {
@@ -7147,12 +7442,40 @@ function getDayWrongCards() {
         const gradInfo = getGradReviewCards();
         const allWrongCnt = getAllCards().filter((c) => (state.scope === 'all' || c.section === state.scope) && isWrongPending(readProg(c.id))).length;
 
-        // 2x2 큐 타일 숫자
+        // 2x2 큐 타일 숫자 + 진행 중 이어풀기 표시
+        const resPlanRev = loadResumeFor('planReview', null, 0, state.scope);
+        const resAllDue = loadResumeFor('allDue', null, 0, state.scope);
+        const resLeech = loadResumeFor('leech', null, 0, state.scope);
+        const resGrad = loadResumeFor('gradReview', null, 0, state.scope);
+        const resAllWrong = loadResumeFor('dayWrong', 'all', 0, state.scope);
+
         if ($('h1DueNum')) $('h1DueNum').textContent = String(planRev.cards.length);
         if ($('h1OverdueNum')) $('h1OverdueNum').textContent = String(allDue.length);
         if ($('h1LeechNum')) $('h1LeechNum').textContent = String(stats.leech);
         if ($('h1GradNum')) $('h1GradNum').textContent = String(gradInfo.staleCount > 0 ? gradInfo.staleCount : gradInfo.cards.length);
-        if ($('h1AllWrongLink')) $('h1AllWrongLink').textContent = '전체 오답 ' + allWrongCnt;
+
+        const setTileSub = (id, res, defTxt) => {
+          const el = $(id);
+          if (!el) return;
+          if (res) {
+            el.textContent = '이어풀기 ' + (res.idx + 1) + '/' + res.queue.length;
+            el.classList.add('resume-on');
+          } else {
+            el.textContent = defTxt;
+            el.classList.remove('resume-on');
+          }
+        };
+        setTileSub('h1DueSub', resPlanRev, '+1·3·7·14일');
+        setTileSub('h1OverdueSub', resAllDue, '전체 Due');
+        setTileSub('h1LeechSub', resLeech, '반복 오답');
+        setTileSub('h1GradSub', resGrad, 'Lv.4 검증');
+
+        if ($('h1AllWrongLink')) {
+          $('h1AllWrongLink').textContent = resAllWrong
+            ? ('전체 오답 이어풀기 ' + (resAllWrong.idx + 1) + '/' + resAllWrong.queue.length)
+            : ('전체 오답 ' + allWrongCnt);
+          $('h1AllWrongLink').classList.toggle('pri', !!resAllWrong);
+        }
 
         // 블라인드 · 일차 스테퍼
         const blindBtn = $('h1BlindBtn');
@@ -7180,18 +7503,22 @@ function getDayWrongCards() {
           if (eyebrow) eyebrow.textContent = '유지 모드 · ' + planDay + '일 차';
           if (segEl) segEl.classList.add('hidden');
           if (subRow) subRow.classList.add('hidden');
-          if (planRev.cards.length > 0) {
+          if (planRev.cards.length > 0 || resPlanRev) {
             if (titleEl) titleEl.textContent = '오늘 에빙하우스 복습';
             if (metaEl) metaEl.textContent = '남은 복습 ' + planRev.cards.length + '장 · 전체 기한 ' + allDue.length + '장';
             if (priBtn) {
-              priBtn.textContent = '에빙하우스 복습 시작 (' + Math.min(state.batchSize, planRev.cards.length) + '장)';
+              priBtn.textContent = resPlanRev
+                ? ('에빙하우스 복습 이어풀기 (' + (resPlanRev.idx + 1) + '/' + resPlanRev.queue.length + ')')
+                : ('에빙하우스 복습 시작 (' + Math.min(state.batchSize, planRev.cards.length) + '장)');
               priBtn.onclick = () => startRecallSession('planReview');
             }
           } else {
             if (titleEl) titleEl.textContent = '오늘 복습 완료';
             if (metaEl) metaEl.textContent = '졸업 ' + stats.grad + ' / ' + stats.total + '장 · 장기 유지 점검 가능';
             if (priBtn) {
-              priBtn.textContent = '졸업 단어 점검 시작';
+              priBtn.textContent = resGrad
+                ? ('졸업 점검 이어풀기 (' + (resGrad.idx + 1) + '/' + resGrad.queue.length + ')')
+                : '졸업 단어 점검 시작';
               priBtn.onclick = () => startRecallSession('gradReview');
             }
           }
@@ -7232,7 +7559,13 @@ function getDayWrongCards() {
           return;
         }
 
+        if (!h1HeroManualPick && available.length >= 2) {
+          const info0 = getDeckBrief(available[0].deck);
+          const info1 = getDeckBrief(available[1].deck);
+          if (info0.done && !info1.done) h1HeroSlotIdx = 1;
+        }
         if (h1HeroSlotIdx >= available.length) h1HeroSlotIdx = 0;
+
         // 2개 Day 세그먼트 토글 (단일 Hero 카드 안에서만 전환)
         if (segEl) {
           if (available.length >= 2) {
@@ -7244,6 +7577,7 @@ function getDayWrongCards() {
               b.className = idx === h1HeroSlotIdx ? 'active' : '';
               b.innerHTML = '<span>DAY ' + item.dn + '</span>' + (info.done ? '<span class="dot-ok"></span>' : '<span class="num" style="opacity:0.7;font-size:11px;">' + (info.unseen > 0 ? info.unseen : ('오답 ' + info.wrong)) + '</span>');
               b.addEventListener('click', () => {
+                h1HeroManualPick = true;
                 h1HeroSlotIdx = idx;
                 state.selectedDeck = item.deck.deckId;
                 saveLocal(false, false);
@@ -7260,6 +7594,8 @@ function getDayWrongCards() {
         const picked = available[h1HeroSlotIdx];
         const deck = picked.deck;
         const info = getDeckBrief(deck);
+        const savedRec = loadResumeFor('normal', deck.deckId, 0, state.scope);
+        const savedWrong = loadResumeFor('dayWrong', deck.deckId, 0, state.scope);
         const savedSc = loadScanResumeState(deck.deckId, state.scope);
 
         if (titleEl) titleEl.textContent = deck.title;
@@ -7269,9 +7605,11 @@ function getDayWrongCards() {
             : ('미학습 ' + info.unseen + ' / ' + info.total + ' · 졸업 ' + info.grad + (info.wrong > 0 ? (' · 오답 ' + info.wrong) : ''));
         }
         if (priBtn) {
-          priBtn.textContent = info.unseen > 0
-            ? ('DAY ' + picked.dn + ' 즉답 시작 · ' + Math.min(state.batchSize, info.unseen) + '장')
-            : ('DAY ' + picked.dn + ' 재복습 시작');
+          priBtn.textContent = savedRec
+            ? ('DAY ' + picked.dn + ' 이어풀기 · ' + (savedRec.idx + 1) + '/' + savedRec.queue.length + '장')
+            : (info.unseen > 0
+              ? ('DAY ' + picked.dn + ' 즉답 시작 · ' + Math.min(state.batchSize, info.unseen) + '장')
+              : ('DAY ' + picked.dn + ' 재복습 시작'));
           priBtn.onclick = () => {
             state.selectedDeck = deck.deckId;
             saveLocal(false, false);
@@ -7280,7 +7618,7 @@ function getDayWrongCards() {
         }
         if (subRow) {
           subRow.classList.remove('hidden');
-          subRow.classList.toggle('single', info.wrong === 0);
+          subRow.classList.toggle('single', info.wrong === 0 && !savedWrong);
         }
         if (scanBtn) {
           scanBtn.className = savedSc ? 'btn-hero-ghost warn' : 'btn-hero-ghost';
@@ -7294,9 +7632,11 @@ function getDayWrongCards() {
           };
         }
         if (secBtn) {
-          if (info.wrong > 0) {
-            secBtn.className = 'btn-hero-ghost danger';
-            secBtn.textContent = '이 Day 오답 ' + info.wrong;
+          if (info.wrong > 0 || savedWrong) {
+            secBtn.className = savedWrong ? 'btn-hero-ghost warn' : 'btn-hero-ghost danger';
+            secBtn.textContent = savedWrong
+              ? ('오답 이어풀기 ' + (savedWrong.idx + 1) + '/' + savedWrong.queue.length)
+              : ('이 Day 오답 ' + info.wrong);
             secBtn.onclick = () => {
               state.selectedDeck = deck.deckId;
               saveLocal(false, false);
@@ -7309,86 +7649,6 @@ function getDayWrongCards() {
           }
         }
       }
-
-      // ===== 5×6 사물함 바텀시트 =====
-      function updateLockerActions() {
-        const deck = (state.decks || []).find((d) => d.deckId === lockerPickedDeckId);
-        const sub = $('lockerSub');
-        const bRec = $('btnLockerStartRecall');
-        const bSc = $('btnLockerStartScan');
-        const bWb = $('btnLockerOpenWb');
-        if (!deck) {
-          if (sub) sub.textContent = '완료(초록) · 오답 남음(빨간 점)';
-          [bRec, bSc, bWb].forEach((b) => { if (b) b.disabled = true; });
-          return;
-        }
-        const info = getDeckBrief(deck);
-        const savedSc = loadScanResumeState(deck.deckId, state.scope);
-        if (sub) sub.textContent = deck.title + ' · 졸업 ' + info.grad + '/' + info.total + (info.wrong > 0 ? (' · 오답 ' + info.wrong) : '');
-        [bRec, bSc, bWb].forEach((b) => { if (b) b.disabled = false; });
-        if (bRec) bRec.textContent = info.unseen > 0 ? ('즉답 ' + Math.min(state.batchSize, info.unseen) + '장') : '재복습';
-        if (bSc) {
-          bSc.className = savedSc ? 'chip amb' : 'chip cya';
-          bSc.textContent = savedSc ? ('이어스캔 ' + (savedSc.idx + 1) + '/' + savedSc.queue.length) : '자동 스캔';
-        }
-      }
-
-      function renderLockerGrid() {
-        const grid = $('lockerGrid');
-        if (!grid) return;
-        grid.innerHTML = '';
-        const frag = document.createDocumentFragment();
-        let hasNum = false;
-        for (let dn = 1; dn <= 30; dn++) {
-          const deck = findDeckByDayNum(dn);
-          const cell = document.createElement('button');
-          cell.type = 'button';
-          if (!deck) {
-            cell.className = 'locker-cell empty';
-            cell.innerHTML = '<span>' + dn + '</span><span class="lc-sub">-</span>';
-            cell.addEventListener('click', () => showToast('DAY ' + dn + ' 미등록 — + JSON 버튼으로 올려주세요.', '', 2000));
-          } else {
-            hasNum = true;
-            const info = getDeckBrief(deck);
-            cell.className = 'locker-cell' + (info.done ? ' done' : '') + (lockerPickedDeckId === deck.deckId ? ' current' : '');
-            cell.innerHTML =
-              '<span>' + dn + '</span>' +
-              '<span class="lc-sub">' + (info.done ? '완료' : (info.grad + '/' + info.total)) + '</span>' +
-              ((info.wrong > 0 || info.leech > 0) ? '<span class="lc-dot"></span>' : '');
-            cell.addEventListener('click', () => {
-              lockerPickedDeckId = deck.deckId;
-              renderLockerGrid();
-            });
-          }
-          frag.appendChild(cell);
-        }
-        (state.decks || []).forEach((d) => {
-          const dn = getDeckDayNum(d.deckId);
-          if ((dn >= 1 && dn <= 30) || (hasNum && String(d.deckId).startsWith('sample'))) return;
-          const cell = document.createElement('button');
-          cell.type = 'button';
-          cell.className = 'locker-cell' + (lockerPickedDeckId === d.deckId ? ' current' : '');
-          cell.style.gridColumn = 'span 2';
-          cell.innerHTML = '<span style="font-size:11.5px;">' + escapeHtml(d.deckId.toUpperCase()) + '</span><span class="lc-sub">' + getDeckCards(d.deckId).length + '장</span>';
-          cell.addEventListener('click', () => { lockerPickedDeckId = d.deckId; renderLockerGrid(); });
-          frag.appendChild(cell);
-        });
-        grid.appendChild(frag);
-        updateLockerActions();
-      }
-
-      function openLockerSheet() {
-        const exists = (id) => (state.decks || []).some((d) => d.deckId === id);
-        if (state.selectedDeck && state.selectedDeck !== 'all' && exists(state.selectedDeck)) {
-          lockerPickedDeckId = state.selectedDeck;
-        } else {
-          const firstToday = getPlanNewDayNums(state.planDay).map(findDeckByDayNum).find(Boolean);
-          lockerPickedDeckId = firstToday ? firstToday.deckId : ((state.decks[0] && state.decks[0].deckId) || '');
-        }
-        renderLockerGrid();
-        $('lockerSheet').classList.remove('hidden');
-      }
-      function closeLockerSheet() { if ($('lockerSheet')) $('lockerSheet').classList.add('hidden'); }
 
       // ===== 통합 설정 · 동기화 · 단어팩 바텀시트 =====
       function switchSettingsPane(pane) {
@@ -7428,16 +7688,19 @@ function getDayWrongCards() {
         } else {
           active.forEach((info) => {
             const cnt = info.cards.length;
+            const savedSlot = loadResumeFor('planSlot', null, info.slot.offset, state.scope);
             const row = document.createElement('div');
             row.className = 'slot-row';
             row.innerHTML =
               '<div><div style="font-size:13.5px;font-weight:800;">' + info.slot.label + ' · DAY ' + info.dayNums[0] + '–' + info.dayNums[1] + '</div>' +
               '<div style="font-size:11.5px;color:var(--sub);margin-top:2px;">' + (cnt === 0 ? '오늘 복습 완료' : ('미졸업 ' + cnt + '장 남음')) + '</div></div>';
-            if (cnt > 0) {
+            if (cnt > 0 || savedSlot) {
               const btn = document.createElement('button');
               btn.type = 'button';
               btn.className = 'chip amb';
-              btn.textContent = '복습 ' + cnt + '장';
+              btn.textContent = savedSlot
+                ? ('이어풀기 ' + (savedSlot.idx + 1) + '/' + savedSlot.queue.length)
+                : ('복습 ' + cnt + '장');
               btn.addEventListener('click', () => {
                 $('slotsSheet').classList.add('hidden');
                 startRecallSession('planSlot', info.slot.offset);
@@ -7518,34 +7781,6 @@ function getDayWrongCards() {
         applyTheme(safeStore.get(THEME_KEY) || 'dark', false);
         syncH1Home();
 
-        // 사물함 버튼 (설정 → 단어팩 시트 내)
-        if ($('btnOpenLocker')) $('btnOpenLocker').addEventListener('click', () => { closeSettingsSheet(); openLockerSheet(); });
-        $('btnCloseLocker').addEventListener('click', closeLockerSheet);
-        $('lockerSheet').addEventListener('click', (e) => { if (e.target.id === 'lockerSheet') closeLockerSheet(); });
-        $('btnLockerAddPack').addEventListener('click', () => { closeLockerSheet(); openSettingsSheet('days'); });
-        $('btnLockerStartRecall').addEventListener('click', () => {
-          if (!lockerPickedDeckId) return;
-          state.selectedDeck = lockerPickedDeckId;
-          saveLocal(false, false);
-          closeLockerSheet();
-          startRecallSession('normal');
-        });
-        $('btnLockerStartScan').addEventListener('click', () => {
-          if (!lockerPickedDeckId) return;
-          state.selectedDeck = lockerPickedDeckId;
-          saveLocal(false, false);
-          closeLockerSheet();
-          startScanSession();
-        });
-        $('btnLockerOpenWb').addEventListener('click', () => {
-          if (!lockerPickedDeckId) return;
-          state.selectedDeck = lockerPickedDeckId;
-          saveLocal(false, false);
-          closeLockerSheet();
-          showScreen('wordbook');
-          if ($('wbDeckSel')) { $('wbDeckSel').value = lockerPickedDeckId; renderWordbook(true); }
-        });
-
         $('btnHeaderTheme').addEventListener('click', () => {
           const order = ['dark', 'oled', 'light'];
           applyTheme(order[(order.indexOf(currentTheme) + 1) % order.length], true);
@@ -7572,8 +7807,8 @@ function getDayWrongCards() {
 
         // H1 홈 컨트롤 바인딩 (일차 이동은 ‹ › 단일화)
         $('h1BlindBtn').addEventListener('click', () => $('btnToggleBlind').click());
-        $('h1PrevDay').addEventListener('click', () => { h1HeroSlotIdx = 0; $('btnPlanPrev').click(); });
-        $('h1NextDay').addEventListener('click', () => { h1HeroSlotIdx = 0; $('btnPlanNextMain').click(); });
+        $('h1PrevDay').addEventListener('click', () => { h1HeroSlotIdx = 0; h1HeroManualPick = false; $('btnPlanPrev').click(); });
+        $('h1NextDay').addEventListener('click', () => { h1HeroSlotIdx = 0; h1HeroManualPick = false; $('btnPlanNextMain').click(); });
         $('h1TilePlanRev').addEventListener('click', () => $('btnStartPlanReview').click());
         $('h1TileAllDue').addEventListener('click', () => $('btnStartAllDue').click());
         $('h1TileLeech').addEventListener('click', () => $('btnStartLeech').click());
@@ -7615,17 +7850,9 @@ function getDayWrongCards() {
         if ($('btnCloudSync')) new MutationObserver(syncHeaderChrome).observe($('btnCloudSync'), { attributes: true, attributeFilter: ['class'] });
         if ($('fbBox')) new MutationObserver(syncCollocSlot).observe($('fbBox'), { attributes: true, attributeFilter: ['class'] });
 
-        // 단어장 뜻 가리기 상태 스타일 동기화
-        if ($('btnWbHideMean')) {
-          $('btnWbHideMean').addEventListener('click', () => {
-            $('btnWbHideMean').classList.toggle('on', wbHideMean);
-          });
-        }
-
         // Escape 키로 열린 시트 닫기
         document.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
-            closeLockerSheet();
             closeSettingsSheet();
             if ($('slotsSheet')) $('slotsSheet').classList.add('hidden');
           }
