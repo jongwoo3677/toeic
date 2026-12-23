@@ -436,7 +436,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 78px;
+      min-height: 74px;
       padding: 12px 14px;
       border-radius: 16px;
       background: var(--surface);
@@ -444,6 +444,15 @@
       text-align: left;
       transition: border-color 0.14s, background 0.14s, transform 0.08s;
     }
+    .q-tile.wide {
+      grid-column: span 2;
+      min-height: 60px;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+    }
+    .q-tile.wide .q-foot { margin-top: 0; gap: 10px; align-items: baseline; }
     .q-tile:hover { border-color: var(--bd2); background: var(--surface-2); }
     .q-tile:active { transform: scale(0.98); }
     .q-head { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--sub); }
@@ -673,7 +682,17 @@
       margin-top: 9px; padding: 7px 10px; border-radius: 9px;
       background: var(--cya-soft); font-size: 12px; font-weight: 700; color: var(--cya);
     }
-    .fb-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .fb-alias-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .alias-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      min-height: 30px; padding: 4px 10px; border-radius: 999px;
+      background: var(--cya-soft); border: 1px solid rgba(6, 182, 212, 0.45);
+      color: var(--cya); font-size: 11.5px; font-weight: 800;
+      transition: transform 0.08s, background 0.12s;
+    }
+    .alias-chip:active { transform: scale(0.96); }
+    .fb-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .scan-mode-badge { padding: 2px 7px; border-radius: 6px; background: var(--ros-soft); color: var(--ros); font-size: 11px; font-weight: 800; }
 
     .srs-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
     .srs-btn {
@@ -1081,15 +1100,11 @@
           </div>
         </div>
 
-        <!-- 2x2 콤팩트 큐 타일 -->
+        <!-- 3큐 콤팩트 그리드 (무스크롤) -->
         <div class="h1-grid">
-          <button id="h1TilePlanRev" class="q-tile" type="button">
+          <button id="h1TilePlanRev" class="q-tile wide" type="button">
             <div class="q-head"><span class="q-dot amb"></span><span>에빙하우스 복습</span></div>
-            <div class="q-foot"><strong id="h1DueNum" class="q-num num">0</strong><span id="h1DueSub" class="q-sub">+1·3·7·14일</span></div>
-          </button>
-          <button id="h1TileAllDue" class="q-tile" type="button">
-            <div class="q-head"><span class="q-dot cya"></span><span>기한 복습</span></div>
-            <div class="q-foot"><strong id="h1OverdueNum" class="q-num num">0</strong><span id="h1OverdueSub" class="q-sub">전체 Due</span></div>
+            <div class="q-foot"><span id="h1DueSub" class="q-sub">+1·3·7·14일</span><strong id="h1DueNum" class="q-num num">0</strong></div>
           </button>
           <button id="h1TileLeech" class="q-tile" type="button">
             <div class="q-head"><span class="q-dot ros"></span><span>거머리 격리</span></div>
@@ -1099,10 +1114,6 @@
             <div class="q-head"><span class="q-dot eme"></span><span>졸업 점검</span></div>
             <div class="q-foot"><strong id="h1GradNum" class="q-num num">0</strong><span id="h1GradSub" class="q-sub">Lv.4 검증</span></div>
           </button>
-        </div>
-
-        <div class="h1-util-strip">
-          <button id="h1AllWrongLink" class="util-link num" type="button">전체 오답 0</button>
         </div>
 
         <!-- 원본 엔진 100% 호환 브리지 (화면 미노출) -->
@@ -1134,7 +1145,8 @@
           <div class="wb-top-row">
             <div class="wb-title num">단어장 <span id="wbCount" style="color:var(--sub); font-weight:700; font-size:13.5px;">0</span></div>
             <div class="btn-row">
-              <button id="btnWbQuickScan" class="mini-pill on" type="button">▶ 자동 스캔</button>
+              <button id="btnWbQuickScan" class="mini-pill on" type="button">▶ 스캔</button>
+              <button id="btnWbExpandAll" class="mini-pill" type="button">상세 펼치기</button>
               <button id="btnWbHideMean" class="mini-pill" type="button">뜻 가리기</button>
             </div>
           </div>
@@ -1179,14 +1191,16 @@
         </div>
 
         <div class="arena-stage">
-          <div class="w-card">
+          <div id="scanCard" class="w-card">
             <div class="c-top">
               <div class="c-meta">
+                <span id="scanModeBadge" class="scan-mode-badge hidden">오답 스캔</span>
                 <span id="scanDeckTag">DAY</span>
                 <span id="scanPosTag" class="pos-tag">v.</span>
                 <span id="scanAccentTag" class="acc-tag hidden"></span>
               </div>
               <div class="btn-row">
+                <button id="btnScanAutoMode" class="mini-pill" type="button">자동</button>
                 <button id="btnScanDelay" class="mini-pill on" type="button">1초 지연 ON</button>
               </div>
             </div>
@@ -1292,6 +1306,8 @@
                 <span id="fbAutoTxt">잠시 후 다음 단어로 이동...</span>
                 <button id="btnCancelAutoNext" class="mini-pill" type="button">멈춤</button>
               </div>
+
+              <div id="fbAliasChips" class="fb-alias-chips hidden"></div>
 
               <div class="fb-tools">
                 <button id="btnRescueRight" class="chip eme hidden" type="button">맞음(Y)</button>
@@ -1579,7 +1595,8 @@
         <button id="btnCloseSlots" class="mini-pill" type="button">닫기</button>
       </div>
       <button id="btnSlotsStartAll" class="btn-hero-primary" style="height:44px; font-size:14px; margin-bottom:10px;" type="button">오늘 전체 복습 시작</button>
-      <div id="slotsSheetList" style="overflow-y:auto; max-height:50dvh; border-top:1px solid var(--bd);"></div>
+      <div id="slotsSheetList" style="overflow-y:auto; max-height:46dvh; border-top:1px solid var(--bd);"></div>
+      <button id="btnSlotsAllDue" class="btn-hero-ghost" style="margin-top:10px; width:100%;" type="button">기한 복습 (전체 Due 0장)</button>
     </div>
   </div>
 
@@ -1620,8 +1637,10 @@
         <div style="font-size:12px; font-weight:800; color:var(--ros); margin-bottom:6px;">이번 세션 오답 (<span id="resWrongCnt">0</span>)</div>
         <div id="resWrongList" class="w-list" style="max-height:150px; overflow-y:auto;"></div>
       </div>
-      <div style="margin-bottom:8px;">
-        <button id="btnResDayWrong" class="btn-main leech hidden" type="button">이 Day 오답 모아서 복습</button>
+      <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:8px;">
+        <button id="btnResMiniWrong" class="btn-main leech hidden" type="button">미해결 오답만 바로 재도전</button>
+        <button id="btnResWrongScan" class="chip cya hidden" style="width:100%; min-height:40px;" type="button">오답 스캔으로 먼저 훑기</button>
+        <button id="btnResDayWrong" class="chip ros hidden" style="width:100%; min-height:38px;" type="button">이 Day 전체 오답 복습</button>
       </div>
       <div class="seg-row cols-2">
         <button id="btnResRetry" class="chip pri" style="min-height:42px;" type="button">다음 25장</button>
@@ -1919,6 +1938,7 @@
           dailyStats: {},
           dailyUnique: {},
           dailyAttempts: {},
+          deckTimeSec: {},
           planDay: 1,
           planDayUpdatedAt: 0,
           planChecks: {},
@@ -1941,7 +1961,8 @@
             enVoice: '',
             rate: 1.0,
             easyMs: 2000,
-            dailyGoal: 100
+            dailyGoal: 100,
+            scanManualMode: false
           }
         };
       }
@@ -2017,6 +2038,7 @@
             dailyStats: state.dailyStats,
             dailyUnique: state.dailyUnique,
             dailyAttempts: state.dailyAttempts,
+            deckTimeSec: state.deckTimeSec,
             planDay: state.planDay,
             planDayUpdatedAt: state.planDayUpdatedAt,
             planChecks: state.planChecks,
@@ -2045,6 +2067,7 @@
           if (rawProg.dailyStats && typeof rawProg.dailyStats === 'object') base.dailyStats = rawProg.dailyStats;
           if (rawProg.dailyUnique && typeof rawProg.dailyUnique === 'object') base.dailyUnique = rawProg.dailyUnique;
           if (rawProg.dailyAttempts && typeof rawProg.dailyAttempts === 'object') base.dailyAttempts = rawProg.dailyAttempts;
+          if (rawProg.deckTimeSec && typeof rawProg.deckTimeSec === 'object') base.deckTimeSec = rawProg.deckTimeSec;
            if (typeof rawProg.planDay === 'number') base.planDay = Math.max(1, Math.min(29, Math.round(rawProg.planDay)));
           if (typeof rawProg.planDayUpdatedAt === 'number') base.planDayUpdatedAt = rawProg.planDayUpdatedAt;
           if (rawProg.planChecks && typeof rawProg.planChecks === 'object') base.planChecks = rawProg.planChecks;
@@ -2237,6 +2260,14 @@
           ds[k] = uniqLen > 0 ? uniqLen : Math.max(Number((local.dailyStats || {})[k]) || 0, Number((remote.dailyStats || {})[k]) || 0);
         });
         out.dailyStats = ds;
+
+        const dts = {};
+        const dtKeys = new Set([...Object.keys(local.deckTimeSec || {}), ...Object.keys(remote.deckTimeSec || {})]);
+        dtKeys.forEach((k) => {
+          const v = Math.max(Number((local.deckTimeSec || {})[k]) || 0, Number((remote.deckTimeSec || {})[k]) || 0);
+          if (v > 0) dts[k] = v;
+        });
+        out.deckTimeSec = dts;
 
         // 7) 15일 완성 + 16~29일 마무리 복습 스텝 병합
         const lPlanTs = Number(local.planDayUpdatedAt) || 0;
@@ -3842,7 +3873,14 @@
           if (!strict && pkSet) {
             for (const c of cands) {
               if (c.length < 2) continue;
-              if (pkSet.has(toKoPhonetic(c) + '|' + c.length)) return { ok: true, reason: '음운론 발음 보정', corrected: true };
+              const phon = toKoPhonetic(c);
+              if (pkSet.has(phon + '|' + c.length)) {
+                // 짧은 단어(2음절) 음운 보정은 첫 음절이 같을 때만 허용 (완전 이질어 오통과 차단)
+                const accFirst = Array.from(acceptedSet).some((a) => a.length === c.length && toKoPhonetic(a) === phon && a[0] === c[0]);
+                if (c.length >= 3 || accFirst) {
+                  return { ok: true, reason: '음운론 발음 보정', corrected: true };
+                }
+              }
             }
           }
         }
@@ -3935,6 +3973,7 @@
       let speechOnsetTs = 0;
       let interimHitTimer = null;
       let silenceFinalizeTimer = null;
+      let evalLockToken = 0;
 
       function clearSttTimers() {
         clearTimeout(interimHitTimer);
@@ -4140,32 +4179,38 @@
 
           clearTimeout(silenceFinalizeTimer); silenceFinalizeTimer = null;
 
-          if (disp.length >= 2) {
+          // 중간 결과(interim)는 정확/유의어 일치일 때만 320ms 조기 확정 (음운·자모 추측 오컷 방지)
+          if (normKo(disp).length >= 2) {
             const quick = gradeCardCandidates(latestAlts, card, 'voice', true);
-            if (quick.ok) {
-              clearTimeout(interimHitTimer);
-              const capOk = latestAlts.slice();
-              interimHitTimer = setTimeout(() => {
-                if (mySeq === recSeq && sess.active && !sess.waitingNext) {
-                  latestTrans = ''; latestAlts = [];
-                  abortRec(false);
-                  evaluateRecall(capOk, 'voice');
-                }
-              }, 420);
+            if (quick.ok && !quick.corrected && !quick.fuzzyMatch) {
+              if (!interimHitTimer) {
+                const capOk = latestAlts.slice();
+                interimHitTimer = setTimeout(() => {
+                  interimHitTimer = null;
+                  if (mySeq === recSeq && sess.active && !sess.waitingNext) {
+                    latestTrans = ''; latestAlts = [];
+                    abortRec(true);
+                    evaluateRecall(capOk, 'voice');
+                  }
+                }, 320);
+              }
               return;
             }
           }
           clearTimeout(interimHitTimer); interimHitTimer = null;
 
           if (disp && deviceInputMode !== 'ptt') {
+            const probe = gradeCardCandidates(latestAlts, card, 'voice', false);
+            const waitMs = probe.ok ? 720 : 1250;
             const capAny = latestAlts.slice();
             silenceFinalizeTimer = setTimeout(() => {
+              silenceFinalizeTimer = null;
               if (mySeq === recSeq && sess.active && !sess.waitingNext) {
                 latestTrans = ''; latestAlts = [];
-                abortRec(false);
+                abortRec(true);
                 evaluateRecall(capAny, 'voice');
               }
-            }, 1550);
+            }, waitMs);
           }
         };
 
@@ -4401,6 +4446,44 @@
       let currentTab = 'home';
       let wbLimit = 50;
       let wbHideMean = false;
+      let wbExpandAll = false;
+      let lastSessionWrongs = [];
+      let lastStudyActivityAt = Date.now();
+      let pendingTimeSaveTicks = 0;
+
+      function markStudyActivity() {
+        lastStudyActivityAt = Date.now();
+      }
+
+      function formatDeckDuration(sec) {
+        const s = Math.max(0, Math.floor(Number(sec) || 0));
+        if (!s) return '';
+        if (s < 60) return s + '초';
+        const m = Math.floor(s / 60);
+        if (m < 60) return m + '분';
+        const h = Math.floor(m / 60);
+        const rm = m % 60;
+        return h + '시간' + (rm ? (' ' + rm + '분') : '');
+      }
+
+      function tickStudyTime() {
+        if (document.visibilityState !== 'visible') return;
+        if (Date.now() - lastStudyActivityAt > 60000) return;
+        let deckId = '';
+        if (sess && sess.active && !sess.paused && sess.queue && sess.queue[sess.idx]) {
+          deckId = sess.queue[sess.idx].deckId || '';
+        } else if (scan && scan.active && !scan.paused && !scan.finished && scan.queue && scan.queue[scan.idx]) {
+          deckId = scan.queue[scan.idx].deckId || '';
+        }
+        if (!deckId) return;
+        if (!state.deckTimeSec || typeof state.deckTimeSec !== 'object') state.deckTimeSec = {};
+        state.deckTimeSec[deckId] = (Number(state.deckTimeSec[deckId]) || 0) + 1;
+        pendingTimeSaveTicks++;
+        if (pendingTimeSaveTicks >= 15) {
+          pendingTimeSaveTicks = 0;
+          persistProgLocal();
+        }
+      }
       let wbDeckSig = '';
       let editingCardId = null;
       let backExitArmedUntil = 0;
@@ -4990,11 +5073,13 @@
         box.innerHTML = '';
         const top = document.createElement('div');
         top.className = 'day-detail-top';
+        const timeLbl = formatDeckDuration((state.deckTimeSec || {})[deck.deckId] || 0);
         top.innerHTML =
           '<div style="min-width:0;flex:1;">' +
             '<div class="day-detail-title">' + escapeHtml(deck.title) + '</div>' +
             '<div class="day-detail-sub">총 ' + total + '장 · 학습 ' + seen + ' (' + seenPct + '%) · 졸업 ' + grad + ' (' + gradPct + '%)' +
               (wrong > 0 ? (' · 오답 ' + wrong) : '') + (leech > 0 ? (' · 거머리 ' + leech) : '') +
+              (timeLbl ? (' · 누적 ' + timeLbl) : '') +
             '</div>' +
           '</div>';
 
@@ -5065,6 +5150,17 @@
             startRecallSession('dayWrong');
           });
           acts.appendChild(btnW);
+
+          const btnWs = document.createElement('button');
+          btnWs.type = 'button';
+          btnWs.className = 'chip cya';
+          btnWs.textContent = '오답 스캔';
+          btnWs.addEventListener('click', () => {
+            state.selectedDeck = deck.deckId;
+            saveLocal(false, false);
+            startWrongScanSession(deck.deckId);
+          });
+          acts.appendChild(btnWs);
         }
 
         const btnWb = document.createElement('button');
@@ -5272,6 +5368,7 @@
           info.appendChild(koEl);
           if (hasDetail) {
             row.classList.add('compact-row');
+            if (wbExpandAll) row.classList.add('expanded');
             row.style.cursor = 'pointer';
             const wrap = document.createElement('div');
             wrap.className = 'wb-detail-wrap';
@@ -5471,6 +5568,8 @@
       // =========================================================================
       const scan = {
         active: false,
+        mode: 'normal',
+        manual: false,
         key: '',
         deckId: 'all',
         scope: 'all',
@@ -5492,7 +5591,7 @@
 
       function saveScanResumeState(dirtyCloud) {
         try {
-          if (!scan.active || !scan.queue || !scan.queue.length || scan.finished) return;
+          if (!scan.active || !scan.queue || !scan.queue.length || scan.finished || scan.mode === 'wrong') return;
           const key = scan.key || getScanKey();
           if (!state.scanStates || typeof state.scanStates !== 'object') state.scanStates = {};
           const clampedIdx = Math.max(0, Math.min(scan.queue.length - 1, Number(scan.idx) || 0));
@@ -5555,6 +5654,8 @@
       function resumeScanSession(saved) {
         unlockAudio();
         scan.active = true;
+        scan.mode = 'normal';
+        scan.manual = !!state.settings.scanManualMode;
         scan.key = saved.key || getScanKey();
         scan.deckId = saved.selectedDeck || state.selectedDeck;
         scan.scope = saved.scope || state.scope;
@@ -5567,12 +5668,14 @@
           ? saved.delayReveal
           : state.settings.scanDelayReveal !== false;
         scan.token++;
+        markStudyActivity();
         for (let k = 0; k < 3; k++) {
           if (scan.queue[scan.idx + k]) prefetchNativeAudio(scan.queue[scan.idx + k].word);
         }
         $('btnScanPause').textContent = '⏸ 일시정지';
         $('scanSpeedBadge').textContent = scan.speed.toFixed(1) + 'x';
         updateScanDelayUI();
+        updateScanModeUI();
         showScreen('scan');
         requestWakeLock();
         showToast('▶️ 스캔 ' + (scan.idx + 1) + ' / ' + scan.queue.length + '번째 단어부터 이어서 시작합니다.', 'ok', 2600);
@@ -5582,8 +5685,68 @@
       function updateScanDelayUI() {
         const b = $('btnScanDelay');
         if (!b) return;
-        b.textContent = scan.delayReveal ? '⏱️ 1초 지연 ON' : '⏱️ 즉시 표시';
-        b.classList.toggle('cya', scan.delayReveal);
+        b.textContent = scan.delayReveal ? '1초 지연 ON' : '즉시 표시';
+        b.classList.toggle('on', scan.delayReveal);
+      }
+
+      function updateScanModeUI() {
+        const isManual = !!scan.manual;
+        const isWrong = scan.mode === 'wrong';
+        const mb = $('btnScanAutoMode');
+        if (mb) {
+          mb.textContent = isManual ? '수동' : '자동';
+          mb.classList.toggle('on', isManual);
+        }
+        if ($('btnScanDelay')) $('btnScanDelay').classList.toggle('hidden', isManual);
+        if ($('btnScanPause')) $('btnScanPause').classList.toggle('hidden', isManual);
+        if ($('scanSpeedBadge')) $('scanSpeedBadge').classList.toggle('hidden', isManual);
+        if ($('btnScanSpeed')) $('btnScanSpeed').classList.toggle('hidden', isManual);
+        if ($('scanModeBadge')) $('scanModeBadge').classList.toggle('hidden', !isWrong);
+        if ($('btnScanToRecall')) {
+          $('btnScanToRecall').textContent = isWrong ? '바로 오답 즉답 →' : '바로 즉답 시작 →';
+        }
+      }
+
+      function startWrongScanSession(deckId, explicitCards) {
+        unlockAudio();
+        const dk = deckId || 'all';
+        let pool = [];
+        if (Array.isArray(explicitCards) && explicitCards.length) {
+          pool = explicitCards.filter((c) => c && !readProg(c.id).grad);
+        } else {
+          const base = dk === 'all' ? getAllCards() : getDeckCards(dk);
+          pool = base.filter((c) => (state.scope === 'all' || c.section === state.scope) && isWrongPending(readProg(c.id)));
+          pool.sort((a, b) => (readProg(b.id).lapses || 0) - (readProg(a.id).lapses || 0));
+        }
+        if (!pool.length) { showToast('스캔할 오답 단어가 없습니다.', 'ok'); return; }
+
+        const limit = state.batchSize >= 999 ? pool.length : state.batchSize;
+        const batch = pool.slice(0, limit);
+        scan.active = true;
+        scan.mode = 'wrong';
+        scan.manual = !!state.settings.scanManualMode;
+        scan.key = 'wrong|' + dk + '|' + state.scope;
+        scan.deckId = dk;
+        scan.scope = state.scope;
+        scan.queue = batch;
+        scan.idx = 0;
+        scan.paused = false;
+        scan.finished = false;
+        scan.speed = 1.0;
+        scan.delayReveal = state.settings.scanDelayReveal !== false;
+        scan.token++;
+        markStudyActivity();
+        for (let k = 0; k < 3; k++) {
+          if (scan.queue[k]) prefetchNativeAudio(scan.queue[k].word);
+        }
+        $('btnScanPause').textContent = '⏸ 일시정지';
+        $('scanSpeedBadge').textContent = '1.0x';
+        updateScanDelayUI();
+        updateScanModeUI();
+        showScreen('scan');
+        requestWakeLock();
+        showToast('오답 스캔 ' + batch.length + '장 (' + (scan.manual ? '수동' : '자동') + ')', 'ok', 2000);
+        runScanCard();
       }
 
       function startScanSession() {
@@ -5634,6 +5797,8 @@
         }
 
         scan.active = true;
+        scan.mode = 'normal';
+        scan.manual = !!state.settings.scanManualMode;
         scan.key = key;
         scan.deckId = state.selectedDeck;
         scan.scope = state.scope;
@@ -5644,12 +5809,14 @@
         scan.speed = 1.0;
         scan.delayReveal = state.settings.scanDelayReveal !== false;
         scan.token++;
+        markStudyActivity();
         for (let k = 0; k < 3; k++) {
           if (scan.queue[k]) prefetchNativeAudio(scan.queue[k].word);
         }
         $('btnScanPause').textContent = '⏸ 일시정지';
         $('scanSpeedBadge').textContent = '1.0x';
         updateScanDelayUI();
+        updateScanModeUI();
         showScreen('scan');
         requestWakeLock();
         saveScanResumeState(false);
@@ -5720,9 +5887,11 @@
           }
         };
 
+        markStudyActivity();
         const meanEl = $('scanMeanKo');
         if ($('btnScanSpeed')) $('btnScanSpeed').textContent = '속도 ' + scan.speed.toFixed(1) + 'x';
-        if (scan.delayReveal) {
+        const showImmediately = scan.manual || !scan.delayReveal;
+        if (!showImmediately) {
           meanEl.textContent = '뜻을 떠올려 보세요...';
           meanEl.style.color = 'var(--sub)';
           meanEl.style.fontSize = '15px';
@@ -5736,11 +5905,14 @@
           renderScanRich();
         }
 
-        await speakText(cleanEnglishForTts(c.word), 'en-US', (state.settings.rate || 1.0) * scan.speed, {
+        await speakText(cleanEnglishForTts(c.word), 'en-US', (state.settings.rate || 1.0) * (scan.manual ? 1.0 : scan.speed), {
           fixedLang: scan.cardAccent,
           onMeta: (m) => setAccentBadge('scanAccentTag', m)
         });
         if (!scan.active || scan.paused || scan.token !== tk) return;
+
+        // 수동 모드: 발음 1회 재생 후 자동 진행 없이 손으로 넘길 때까지 대기
+        if (scan.manual) return;
 
         await sleep(Math.round((scan.delayReveal ? 1050 : 350) / scan.speed));
         if (!scan.active || scan.paused || scan.token !== tk) return;
@@ -5762,8 +5934,8 @@
           scan.finished = true;
           scan.paused = true;
           $('btnScanPause').textContent = '▶ 처음부터';
-          clearScanResumeState(scan.key);
-          showToast('⚡ 초단기 스캔 완료! 바로 2단계 즉답으로 넘어가세요.', 'ok', 3000);
+          if (scan.mode !== 'wrong') clearScanResumeState(scan.key);
+          showToast(scan.mode === 'wrong' ? '오답 스캔 완료! 바로 오답 즉답으로 넘어가세요.' : '초단기 스캔 완료! 바로 즉답으로 넘어가세요.', 'ok', 3000);
           return;
         }
         scan.idx++;
@@ -5772,7 +5944,8 @@
       }
 
       function exitScan() {
-        if (!scan.finished) saveScanResumeState(true);
+        if (!scan.finished && scan.mode !== 'wrong') saveScanResumeState(true);
+        else saveLocal(true, true);
         scan.active = false;
         scan.token++;
         stopTts();
@@ -5888,12 +6061,16 @@ function getDayWrongCards() {
         const now = Date.now();
         const limit = state.batchSize;
         const planDay = Math.max(1, Math.min(29, Number(state.planDay) || 1));
-// 0-0) 스캔 직후 방금 본 묶음 그대로 즉답 출제
-        if (mode === 'scanBatch' && Array.isArray(extraParam)) {
+// 0-0) 스캔 직후 또는 세션 미해결 오답 미니컷 즉답 출제
+        if ((mode === 'scanBatch' || mode === 'wrongMini') && Array.isArray(extraParam)) {
           const activeCards = extraParam.filter((c) => c && !readProg(c.id).grad);
           return {
             queue: shuffle(activeCards),
-            summary: activeCards.length ? ('⚡ 방금 스캔한 ' + activeCards.length + '장 즉답 시작') : ''
+            summary: activeCards.length
+              ? (mode === 'wrongMini'
+                ? ('미해결 오답 ' + activeCards.length + '장 미니 재도전')
+                : ('방금 스캔한 ' + activeCards.length + '장 즉답 시작'))
+              : ''
           };
         }
         // 0-A) 오늘 에빙하우스 전체 복습 (+1/+3/+7/+14일 전 · Cap 없음 · 미졸업 전체)
@@ -5986,7 +6163,7 @@ function getDayWrongCards() {
         const m = mode || 'normal';
         const slotOff = m === 'planSlot' ? (Number(extraParam) || 1) : 0;
         const fresh = !!(opts && opts.fresh);
-        if (!fresh && m !== 'scanBatch') {
+        if (!fresh && m !== 'scanBatch' && m !== 'wrongMini') {
           const saved = loadResumeFor(m, state.selectedDeck, slotOff, state.scope);
           if (saved) {
             resumeRecallSession(saved);
@@ -6139,6 +6316,8 @@ function getDayWrongCards() {
               : ('Lv.' + p.lv)));
         $('fbBox').classList.add('hidden');
         $('fbAutoBar').classList.add('hidden');
+        markStudyActivity();
+        if ($('fbAliasChips')) { $('fbAliasChips').innerHTML = ''; $('fbAliasChips').classList.add('hidden'); }
         if ($('btnRescueRight')) $('btnRescueRight').classList.add('hidden');
         if ($('btnUndoStep')) $('btnUndoStep').classList.add('hidden');
         const t3Init = $('btnArenaThumbThird');
@@ -6369,6 +6548,7 @@ function getDayWrongCards() {
         if (sess.waitingNext || !sess.active) return;
         const c = sess.queue[sess.idx];
         if (!c) return;
+        const evalId = ++evalLockToken;
 
         let res = { ok: false, otherPos: false, text: '', reason: '' };
         if (source === 'voice' || source === 'text') {
@@ -6386,6 +6566,7 @@ function getDayWrongCards() {
             if (state.blindMode && state.settings.koTtsOnWrong) {
               const posLabel = c.pos === 'a.' ? '형용사' : (c.pos === 'n.' ? '명사' : (c.pos === 'ad.' ? '부사' : '동사'));
               await speakText(posLabel + ' 뜻으로', 'ko-KR', 1.08);
+              if (!sess.active || sess.waitingNext || evalId !== evalLockToken) return;
             }
             if (deviceInputMode === 'handsfree') {
               await sleep(180);
@@ -6497,13 +6678,53 @@ function getDayWrongCards() {
         $('fbMemo').classList.toggle('hidden', !c.memo);
         $('fbExample').classList.add('hidden');
         const baseSub = res.text ? ('인식: "' + res.text + '" · ' + res.reason) : res.reason;
-        $('fbSub').textContent = extraNotes.length ? (baseSub + ' · ' + extraNotes.join(' · ')) : baseSub;
+        const candHint = (!res.ok && source === 'voice' && Array.isArray(alts) && alts.length > 1)
+          ? (' · 후보: ' + alts.slice(0, 3).map((x) => '"' + x + '"').join(', '))
+          : '';
+        $('fbSub').textContent = (extraNotes.length ? (baseSub + ' · ' + extraNotes.join(' · ')) : baseSub) + candHint;
         $('hudProg').textContent = (sess.idx + 1) + ' / ' + sess.queue.length;
         $('fbTime').textContent = elapsedSec.toFixed(1) + 's';
         $('fbBox').classList.remove('hidden');
 
+        markStudyActivity();
         if ($('btnRescueRight')) $('btnRescueRight').classList.toggle('hidden', res.ok);
-        $('btnLearnAlias').classList.toggle('hidden', res.ok || source !== 'voice' || normKo(res.text).length < 2);
+        const aliasChipBox = $('fbAliasChips');
+        let renderedAliasChips = 0;
+        if (aliasChipBox) {
+          aliasChipBox.innerHTML = '';
+          if (!res.ok && source === 'voice') {
+            const rawCands = Array.isArray(alts) && alts.length ? alts : (res.text ? [res.text] : []);
+            const seenNorm = new Set();
+            const chips = [];
+            for (let ci = 0; ci < rawCands.length && chips.length < 3; ci++) {
+              const label = String(rawCands[ci] || '').trim();
+              const nk = normKo(label);
+              if (nk.length < 2 || seenNorm.has(nk)) continue;
+              seenNorm.add(nk);
+              chips.push({ label, nk });
+            }
+            chips.forEach((ch) => {
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'alias-chip';
+              b.textContent = '+ "' + ch.label + '" 별칭 등록';
+              b.addEventListener('click', () => {
+                cancelAutoNext(false);
+                if (!state.aliases[c.id]) state.aliases[c.id] = [];
+                if (!state.aliases[c.id].includes(ch.nk)) state.aliases[c.id].push(ch.nk);
+                invalidateGradeCache();
+                aliasChipBox.innerHTML = '';
+                aliasChipBox.classList.add('hidden');
+                regradeCurrentCard(3);
+                showToast('"' + ch.label + '" 내 발음 사전에 등록됨', 'ok');
+              });
+              aliasChipBox.appendChild(b);
+            });
+            renderedAliasChips = chips.length;
+          }
+          aliasChipBox.classList.toggle('hidden', renderedAliasChips === 0);
+        }
+        $('btnLearnAlias').classList.toggle('hidden', renderedAliasChips > 0 || res.ok || source !== 'voice' || normKo(res.text).length < 2);
         $('btnUndoStep').classList.remove('hidden');
         const t3 = $('btnArenaThumbThird');
         if (t3) { t3.textContent = '다음'; t3.className = 'thumb-btn pass'; }
@@ -6543,6 +6764,7 @@ function getDayWrongCards() {
 
           if (state.settings.koTtsOnWrong) {
             await speakText(c.meaning.replace(/\([^)]*\)/g, ''), 'ko-KR', 1.05);
+            if (!sess.active || evalId !== evalLockToken) return;
           }
 
           if (shouldAutoNext && sess.active && sess.waitingNext && sess.token === fbTk && !sess.paused && sess.autoNextPending) {
@@ -6603,6 +6825,8 @@ function getDayWrongCards() {
         $('hudProg').textContent = (sess.idx + 1) + ' / ' + sess.queue.length;
         $('hudAcc').textContent = Math.round((sess.correct / sess.answered) * 100) + '%';
         $('hudCombo').textContent = '🔥 ' + sess.combo;
+        if (isOk && $('fbAliasChips')) { $('fbAliasChips').innerHTML = ''; $('fbAliasChips').classList.add('hidden'); }
+        if ($('btnRescueRight')) $('btnRescueRight').classList.toggle('hidden', isOk);
         updateSrsRowUI(newGrade, isOk);
         const rgMsg = srsRes.autoGraduated
           ? ('🎓 "' + c.word + '" 자동 졸업!')
@@ -6716,25 +6940,51 @@ function getDayWrongCards() {
           ww.classList.add('hidden');
         }
 
-        const isDayContext = (sess.mode === 'normal' || sess.mode === 'dayWrong' || sess.mode === 'scanBatch');
+        const unresolvedSession = wrongs.filter((w) => {
+          const p = readProg(w.id);
+          return !p.grad && isWrongPending(p);
+        });
+        lastSessionWrongs = unresolvedSession.slice(0, 10);
+
+        const btnMini = $('btnResMiniWrong');
+        if (btnMini) {
+          if (lastSessionWrongs.length > 0) {
+            btnMini.textContent = '미해결 오답만 바로 재도전 (' + lastSessionWrongs.length + '장)';
+            btnMini.classList.remove('hidden');
+          } else {
+            btnMini.classList.add('hidden');
+          }
+        }
+        const btnWScan = $('btnResWrongScan');
+        if (btnWScan) {
+          if (unresolvedSession.length > 0) {
+            btnWScan.textContent = '미해결 오답 스캔으로 훑기 (' + unresolvedSession.length + '장)';
+            btnWScan.classList.remove('hidden');
+          } else {
+            btnWScan.classList.add('hidden');
+          }
+        }
+
+        const isDayContext = (sess.mode === 'normal' || sess.mode === 'dayWrong' || sess.mode === 'scanBatch' || sess.mode === 'wrongMini');
         const dayWrongCards = isDayContext ? getDayWrongCards() : [];
         const btnResDayWrong = $('btnResDayWrong');
         if (btnResDayWrong) {
-          if (dayWrongCards.length > 0) {
-            btnResDayWrong.textContent = (state.selectedDeck === 'all' ? '🔥 전체 틀린 ' : '🔥 이 Day 틀린 ') + dayWrongCards.length + '장 모아서 복습';
+          if (dayWrongCards.length > lastSessionWrongs.length) {
+            btnResDayWrong.textContent = (state.selectedDeck === 'all' ? '전체 누적 오답 ' : '이 Day 누적 오답 ') + dayWrongCards.length + '장 복습';
             btnResDayWrong.classList.remove('hidden');
           } else {
             btnResDayWrong.classList.add('hidden');
           }
         }
 
+        saveLocal(true, true);
         $('resultModal').classList.remove('hidden');
         if (hasUnsyncedChanges && cloudCfg.url && cloudCfg.key) pushCloud(false);
       }
 
       function exitArena() {
         exitPocketLock(false);
-        if (sess.active) saveResumeState();
+        if (sess.active) { saveResumeState(); saveLocal(true, true); }
         sess.active = false;
         sess.token++;
         stopSessionTimers();
@@ -6984,6 +7234,7 @@ function getDayWrongCards() {
             state.dailyStats = {};
             state.dailyUnique = {};
             state.dailyAttempts = {};
+            state.deckTimeSec = {};
             state.planDay = 1;
             state.planDayUpdatedAt = Date.now();
             state.planChecks = {};
@@ -7071,13 +7322,28 @@ function getDayWrongCards() {
           $('btnScanPause').textContent = scan.paused ? '▶ 재개' : '⏸ 일시정지';
           if (scan.paused) { scan.token++; stopTts(); saveScanResumeState(true); } else runScanCard();
         });
+        if ($('btnScanAutoMode')) $('btnScanAutoMode').addEventListener('click', (e) => {
+          e.currentTarget.blur();
+          if (!scan.active) return;
+          scan.manual = !scan.manual;
+          state.settings.scanManualMode = scan.manual;
+          saveLocal(true, true);
+          scan.token++;
+          stopTts();
+          scan.paused = false;
+          scan.finished = false;
+          $('btnScanPause').textContent = '⏸ 일시정지';
+          updateScanModeUI();
+          showToast(scan.manual ? '수동 스캔 ON — 손으로 넘기며 보세요.' : '자동 스캔 ON — 자동으로 넘어갑니다.', 'ok', 1800);
+          runScanCard();
+        });
         $('btnScanDelay').addEventListener('click', () => {
           scan.delayReveal = !scan.delayReveal;
           state.settings.scanDelayReveal = scan.delayReveal;
           saveLocal(false, false);
           saveScanResumeState(false);
           updateScanDelayUI();
-          showToast(scan.delayReveal ? '⏱️ 1초 뜻 지연 공개 ON (암기 모드)' : '⚡ 영어·뜻 즉시 표시 모드', 'ok');
+          showToast(scan.delayReveal ? '1초 뜻 지연 공개 ON' : '영어·뜻 즉시 표시', 'ok');
         });
         $('btnScanReplay').addEventListener('click', () => {
           const c = scan.queue[scan.idx];
@@ -7112,8 +7378,12 @@ function getDayWrongCards() {
 
         $('btnScanPrev').addEventListener('click', () => {
           if (!scan.active || !scan.queue.length) return;
+          if (scan.idx <= 0) {
+            showToast('첫 번째 단어입니다.', '', 1400);
+            return;
+          }
           scan.finished = false;
-          scan.idx = Math.max(0, scan.idx - 1);
+          scan.idx--;
           scan.paused = false;
           $('btnScanPause').textContent = '⏸ 일시정지';
           saveScanResumeState(false);
@@ -7121,13 +7391,33 @@ function getDayWrongCards() {
         });
         $('btnScanNext').addEventListener('click', () => {
           if (!scan.active || !scan.queue.length) return;
+          if (scan.idx + 1 >= scan.queue.length) {
+            showToast('마지막 단어입니다. 아래 버튼으로 즉답을 시작하세요.', 'ok', 2000);
+            return;
+          }
           scan.finished = false;
-          scan.idx = Math.min(scan.queue.length - 1, scan.idx + 1);
+          scan.idx++;
           scan.paused = false;
           $('btnScanPause').textContent = '⏸ 일시정지';
           saveScanResumeState(false);
           runScanCard();
         });
+        const scanCardEl = $('scanCard');
+        if (scanCardEl) {
+          let scX = 0, scY = 0;
+          scanCardEl.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) { scX = e.touches[0].clientX; scY = e.touches[0].clientY; }
+          }, { passive: true });
+          scanCardEl.addEventListener('touchend', (e) => {
+            if (!scan.active || !e.changedTouches.length) return;
+            const dx = e.changedTouches[0].clientX - scX;
+            const dy = e.changedTouches[0].clientY - scY;
+            if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+              if (dx < 0) $('btnScanNext').click();
+              else $('btnScanPrev').click();
+            }
+          }, { passive: true });
+        }
         $('btnScanSpeed').addEventListener('click', () => {
           scan.speed = scan.speed === 1.0 ? 1.2 : (scan.speed === 1.2 ? 0.85 : 1.0);
           $('scanSpeedBadge').textContent = scan.speed.toFixed(1) + 'x';
@@ -7135,12 +7425,13 @@ function getDayWrongCards() {
         });
         $('btnScanToRecall').addEventListener('click', () => {
           const scannedBatch = scan.queue.filter((c) => !readProg(c.id).grad);
-          clearScanResumeState(scan.key);
+          const wasWrongScan = scan.mode === 'wrong';
+          if (!wasWrongScan) clearScanResumeState(scan.key);
           scan.active = false;
           scan.token++;
           stopTts();
-          if (scannedBatch.length) startRecallSession('scanBatch', scannedBatch);
-          else startRecallSession('normal');
+          if (scannedBatch.length) startRecallSession(wasWrongScan ? 'wrongMini' : 'scanBatch', scannedBatch);
+          else startRecallSession(wasWrongScan ? 'dayWrong' : 'normal');
         });
 
         $('btnExitArena').addEventListener('click', exitArena);
@@ -7387,19 +7678,42 @@ function getDayWrongCards() {
           showToast('🔄 졸업 취소 및 Lv.0으로 리셋되었습니다.', 'ok');
         });
 
+        if ($('btnResMiniWrong')) $('btnResMiniWrong').addEventListener('click', () => {
+          $('resultModal').classList.add('hidden');
+          if (lastSessionWrongs.length) startRecallSession('wrongMini', lastSessionWrongs.slice());
+          else startRecallSession('dayWrong');
+        });
+        if ($('btnResWrongScan')) $('btnResWrongScan').addEventListener('click', () => {
+          $('resultModal').classList.add('hidden');
+          const curWrongs = Array.from(sess.wrongMap.values()).filter((w) => {
+            const p = readProg(w.id); return !p.grad && isWrongPending(p);
+          });
+          startWrongScanSession(sess.selectedDeck || 'all', curWrongs);
+        });
         $('btnResDayWrong').addEventListener('click', () => {
           $('resultModal').classList.add('hidden');
           startRecallSession('dayWrong');
         });
         $('btnResRetry').addEventListener('click', () => {
           $('resultModal').classList.add('hidden');
-          startRecallSession(sess.mode === 'scanBatch' ? 'normal' : sess.mode, sess.planSlotOffset);
+          const nextM = (sess.mode === 'scanBatch' || sess.mode === 'wrongMini') ? 'normal' : sess.mode;
+          startRecallSession(nextM, sess.planSlotOffset);
         });
         $('btnResHome').addEventListener('click', () => { $('resultModal').classList.add('hidden'); showScreen('home'); });
         $('btnConfirmCancel').addEventListener('click', () => { $('confirmModal').classList.add('hidden'); confirmCallback = null; });
         $('btnConfirmOk').addEventListener('click', () => { $('confirmModal').classList.add('hidden'); if (confirmCallback) confirmCallback(); confirmCallback = null; });
 
         document.addEventListener('keydown', (e) => {
+          markStudyActivity();
+          if (scan.active) {
+            const tag = (document.activeElement && document.activeElement.tagName) || '';
+            if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+            if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); $('btnScanNext').click(); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); $('btnScanPrev').click(); }
+            else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); $('btnScanReplay').click(); }
+            else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); $('btnScanMaster').click(); }
+            return;
+          }
           if (!sess.active) return;
           const tag = (document.activeElement && document.activeElement.tagName) || '';
           if (tag === 'INPUT' || tag === 'TEXTAREA') return;
@@ -7472,12 +7786,15 @@ function getDayWrongCards() {
               stopTts();
             }
             if (scan.active && !scan.paused) {
-              scan.paused = true;
+              if (!scan.manual) {
+                scan.paused = true;
+                $('btnScanPause').textContent = '▶ 재개';
+              }
               scan.token++;
-              $('btnScanPause').textContent = '▶ 재개';
               stopTts();
-              if (!scan.finished) saveScanResumeState(true);
+              if (!scan.finished && scan.mode !== 'wrong') saveScanResumeState(true);
             }
+            if (pendingTimeSaveTicks > 0) { pendingTimeSaveTicks = 0; persistProgLocal(); }
             flushCloudOnLeave();
           } else if (document.visibilityState === 'visible') {
             if (pocketLocked) {
@@ -7593,15 +7910,12 @@ function getDayWrongCards() {
         const gradInfo = getGradReviewCards();
         const allWrongCnt = getAllCards().filter((c) => (state.scope === 'all' || c.section === state.scope) && isWrongPending(readProg(c.id))).length;
 
-        // 2x2 큐 타일 숫자 + 진행 중 이어풀기 표시
+        // 3큐 타일 숫자 + 진행 중 이어풀기 표시
         const resPlanRev = loadResumeFor('planReview', null, 0, state.scope);
-        const resAllDue = loadResumeFor('allDue', null, 0, state.scope);
         const resLeech = loadResumeFor('leech', null, 0, state.scope);
         const resGrad = loadResumeFor('gradReview', null, 0, state.scope);
-        const resAllWrong = loadResumeFor('dayWrong', 'all', 0, state.scope);
 
         if ($('h1DueNum')) $('h1DueNum').textContent = String(planRev.cards.length);
-        if ($('h1OverdueNum')) $('h1OverdueNum').textContent = String(allDue.length);
         if ($('h1LeechNum')) $('h1LeechNum').textContent = String(stats.leech);
         if ($('h1GradNum')) $('h1GradNum').textContent = String(gradInfo.staleCount > 0 ? gradInfo.staleCount : gradInfo.cards.length);
 
@@ -7617,16 +7931,8 @@ function getDayWrongCards() {
           }
         };
         setTileSub('h1DueSub', resPlanRev, '+1·3·7·14일');
-        setTileSub('h1OverdueSub', resAllDue, '전체 Due');
         setTileSub('h1LeechSub', resLeech, '반복 오답');
         setTileSub('h1GradSub', resGrad, 'Lv.4 검증');
-
-        if ($('h1AllWrongLink')) {
-          $('h1AllWrongLink').textContent = resAllWrong
-            ? ('전체 오답 이어풀기 ' + (resAllWrong.idx + 1) + '/' + resAllWrong.queue.length)
-            : ('전체 오답 ' + allWrongCnt);
-          $('h1AllWrongLink').classList.toggle('pri', !!resAllWrong);
-        }
 
         // 블라인드 · 일차 스테퍼
         const blindBtn = $('h1BlindBtn');
@@ -7880,6 +8186,16 @@ function getDayWrongCards() {
             list.appendChild(row);
           });
         }
+        const btnDue = $('btnSlotsAllDue');
+        if (btnDue) {
+          const dueCnt = getAllDueCards().length;
+          const resDue = loadResumeFor('allDue', null, 0, state.scope);
+          btnDue.textContent = resDue
+            ? ('기한 복습 이어풀기 (' + (resDue.idx + 1) + '/' + resDue.queue.length + ')')
+            : ('기한 복습 · 전체 Due (' + dueCnt + '장)');
+          btnDue.disabled = dueCnt === 0 && !resDue;
+          btnDue.onclick = () => { $('slotsSheet').classList.add('hidden'); startRecallSession('allDue'); };
+        }
         $('slotsSheet').classList.remove('hidden');
       }
 
@@ -7888,9 +8204,15 @@ function getDayWrongCards() {
         const btn = $('btnWbQuickScan');
         const sel = $('wbDeckSel');
         if (!btn || !sel) return;
+        const st = ($('wbStatusSel') && $('wbStatusSel').value) || 'all';
+        if (st === 'wrong') {
+          btn.className = 'mini-pill on';
+          btn.textContent = '▶ 오답 스캔';
+          return;
+        }
         const saved = loadScanResumeState(sel.value || 'all', state.scope);
         btn.className = saved ? 'mini-pill on' : 'mini-pill';
-        btn.textContent = saved ? ('▶ 이어스캔 ' + (saved.idx + 1) + '/' + saved.queue.length) : '▶ 자동 스캔';
+        btn.textContent = saved ? ('▶ 이어스캔 ' + (saved.idx + 1) + '/' + saved.queue.length) : '▶ 스캔';
       }
 
       function syncCollocSlot() {
@@ -7916,6 +8238,8 @@ function getDayWrongCards() {
       onDomReady(() => {
         applyTheme(safeStore.get(THEME_KEY) || 'dark', false);
         syncH1Home();
+        setInterval(tickStudyTime, 1000);
+        document.addEventListener('pointerdown', markStudyActivity, { passive: true });
 
         $('btnHeaderTheme').addEventListener('click', () => {
           const order = ['dark', 'oled', 'light'];
@@ -7946,10 +8270,8 @@ function getDayWrongCards() {
         $('h1PrevDay').addEventListener('click', () => { h1HeroSlotIdx = 0; h1HeroManualPick = false; $('btnPlanPrev').click(); });
         $('h1NextDay').addEventListener('click', () => { h1HeroSlotIdx = 0; h1HeroManualPick = false; $('btnPlanNextMain').click(); });
         $('h1TilePlanRev').addEventListener('click', openSlotsSheet);
-        $('h1TileAllDue').addEventListener('click', () => $('btnStartAllDue').click());
         $('h1TileLeech').addEventListener('click', () => $('btnStartLeech').click());
         $('h1TileGrad').addEventListener('click', () => $('btnStartGradReview').click());
-        $('h1AllWrongLink').addEventListener('click', () => $('btnStartAllWrong').click());
         $('btnCloseSlots').addEventListener('click', () => $('slotsSheet').classList.add('hidden'));
         $('slotsSheet').addEventListener('click', (e) => { if (e.target.id === 'slotsSheet') $('slotsSheet').classList.add('hidden'); });
 
@@ -7964,10 +8286,21 @@ function getDayWrongCards() {
           });
         });
         $('btnWbQuickScan').addEventListener('click', () => {
-          state.selectedDeck = ($('wbDeckSel') && $('wbDeckSel').value) || 'all';
+          const dk = ($('wbDeckSel') && $('wbDeckSel').value) || 'all';
+          const st = ($('wbStatusSel') && $('wbStatusSel').value) || 'all';
+          state.selectedDeck = dk;
           saveLocal(false, false);
           syncHeaderChrome();
-          startScanSession();
+          if (st === 'wrong') startWrongScanSession(dk);
+          else startScanSession();
+        });
+        if ($('btnWbExpandAll')) $('btnWbExpandAll').addEventListener('click', () => {
+          wbExpandAll = !wbExpandAll;
+          $('btnWbExpandAll').textContent = wbExpandAll ? '상세 접기' : '상세 펼치기';
+          $('btnWbExpandAll').classList.toggle('on', wbExpandAll);
+          document.querySelectorAll('#wbList .w-row.compact-row').forEach((r) => {
+            r.classList.toggle('expanded', wbExpandAll);
+          });
         });
         if ($('wbDeckSel')) $('wbDeckSel').addEventListener('change', updateWbQuickScanBtn);
         if ($('wbList')) {
