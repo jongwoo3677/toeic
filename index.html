@@ -1993,6 +1993,7 @@
 
                     <div class="fb-tools cascade-4">
                       <button id="btnRescueRight" class="chip eme hidden" type="button">맞음(Y)</button>
+                      <button id="btnMarkWrong" class="chip ros hidden" type="button">사실 틀림(X)</button>
                       <button id="btnLearnAlias" class="chip cya hidden" type="button">내 발음 등록(A)</button>
                       <button id="btnEditCardInFb" class="chip" type="button">메모·뜻 수정</button>
                     </div>
@@ -2194,6 +2195,38 @@
                 <option value="300">300장 / 일</option>
                 <option value="400">400장 / 일</option>
               </select>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="sec-head">
+              <div class="sec-title">🧠 AI 의미 판정기 (하이브리드 2차)</div>
+              <button id="btnToggleAiJudge" class="chip" style="min-width:56px;" type="button">OFF</button>
+            </div>
+            <p style="margin:0 0 10px; font-size:11.5px; color:var(--sub); line-height:1.5;">
+              1차 로컬 채점에서 놓친 <strong>사회적 통용 표현</strong>(예: reimburse → "돈 돌려주다")만 0.4초 AI 판정 후 별칭에 자동 학습합니다. 어미 장난·반대말은 거절합니다.
+            </p>
+            <div style="display:flex; flex-direction:column; gap:9px;">
+              <div>
+                <span class="cfg-lbl">연결 방식 (API 키는 이 기기에만 저장 · 드라이브 미전송)</span>
+                <select id="selAiMode" class="txt-in">
+                  <option value="direct">직접 연결 (무료 Gemini API 키)</option>
+                  <option value="proxy">구글 Apps Script 프록시 (키 숨김 권장)</option>
+                </select>
+              </div>
+              <div id="aiDirectKeyWrap">
+                <span class="cfg-lbl">Gemini API 키 (Google AI Studio 무료 발급)</span>
+                <input id="aiKeyIn" class="txt-in" type="password" autocomplete="off" placeholder="AIza..." />
+              </div>
+              <div class="set-row" style="padding:4px 0 6px; border-bottom:none;">
+                <span style="font-size:12.5px;">AI 통과 시 개인 사전에 자동 학습 (다음엔 0ms)</span>
+                <button id="btnToggleAiCache" class="chip eme" style="min-width:56px;" type="button">ON</button>
+              </div>
+              <div class="seg-row cols-2">
+                <button id="btnTestAiJudge" class="chip cya" style="min-height:38px;" type="button">⚡ AI 판정 테스트</button>
+                <button id="btnCopyAiProxyCode" class="chip" style="min-height:38px;" type="button">📋 프록시 코드 복사</button>
+              </div>
+              <div id="aiJudgeStatusTxt" style="font-size:11.5px; color:var(--mut); font-weight:600;">꺼짐 (로컬 정밀 어근 채점만 사용 중)</div>
             </div>
           </div>
 
@@ -2619,6 +2652,7 @@
       const PROG_KEY = 'toeic_pwa_prog_v6';
       const LEGACY_KEY = 'toeic_pwa_state_v5';
       const CLOUD_KEY = 'toeic_pwa_cloud_cfg_v5';
+      const AI_CFG_KEY = 'toeic_pwa_ai_cfg_v1';
       const DEVICE_IMODE_KEY = 'toeic_pwa_imode_v5';
       const RESUME_KEY = 'toeic_pwa_resume_v6';
       const RESUME_MAP_KEY = 'toeic_pwa_resume_map_v1';
@@ -2707,6 +2741,7 @@
 
       let state = createDefaultState();
       let cloudCfg = { url: '', key: '' };
+      let aiCfg = { enabled: false, mode: 'direct', apiKey: '', autoCache: true };
       let deviceInputMode = 'handsfree';
       let lastVoiceMode = 'handsfree';
       let hasUnsyncedChanges = false;
@@ -2837,6 +2872,20 @@
           if (cRaw) {
             const c = JSON.parse(cRaw);
             if (c && typeof c === 'object') cloudCfg = { url: String(c.url || ''), key: String(c.key || '') };
+          }
+        } catch (e) {}
+        try {
+          const aRaw = safeStore.get(AI_CFG_KEY);
+          if (aRaw) {
+            const a = JSON.parse(aRaw);
+            if (a && typeof a === 'object') {
+              aiCfg = {
+                enabled: !!a.enabled,
+                mode: a.mode === 'proxy' ? 'proxy' : 'direct',
+                apiKey: String(a.apiKey || ''),
+                autoCache: a.autoCache !== false
+              };
+            }
           }
         } catch (e) {}
 
@@ -4187,7 +4236,42 @@
         ['가끔', '이따금', '때때로'], ['완전히', '전적으로'], ['대략', '약'],
         ['거의', '사실상'], ['이전에', '전에', '예전에'], ['임시로', '일시적으로'],
         ['영구적으로', '영원히'], ['따로', '별도로'], ['특히', '유난히', '특별히'],
-        ['실수로', '무심코', '부주의하게'], ['의도적으로', '고의로']
+        ['실수로', '무심코', '부주의하게'], ['의도적으로', '고의로'],
+        ['환급하다', '환불하다', '돌려주다', '돈돌려주다', '보상해주다', '변제하다'],
+        ['의무적인', '필수적인', '필수의', '꼭해야하는', '반드시해야하는'],
+        ['자격이있는', '적격의', '적합한', '자격있는', '자격되는', '조건되는'],
+        ['연기하다', '미루다', '뒤로미루다', '지연시키다', '보류하다'],
+        ['준수하다', '따르다', '지키다', '규정지키다'],
+        ['알리다', '통지하다', '통보하다', '알려주다', '공지하다'],
+        ['점검하다', '검사하다', '살펴보다', '확인하다', '체크하다'],
+        ['위임하다', '맡기다', '넘기다', '떠넘기다'],
+        ['중단하다', '멈추다', '그만두다', '정지하다'],
+        ['미리', '사전에', '먼저', '앞질러'],
+        ['사전에', '미리', '전부터'],
+        ['초래하다', '야기하다', '유발하다', '일으키다', '불러오다', '가져오다'],
+        ['제출하다', '내다', '접수하다', '올리다'],
+        ['촉진하다', '증진시키다', '활성화하다', '도와주다', '북돋우다'],
+        ['줄이다', '축소하다', '삭감하다', '감소시키다', '낮추다', '덜어주다'],
+        ['확장하다', '확대하다', '넓히다', '늘리다', '키우다'],
+        ['대체하다', '교체하다', '대신하다', '바꾸다', '갈아끼우다'],
+        ['설치하다', '장착하다', '깔다', '세팅하다'],
+        ['고려하다', '검토하다', '생각하다', '신경쓰다', '따져보다'],
+        ['할당하다', '배정하다', '배분하다', '배당하다', '나눠주다'],
+        ['유지하다', '보유하다', '보존하다', '지속하다', '계속가지고있다'],
+        ['해결하다', '처리하다', '다루다', '풀다', '수습하다'],
+        ['충족하다', '충족시키다', '만족시키다', '맞추다', '채우다'],
+        ['보충하다', '다시채우다', '채워넣다', '메우다'],
+        ['생략하다', '누락하다', '빠뜨리다', '빼먹다', '건너뛰다'],
+        ['초과하다', '넘다', '넘어서다', '능가하다', '웃돌다'],
+        ['청구서', '송장', '영수증', '고지서', '계산서'],
+        ['공석', '빈자리', '결원'],
+        ['결함', '결점', '불량', '하자', '문제점'],
+        ['혜택', '이익', '이점', '장점', '이득', '특혜'],
+        ['후보자', '지원자', '신청자', '경쟁자'],
+        ['상당히', '크게', '대폭', '꽤', '많이'],
+        ['철저하게', '꼼꼼하게', '꼼꼼히', '철저히', '세심하게', '구석구석'],
+        ['지속적인', '끊임없는', '꾸준한', '계속되는', '연속적인'],
+        ['임시의', '잠정적인', '일시적인', '잠깐의']
       ];
 
       const SYNONYM_MAP = new Map();
@@ -4650,7 +4734,7 @@
             const phon = toKoPhonetic(a);
             pkSet.add(phon + '|' + a.length);
             const stemLen = getCoreStemLen(a);
-            if (a.length >= minStem && stemLen >= minStem && !fuzzySeen.has(phon)) {
+            if (a.length >= minStem && stemLen >= minStem && !GENERIC_SUBSTR_BLOCK.has(a) && !STRAY_ENDINGS.has(a) && !fuzzySeen.has(phon)) {
               const jamos = decomposeHangulJamos(phon);
               if (jamos) {
                 fuzzySeen.add(phon);
@@ -4689,56 +4773,152 @@
         return false;
       }
 
+      // 어미·기능어·단독 통과 금지 목록 (어미만 맞고 통과되는 현상 원천 차단!)
+      const STRAY_ENDINGS = new Set([
+        '하다', '해요', '한다', '하는', '한', '해', '하여', '해서', '하고', '합니다', '하',
+        '되다', '돼요', '된다', '되는', '된', '돼', '되어', '됩니다',
+        '시키다', '시켜요', '시키는', '시킨', '시켜', '시킵니다',
+        '이다', '입니다', '이에요', '예요', '이야', '야', '다', '요', '적', '적인', '적으로', '하게', '히',
+        '있는', '없는', '있다', '없다', '있게', '없게', '같은', '대한', '관한', '위한', '통한', '따른',
+        '것', '수', '때', '중', '등', '및', '또는', '그리고', '하지만', '그래서'
+      ]);
+
+      // 범용 보조·경동사는 문장 내 부분 문자열(indexOf) 및 2음절 퍼지 보정에서 제외
+      // (예: '제출하다/내다'가 '보내다/끝내다'와 우연히 일치하는 현상 완전 차단)
+      const GENERIC_SUBSTR_BLOCK = new Set([
+        '내다', '보다', '받다', '주다', '잡다', '되다', '하다', '있다', '없다',
+        '가다', '오다', '두다', '넣다', '치다', '나다', '지다', '타다', '서다',
+        '쓰다', '들다', '알다', '살다', '만들다', '시키다', '가져', '내요', '봐요',
+        '해요', '한다', '하는', '돼요', '된다', '되는', '시켜', '적인', '하게',
+        '으로', '에서', '까지', '부터', '처럼', '같이', '대한', '관한', '위한', '통해', '따라'
+      ]);
+
+      // 발화 앞뒤 추임새/망설임 제거 ("어... 잠깐만... 환급하다 맞나?" -> "환급하다")
+      const LEAD_FILLERS = new Set([
+        '어', '음', '그', '아', '에', '저', '뭐', '뭐지', '뭐였지', '뭐더라',
+        '잠깐', '잠깐만', '글쎄', '그니까', '그러니까', '약간', '혹시', '아마', '그냥', '일단', '저기', '이게', '이거'
+      ]);
+      const TRAIL_FILLER_SUFS = [
+        '였던거같은데', '였던것같은데', '인것같은데', '인거같은데', '인가같은데',
+        '인가요', '인가봐', '맞나요', '맞나봐', '같은데', '같아요', '일거야', '일걸요', '일걸',
+        '이었나', '였나요', '였나', '였던가', '거든요', '잖아요', '인가', '맞나', '이요'
+      ];
+
+      function stripSpokenFillers(rawInput) {
+        let s = String(rawInput || '').trim().replace(/[.,?!~…]+$/g, '').trim();
+        let words = s.split(/\s+/).filter(Boolean);
+        while (words.length > 1 && LEAD_FILLERS.has(normKo(words[0]))) {
+          words.shift();
+        }
+        s = words.join(' ').trim();
+        for (let i = 0; i < TRAIL_FILLER_SUFS.length; i++) {
+          const suf = TRAIL_FILLER_SUFS[i];
+          const ns = normKo(s);
+          if (ns.endsWith(suf) && ns.length - suf.length >= 2) {
+            const flexPat = suf.split('').join('\\s*');
+            s = s.replace(new RegExp(flexPat + '[.,?!~…\\s]*$'), '').trim();
+            break;
+          }
+        }
+        return s;
+      }
+
       function buildInputCandidates(rawInput, singleAllowed) {
-        const norm = normKo(rawInput);
+        const cleaned = stripSpokenFillers(rawInput);
+        const norm = normKo(cleaned || rawInput);
         if (!norm) return [];
         const cands = [norm];
-        const mid = stripMidParticles(rawInput);
+        const rawNorm = normKo(rawInput);
+        if (rawNorm && !cands.includes(rawNorm)) cands.push(rawNorm);
+
+        const mid = stripMidParticles(cleaned || rawInput);
         if (mid && !cands.includes(mid)) cands.push(mid);
 
         ['이에요', '예요', '입니다', '이야', '야'].forEach((suf) => {
           if (norm.endsWith(suf)) {
             const st = norm.slice(0, -suf.length);
-            if ((st.length >= 2 || singleAllowed.has(st)) && !cands.includes(st)) cands.push(st);
+            if ((st.length >= 2 || singleAllowed.has(st)) && !STRAY_ENDINGS.has(st) && !cands.includes(st)) cands.push(st);
           }
         });
 
-        const words = String(rawInput).trim().split(/\s+/).map(normKo).filter(Boolean);
+        // 추임새 제거 후 남은 어절이 2~4개일 때만 끝 어절 후보 추가 (단, 어미·범용동사 단독 추출 금지!)
+        const words = String(cleaned || rawInput).trim().split(/\s+/).map(normKo).filter(Boolean);
         if (words.length >= 2 && words.length <= 4) {
           const last1 = words[words.length - 1];
-          if ((last1.length >= 2 || singleAllowed.has(last1)) && !cands.includes(last1)) cands.push(last1);
+          if (
+            (last1.length >= 2 || singleAllowed.has(last1)) &&
+            !STRAY_ENDINGS.has(last1) &&
+            !GENERIC_SUBSTR_BLOCK.has(last1) &&
+            getCoreStemLen(last1) >= 2 &&
+            !cands.includes(last1)
+          ) {
+            cands.push(last1);
+          }
           if (words.length >= 3) {
             const last2 = words[words.length - 2] + last1;
-            if (last2.length >= 2 && !cands.includes(last2)) cands.push(last2);
+            if (last2.length >= 3 && !STRAY_ENDINGS.has(last2) && !cands.includes(last2)) cands.push(last2);
           }
         }
         return cands;
       }
 
+      // 어절 경계 기반 안전한 부분 포함 판정 (어미·단어 중간 우연 일치 원천 차단)
+      function isBoundarySubstrMatch(rawCleaned, cNorm, acc) {
+        if (acc.length < 2) return false;
+        if (STRAY_ENDINGS.has(acc) || GENERIC_SUBSTR_BLOCK.has(acc)) return false;
+        if (getCoreStemLen(acc) < 2) return false;
+
+        // 1) 띄어쓰기된 각 어절 경계에서 시작할 때만 인정 ("돈을 환급하다" -> "환급하다" O, "보내다" -> "내다" X)
+        const tokens = String(rawCleaned || '').trim().split(/\s+/).map(normKo).filter(Boolean);
+        if (tokens.length >= 2) {
+          let offset = 0;
+          for (let i = 0; i < tokens.length; i++) {
+            const joinedFromHere = tokens.slice(i).join('');
+            if (joinedFromHere.startsWith(acc) && !hasNegationMismatch(cNorm, acc, offset)) {
+              if (i > 0 && (tokens[i - 1] === '안' || tokens[i - 1] === '못' || tokens[i - 1] === '아니' || tokens[i - 1] === '없는')) {
+                return false;
+              }
+              return true;
+            }
+            offset += tokens[i].length;
+          }
+          return false;
+        }
+
+        // 2) 단일 붙여쓰기 발화일 때는 핵심 어근이 3음절 이상이고 시작 위치(idx === 0)일 때만 허용
+        if (acc.length >= 3 && cNorm.startsWith(acc) && !hasNegationMismatch(cNorm, acc, 0)) {
+          return true;
+        }
+        return false;
+      }
+
       function gradeSingleKo(rawInput, acceptedSet, singleAllowed, pkSet, aliasSet, strict, source, exactOnly) {
-        const norm = normKo(rawInput);
+        const cleanedRaw = stripSpokenFillers(rawInput);
+        const norm = normKo(cleanedRaw || rawInput);
         if (!norm) return { ok: false, reason: '입력 없음' };
-        if (norm === '하다' || norm === '다' || norm === '요') return { ok: false, reason: '부분 발화' };
+        if (STRAY_ENDINGS.has(norm)) return { ok: false, reason: '어미만 인식됨' };
         if (norm.length === 1 && !singleAllowed.has(norm)) return { ok: false, reason: '부분 입력' };
 
         const cands = buildInputCandidates(rawInput, singleAllowed);
 
         for (const c of cands) {
-          if (exactOnly && c.length < 2) continue;
+          if (STRAY_ENDINGS.has(c)) continue;
+          if (exactOnly && (c.length < 2 || GENERIC_SUBSTR_BLOCK.has(c) || getCoreStemLen(c) < 2)) continue;
           if (acceptedSet.has(c)) return { ok: true, reason: '정확 일치', corrected: false };
         }
 
         if (source === 'voice') {
           for (const c of cands) {
+            if (STRAY_ENDINGS.has(c)) continue;
             if (aliasSet && aliasSet.has(c)) return { ok: true, reason: '개인 발음 사전', corrected: true };
           }
           if (!strict && pkSet) {
             for (const c of cands) {
-              if (c.length < 2) continue;
+              if (c.length < 2 || STRAY_ENDINGS.has(c) || GENERIC_SUBSTR_BLOCK.has(c)) continue;
+              if (getCoreStemLen(c) < 2) continue;
               const phon = toKoPhonetic(c);
               if (pkSet.has(phon + '|' + c.length)) {
-                // 짧은 단어(2음절) 음운 보정은 첫 음절이 같을 때만 허용 (완전 이질어 오통과 차단)
-                const accFirst = Array.from(acceptedSet).some((a) => a.length === c.length && toKoPhonetic(a) === phon && a[0] === c[0]);
+                const accFirst = Array.from(acceptedSet).some((a) => a.length === c.length && !GENERIC_SUBSTR_BLOCK.has(a) && toKoPhonetic(a) === phon && a[0] === c[0]);
                 if (c.length >= 3 || accFirst) {
                   return { ok: true, reason: '음운론 발음 보정', corrected: true };
                 }
@@ -4750,11 +4930,11 @@
         if (exactOnly) return { ok: false, reason: '' };
 
         for (const c of cands) {
+          if (STRAY_ENDINGS.has(c)) continue;
           for (const acc of acceptedSet) {
             if (acc.length >= 2 && c.length > acc.length) {
-              const idx = c.indexOf(acc);
-              if (idx >= 0 && !hasNegationMismatch(c, acc, idx)) {
-                return { ok: true, reason: '문장 내 뜻 포함', corrected: false };
+              if (isBoundarySubstrMatch(cleanedRaw || rawInput, c, acc)) {
+                return { ok: true, reason: '문장 내 뜻 포함', corrected: true };
               }
             }
           }
@@ -4782,13 +4962,13 @@
         const firstTxt = uniqueAlts[0] || '';
         const limit = (source === 'voice' && !strict) ? Math.min(uniqueAlts.length, 5) : Math.min(uniqueAlts.length, 1);
 
-        // 1차 패스: 1~5순위 후보에서 정확 일치 · 개인 발음 사전 · 표준 음운론 보정 · 포함 일치 검사
+        // 1차 패스: 1~5순위 후보에서 정확 일치 · 개인 발음 사전 · 표준 음운론 보정 · 어절경계 포함 일치
         for (let i = 0; i < limit; i++) {
           const t = uniqueAlts[i];
           const r = gradeSingleKo(t, gd.accepted, gd.singleAllowed, gd.pkSet, gd.aliasSet, strict, source, exactOnly);
           if (r.ok) {
             const rankTag = i > 0 ? (r.reason + ' (' + (i + 1) + '순위)') : r.reason;
-            return { ok: true, otherPos: false, text: t, reason: rankTag, corrected: r.corrected, fuzzyMatch: false, rank: i + 1 };
+            return { ok: true, otherPos: false, text: t, reason: rankTag, corrected: r.corrected || i > 0, fuzzyMatch: false, aiMatch: false, rank: i + 1 };
           }
         }
 
@@ -4799,8 +4979,9 @@
             const t = uniqueAlts[i];
             const cands = buildInputCandidates(t, gd.singleAllowed);
             for (let j = 0; j < cands.length; j++) {
+              if (STRAY_ENDINGS.has(cands[j]) || GENERIC_SUBSTR_BLOCK.has(cands[j])) continue;
               if (isSafeFuzzyMatch(cands[j], gd.fuzzyTargets)) {
-                return { ok: true, otherPos: false, text: t, reason: '음향 자모 보정 (졸업 제외)', corrected: true, fuzzyMatch: true, rank: i + 1 };
+                return { ok: true, otherPos: false, text: t, reason: '음향 자모 보정 (졸업 제외)', corrected: true, fuzzyMatch: true, aiMatch: false, rank: i + 1 };
               }
             }
           }
@@ -4818,6 +4999,176 @@
         }
         return { ok: false, otherPos: false, text: firstTxt, reason: '뜻이 일치하지 않습니다' };
       }
+
+      // ===== 하이브리드 2차 AI 의미 판정기 (사회적 통용 뜻 판정 + 자동 별칭 캐시) =====
+      const aiJudgeCache = new Map();
+
+      function saveAiCfgLocal() {
+        try { safeStore.set(AI_CFG_KEY, JSON.stringify(aiCfg)); } catch (e) {}
+      }
+
+      function isAiJudgeReady() {
+        if (!aiCfg || !aiCfg.enabled) return false;
+        if (aiCfg.mode === 'proxy') return !!(cloudCfg.url && cloudCfg.key);
+        return !!(aiCfg.apiKey && aiCfg.apiKey.trim().length >= 16);
+      }
+
+      function buildAiJudgePrompt(card, spoken, alts) {
+        const altStr = Array.isArray(alts) && alts.length > 1 ? alts.slice(0, 4).join(' / ') : spoken;
+        return [
+          '당신은 엄격하지만 실용적인 한국어 토익 영단어 음성 구두시험 채점관입니다.',
+          '영어 단어의 뜻과 사용자의 한국어 발화가 "사회적으로 통용되는 실질적 동의어/의역"이거나 "명백한 한국어 음성인식 오타"인지 판정하세요.',
+          '',
+          '[정답 통과 기준]',
+          '1. 실무·일상에서 통하는 자연스러운 한국어 의역 (예: reimburse="환급하다" ← "돈 돌려주다", mandatory="의무적인" ← "꼭 해야 하는", postpone="연기하다" ← "뒤로 미루다")',
+          '2. 핵심 어근의 의미가 정확히 일치하며 품사 뉘앙스가 크게 어긋나지 않음',
+          '3. 한국어 STT가 비슷하게 잘못 받아적은 발음 오인식 (예: "환급하다" → "황급하다")',
+          '',
+          '[반드시 거절(false) 기준]',
+          '1. 어미/기능어만 비슷하거나 핵심 뜻이 빠진 발화 (예: "하다", "되다", "적인", "좋은", "큰")',
+          '2. 반대말·부정어 반전 (예: 가능 vs 불가능, 증가 vs 감소)',
+          '3. 지나치게 포괄적인 상위어 (예: "물건", "사람", "행동", "일", "상태")',
+          '4. 전혀 다른 뜻이거나 추측성 엉뚱한 단어',
+          '',
+          '영어 단어: ' + card.word + ' (' + card.pos + ')',
+          '기준 한국어 뜻: ' + card.meaning,
+          '사용자 발화(STT 후보): ' + altStr,
+          '',
+          '반드시 아래 JSON 형식으로만 답하세요:',
+          '{"ok": true 또는 false, "reason": "10자 이내 한국어 판정 사유"}'
+        ].join('\n');
+      }
+
+      function parseAiJsonResponse(rawTxt) {
+        const txt = String(rawTxt || '').trim();
+        if (!txt) return null;
+        try {
+          return JSON.parse(txt);
+        } catch (e) {
+          const m = txt.match(/\{[\s\S]*\}/);
+          if (m) {
+            try { return JSON.parse(m[0]); } catch (e2) {}
+          }
+          return null;
+        }
+      }
+
+      async function callGeminiDirect(promptStr, timeoutMs) {
+        const key = String(aiCfg.apiKey || '').trim();
+        if (!key) return null;
+        const models = ['gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+        for (let i = 0; i < models.length; i++) {
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const killer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, timeoutMs || 2800) : null;
+          try {
+            const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + models[i] + ':generateContent?key=' + encodeURIComponent(key);
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal: ctrl ? ctrl.signal : undefined,
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: promptStr }] }],
+                generationConfig: { temperature: 0, maxOutputTokens: 90, responseMimeType: 'application/json' }
+              })
+            });
+            if (killer) clearTimeout(killer);
+            if (res.status === 404 && i < models.length - 1) continue;
+            if (!res.ok) return null;
+            const data = await res.json();
+            const txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+            const parsed = parseAiJsonResponse(txt);
+            if (parsed && typeof parsed.ok === 'boolean') return parsed;
+            return null;
+          } catch (e) {
+            if (killer) clearTimeout(killer);
+            return null;
+          }
+        }
+        return null;
+      }
+
+      async function callAppsScriptJudge(card, spoken, alts, timeoutMs) {
+        if (!cloudCfg.url || !cloudCfg.key) return null;
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const killer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, timeoutMs || 3200) : null;
+        try {
+          const res = await fetch(cloudCfg.url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            signal: ctrl ? ctrl.signal : undefined,
+            body: JSON.stringify({
+              action: 'judge',
+              key: cloudCfg.key,
+              word: card.word,
+              pos: card.pos,
+              meaning: card.meaning,
+              spoken,
+              alts: Array.isArray(alts) ? alts.slice(0, 4) : [spoken]
+            })
+          });
+          if (killer) clearTimeout(killer);
+          if (!res.ok) return null;
+          const json = await res.json();
+          if (json && typeof json.ok === 'boolean' && json.judged !== false) {
+            return { ok: !!json.pass, reason: String(json.reason || (json.pass ? '의미 일치' : '불일치')) };
+          }
+          return null;
+        } catch (e) {
+          if (killer) clearTimeout(killer);
+          return null;
+        }
+      }
+
+      async function runAiSemanticJudge(card, spoken, alts) {
+        if (!isAiJudgeReady()) return null;
+        const cleaned = stripSpokenFillers(spoken);
+        const norm = normKo(cleaned || spoken);
+        if (!norm || norm.length < 2 || STRAY_ENDINGS.has(norm)) return null;
+
+        const cacheKey = card.id + '::' + norm;
+        if (aiJudgeCache.has(cacheKey)) return aiJudgeCache.get(cacheKey);
+
+        let result = null;
+        if (aiCfg.mode === 'proxy') {
+          result = await callAppsScriptJudge(card, cleaned || spoken, alts, 3200);
+        } else {
+          const promptStr = buildAiJudgePrompt(card, cleaned || spoken, alts);
+          result = await callGeminiDirect(promptStr, 2800);
+        }
+
+        if (result && typeof result.ok === 'boolean') {
+          const out = {
+            ok: !!result.ok,
+            reason: String(result.reason || (result.ok ? '통용 의미 인정' : '의미 불일치')).slice(0, 26),
+            normSpoken: norm
+          };
+          aiJudgeCache.set(cacheKey, out);
+          if (aiJudgeCache.size > 200) {
+            const fk = aiJudgeCache.keys().next().value;
+            aiJudgeCache.delete(fk);
+          }
+          return out;
+        }
+        return null;
+      }
+
+      const APPS_SCRIPT_PROXY_SNIPPET = [
+        '// 기존 Google Apps Script doPost(e) 상단 (JSON.parse 직후)에 아래 블록을 추가하세요.',
+        '// 스크립트 속성(Project Settings > Script Properties)에 GEMINI_API_KEY 를 등록하면 됩니다.',
+        'if (payload.action === "judge") {',
+        '  var apiKey = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");',
+        '  if (!apiKey) return ContentService.createTextOutput(JSON.stringify({ ok: false, judged: false, error: "NO_KEY" })).setMimeType(ContentService.MimeType.JSON);',
+        '  var prompt = "토익 구두시험 채점관. 영어 " + payload.word + " (" + payload.pos + ", 뜻: " + payload.meaning + ")에 대해 한국어 발화 \\"" + payload.spoken + "\\"가 사회적으로 통용되는 동의어/의역이거나 명백한 STT 발음오인식이면 ok:true, 어미장난/반대말/너무포괄적/오답이면 ok:false. JSON만 응답: {\\"ok\\":true|false,\\"reason\\":\\"10자이내\\"}";',
+        '  var r = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=" + apiKey, {',
+        '    method: "post", contentType: "application/json", muteHttpExceptions: true,',
+        '    payload: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0, maxOutputTokens: 80, responseMimeType: "application/json" } })',
+        '  });',
+        '  var j = JSON.parse(r.getContentText());',
+        '  var t = j.candidates[0].content.parts[0].text;',
+        '  var p = JSON.parse(t.match(/\\{[\\s\\S]*\\}/)[0]);',
+        '  return ContentService.createTextOutput(JSON.stringify({ ok: true, judged: true, pass: !!p.ok, reason: p.reason || "" })).setMimeType(ContentService.MimeType.JSON);',
+        '}'
+      ].join('\n');
 
       // =========================================================================
       // 6. 음성 인식 (STT) 엔진
@@ -4965,7 +5316,7 @@
           if (mySeq !== recSeq) return;
           if (!speechOnsetTs) {
             speechOnsetTs = performance.now();
-            extendCountdownIfNeeded(2500);
+            extendCountdownIfNeeded(3000);
           }
           if (isMicTest) {
             showToast('🎙️ 목소리 감지됨! 인식 중...', 'ok', 2000);
@@ -4979,22 +5330,33 @@
           if (mySeq !== recSeq) return;
           let interim = '', finalStr = '';
           const alts = [];
-          for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          let hasAnyFinal = false;
+          for (let i = 0; i < ev.results.length; i++) {
             const res = ev.results[i];
             if (res.isFinal) {
-              finalStr += res[0].transcript;
-              for (let k = 0; k < res.length; k++) alts.push(res[k].transcript);
+              hasAnyFinal = true;
+              finalStr += (finalStr ? ' ' : '') + res[0].transcript;
             } else {
-              interim += res[0].transcript;
-              for (let k = 0; k < res.length; k++) alts.push(res[k].transcript);
+              interim += (interim ? ' ' : '') + res[0].transcript;
             }
           }
+          const lastSeg = ev.results[ev.results.length - 1];
+          if (lastSeg) {
+            const prefix = ev.results.length > 1
+              ? Array.from(ev.results).slice(0, -1).map((x) => x[0].transcript).join(' ').trim()
+              : '';
+            for (let k = 0; k < lastSeg.length; k++) {
+              const cand = (prefix ? (prefix + ' ' + lastSeg[k].transcript) : lastSeg[k].transcript).trim();
+              if (cand && !alts.includes(cand)) alts.push(cand);
+            }
+          }
+          if (!hasAnyFinal) finalStr = '';
 
           const disp = (finalStr || interim).trim();
           if (disp) {
             if (!speechOnsetTs) {
               speechOnsetTs = performance.now();
-              extendCountdownIfNeeded(2500);
+              extendCountdownIfNeeded(3000);
             }
             latestTrans = disp;
             latestAlts = alts.length ? alts : [disp];
@@ -5041,10 +5403,11 @@
 
           clearTimeout(silenceFinalizeTimer); silenceFinalizeTimer = null;
 
-          // 중간 결과(interim)는 정확/유의어 일치일 때만 320ms 조기 확정 (음운·자모 추측 오컷 방지)
-          if (normKo(disp).length >= 2) {
+          // 중간 결과(interim)는 1순위 정확 일치(범용 경동사·어미 제외)일 때만 420ms 조기 확정
+          const cleanDispNorm = normKo(stripSpokenFillers(disp));
+          if (cleanDispNorm.length >= 2 && !STRAY_ENDINGS.has(cleanDispNorm) && !GENERIC_SUBSTR_BLOCK.has(cleanDispNorm)) {
             const quick = gradeCardCandidates(latestAlts, card, 'voice', true);
-            if (quick.ok && !quick.corrected && !quick.fuzzyMatch) {
+            if (quick.ok && !quick.corrected && !quick.fuzzyMatch && quick.rank === 1) {
               if (!interimHitTimer) {
                 const capOk = latestAlts.slice();
                 interimHitTimer = setTimeout(() => {
@@ -5054,7 +5417,7 @@
                     abortRec(true);
                     evaluateRecall(capOk, 'voice');
                   }
-                }, 320);
+                }, 420);
               }
               return;
             }
@@ -5063,7 +5426,7 @@
 
           if (disp && deviceInputMode !== 'ptt') {
             const probe = gradeCardCandidates(latestAlts, card, 'voice', false);
-            const waitMs = probe.ok ? 720 : 1250;
+            const waitMs = probe.ok ? 760 : 1350;
             const capAny = latestAlts.slice();
             silenceFinalizeTimer = setTimeout(() => {
               silenceFinalizeTimer = null;
@@ -6467,6 +6830,35 @@
         $('btnToggleAccentMix').textContent = accOn ? 'ON' : 'OFF';
         $('btnToggleAccentMix').className = 'chip ' + (accOn ? 'cya' : '');
 
+        if ($('btnToggleAiJudge')) {
+          $('btnToggleAiJudge').textContent = aiCfg.enabled ? 'ON' : 'OFF';
+          $('btnToggleAiJudge').className = 'chip ' + (aiCfg.enabled ? 'eme' : '');
+        }
+        if ($('selAiMode')) $('selAiMode').value = aiCfg.mode === 'proxy' ? 'proxy' : 'direct';
+        if ($('aiKeyIn')) $('aiKeyIn').value = aiCfg.apiKey || '';
+        if ($('aiDirectKeyWrap')) $('aiDirectKeyWrap').classList.toggle('hidden', aiCfg.mode === 'proxy');
+        if ($('btnToggleAiCache')) {
+          const acOn = aiCfg.autoCache !== false;
+          $('btnToggleAiCache').textContent = acOn ? 'ON' : 'OFF';
+          $('btnToggleAiCache').className = 'chip ' + (acOn ? 'eme' : '');
+        }
+        if ($('aiJudgeStatusTxt')) {
+          if (!aiCfg.enabled) {
+            $('aiJudgeStatusTxt').textContent = '꺼짐 (로컬 정밀 어근 채점만 사용 중)';
+            $('aiJudgeStatusTxt').style.color = 'var(--mut)';
+          } else if (isAiJudgeReady()) {
+            $('aiJudgeStatusTxt').textContent = aiCfg.mode === 'proxy'
+              ? '✅ 준비됨 · Apps Script 프록시 경유 (키 노출 없음)'
+              : '✅ 준비됨 · Gemini 2.5 Flash-Lite 직접 판정 (이 기기 전용)';
+            $('aiJudgeStatusTxt').style.color = 'var(--eme)';
+          } else {
+            $('aiJudgeStatusTxt').textContent = aiCfg.mode === 'proxy'
+              ? '⚠️ 동기화 탭에서 구글 Apps Script URL·비밀번호를 먼저 연결하세요.'
+              : '⚠️ 위에 무료 Gemini API 키(AIza...)를 입력해 주세요.';
+            $('aiJudgeStatusTxt').style.color = 'var(--amb)';
+          }
+        }
+
         const cardMap = getCardMap();
         const items = [];
         Object.keys(state.aliases || {}).forEach((id) => {
@@ -7004,6 +7396,7 @@
         lastGrade: 3,
         lastFuzzyMatch: false,
         lastSnapshot: null,
+        history: [],
         otherPosRetried: false,
         cardAccent: 'en-US'
       };
@@ -7068,6 +7461,22 @@
         } else {
           t3.textContent = '다음';
           t3.className = 'thumb-btn pass';
+        }
+      }
+
+      function updateUndoBtnUI() {
+        const btn = $('btnUndoStep');
+        if (!btn) return;
+        if (sess.waitingNext && sess.lastSnapshot) {
+          btn.textContent = '↩ 방금 채점 되돌리기 (Z)';
+          btn.classList.remove('hidden');
+        } else if (!sess.waitingNext && Array.isArray(sess.history) && sess.history.length > 0) {
+          const prev = sess.history[sess.history.length - 1];
+          const wLbl = prev && prev.cardWord ? ('"' + prev.cardWord + '" ') : '';
+          btn.textContent = '↩ 직전 ' + wLbl + '되돌리기 (Z)';
+          btn.classList.remove('hidden');
+        } else {
+          btn.classList.add('hidden');
         }
       }
 
@@ -7292,6 +7701,7 @@ function formatHudProgress() {
         sess.requeuedSet = new Set();
         sess.sessionLapses = {};
         sess.times = [];
+        sess.history = [];
         sess.token++;
         $('btnArenaPause').textContent = '⏸';
         showScreen('arena');
@@ -7338,6 +7748,7 @@ function formatHudProgress() {
         sess.requeuedSet = new Set(Array.isArray(d.requeuedIds) ? d.requeuedIds : []);
         sess.sessionLapses = (d.sessionLapses && typeof d.sessionLapses === 'object') ? d.sessionLapses : {};
         sess.times = Array.isArray(d.times) ? d.times.slice() : [];
+        sess.history = [];
         sess.token++;
         $('btnArenaPause').textContent = '⏸';
         showScreen('arena');
@@ -7413,7 +7824,8 @@ function formatHudProgress() {
         markStudyActivity();
         if ($('fbAliasChips')) { $('fbAliasChips').innerHTML = ''; $('fbAliasChips').classList.add('hidden'); }
         if ($('btnRescueRight')) $('btnRescueRight').classList.add('hidden');
-        if ($('btnUndoStep')) $('btnUndoStep').classList.add('hidden');
+        if ($('btnMarkWrong')) $('btnMarkWrong').classList.add('hidden');
+        updateUndoBtnUI();
         const t3Init = $('btnArenaThumbThird');
         if (t3Init) { t3Init.textContent = '패스'; t3Init.className = 'thumb-btn pass'; }
         setTimerBarRatio(1);
@@ -7454,7 +7866,7 @@ function formatHudProgress() {
         const useOverlap = !btOn && deviceInputMode === 'handsfree';
         await speakText(cleanEnglishForTts(c.word), 'en-US', state.settings.rate || 1.0, {
           fixedLang: sess.cardAccent,
-          earlyResolveMs: useOverlap ? 140 : 0,
+          earlyResolveMs: useOverlap ? 180 : 0,
           onMeta: (m) => setAccentBadge('cardAccentTag', m)
         });
         if (!sess.active || sess.token !== tk || sess.paused || sess.waitingNext) return;
@@ -7657,7 +8069,8 @@ function formatHudProgress() {
         if (!c) return;
         const evalId = ++evalLockToken;
 
-        let res = { ok: false, otherPos: false, text: '', reason: '' };
+        let res = { ok: false, otherPos: false, text: '', reason: '', corrected: false, fuzzyMatch: false, aiMatch: false, rank: 1 };
+        let aiLearnedAlias = '';
         if (source === 'voice' || source === 'text') {
           res = gradeCardCandidates(alts, c, source, false);
           if (res.otherPos && !sess.otherPosRetried) {
@@ -7683,6 +8096,43 @@ function formatHudProgress() {
               }
             }
             return;
+          }
+
+          // 하이브리드 2차: 로컬 오답 + 실제 발화가 있고 AI 판정기가 켜져 있으면 사회적 통용 의미 판정
+          if (!res.ok && !res.otherPos && res.text && isAiJudgeReady()) {
+            const cleanForAi = stripSpokenFillers(res.text);
+            const normForAi = normKo(cleanForAi || res.text);
+            if (normForAi.length >= 2 && !STRAY_ENDINGS.has(normForAi)) {
+              stopSessionTimers();
+              abortRec(false);
+              setArenaOrb('speaking');
+              $('speechBubble').textContent = '🧠 AI 의미 판정 중... ("' + (cleanForAi || res.text) + '")';
+              $('speechBubble').style.color = '#67e8f9';
+              const aiRes = await runAiSemanticJudge(c, cleanForAi || res.text, alts);
+              if (!sess.active || sess.waitingNext || evalId !== evalLockToken) return;
+              if (aiRes && aiRes.ok) {
+                res = {
+                  ok: true,
+                  otherPos: false,
+                  text: cleanForAi || res.text,
+                  reason: 'AI 통용 의미 · ' + aiRes.reason,
+                  corrected: true,
+                  fuzzyMatch: false,
+                  aiMatch: true,
+                  rank: 1
+                };
+                if (aiCfg.autoCache !== false && aiRes.normSpoken && aiRes.normSpoken.length >= 2) {
+                  if (!state.aliases[c.id]) state.aliases[c.id] = [];
+                  if (!state.aliases[c.id].includes(aiRes.normSpoken)) {
+                    state.aliases[c.id].push(aiRes.normSpoken);
+                    aiLearnedAlias = aiRes.normSpoken;
+                    invalidateGradeCache();
+                  }
+                }
+              } else if (aiRes && !aiRes.ok && aiRes.reason) {
+                res.reason = 'AI 거절 · ' + aiRes.reason;
+              }
+            }
           }
         } else if (source === 'touch-ok') {
           res = { ok: true, text: '알아요', reason: '자가채점 정답' };
@@ -7714,7 +8164,9 @@ function formatHudProgress() {
         const existedBefore = !!state.progress[c.id];
         const addedTodayUnique = recordTodayStudy(c.id);
         sess.lastSnapshot = {
+          idx: sess.idx,
           cardId: c.id,
+          cardWord: c.word,
           existed: existedBefore,
           prog: existedBefore ? JSON.parse(JSON.stringify(state.progress[c.id])) : null,
           combo: sess.combo,
@@ -7727,8 +8179,12 @@ function formatHudProgress() {
           hadWrong: sess.wrongMap.has(c.id),
           wasRequeued: !!(sess.requeuedSet && sess.requeuedSet.has(c.id)),
           sessionLapse: sess.sessionLapses[c.id] || 0,
-          addedTodayUnique
+          addedTodayUnique,
+          aiLearnedAlias
         };
+        if (!Array.isArray(sess.history)) sess.history = [];
+        sess.history.push(sess.lastSnapshot);
+        if (sess.history.length > 8) sess.history.shift();
 
         sess.answered++;
         sess.lastCorrect = res.ok;
@@ -7762,7 +8218,7 @@ function formatHudProgress() {
           : (srsRes.gradDemoted
             ? '🔄 졸업 해제 · 복귀'
             : (res.ok
-              ? (grade === 4 ? (res.fuzzyMatch ? '✓ 정답 (음향 보정)' : '⚡ 2초 즉답 정답!') : '✓ 정답')
+              ? (res.aiMatch ? '🧠 AI 의미 인정' : (grade === 4 ? (res.fuzzyMatch ? '✓ 정답 (음향 보정)' : '⚡ 2초 즉답 정답!') : '✓ 정답'))
               : (source === 'timeout' ? '⏰ 시간 초과' : (source === 'pass' ? '⏭ 패스' : '✕ 오답'))));
         if (srsRes.autoGraduated) {
           showToast('🎓 "' + c.word + '" 장기 복습 즉답 통과로 자동 졸업!', 'ok', 2600);
@@ -7808,6 +8264,7 @@ function formatHudProgress() {
 
         markStudyActivity();
         if ($('btnRescueRight')) $('btnRescueRight').classList.toggle('hidden', res.ok);
+        if ($('btnMarkWrong')) $('btnMarkWrong').classList.toggle('hidden', !res.ok);
         const aliasChipBox = $('fbAliasChips');
         let renderedAliasChips = 0;
         if (aliasChipBox) {
@@ -7845,7 +8302,7 @@ function formatHudProgress() {
           aliasChipBox.classList.toggle('hidden', renderedAliasChips === 0);
         }
         $('btnLearnAlias').classList.toggle('hidden', renderedAliasChips > 0 || res.ok || source !== 'voice' || normKo(res.text).length < 2);
-        $('btnUndoStep').classList.remove('hidden');
+        updateUndoBtnUI();
         const t3 = $('btnArenaThumbThird');
         if (t3) { t3.textContent = '다음'; t3.className = 'thumb-btn pass'; }
         updateSrsRowUI(grade, res.ok);
@@ -7859,11 +8316,18 @@ function formatHudProgress() {
           setArenaOrb('ok');
           setArenaNextBtnStyle(false);
           if (deviceInputMode === 'handsfree') {
+            const isBorderlinePass = !!(res.corrected || res.fuzzyMatch || res.aiMatch || (res.rank && res.rank > 1) || (res.reason && res.reason !== '정확 일치' && res.reason !== '자가채점 정답'));
+            const delayMs = isBorderlinePass ? 2100 : 1150;
             sess.autoNextPending = true;
-            setFbAutoBarMode('auto', '🎧 잠시 후 다음 단어로 자동 이동...');
+            setFbAutoBarMode(
+              'auto',
+              isBorderlinePass
+                ? ('🎧 보정 통과 · ' + (delayMs / 1000).toFixed(1) + '초 뒤 이동 (오통과면 사실 틀림)')
+                : '🎧 잠시 후 다음 단어로 자동 이동...'
+            );
             sess.autoTimer = setTimeout(() => {
               if (sess.active && sess.waitingNext && sess.token === fbTk && !sess.paused && sess.autoNextPending) nextRecallCard();
-            }, 950);
+            }, delayMs);
           }
         } else {
           playTone('bad');
@@ -7950,8 +8414,15 @@ function formatHudProgress() {
         $('hudProg').textContent = formatHudProgress();
         $('hudAcc').textContent = Math.round((sess.correct / sess.answered) * 100) + '%';
         $('hudCombo').textContent = '🔥 ' + sess.combo;
+        if (!isOk && snap.aiLearnedAlias && state.aliases[c.id]) {
+          state.aliases[c.id] = state.aliases[c.id].filter((x) => x !== snap.aiLearnedAlias);
+          if (!state.aliases[c.id].length) delete state.aliases[c.id];
+          snap.aiLearnedAlias = '';
+          invalidateGradeCache();
+        }
         if (isOk && $('fbAliasChips')) { $('fbAliasChips').innerHTML = ''; $('fbAliasChips').classList.add('hidden'); }
         if ($('btnRescueRight')) $('btnRescueRight').classList.toggle('hidden', isOk);
+        if ($('btnMarkWrong')) $('btnMarkWrong').classList.toggle('hidden', !isOk);
         updateSrsRowUI(newGrade, isOk);
         const rgMsg = srsRes.autoGraduated
           ? ('🎓 "' + c.word + '" 자동 졸업!')
@@ -7979,10 +8450,32 @@ function formatHudProgress() {
       }
 
       function undoLastStep() {
-        if (!sess.active || !sess.waitingNext || !sess.lastSnapshot) return;
+        if (!sess.active) return;
+        let snap = null;
+        let wasPreviousCard = false;
+        if (sess.waitingNext && sess.lastSnapshot) {
+          snap = sess.lastSnapshot;
+          if (Array.isArray(sess.history) && sess.history.length && sess.history[sess.history.length - 1] === snap) {
+            sess.history.pop();
+          }
+        } else if (Array.isArray(sess.history) && sess.history.length > 0) {
+          snap = sess.history.pop();
+          wasPreviousCard = true;
+        }
+        if (!snap) return;
+
         cancelAutoNext(false);
-        const snap = sess.lastSnapshot;
+        stopSessionTimers();
+        abortRec(false);
+        stopTts();
+
+        if (snap.aiLearnedAlias && state.aliases[snap.cardId]) {
+          state.aliases[snap.cardId] = state.aliases[snap.cardId].filter((x) => x !== snap.aiLearnedAlias);
+          if (!state.aliases[snap.cardId].length) delete state.aliases[snap.cardId];
+          invalidateGradeCache();
+        }
         restoreSnapshotProg(snap);
+        if (typeof snap.idx === 'number') sess.idx = Math.max(0, Math.min(snap.queueLen - 1, snap.idx));
         sess.queue.length = snap.queueLen;
         if (typeof snap.timesLen === 'number') sess.times.length = snap.timesLen;
         if (sess.requeuedSet && !snap.wasRequeued) sess.requeuedSet.delete(snap.cardId);
@@ -7993,9 +8486,11 @@ function formatHudProgress() {
         sess.answered = snap.answered;
         if (!snap.hadWrong) sess.wrongMap.delete(snap.cardId);
         undoTodayStudy(snap.cardId, !!snap.addedTodayUnique);
+        sess.lastSnapshot = null;
+        sess.waitingNext = false;
         saveLocal(true, true);
         saveResumeState();
-        showToast('↩ 방금 채점을 되돌리고 다시 출제합니다.');
+        showToast(wasPreviousCard ? ('↩ 직전 "' + (snap.cardWord || '') + '" 카드로 되돌렸습니다.') : '↩ 방금 채점을 되돌리고 다시 출제합니다.');
         loadRecallCard();
       }
 
@@ -8418,6 +8913,52 @@ function formatHudProgress() {
         $('btnToggleKoTts').addEventListener('click', () => { state.settings.koTtsOnWrong = !state.settings.koTtsOnWrong; saveLocal(true, false); renderSettingsTab(); showToast('✅ 오답 시 한국어 뜻 읽기: ' + (state.settings.koTtsOnWrong ? 'ON' : 'OFF'), 'ok'); });
         if ($('btnToggleNativeAudio')) $('btnToggleNativeAudio').addEventListener('click', () => { state.settings.nativeAudio = state.settings.nativeAudio === false; saveLocal(true, false); renderSettingsTab(); showToast('✅ 원어민 사전 발음 MP3: ' + (state.settings.nativeAudio ? 'ON (무료)' : 'OFF (TTS)'), 'ok'); });
         $('btnToggleAccentMix').addEventListener('click', () => { state.settings.accentMix = !state.settings.accentMix; saveLocal(true, false); renderSettingsTab(); showToast('✅ 미·영·호·캐 4개국 발음 랜덤: ' + (state.settings.accentMix ? 'ON' : 'OFF'), 'ok'); });
+        if ($('btnToggleAiJudge')) $('btnToggleAiJudge').addEventListener('click', () => {
+          aiCfg.enabled = !aiCfg.enabled;
+          saveAiCfgLocal();
+          renderSettingsTab();
+          showToast(aiCfg.enabled ? '🧠 AI 2차 의미 판정기 ON' : 'AI 2차 의미 판정기 OFF', aiCfg.enabled ? 'ok' : '');
+        });
+        if ($('selAiMode')) $('selAiMode').addEventListener('change', (e) => {
+          aiCfg.mode = e.target.value === 'proxy' ? 'proxy' : 'direct';
+          saveAiCfgLocal();
+          renderSettingsTab();
+        });
+        if ($('aiKeyIn')) $('aiKeyIn').addEventListener('input', debounce((e) => {
+          aiCfg.apiKey = String(e.target.value || '').trim();
+          saveAiCfgLocal();
+          renderSettingsTab();
+        }, 250));
+        if ($('btnToggleAiCache')) $('btnToggleAiCache').addEventListener('click', () => {
+          aiCfg.autoCache = aiCfg.autoCache === false;
+          saveAiCfgLocal();
+          renderSettingsTab();
+          showToast('✅ AI 자동 별칭 학습: ' + (aiCfg.autoCache ? 'ON' : 'OFF'), 'ok');
+        });
+        if ($('btnCopyAiProxyCode')) $('btnCopyAiProxyCode').addEventListener('click', () => {
+          if (copyTextSafe(APPS_SCRIPT_PROXY_SNIPPET)) showToast('📋 Apps Script 프록시 코드 복사 완료!', 'ok', 2600);
+          else showToast('❌ 복사 실패', 'err');
+        });
+        if ($('btnTestAiJudge')) $('btnTestAiJudge').addEventListener('click', async () => {
+          if (!aiCfg.enabled) {
+            aiCfg.enabled = true;
+            saveAiCfgLocal();
+            renderSettingsTab();
+          }
+          if (!isAiJudgeReady()) {
+            showToast(aiCfg.mode === 'proxy' ? '⚠️ Apps Script 동기화 URL과 비밀번호를 먼저 연결하세요.' : '⚠️ Gemini API 키(AIza...)를 먼저 입력해 주세요.', 'err', 2800);
+            return;
+          }
+          showToast('🧠 테스트 중: reimburse ← "돈 돌려주다"...', '', 2000);
+          aiJudgeCache.delete('__test__::돈돌려주다');
+          const t0 = performance.now();
+          const r = await runAiSemanticJudge({ id: '__test__', word: 'reimburse', pos: 'v.', meaning: '환급하다, 변제하다' }, '돈 돌려주다', ['돈 돌려주다']);
+          const dt = ((performance.now() - t0) / 1000).toFixed(2);
+          if (r && r.ok) showToast('✅ AI 판정 성공 (' + dt + 's): ' + r.reason, 'ok', 3200);
+          else if (r && !r.ok) showToast('ℹ️ AI 응답 (' + dt + 's): 거절 · ' + r.reason, '', 3200);
+          else showToast('❌ AI 호출 실패 — 키·네트워크·프록시 배포를 확인해 주세요.', 'err', 3400);
+        });
+
         $('btnClearAliases').addEventListener('click', () => {
           if (!Object.keys(state.aliases || {}).length) { showToast('등록된 개인 발음이 없습니다.'); return; }
           openConfirm('개인 발음 사전 비우기', '등록된 모든 개인 발음을 삭제할까요?', () => {
@@ -8651,10 +9192,33 @@ function formatHudProgress() {
             nextRecallCard();
             return;
           }
+          const existedBefore = !!state.progress[c.id];
+          const prevProgCopy = existedBefore ? JSON.parse(JSON.stringify(state.progress[c.id])) : null;
           const p = ensureProg(c.id);
           const now = Date.now();
           p.grad = true; p.graduatedAt = now; p.leech = false; p.wrongPending = false; p.wrongClearStreak = 0; p.leechClearStreak = 0; p.lv = 4; p.dueAt = 0; p.updatedAt = now;
-          recordTodayStudy(c.id);
+          const addedUniq = recordTodayStudy(c.id);
+          if (!Array.isArray(sess.history)) sess.history = [];
+          sess.history.push({
+            idx: sess.idx,
+            cardId: c.id,
+            cardWord: c.word,
+            existed: existedBefore,
+            prog: prevProgCopy,
+            combo: sess.combo,
+            maxCombo: sess.maxCombo,
+            correct: sess.correct,
+            answered: sess.answered,
+            queueLen: sess.queue.length,
+            timesLen: sess.times.length,
+            elapsedSec: 0,
+            hadWrong: sess.wrongMap.has(c.id),
+            wasRequeued: !!(sess.requeuedSet && sess.requeuedSet.has(c.id)),
+            sessionLapse: sess.sessionLapses[c.id] || 0,
+            addedTodayUnique: addedUniq,
+            aiLearnedAlias: ''
+          });
+          if (sess.history.length > 8) sess.history.shift();
           syncDeckMilestone(c.deckId, true);
           saveLocal(true, true);
           showToast('🎓 "' + c.word + '" 즉시 졸업!', 'ok');
@@ -8773,6 +9337,7 @@ function formatHudProgress() {
           if (c) openEditModal(c);
         });
         if ($('btnRescueRight')) $('btnRescueRight').addEventListener('click', () => regradeCurrentCard(3));
+        if ($('btnMarkWrong')) $('btnMarkWrong').addEventListener('click', () => regradeCurrentCard(1));
         if ($('btnArenaThumbThird')) $('btnArenaThumbThird').addEventListener('click', () => {
           if (!sess.active) return;
           if (sess.waitingNext) { nextRecallCard(); return; }
@@ -8923,8 +9488,9 @@ function formatHudProgress() {
           else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); $('btnArenaMaster').click(); }
           else if (e.key === 'k' || e.key === 'K') { e.preventDefault(); showToast('무오답 스킵'); nextRecallCard(); }
           else if (sess.waitingNext && (e.key === 'y' || e.key === 'Y') && !sess.lastCorrect) { e.preventDefault(); regradeCurrentCard(3); }
+          else if (sess.waitingNext && (e.key === 'x' || e.key === 'X') && sess.lastCorrect) { e.preventDefault(); regradeCurrentCard(1); }
           else if (sess.waitingNext && (e.key === 'a' || e.key === 'A') && !sess.lastCorrect) { e.preventDefault(); $('btnLearnAlias').click(); }
-          else if (sess.waitingNext && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); undoLastStep(); }
+          else if (e.key === 'z' || e.key === 'Z') { e.preventDefault(); undoLastStep(); }
           else if (sess.waitingNext && ['1', '2', '3', '4', '5'].includes(e.key)) { e.preventDefault(); regradeCurrentCard(Number(e.key)); }
         });
 
