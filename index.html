@@ -343,6 +343,11 @@
     }
     .mini-pill:hover { background: var(--surface-2); color: var(--txt); }
     .mini-pill.on { background: var(--cya-soft); border-color: var(--cya); color: var(--cya); }
+    .mini-pill.on-amb {
+      background: var(--amb-soft);
+      border-color: rgba(245, 158, 11, 0.52);
+      color: var(--amb);
+    }
 
     .h1-hero-head { display: flex; flex-direction: column; gap: 3px; }
     .h1-hero-title {
@@ -978,8 +983,22 @@
 
     .fb-auto-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 7px 10px; border-radius: 10px;
-      background: var(--cya-soft); font-size: 12px; font-weight: 700; color: var(--cya);
+      padding: 8px 11px; border-radius: 11px;
+      background: var(--cya-soft); border: 1px solid rgba(6, 182, 212, 0.22);
+      font-size: 12px; font-weight: 700; color: var(--cya);
+      transition: background 0.24s ease, border-color 0.24s ease, color 0.24s ease;
+    }
+    .fb-auto-bar.paused {
+      background: var(--amb-soft);
+      border-color: rgba(245, 158, 11, 0.34);
+      color: var(--amb);
+    }
+    .fb-auto-bar .mini-pill.resume-go {
+      background: var(--pri);
+      border-color: var(--pri);
+      color: var(--pri-txt);
+      font-weight: 800;
+      padding: 0 11px;
     }
     .fb-alias-chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .alias-chip {
@@ -1054,7 +1073,53 @@
       border-bottom: 1.5px dotted var(--cya);
     }
 
-    /* Quick Example Word Collector Modal Styles */
+    /* Masterpiece Example Word Dictionary & Collector Sheet */
+    .ex-col-head-meta {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .ex-col-ipa {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--mut);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .ex-col-variants {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .ex-var-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 29px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--bd2);
+      background: var(--inp);
+      color: var(--sub);
+      font-size: 11.5px;
+      font-weight: 700;
+      transition: background 0.14s, color 0.14s, border-color 0.14s, transform 0.08s;
+    }
+    .ex-var-pill:active { transform: scale(0.96); }
+    .ex-var-pill.active {
+      background: var(--pri-soft);
+      border-color: var(--pri);
+      color: var(--pri-ink);
+    }
+    .ex-var-pill .v-tag {
+      font-size: 10px;
+      font-weight: 800;
+      opacity: 0.78;
+    }
+
     .ex-col-badge {
       display: inline-flex;
       align-items: center;
@@ -1065,10 +1130,77 @@
       font-weight: 700;
       background: var(--cya-soft);
       color: var(--cya);
-      margin-bottom: 10px;
+      margin-bottom: 7px;
     }
     .ex-col-badge.local { background: var(--eme-soft); color: var(--eme); }
     .ex-col-badge.saved { background: var(--amb-soft); color: var(--amb); }
+
+    .ex-col-engdef {
+      padding: 7px 10px;
+      margin-bottom: 8px;
+      border-radius: 10px;
+      background: var(--inp);
+      border-left: 2.5px solid var(--pri);
+      font-size: 11.5px;
+      line-height: 1.48;
+      color: var(--sub);
+      animation: silkDrop 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .ex-col-senses {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 9px;
+    }
+    .ex-sense-chip {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 11px;
+      border: 1px solid var(--bd);
+      background: var(--inp);
+      text-align: left;
+      transition: background 0.14s, border-color 0.14s, transform 0.08s;
+    }
+    .ex-sense-chip:active { transform: scale(0.99); }
+    .ex-sense-chip.active {
+      background: var(--pri-soft);
+      border-color: var(--pri);
+    }
+    .ex-sense-pos {
+      flex-shrink: 0;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--pri-ink);
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+    .ex-sense-chip.active .ex-sense-pos {
+      background: var(--pri);
+      color: var(--pri-txt);
+    }
+    .ex-sense-txt {
+      flex: 1;
+      min-width: 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--txt);
+      overflow-wrap: anywhere;
+    }
+    .ex-sense-rec {
+      flex-shrink: 0;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--eme-soft);
+      color: var(--eme);
+      font-size: 9.5px;
+      font-weight: 800;
+    }
+
     .ex-col-src {
       padding: 9px 11px;
       border-radius: 10px;
@@ -1078,8 +1210,22 @@
       line-height: 1.5;
       color: var(--sub);
     }
-    .ex-col-src strong { color: var(--txt); display: block; margin-bottom: 2px; }
-    .ex-col-row2 { display: grid; grid-template-columns: 1fr 92px; gap: 7px; }
+    .ex-col-src strong { color: var(--txt); display: block; margin-bottom: 2px; font-weight: 700; }
+    .ex-col-row2 { display: grid; grid-template-columns: 1fr 86px; gap: 7px; }
+    .ex-word-inp-row { display: flex; gap: 5px; align-items: center; }
+    .ex-word-inp-row .txt-in { flex: 1; min-width: 0; }
+    .btn-ex-lookup {
+      flex-shrink: 0;
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--bd2);
+      background: var(--surface-2);
+      color: var(--txt);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .btn-ex-lookup:active { transform: scale(0.95); }
 
     @media (prefers-reduced-motion: reduce) {
       .answer-curtain, .answer-curtain *, .scan-wait-line, .w-en, .day-tile.mastered::after {
@@ -1113,6 +1259,12 @@
     .thumb-btn:active { transform: scale(0.97); }
     .thumb-btn.grad { background: var(--eme-soft); border-color: rgba(16, 185, 129, 0.45); color: var(--eme); }
     .thumb-btn.pass { background: var(--pri-soft); border-color: var(--pri); color: var(--pri-ink); }
+    .thumb-btn.next-go {
+      background: var(--pri);
+      border-color: var(--pri);
+      color: var(--pri-txt);
+      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.28);
+    }
     .thumb-btn.danger { background: var(--ros-soft); border-color: rgba(244, 63, 94, 0.4); color: var(--ros); }
     .thumb-btn:disabled { opacity: 0.35; cursor: not-allowed; }
     .inp-bar { flex-shrink: 0; margin-top: 8px; background: var(--surface); border: 1px solid var(--bd); border-radius: 12px; padding: 7px; display: flex; gap: 6px; align-items: center; }
@@ -1779,6 +1931,9 @@
                     <span id="cardLv" class="lv-tag">Lv.0</span>
                     <span id="cardAccentTag" class="acc-tag hidden"></span>
                   </div>
+                  <div class="btn-row">
+                    <button id="btnArenaStopWrong" class="mini-pill on-amb" type="button" title="핸즈프리에서 틀리면 자동 멈춤">오답 멈춤 ON</button>
+                  </div>
                 </div>
 
                 <div class="card-hero-zone">
@@ -1828,7 +1983,10 @@
 
                     <div id="fbAutoBar" class="fb-auto-bar cascade-4 hidden">
                       <span id="fbAutoTxt">잠시 후 다음 단어로 이동...</span>
-                      <button id="btnCancelAutoNext" class="mini-pill" type="button">멈춤</button>
+                      <div class="btn-row" style="flex-shrink:0;">
+                        <button id="btnCancelAutoNext" class="mini-pill" type="button">멈춤</button>
+                        <button id="btnResumeNextWord" class="mini-pill resume-go hidden" type="button">다음 →</button>
+                      </div>
                     </div>
 
                     <div id="fbAliasChips" class="fb-alias-chips cascade-4 hidden"></div>
@@ -1962,11 +2120,11 @@
               </div>
             </div>
             <div class="set-row col-stack">
-              <span>오답 후 자동 넘김 (핸즈프리)</span>
+              <span>오답 시 자동 멈춤 (핸즈프리)</span>
               <select id="selAutoNextWrong" class="txt-in">
-                <option value="blind">블라인드 모드일 때만 자동 넘김</option>
-                <option value="always">핸즈프리 항상 자동 넘김</option>
-                <option value="off">끄기 (틀리면 멈춤)</option>
+                <option value="off">항상 오답에서 자동 멈춤 (다음 누르면 재개)</option>
+                <option value="blind">화면 볼 때만 오답 멈춤 (블라인드 시 자동 넘김)</option>
+                <option value="always">끄기 (오답도 1.8초 뒤 자동 넘김)</option>
               </select>
             </div>
             <div class="set-row">
@@ -2118,52 +2276,61 @@
     </div>
   </div>
 
-  <!-- 예문 모르는 단어 원탭 수집 모달 -->
+  <!-- 예문 모르는 단어 원탭 수집 모달 (문맥 맞춤 사전 · 다품사 선택) -->
   <div id="exWordModal" class="modal-bg sheet-bg hidden">
     <div class="sheet-box">
       <div class="sheet-handle"></div>
-      <div class="sec-head" style="margin-bottom:8px;">
-        <div class="btn-row">
-          <h3 id="exColTitle" style="margin:0; font-size:17px; font-weight:800; letter-spacing:-0.02em;">word</h3>
+      <div class="sec-head" style="margin-bottom:7px; flex-shrink:0;">
+        <div class="ex-col-head-meta">
+          <h3 id="exColTitle" style="margin:0; font-size:18px; font-weight:800; letter-spacing:-0.025em;">word</h3>
+          <span id="exColPhonetic" class="ex-col-ipa hidden"></span>
           <button id="btnExColSpeak" class="mini-pill" type="button">🔊 듣기</button>
-          <button id="btnExColBase" class="mini-pill on hidden" type="button">원형 적용</button>
+          <button id="btnExColBase" class="hidden" type="button"></button>
         </div>
         <button id="btnCloseExCol" class="mini-pill" type="button">닫기</button>
       </div>
 
-      <div id="exColStatus" class="ex-col-badge">🌐 뜻 자동 조회 중...</div>
+      <div class="sheet-scroll" style="padding-top:2px;">
+        <div id="exColVariants" class="ex-col-variants hidden"></div>
+        <div id="exColStatus" class="ex-col-badge">🌐 문맥 맞춤 사전 조회 중...</div>
+        <div id="exColEngDef" class="ex-col-engdef hidden"></div>
+        <div id="exColSenseBar" class="ex-col-senses hidden"></div>
 
-      <div style="display:flex; flex-direction:column; gap:9px;">
-        <div class="ex-col-row2">
-          <div>
-            <span class="cfg-lbl">저장할 영어 단어</span>
-            <input id="exColWordIn" class="txt-in" type="text" autocomplete="off" />
+        <div style="display:flex; flex-direction:column; gap:9px;">
+          <div class="ex-col-row2">
+            <div>
+              <span class="cfg-lbl">저장할 영어 단어</span>
+              <div class="ex-word-inp-row">
+                <input id="exColWordIn" class="txt-in" type="text" autocomplete="off" />
+                <button id="btnExColLookup" class="btn-ex-lookup" type="button" title="입력한 단어 다시 조회">🔍</button>
+              </div>
+            </div>
+            <div>
+              <span class="cfg-lbl">품사</span>
+              <select id="exColPosSel" class="txt-in">
+                <option value="v.">v.</option>
+                <option value="n.">n.</option>
+                <option value="a.">a.</option>
+                <option value="ad.">ad.</option>
+                <option value="phr.">phr.</option>
+                <option value="prep.">prep.</option>
+                <option value="conj.">conj.</option>
+              </select>
+            </div>
           </div>
           <div>
-            <span class="cfg-lbl">품사</span>
-            <select id="exColPosSel" class="txt-in">
-              <option value="v.">v.</option>
-              <option value="n.">n.</option>
-              <option value="a.">a.</option>
-              <option value="ad.">ad.</option>
-              <option value="phr.">phr.</option>
-              <option value="prep.">prep.</option>
-              <option value="conj.">conj.</option>
-            </select>
+            <span class="cfg-lbl">한국어 뜻 (품사 칩 탭 · 직접 수정 가능)</span>
+            <input id="exColMeanIn" class="txt-in" type="text" placeholder="한국어 뜻 입력..." />
           </div>
-        </div>
-        <div>
-          <span class="cfg-lbl">한국어 뜻 (자동 조회 · 수정 가능)</span>
-          <input id="exColMeanIn" class="txt-in" type="text" placeholder="한국어 뜻 입력..." />
-        </div>
-        <div id="exColSrcBox" class="ex-col-src hidden">
-          <strong id="exColSrcEn"></strong>
-          <span id="exColSrcKo"></span>
-        </div>
-        <button id="btnExColSave" class="btn-hero-primary" style="height:44px; font-size:14px;" type="button">📌 예문 수집 단어장에 추가</button>
-        <div class="seg-row cols-2">
-          <button id="btnExColExport" class="chip cya" style="min-height:38px;" type="button">⬇️ JSON 파일 저장</button>
-          <button id="btnExColOpenWb" class="chip" style="min-height:38px;" type="button">📖 내 예문 단어장</button>
+          <div id="exColSrcBox" class="ex-col-src hidden">
+            <strong id="exColSrcEn"></strong>
+            <span id="exColSrcKo"></span>
+          </div>
+          <button id="btnExColSave" class="btn-hero-primary" style="height:44px; font-size:14px;" type="button">📌 예문 수집 단어장에 추가</button>
+          <div class="seg-row cols-2">
+            <button id="btnExColExport" class="chip cya" style="min-height:38px;" type="button">⬇️ JSON 파일 저장</button>
+            <button id="btnExColOpenWb" class="chip" style="min-height:38px;" type="button">📖 내 예문 단어장</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2522,7 +2689,7 @@
           blindMode: false,
           reviewMix: false,
           settings: {
-            autoNextOnWrong: 'always',
+            autoNextOnWrong: 'blind',
             btMode: false,
             strictMode: 'normal',
             fuzzy2Enabled: true,
@@ -6263,7 +6430,7 @@
           b.classList.toggle('active', b.dataset.scope === state.scope);
         });
 
-        $('selAutoNextWrong').value = state.settings.autoNextOnWrong || 'always';
+        $('selAutoNextWrong').value = state.settings.autoNextOnWrong || 'blind';
 
         
 
@@ -6848,13 +7015,69 @@
         bar.style.transform = 'scaleX(' + clamped + ')';
       }
 
+      function isStopOnWrongActive() {
+        const opt = state.settings.autoNextOnWrong || 'blind';
+        if (opt === 'off') return true;
+        if (opt === 'blind') return !state.blindMode;
+        return false;
+      }
+
+      function updateArenaStopWrongUI() {
+        const btn = $('btnArenaStopWrong');
+        if (!btn) return;
+        const isHandsfree = deviceInputMode === 'handsfree';
+        btn.classList.toggle('hidden', !isHandsfree);
+        if (!isHandsfree) return;
+        const stopOn = isStopOnWrongActive();
+        btn.classList.toggle('on-amb', stopOn);
+        btn.textContent = stopOn ? '오답 멈춤 ON' : '오답 자동넘김';
+      }
+
+      function setFbAutoBarMode(mode, txt) {
+        const bar = $('fbAutoBar');
+        const txtEl = $('fbAutoTxt');
+        const btnCancel = $('btnCancelAutoNext');
+        const btnResume = $('btnResumeNextWord');
+        if (!bar) return;
+        if (mode === 'hidden') {
+          bar.classList.add('hidden');
+          bar.classList.remove('paused');
+          if (btnCancel) btnCancel.classList.remove('hidden');
+          if (btnResume) btnResume.classList.add('hidden');
+          return;
+        }
+        if (txtEl && txt) txtEl.textContent = txt;
+        if (mode === 'paused') {
+          bar.classList.add('paused');
+          if (btnCancel) btnCancel.classList.add('hidden');
+          if (btnResume) btnResume.classList.remove('hidden');
+        } else {
+          bar.classList.remove('paused');
+          if (btnCancel) btnCancel.classList.remove('hidden');
+          if (btnResume) btnResume.classList.add('hidden');
+        }
+        bar.classList.remove('hidden');
+      }
+
+      function setArenaNextBtnStyle(highlightGo) {
+        const t3 = $('btnArenaThumbThird');
+        if (!t3) return;
+        if (highlightGo) {
+          t3.textContent = '다음 · 재개 →';
+          t3.className = 'thumb-btn next-go';
+        } else {
+          t3.textContent = '다음';
+          t3.className = 'thumb-btn pass';
+        }
+      }
+
       function stopSessionTimers() {
         clearInterval(sess.timerIv);
         sess.timerIv = null;
         clearTimeout(sess.autoTimer);
         sess.autoTimer = null;
         sess.autoNextPending = false;
-        $('fbAutoBar').classList.add('hidden');
+        setFbAutoBarMode('hidden');
       }
 
       function cancelAutoNext(showNotice) {
@@ -6862,8 +7085,13 @@
         clearTimeout(sess.autoTimer);
         sess.autoTimer = null;
         sess.autoNextPending = false;
-        $('fbAutoBar').classList.add('hidden');
-        if (showNotice) showToast('⏸ 자동 넘김을 멈췄습니다. 구제하거나 다음 버튼을 누르세요.');
+        if (sess.active && sess.waitingNext && deviceInputMode === 'handsfree') {
+          setFbAutoBarMode('paused', '⏸ 멈춤됨 · 확인 후 다음 누르면 핸즈프리 재개');
+          setArenaNextBtnStyle(true);
+        } else {
+          setFbAutoBarMode('hidden');
+        }
+        if (showNotice) showToast('⏸ 멈췄습니다. 확인 후 다음을 누르면 핸즈프리가 이어집니다.');
       }
 
       function extendCountdownIfNeeded(minRemainMs) {
@@ -7136,6 +7364,7 @@ function formatHudProgress() {
           $('btnPassVoice').classList.toggle('hidden', isTouch || isTyping);
         }
         $('inpBar').classList.toggle('hidden', !isTyping);
+        updateArenaStopWrongUI();
       }
 
       async function loadRecallCard() {
@@ -7628,10 +7857,10 @@ function formatHudProgress() {
           playTone('ok');
           vibrate(25);
           setArenaOrb('ok');
+          setArenaNextBtnStyle(false);
           if (deviceInputMode === 'handsfree') {
             sess.autoNextPending = true;
-            $('fbAutoTxt').textContent = '🎧 잠시 후 다음 단어로 자동 이동...';
-            $('fbAutoBar').classList.remove('hidden');
+            setFbAutoBarMode('auto', '🎧 잠시 후 다음 단어로 자동 이동...');
             sess.autoTimer = setTimeout(() => {
               if (sess.active && sess.waitingNext && sess.token === fbTk && !sess.paused && sess.autoNextPending) nextRecallCard();
             }, 950);
@@ -7641,16 +7870,19 @@ function formatHudProgress() {
           vibrate([45, 45, 45]);
           setArenaOrb('bad');
 
-          const autoOpt = state.settings.autoNextOnWrong || 'always';
-          const shouldAutoNext = deviceInputMode === 'handsfree' &&
-            (autoOpt === 'always' || (autoOpt === 'blind' && state.blindMode));
+          const stopNow = deviceInputMode === 'handsfree' && isStopOnWrongActive();
+          const shouldAutoNext = deviceInputMode === 'handsfree' && !stopNow;
 
           if (shouldAutoNext) {
             sess.autoNextPending = true;
-            $('fbAutoTxt').textContent = state.settings.koTtsOnWrong
+            setArenaNextBtnStyle(false);
+            setFbAutoBarMode('auto', state.settings.koTtsOnWrong
               ? '🎧 뜻 안내 후 1.8초 뒤 자동 이동...'
-              : '🎧 1.8초 뒤 다음 단어로 자동 이동...';
-            $('fbAutoBar').classList.remove('hidden');
+              : '🎧 1.8초 뒤 다음 단어로 자동 이동...');
+          } else if (stopNow) {
+            sess.autoNextPending = false;
+            setArenaNextBtnStyle(true);
+            setFbAutoBarMode('paused', '⏸ 오답 자동 멈춤 · 확인 후 다음 누르면 핸즈프리 재개');
           }
 
           if (state.settings.koTtsOnWrong) {
@@ -7658,8 +7890,8 @@ function formatHudProgress() {
             if (!sess.active || evalId !== evalLockToken) return;
           }
 
-          if (shouldAutoNext && sess.active && sess.waitingNext && sess.token === fbTk && !sess.paused && sess.autoNextPending) {
-            $('fbAutoTxt').textContent = '🎧 1.8초 뒤 다음 단어로 이동 (구제하려면 터치)';
+          if (deviceInputMode === 'handsfree' && !isStopOnWrongActive() && sess.active && sess.waitingNext && sess.token === fbTk && !sess.paused && sess.autoNextPending) {
+            setFbAutoBarMode('auto', '🎧 1.8초 뒤 다음 단어로 이동 (구제하려면 터치)');
             sess.autoTimer = setTimeout(() => {
               if (sess.active && sess.waitingNext && sess.token === fbTk && !sess.paused && sess.autoNextPending) {
                 nextRecallCard();
@@ -7732,14 +7964,17 @@ function formatHudProgress() {
                 : '✅ 판정이 변경되었습니다.')));
         showToast(rgMsg, 'ok');
 
-        // 핸즈프리에서 ✓ 맞음(Y) / 내 발음 등록으로 구제한 뒤에도 자연스럽게 다음 단어로 이동
+        // 핸즈프리에서 ✓ 맞음(Y) / 내 발음 등록으로 구제한 뒤에는 자동으로 핸즈프리 재개
         if (isOk && newGrade !== 5 && deviceInputMode === 'handsfree' && !sess.paused) {
           sess.autoNextPending = true;
-          $('fbAutoTxt').textContent = '🎧 잠시 후 다음 단어로 자동 이동...';
-          $('fbAutoBar').classList.remove('hidden');
+          setArenaNextBtnStyle(false);
+          setFbAutoBarMode('auto', '🎧 구제 완료 · 잠시 후 핸즈프리 자동 이동...');
           sess.autoTimer = setTimeout(() => {
             if (sess.active && sess.waitingNext && sess.token === fbTk && !sess.paused && sess.autoNextPending) nextRecallCard();
           }, 950);
+        } else if (!isOk && deviceInputMode === 'handsfree' && isStopOnWrongActive()) {
+          setArenaNextBtnStyle(true);
+          setFbAutoBarMode('paused', '⏸ 오답 자동 멈춤 · 확인 후 다음 누르면 핸즈프리 재개');
         }
       }
 
@@ -7990,9 +8225,12 @@ function formatHudProgress() {
         }));
         $('selAutoNextWrong').addEventListener('change', (e) => {
           state.settings.autoNextOnWrong = e.target.value;
-          saveLocal(false, false);
-          const lbl = e.target.value === 'always' ? '핸즈프리 항상 자동 넘김' : (e.target.value === 'off' ? '자동 넘김 끄기' : '블라인드 시 자동 넘김');
-          showToast('✅ 오답 자동 넘김: ' + lbl, 'ok');
+          saveLocal(true, false);
+          updateArenaStopWrongUI();
+          const lbl = e.target.value === 'off'
+            ? '항상 오답 자동 멈춤'
+            : (e.target.value === 'blind' ? '화면 볼 때만 오답 멈춤' : '오답도 자동 넘김');
+          showToast('✅ 핸즈프리 설정: ' + lbl, 'ok');
         });
         $('btnToggleBlind').addEventListener('click', () => { state.blindMode = !state.blindMode; saveLocal(false, false); renderHome(); });
         
@@ -8487,6 +8725,32 @@ function formatHudProgress() {
         $('btnTouchRight').addEventListener('click', () => evaluateRecall([], 'touch-ok'));
         $('btnTouchWrong').addEventListener('click', () => evaluateRecall([], 'touch-bad'));
 
+        if ($('btnArenaStopWrong')) $('btnArenaStopWrong').addEventListener('click', (e) => {
+          e.currentTarget.blur();
+          const wasStop = isStopOnWrongActive();
+          state.settings.autoNextOnWrong = wasStop ? 'always' : 'off';
+          if ($('selAutoNextWrong')) $('selAutoNextWrong').value = state.settings.autoNextOnWrong;
+          saveLocal(true, true);
+          updateArenaStopWrongUI();
+          const nowStop = !wasStop;
+          if (nowStop) {
+            // 오답 피드백 중 카운트다운이 돌고 있었다면 즉시 자동 멈춤 상태로 전환
+            if (sess.active && sess.waitingNext && !sess.lastCorrect) {
+              clearTimeout(sess.autoTimer);
+              sess.autoTimer = null;
+              sess.autoNextPending = false;
+              setFbAutoBarMode('paused', '⏸ 오답 자동 멈춤 ON · 확인 후 다음 누르면 핸즈프리 재개');
+              setArenaNextBtnStyle(true);
+            }
+            showToast('⏸ 오답 자동 멈춤 ON — 틀리면 멈추고 다음 누르면 재개됩니다.', 'ok', 2400);
+          } else {
+            showToast('▶ 오답 자동 넘김 ON — 틀려도 1.8초 뒤 자동으로 넘어갑니다.', 'ok', 2200);
+          }
+        });
+        if ($('btnResumeNextWord')) $('btnResumeNextWord').addEventListener('click', (e) => {
+          e.stopPropagation();
+          nextRecallCard();
+        });
         $('btnCancelAutoNext').addEventListener('click', (e) => {
           e.stopPropagation();
           cancelAutoNext(true);
@@ -9263,9 +9527,95 @@ function formatHudProgress() {
         }
       }
 
-      // ===== 예문 모르는 단어 원탭 수집 → 나만의 예문 단어장 (myvocab) & JSON 파일 내보내기 =====
+      // ===== 예문 모르는 단어 원탭 수집 → 문맥 맞춤 다품사 사전 & 나만의 예문 단어장 (myvocab) =====
       let exColLookupSeq = 0;
-      let exColCtx = { word: '', baseWord: '', example: '', exampleKo: '', sourceTitle: '' };
+      let exColCtx = { word: '', activeWord: '', baseWord: '', contextPos: '', example: '', exampleKo: '', sourceTitle: '', variants: [], senses: [] };
+      const onlineLookupCache = new Map();
+
+      // 독립 표제어 보호 세트: -ing / -ed / -s 형태 자체가 별도 뜻(명사·형용사·전치사 등)을 가진 토익 핵심 어휘
+      const LEXICALIZED_WORDS = new Set([
+        'briefing', 'briefings', 'meeting', 'meetings', 'building', 'buildings', 'training', 'trainings',
+        'opening', 'openings', 'closing', 'closings', 'shipping', 'billing', 'pricing', 'staffing',
+        'filing', 'filings', 'funding', 'housing', 'parking', 'seating', 'marketing', 'accounting',
+        'planning', 'booking', 'bookings', 'handling', 'packaging', 'processing', 'manufacturing',
+        'consulting', 'catering', 'lighting', 'heating', 'plumbing', 'flooring', 'roofing', 'landscaping',
+        'cleaning', 'recruiting', 'outsourcing', 'networking', 'budgeting', 'forecasting', 'auditing',
+        'editing', 'drafting', 'boarding', 'lodging', 'dining', 'shopping', 'mailing', 'printing',
+        'offerings', 'offering', 'listings', 'listing', 'postings', 'posting', 'rankings', 'ranking',
+        'ratings', 'rating', 'settings', 'setting', 'warnings', 'warning', 'hearings', 'hearing',
+        'rulings', 'ruling', 'drawings', 'drawing', 'writings', 'writing', 'readings', 'reading',
+        'standing', 'heading', 'wording', 'holding', 'holdings', 'clearing', 'bearing', 'sharing',
+        'earnings', 'savings', 'findings', 'proceedings', 'belongings', 'surroundings', 'greetings',
+        'goods', 'customs', 'minutes', 'quarters', 'headquarters', 'premises', 'grounds', 'terms',
+        'means', 'funds', 'expenses', 'assets', 'profits', 'sales', 'wages', 'dues', 'fees', 'rates', 'taxes',
+        'attached', 'enclosed', 'detailed', 'experienced', 'qualified', 'limited', 'scheduled', 'reserved',
+        'expired', 'damaged', 'dedicated', 'authorized', 'revised', 'customized', 'automated', 'updated',
+        'featured', 'designated', 'preferred', 'required', 'expected', 'estimated', 'proposed', 'approved',
+        'completed', 'confirmed', 'delayed', 'canceled', 'cancelled', 'advanced', 'extended', 'increased',
+        'reduced', 'improved', 'established', 'related', 'associated', 'concerned', 'involved', 'interested',
+        'satisfied', 'pleased', 'crowded', 'located', 'situated', 'based', 'fixed', 'mixed', 'used',
+        'closed', 'broken', 'written', 'spoken', 'known', 'proven', 'given', 'skilled', 'talented',
+        'motivated', 'organized', 'recognized', 'renowned', 'distinguished', 'sophisticated', 'complicated',
+        'outstanding', 'upcoming', 'ongoing', 'pending', 'leading', 'existing', 'remaining', 'following',
+        'preceding', 'regarding', 'concerning', 'including', 'excluding', 'according', 'depending',
+        'providing', 'assuming', 'promising', 'challenging', 'demanding', 'rewarding', 'willing',
+        'missing', 'working', 'operating', 'growing', 'rising', 'falling', 'increasing', 'decreasing',
+        'declining', 'expanding', 'emerging', 'neighboring', 'surrounding', 'underlying', 'overwhelming',
+        'compelling', 'convincing', 'encouraging', 'disappointing', 'surprising', 'exciting', 'interesting',
+        'lasting', 'binding', 'fitting', 'pressing', 'forwarding', 'receiving', 'purchasing', 'leasing',
+        'banking', 'lending', 'trading', 'investing', 'retailing', 'wholesaling', 'broadcasting',
+        'publishing', 'advertising', 'engineering', 'programming', 'coding', 'testing', 'inspecting',
+        'coaching', 'mentoring', 'onboarding', 'screening', 'vetting', 'polling', 'surveying'
+      ]);
+
+      // 복수형 자체가 독립된 의미를 가지는 명사 (단수형으로 함부로 자르면 뜻이 달라짐)
+      const LEXICALIZED_PLURALS = new Set([
+        'earnings', 'savings', 'findings', 'proceedings', 'belongings', 'surroundings', 'greetings',
+        'goods', 'customs', 'minutes', 'quarters', 'headquarters', 'premises', 'grounds', 'terms',
+        'means', 'funds', 'assets', 'sales', 'wages', 'dues', 'arms', 'damages', 'manners', 'works',
+        'looks', 'outskirts', 'headquarters', 'contents', 'credentials', 'particulars', 'regards', 'thanks'
+      ]);
+
+      // 토익 빈출 불규칙 동사 · 불규칙 복수 · 비교급 원형 테이블
+      const IRREGULAR_LEMMAS = {
+        was: 'be', were: 'be', been: 'be', had: 'have', did: 'do', done: 'do',
+        went: 'go', gone: 'go', came: 'come', saw: 'see', seen: 'see', made: 'make',
+        took: 'take', taken: 'take', gave: 'give', given: 'give', found: 'find',
+        got: 'get', gotten: 'get', knew: 'know', known: 'know', thought: 'think',
+        told: 'tell', became: 'become', shown: 'show', left: 'leave', felt: 'feel',
+        brought: 'bring', began: 'begin', begun: 'begin', kept: 'keep', held: 'hold',
+        wrote: 'write', written: 'write', stood: 'stand', heard: 'hear', meant: 'mean',
+        met: 'meet', ran: 'run', paid: 'pay', sat: 'sit', spoke: 'speak', spoken: 'speak',
+        lain: 'lie', led: 'lead', grew: 'grow', grown: 'grow', lost: 'lose', fell: 'fall',
+        fallen: 'fall', sent: 'send', built: 'build', understood: 'understand',
+        drew: 'draw', drawn: 'draw', broke: 'break', broken: 'break', spent: 'spend',
+        rose: 'rise', risen: 'rise', drove: 'drive', driven: 'drive', bought: 'buy',
+        wore: 'wear', worn: 'wear', chose: 'choose', chosen: 'choose', sought: 'seek',
+        dealt: 'deal', sold: 'sell', caught: 'catch', taught: 'teach', fought: 'fight',
+        won: 'win', hung: 'hang', struck: 'strike', bound: 'bind', fed: 'feed',
+        fled: 'flee', slid: 'slide', shrunk: 'shrink', shrank: 'shrink', sank: 'sink',
+        sunk: 'sink', sprang: 'spring', sprung: 'spring', stole: 'steal', stolen: 'steal',
+        swore: 'swear', sworn: 'swear', tore: 'tear', torn: 'tear', threw: 'throw',
+        thrown: 'throw', flew: 'fly', flown: 'fly', blew: 'blow', blown: 'blow',
+        froze: 'freeze', frozen: 'freeze', forgave: 'forgive', forgiven: 'forgive',
+        forgot: 'forget', forgotten: 'forget', forbade: 'forbid', forbidden: 'forbid',
+        hid: 'hide', hidden: 'hide', rode: 'ride', ridden: 'ride', shook: 'shake',
+        shaken: 'shake', woke: 'wake', woken: 'wake', bore: 'bear', borne: 'bear',
+        bent: 'bend', lent: 'lend', proven: 'prove',
+        withdrew: 'withdraw', withdrawn: 'withdraw', undertook: 'undertake', undertaken: 'undertake',
+        underwent: 'undergo', undergone: 'undergo', oversaw: 'oversee', overseen: 'oversee',
+        overcame: 'overcome', overtook: 'overtake', overtaken: 'overtake',
+        upheld: 'uphold', withheld: 'withhold', rebuilt: 'rebuild', rewrote: 'rewrite',
+        rewritten: 'rewrite', resold: 'resell', repaid: 'repay', misunderstood: 'misunderstand',
+        misled: 'mislead', outgrew: 'outgrow', outgrown: 'outgrow',
+        criteria: 'criterion', phenomena: 'phenomenon', analyses: 'analysis', bases: 'basis',
+        crises: 'crisis', theses: 'thesis', indices: 'index', appendices: 'appendix',
+        matrices: 'matrix', memoranda: 'memorandum', curricula: 'curriculum', alumni: 'alumnus',
+        children: 'child', people: 'person', men: 'man', women: 'woman', feet: 'foot', teeth: 'tooth',
+        shelves: 'shelf', halves: 'half', leaves: 'leaf', knives: 'knife', lives: 'life', wives: 'wife',
+        better: 'good', best: 'good', worse: 'bad', worst: 'bad', further: 'far', furthest: 'far',
+        farther: 'far', elder: 'old', eldest: 'old'
+      };
 
       function getMyVocabDeck() {
         return (state.decks || []).find((d) => d.deckId === 'myvocab') || null;
@@ -9279,41 +9629,148 @@ function formatHudProgress() {
         return mv.items.some((it) => it && String(it.word || '').trim().toLowerCase() === w);
       }
 
-      function guessBaseLemma(raw) {
+      function findMyVocabEntries(wordStr) {
+        const mv = getMyVocabDeck();
+        if (!mv || !Array.isArray(mv.items)) return [];
+        const w = String(wordStr || '').trim().toLowerCase();
+        if (!w) return [];
+        return mv.items.filter((it) => it && String(it.word || '').trim().toLowerCase() === w);
+      }
+
+      function getCandidateLemmas(raw) {
         const w = String(raw || '').trim().toLowerCase();
-        if (w.length < 4) return '';
-        if (w.endsWith('ies') && w.length > 4) return w.slice(0, -3) + 'y';
-        if (w.endsWith('ied') && w.length > 4) return w.slice(0, -3) + 'y';
+        if (w.length < 3) return [];
+        const out = [];
+        const push = (x) => {
+          if (x && x !== w && x.length >= 2 && !out.includes(x)) out.push(x);
+        };
+        if (IRREGULAR_LEMMAS[w]) push(IRREGULAR_LEMMAS[w]);
+        if (w.endsWith('ies') && w.length > 4) push(w.slice(0, -3) + 'y');
+        if (w.endsWith('ied') && w.length > 4) push(w.slice(0, -3) + 'y');
+        if (w.endsWith('ying') && w.length > 5) push(w.slice(0, -4) + 'ie');
         if (w.endsWith('ing') && w.length > 5) {
           const st = w.slice(0, -3);
-          if (st.length >= 3 && st[st.length - 1] === st[st.length - 2] && !/[lsz]$/.test(st)) return st.slice(0, -1);
-          return st;
+          if (st.length >= 3 && st[st.length - 1] === st[st.length - 2] && !/[lsz]$/.test(st)) {
+            push(st.slice(0, -1));
+          }
+          push(st);
+          if (!st.endsWith('e')) push(st + 'e');
         }
         if (w.endsWith('ed') && w.length > 4) {
           const st = w.slice(0, -2);
-          if (st.length >= 3 && st[st.length - 1] === st[st.length - 2] && !/[lsz]$/.test(st)) return st.slice(0, -1);
-          return st;
+          if (st.length >= 3 && st[st.length - 1] === st[st.length - 2] && !/[lsz]$/.test(st)) {
+            push(st.slice(0, -1));
+          }
+          push(st);
+          if (!st.endsWith('e')) push(st + 'e');
         }
-        if (w.endsWith('es') && w.length > 4 && /(sh|ch|x|z|s|o)es$/.test(w)) return w.slice(0, -2);
-        if (w.endsWith('s') && !w.endsWith('ss') && !w.endsWith('us') && !w.endsWith('is')) return w.slice(0, -1);
+        if (w.endsWith('es') && w.length > 4) {
+          if (/(sh|ch|x|z|s|o)es$/.test(w)) push(w.slice(0, -2));
+          push(w.slice(0, -1));
+        }
+        if (w.endsWith('s') && w.length > 3 && !w.endsWith('ss') && !w.endsWith('us') && !w.endsWith('is')) {
+          push(w.slice(0, -1));
+        }
+        return out;
+      }
+
+      function guessBaseLemma(raw) {
+        const w = String(raw || '').trim().toLowerCase();
+        if (!w) return '';
+        // 복수형 독립명사(briefings -> briefing)는 단수형을 최우선 원형으로 반환
+        if (w.endsWith('s') && !LEXICALIZED_PLURALS.has(w)) {
+          const sing = w.endsWith('ies') ? (w.slice(0, -3) + 'y') : (/(sh|ch|x|z|s|o)es$/.test(w) ? w.slice(0, -2) : w.slice(0, -1));
+          if (LEXICALIZED_WORDS.has(sing)) return sing;
+        }
+        const cands = getCandidateLemmas(w);
+        return cands.length ? cands[0] : '';
+      }
+
+      function findLocalExactCards(raw) {
+        const w = String(raw || '').trim().toLowerCase();
+        if (!w) return [];
+        return getAllCards().filter((c) => c.wordLower === w && c.deckId !== 'myvocab');
+      }
+
+      function findLocalStemMatch(raw) {
+        const w = String(raw || '').trim().toLowerCase();
+        if (!w) return null;
+        const cands = getCandidateLemmas(w);
+        if (!cands.length) return null;
+        const all = getAllCards();
+        for (let i = 0; i < cands.length; i++) {
+          const hits = all.filter((c) => c.wordLower === cands[i] && c.deckId !== 'myvocab');
+          if (hits.length) return { lemma: cands[i], cards: hits };
+        }
+        return null;
+      }
+
+      // 예문 문맥에서 클릭한 단어의 품사(n. / v. / a. / ad.)를 경량 구문 분석으로 추론
+      function detectContextPos(exampleStr, rawWord) {
+        const ex = String(exampleStr || '');
+        const w = String(rawWord || '').trim().toLowerCase();
+        if (!ex || !w) return '';
+
+        const nonAdvLy = new Set([
+          'apply', 'reply', 'supply', 'comply', 'rely', 'fly', 'ally', 'family', 'early',
+          'daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'friendly', 'costly', 'timely', 'likely', 'orderly'
+        ]);
+        if (w.endsWith('ly') && w.length >= 5 && !nonAdvLy.has(w)) return 'ad.';
+
+        const tokens = ex.match(/[A-Za-z]+(?:['-][A-Za-z]+)*|[.,!?;:]/g) || [];
+        let idx = -1;
+        for (let i = 0; i < tokens.length; i++) {
+          if (tokens[i].toLowerCase() === w) { idx = i; break; }
+        }
+        if (idx < 0) return '';
+
+        const prev = idx > 0 ? tokens[idx - 1].toLowerCase() : '';
+        const prev2 = idx > 1 ? tokens[idx - 2].toLowerCase() : '';
+        const next = idx + 1 < tokens.length ? tokens[idx + 1].toLowerCase() : '';
+
+        const dets = new Set(['a', 'an', 'the', 'this', 'that', 'these', 'those', 'my', 'your', 'our', 'their', 'his', 'her', 'its', 'each', 'every', 'any', 'some', 'no', 'several', 'many', 'few', 'various', 'both', 'all', 'another', 'such']);
+        const modals = new Set(['will', 'would', 'can', 'could', 'should', 'shall', 'must', 'may', 'might', 'do', 'does', 'did', 'please', 'not', "don't", "doesn't", "didn't", "won't", "cannot"]);
+        const beVerbs = new Set(['be', 'been', 'being', 'is', 'are', 'was', 'were', 'am', 'seem', 'seems', 'seemed', 'remain', 'remains', 'become', 'becomes', 'became', 'feel', 'feels']);
+        const preps = new Set(['in', 'on', 'at', 'for', 'of', 'during', 'after', 'before', 'through', 'regarding', 'about', 'with', 'without', 'under', 'over', 'between', 'among', 'by', 'into', 'from', 'as', 'upon', 'per', 'via', 'toward', 'towards']);
+        const stopAfter = new Set(['.', ',', '!', '?', ';', ':', 'is', 'are', 'was', 'were', 'will', 'would', 'can', 'could', 'should', 'must', 'may', 'might', 'has', 'have', 'had', 'in', 'on', 'at', 'for', 'of', 'to', 'with', 'by', 'from', 'about', 'that', 'which', 'who', 'and', 'or', 'but', 'as', 'until', 'before', 'after', 'during', 'when', 'where', 'while']);
+        const degAdv = new Set(['very', 'more', 'most', 'quite', 'rather', 'extremely', 'highly', 'too', 'so', 'fairly', 'relatively', 'particularly', 'especially', 'fully', 'completely', 'newly', 'recently', 'previously']);
+
+        if (prev === 'to' || modals.has(prev)) {
+          if (w.endsWith('ing')) return 'n.';
+          return 'v.';
+        }
+        if (degAdv.has(prev)) return 'a.';
+        if (beVerbs.has(prev)) {
+          if (w.endsWith('ed') && next === 'by') return 'v.';
+          if (w.endsWith('ed') || w.endsWith('ing') || /(al|ive|ous|able|ible|ful|less|ic|ant|ent)$/.test(w)) return 'a.';
+        }
+        if (dets.has(prev)) {
+          if (!next || stopAfter.has(next)) return 'n.';
+          if (w.endsWith('ed') || /(al|ive|ous|able|ible|ful|less|ic|ant|ent)$/.test(w)) return 'a.';
+          if (w.endsWith('ing') && !LEXICALIZED_WORDS.has(w)) return 'a.';
+          return 'n.';
+        }
+        if (dets.has(prev2) && prev && !stopAfter.has(prev)) {
+          // 예: "The executive briefing was..." (det + adj + [noun] + verb/prep)
+          if (!next || stopAfter.has(next)) return 'n.';
+        }
+        if (preps.has(prev)) {
+          if (w.endsWith('ing') && next && (dets.has(next) || !stopAfter.has(next)) && !LEXICALIZED_WORDS.has(w)) return 'v.';
+          return 'n.';
+        }
         return '';
       }
 
-      function findLocalCardMatch(raw) {
-        const w = String(raw || '').trim().toLowerCase();
-        if (!w) return null;
-        const all = getAllCards();
-        const cands = [w];
-        const g = guessBaseLemma(w);
-        if (g) {
-          cands.push(g);
-          if (!g.endsWith('e')) cands.push(g + 'e');
-        }
-        for (let i = 0; i < cands.length; i++) {
-          const hit = all.find((c) => c.wordLower === cands[i] && c.deckId !== 'myvocab');
-          if (hit) return hit;
-        }
-        return null;
+      function mapApiPosToShort(rawPos) {
+        const s = String(rawPos || '').trim().toLowerCase();
+        if (s === 'noun' || s === '명사') return 'n.';
+        if (s === 'verb' || s === '동사') return 'v.';
+        if (s === 'adjective' || s === '형용사') return 'a.';
+        if (s === 'adverb' || s === '부사') return 'ad.';
+        if (s === 'preposition' || s === '전치사') return 'prep.';
+        if (s === 'conjunction' || s === '접속사') return 'conj.';
+        if (s === 'phrase' || s === 'idiom' || s === '숙어' || s === '구') return 'phr.';
+        return '';
       }
 
       function renderInteractiveExampleHtml(exampleStr, targetWord) {
@@ -9333,7 +9790,14 @@ function formatHudProgress() {
           const tok = m[0];
           const low = tok.toLowerCase();
           const isTarget = !!(targetClean && (low === targetClean || (targetClean.length >= 3 && low.startsWith(targetClean)) || (targetWords.length > 1 && targetWords.includes(low))));
-          const isSaved = savedSet.has(low) || (guessBaseLemma(low) && savedSet.has(guessBaseLemma(low)));
+          let isSaved = savedSet.has(low);
+          if (!isSaved && !LEXICALIZED_WORDS.has(low)) {
+            const cands = getCandidateLemmas(low);
+            isSaved = cands.some((lm) => savedSet.has(lm));
+          } else if (!isSaved && low.endsWith('s') && !LEXICALIZED_PLURALS.has(low)) {
+            const g = guessBaseLemma(low);
+            if (g && savedSet.has(g)) isSaved = true;
+          }
           const cls = 'ex-tok' + (isTarget ? ' scan-ex-hl' : '') + (isSaved ? ' saved' : '');
           out += '<span class="' + cls + '" data-ex-word="' + escapeHtml(tok) + '">' + escapeHtml(tok) + '</span>';
           lastIdx = m.index + tok.length;
@@ -9364,10 +9828,13 @@ function formatHudProgress() {
         showToast('⬇️ 예문 수집 단어장 (' + mv.items.length + '단어) JSON 파일 저장 완료!', 'ok', 2600);
       }
 
-      async function lookupWordOnline(word) {
+      // Google Bilingual Dictionary(dt=bd) + Free Dictionary API(IPA·영영풀이·독립표제어 판별) + MyMemory 폴백
+      async function lookupWordRich(word) {
         const q = String(word || '').trim().toLowerCase();
-        if (!q) return { meaning: '', pos: '' };
-        const fetchWithTimeout = (url, ms) => {
+        if (!q) return { word: '', phonetic: '', senses: [], isIndependentHeadword: false, directKo: '' };
+        if (onlineLookupCache.has(q)) return onlineLookupCache.get(q);
+
+        const fetchJson = (url, ms) => {
           const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
           const t = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, ms) : null;
           return fetch(url, { signal: ctrl ? ctrl.signal : undefined })
@@ -9376,44 +9843,355 @@ function formatHudProgress() {
             .finally(() => { if (t) clearTimeout(t); });
         };
 
-        const [trJson, dictJson] = await Promise.all([
-          fetchWithTimeout('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(q) + '&langpair=en|ko', 2600),
-          fetchWithTimeout('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(q), 2200)
+        const isSingleWord = /^[a-z]+(?:-[a-z]+)?$/.test(q);
+        const gtxUrl = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ko&dt=t&dt=bd&q=' + encodeURIComponent(q);
+        const dictUrl = isSingleWord ? ('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(q)) : '';
+
+        const [gtxData, dictData] = await Promise.all([
+          fetchJson(gtxUrl, 2400),
+          dictUrl ? fetchJson(dictUrl, 2200) : Promise.resolve(null)
         ]);
 
-        let meaning = '';
-        if (trJson && trJson.responseData && trJson.responseData.translatedText) {
-          const txt = String(trJson.responseData.translatedText).trim();
-          if (txt && txt.toLowerCase() !== q && !/MYMEMORY WARNING/i.test(txt)) {
-            meaning = txt.replace(/\.+$/, '');
+        let directKo = '';
+        const senseMap = new Map(); // pos -> { pos, koTerms: [], engDef: '', isInflectionOnly: false }
+        const ensureSense = (pos) => {
+          const p = pos || 'n.';
+          if (!senseMap.has(p)) senseMap.set(p, { pos: p, koTerms: [], engDef: '', isInflectionOnly: false });
+          return senseMap.get(p);
+        };
+
+        // 1) Google Translate Bilingual Dictionary (dt=bd + dt=t) 파싱
+        if (Array.isArray(gtxData)) {
+          if (Array.isArray(gtxData[0])) {
+            const joined = gtxData[0].map((seg) => (Array.isArray(seg) && seg[0]) ? String(seg[0]) : '').join('').trim();
+            if (joined && joined.toLowerCase() !== q) directKo = joined.replace(/\.+$/, '');
+          }
+          if (Array.isArray(gtxData[1])) {
+            gtxData[1].forEach((blk) => {
+              if (!Array.isArray(blk) || blk.length < 2) return;
+              const pShort = mapApiPosToShort(blk[0]);
+              if (!pShort) return;
+              const terms = Array.isArray(blk[1]) ? blk[1] : [];
+              const sObj = ensureSense(pShort);
+              terms.forEach((t) => {
+                const cleanT = String(t || '').trim();
+                if (cleanT && cleanT.toLowerCase() !== q && !sObj.koTerms.includes(cleanT) && sObj.koTerms.length < 4) {
+                  sObj.koTerms.push(cleanT);
+                }
+              });
+            });
           }
         }
-        let dictRes = dictJson;
-        if (!Array.isArray(dictRes) || !dictRes[0]) {
-          const baseGuess = guessBaseLemma(q);
-          if (baseGuess && baseGuess !== q) {
-            dictRes = await fetchWithTimeout('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(baseGuess), 1800);
+
+        // 2) Free Dictionary API 파싱 (IPA 발음기호 · 영영 정의 · 독립 표제어 판별)
+        let phonetic = '';
+        let dictHasNonInflection = false;
+        let dictFirstPos = '';
+        const inflectionDefRe = /^(present participle|past tense|past participle|simple past|third-person singular|plural|comparative|superlative|alternative spelling)\s+of\b/i;
+
+        if (Array.isArray(dictData)) {
+          dictData.forEach((entry) => {
+            if (!entry || typeof entry !== 'object') return;
+            if (!phonetic && entry.phonetic) phonetic = String(entry.phonetic).trim();
+            if (!phonetic && Array.isArray(entry.phonetics)) {
+              const ph = entry.phonetics.find((x) => x && x.text);
+              if (ph) phonetic = String(ph.text).trim();
+            }
+            (Array.isArray(entry.meanings) ? entry.meanings : []).forEach((m) => {
+              const pShort = mapApiPosToShort(m && m.partOfSpeech);
+              if (!pShort) return;
+              if (!dictFirstPos) dictFirstPos = pShort;
+              const defs = Array.isArray(m.definitions) ? m.definitions : [];
+              const realDef = defs.find((d) => d && d.definition && !inflectionDefRe.test(String(d.definition).trim()));
+              const firstDef = realDef || defs[0];
+              if (realDef && ['n.', 'a.', 'ad.', 'prep.', 'conj.'].includes(pShort)) {
+                dictHasNonInflection = true;
+              } else if (realDef && pShort === 'v.' && !/(ing|ed|s)$/.test(q)) {
+                dictHasNonInflection = true;
+              }
+              if (firstDef && firstDef.definition) {
+                const sObj = ensureSense(pShort);
+                if (!sObj.engDef) sObj.engDef = String(firstDef.definition).trim();
+                if (!realDef && inflectionDefRe.test(String(firstDef.definition).trim())) {
+                  sObj.isInflectionOnly = true;
+                }
+              }
+            });
+          });
+        }
+
+        // 3) Google 응답 실패 시 MyMemory 자동 폴백
+        if (!directKo && !Array.from(senseMap.values()).some((s) => s.koTerms.length)) {
+          const mm = await fetchJson('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(q) + '&langpair=en|ko', 2400);
+          if (mm && mm.responseData && mm.responseData.translatedText) {
+            const txt = String(mm.responseData.translatedText).trim();
+            if (txt && txt.toLowerCase() !== q && !/MYMEMORY WARNING/i.test(txt)) {
+              directKo = txt.replace(/\.+$/, '');
+            }
           }
         }
-        let pos = '';
-        if (Array.isArray(dictRes) && dictRes[0] && Array.isArray(dictRes[0].meanings) && dictRes[0].meanings[0]) {
-          const pRaw = String(dictRes[0].meanings[0].partOfSpeech || '').toLowerCase();
-          if (pRaw === 'verb') pos = 'v.';
-          else if (pRaw === 'noun') pos = 'n.';
-          else if (pRaw === 'adjective') pos = 'a.';
-          else if (pRaw === 'adverb') pos = 'ad.';
-          else if (pRaw === 'preposition') pos = 'prep.';
-          else if (pRaw === 'conjunction') pos = 'conj.';
+
+        // 4) 최종 품사별 의미 배열 조합
+        const senses = [];
+        senseMap.forEach((sObj) => {
+          if (sObj.koTerms.length) {
+            senses.push({
+              pos: sObj.pos,
+              meaning: sObj.koTerms.join(', '),
+              engDef: sObj.engDef || '',
+              source: '사전'
+            });
+          } else if (sObj.engDef && directKo && !sObj.isInflectionOnly) {
+            senses.push({
+              pos: sObj.pos,
+              meaning: directKo,
+              engDef: sObj.engDef,
+              source: '번역'
+            });
+          }
+        });
+        if (!senses.length && directKo) {
+          senses.push({
+            pos: dictFirstPos || (q.includes(' ') ? 'phr.' : 'n.'),
+            meaning: directKo,
+            engDef: (senseMap.get(dictFirstPos) && senseMap.get(dictFirstPos).engDef) || '',
+            source: '번역'
+          });
         }
-        return { meaning, pos };
+
+        const gtxHasIndependentPos = Array.from(senseMap.values()).some((s) => s.koTerms.length > 0 && ['n.', 'a.', 'ad.', 'prep.', 'conj.'].includes(s.pos));
+        const isIndependentHeadword = LEXICALIZED_WORDS.has(q) || dictHasNonInflection || gtxHasIndependentPos;
+
+        const result = { word: q, phonetic, senses, isIndependentHeadword, directKo };
+        if (senses.length || phonetic) {
+          onlineLookupCache.set(q, result);
+          if (onlineLookupCache.size > 160) {
+            const fk = onlineLookupCache.keys().next().value;
+            onlineLookupCache.delete(fk);
+          }
+        }
+        return result;
+      }
+
+      function highlightWordInSourceEn(exampleStr, targetWord) {
+        const raw = String(exampleStr || '');
+        const w = String(targetWord || '').trim();
+        if (!raw || !w) return escapeHtml(raw);
+        const esc = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return escapeHtml(raw).replace(new RegExp('\\b(' + esc + ')\\b', 'ig'), '<span class="scan-ex-hl">$1</span>');
+      }
+
+      function renderExColVariants() {
+        const box = $('exColVariants');
+        if (!box) return;
+        const vars = Array.isArray(exColCtx.variants) ? exColCtx.variants : [];
+        if (vars.length <= 1) {
+          box.innerHTML = '';
+          box.classList.add('hidden');
+          return;
+        }
+        box.innerHTML = '';
+        vars.forEach((v) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ex-var-pill' + (v.word.toLowerCase() === String(exColCtx.activeWord || '').toLowerCase() ? ' active' : '');
+          btn.innerHTML = '<span>' + escapeHtml(v.word) + '</span>' + (v.tag ? ('<span class="v-tag">' + escapeHtml(v.tag) + '</span>') : '');
+          btn.addEventListener('click', () => {
+            if (v.word.toLowerCase() === String(exColCtx.activeWord || '').toLowerCase()) return;
+            loadExColTarget(v.word, { userSwitched: true });
+          });
+          box.appendChild(btn);
+        });
+        box.classList.remove('hidden');
+      }
+
+      function applyExColSense(sense, idx) {
+        if (!sense) return;
+        if ($('exColPosSel') && sense.pos) $('exColPosSel').value = sense.pos;
+        if ($('exColMeanIn') && sense.meaning) $('exColMeanIn').value = sense.meaning;
+        const defEl = $('exColEngDef');
+        if (defEl) {
+          if (sense.engDef) {
+            defEl.textContent = 'EN · ' + sense.engDef;
+            defEl.classList.remove('hidden');
+          } else {
+            defEl.textContent = '';
+            defEl.classList.add('hidden');
+          }
+        }
+        document.querySelectorAll('#exColSenseBar .ex-sense-chip').forEach((el, i) => {
+          el.classList.toggle('active', i === idx);
+        });
+      }
+
+      function renderExColSenses(senses, contextPos) {
+        const bar = $('exColSenseBar');
+        if (!bar) return;
+        exColCtx.senses = Array.isArray(senses) ? senses : [];
+        if (!exColCtx.senses.length) {
+          bar.innerHTML = '';
+          bar.classList.add('hidden');
+          if ($('exColEngDef')) { $('exColEngDef').textContent = ''; $('exColEngDef').classList.add('hidden'); }
+          return;
+        }
+
+        // 문맥 품사(contextPos)가 일치하는 뜻을 최상단으로 정렬해 자동 추천
+        let bestIdx = 0;
+        if (contextPos) {
+          const hitIdx = exColCtx.senses.findIndex((s) => s.pos === contextPos);
+          if (hitIdx >= 0) bestIdx = hitIdx;
+        }
+
+        bar.innerHTML = '';
+        exColCtx.senses.forEach((s, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ex-sense-chip' + (i === bestIdx ? ' active' : '');
+          const isRec = !!(contextPos && s.pos === contextPos);
+          btn.innerHTML =
+            '<span class="ex-sense-pos">' + escapeHtml(s.pos) + '</span>' +
+            '<span class="ex-sense-txt">' + escapeHtml(s.meaning) + '</span>' +
+            (isRec ? '<span class="ex-sense-rec">문맥 추천</span>' : (s.deckTag ? ('<span class="ex-sense-rec" style="background:var(--surface-2);color:var(--sub);">' + escapeHtml(s.deckTag) + '</span>') : ''));
+          btn.addEventListener('click', () => applyExColSense(s, i));
+          bar.appendChild(btn);
+        });
+        bar.classList.remove('hidden');
+        applyExColSense(exColCtx.senses[bestIdx], bestIdx);
+      }
+
+      async function loadExColTarget(targetWord, opts) {
+        const w = String(targetWord || '').trim();
+        if (!w) return;
+        const low = w.toLowerCase();
+        const mySeq = ++exColLookupSeq;
+        const userSwitched = !!(opts && opts.userSwitched);
+        const allowAutoPromoteBase = !!(opts && opts.allowAutoPromoteBase);
+
+        exColCtx.activeWord = w;
+        $('exColTitle').textContent = w;
+        $('exColWordIn').value = w;
+        if ($('exColPhonetic')) { $('exColPhonetic').textContent = ''; $('exColPhonetic').classList.add('hidden'); }
+        renderExColVariants();
+
+        const mvHits = findMyVocabEntries(w);
+        const exactLocal = findLocalExactCards(w);
+        const stEl = $('exColStatus');
+        const saveBtn = $('btnExColSave');
+        if (saveBtn) {
+          saveBtn.textContent = mvHits.length ? '📌 예문 수집 단어장 업데이트' : '📌 예문 수집 단어장에 추가';
+        }
+
+        // 1) 이미 myvocab 또는 로컬 단어장에 정확히 일치하는 표제어가 있는 경우 (절대 다른 어근으로 덮지 않음!)
+        if (mvHits.length || exactLocal.length) {
+          const senses = [];
+          const seenPos = new Set();
+          mvHits.forEach((it) => {
+            const ps = normPos(it.pos);
+            if (!seenPos.has(ps)) {
+              seenPos.add(ps);
+              senses.push({ pos: ps, meaning: it.meaning, engDef: '', deckTag: '수집됨' });
+            }
+          });
+          exactLocal.forEach((c) => {
+            if (!seenPos.has(c.pos)) {
+              seenPos.add(c.pos);
+              const dn = getDeckDayNum(c.deckId);
+              senses.push({ pos: c.pos, meaning: c.meaning, engDef: '', deckTag: dn > 0 ? ('DAY ' + dn) : '단어장' });
+            }
+          });
+
+          renderExColSenses(senses, exColCtx.contextPos);
+          if (mvHits.length) {
+            stEl.className = 'ex-col-badge saved';
+            stEl.textContent = '✨ 이미 예문 수집 단어장에 저장된 단어 (수정 가능)';
+          } else {
+            stEl.className = 'ex-col-badge local';
+            stEl.textContent = '💡 ' + exactLocal[0].deckTitle + ' 수록 단어 · 정확 일치';
+          }
+
+          // IPA 발음기호 & 영영 풀이만 백그라운드 보강 (로컬 토익 뜻은 절대 덮어쓰지 않음)
+          lookupWordRich(w).then((rich) => {
+            if (mySeq !== exColLookupSeq || !rich) return;
+            if (rich.phonetic && $('exColPhonetic')) {
+              $('exColPhonetic').textContent = rich.phonetic;
+              $('exColPhonetic').classList.remove('hidden');
+            }
+            if (rich.senses && rich.senses.length) {
+              let updatedDef = false;
+              exColCtx.senses.forEach((s) => {
+                const matchR = rich.senses.find((r) => r.pos === s.pos && r.engDef) || rich.senses.find((r) => r.engDef);
+                if (matchR && !s.engDef) { s.engDef = matchR.engDef; updatedDef = true; }
+              });
+              if (updatedDef && exColCtx.senses[0] && exColCtx.senses[0].engDef && $('exColEngDef') && !$('exColEngDef').textContent) {
+                const activeChipIdx = Array.from(document.querySelectorAll('#exColSenseBar .ex-sense-chip')).findIndex((el) => el.classList.contains('active'));
+                const curS = exColCtx.senses[activeChipIdx >= 0 ? activeChipIdx : 0];
+                if (curS && curS.engDef) {
+                  $('exColEngDef').textContent = 'EN · ' + curS.engDef;
+                  $('exColEngDef').classList.remove('hidden');
+                }
+              }
+            }
+          });
+          return;
+        }
+
+        // 2) 로컬에 정확 일치가 없을 때: 먼저 클릭한 단어 그대로(예: briefing) 온라인 다품사 사전 조회!
+        $('exColMeanIn').value = '';
+        renderExColSenses([], '');
+        stEl.className = 'ex-col-badge';
+        stEl.textContent = '🌐 "' + w + '" 문맥 맞춤 사전 조회 중...';
+
+        const rich = await lookupWordRich(w);
+        if (mySeq !== exColLookupSeq) return;
+
+        // 순수 동사 굴절형(예: reimbursed, submitted, held)이고 독립 표제어(briefing, attached 등)가 아닐 때만
+        // 원형(reimburse, submit, hold)을 자동 추천 (단, 상단 변형어 칩으로 언제든 1탭 복귀 가능!)
+        const stemRef = findLocalStemMatch(w);
+        const guessedBase = (stemRef && stemRef.lemma) || guessBaseLemma(w);
+        const isPureInflection = !userSwitched && allowAutoPromoteBase && guessedBase && guessedBase !== low &&
+          !rich.isIndependentHeadword && !LEXICALIZED_WORDS.has(low) && !LEXICALIZED_PLURALS.has(low);
+
+        if (isPureInflection && stemRef && stemRef.cards.length) {
+          exColCtx.activeWord = stemRef.lemma;
+          $('exColTitle').textContent = stemRef.lemma;
+          $('exColWordIn').value = stemRef.lemma;
+          renderExColVariants();
+          const stemSenses = stemRef.cards.map((c) => {
+            const dn = getDeckDayNum(c.deckId);
+            return { pos: c.pos, meaning: c.meaning, engDef: '', deckTag: dn > 0 ? ('DAY ' + dn) : '단어장' };
+          });
+          renderExColSenses(stemSenses, exColCtx.contextPos);
+          stEl.className = 'ex-col-badge local';
+          stEl.textContent = '💡 "' + w + '"의 원형 · ' + stemRef.cards[0].deckTitle + ' 수록';
+          return;
+        }
+
+        if (rich.phonetic && $('exColPhonetic')) {
+          $('exColPhonetic').textContent = rich.phonetic;
+          $('exColPhonetic').classList.remove('hidden');
+        }
+
+        if (rich.senses && rich.senses.length) {
+          renderExColSenses(rich.senses, exColCtx.contextPos);
+          const recHit = exColCtx.contextPos && rich.senses.some((s) => s.pos === exColCtx.contextPos);
+          stEl.className = 'ex-col-badge local';
+          stEl.textContent = recHit
+            ? ('✅ 문맥 맞춤 조회 완료 (' + exColCtx.contextPos + ' 추천)')
+            : ('✅ 사전 조회 완료 · 품사 ' + rich.senses.length + '종');
+        } else if (guessedBase && guessedBase !== low && allowAutoPromoteBase) {
+          // 온라인에도 굴절형 자체가 아예 없을 때만 원형으로 부드럽게 폴백 조회
+          loadExColTarget(guessedBase, { userSwitched: true, allowAutoPromoteBase: false });
+        } else {
+          stEl.className = 'ex-col-badge';
+          stEl.textContent = '✏️ 뜻을 직접 입력해 예문 단어장에 저장하세요';
+        }
       }
 
       async function openExWordCollector(rawWord, sourceCard) {
         const cleaned = String(rawWord || '').replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, '').trim();
         if (!cleaned) return;
-        const mySeq = ++exColLookupSeq;
 
-        // Pause running auto-scan / recall auto-next cleanly so user can inspect freely
+        // 자동 스캔 / 즉답 자동 넘김 일시 정지
         if (scan.active && !scan.paused && !scan.manual) {
           scan.paused = true;
           scan.token++;
@@ -9424,55 +10202,57 @@ function formatHudProgress() {
           cancelAutoNext(false);
         }
 
-        const localHit = findLocalCardMatch(cleaned);
-        const guessedBase = localHit && localHit.wordLower !== cleaned.toLowerCase()
-          ? localHit.word
-          : (guessBaseLemma(cleaned) || '');
-        const alreadySaved = isWordInMyVocab(cleaned) || (guessedBase && isWordInMyVocab(guessedBase));
+        const low = cleaned.toLowerCase();
+        const exEn = (sourceCard && sourceCard.example) || '';
+        const exKo = (sourceCard && sourceCard.exampleKo) || '';
+        const ctxPos = detectContextPos(exEn, cleaned);
+
+        // 변형어/관련어 스위처 구성: [클릭한 단어 그대로] + (있다면) [단수형/원형/관련어]
+        const exactLocal = findLocalExactCards(low);
+        const stemRef = findLocalStemMatch(low);
+        const guessedBase = (stemRef && stemRef.lemma) || guessBaseLemma(low);
+
+        const variants = [];
+        const addVar = (wordStr, tag) => {
+          const wl = String(wordStr || '').trim().toLowerCase();
+          if (!wl || variants.some((v) => v.word.toLowerCase() === wl)) return;
+          variants.push({ word: wordStr, tag: tag || '' });
+        };
+
+        // 1) 복수형 독립명사(예: briefings -> briefing)는 단수형 독립표제어 칩을 먼저 연결
+        const isLexPluralToSing = low.endsWith('s') && !LEXICALIZED_PLURALS.has(low) && guessedBase && LEXICALIZED_WORDS.has(guessedBase);
+        addVar(cleaned, exactLocal.length ? ('DAY ' + (getDeckDayNum(exactLocal[0].deckId) || '')) : '현재 단어');
+
+        if (isLexPluralToSing) {
+          addVar(guessedBase, '단수 표제어');
+        } else if (stemRef && stemRef.lemma !== low) {
+          const dn = getDeckDayNum(stemRef.cards[0].deckId);
+          const relLabel = LEXICALIZED_WORDS.has(low) ? ('관련어 · ' + (dn > 0 ? ('DAY ' + dn) : '수록')) : ('원형 · ' + (dn > 0 ? ('DAY ' + dn) : '수록'));
+          addVar(stemRef.lemma, relLabel);
+        } else if (guessedBase && guessedBase !== low) {
+          addVar(guessedBase, LEXICALIZED_WORDS.has(low) ? '어근' : '원형');
+        }
 
         exColCtx = {
           word: cleaned,
-          baseWord: guessedBase,
-          example: (sourceCard && sourceCard.example) || '',
-          exampleKo: (sourceCard && sourceCard.exampleKo) || '',
-          sourceTitle: (sourceCard && sourceCard.deckTitle) || ''
+          activeWord: cleaned,
+          baseWord: guessedBase || '',
+          contextPos: ctxPos,
+          example: exEn,
+          exampleKo: exKo,
+          sourceTitle: (sourceCard && sourceCard.deckTitle) || '',
+          variants,
+          senses: []
         };
 
-        $('exColTitle').textContent = cleaned;
-        $('exColWordIn').value = localHit ? localHit.word : cleaned;
-        $('exColPosSel').value = localHit ? localHit.pos : 'v.';
-        $('exColMeanIn').value = localHit ? localHit.meaning : '';
-
-        const baseBtn = $('btnExColBase');
-        if (baseBtn) {
-          if (guessedBase && guessedBase.toLowerCase() !== $('exColWordIn').value.toLowerCase()) {
-            baseBtn.textContent = '원형: ' + guessedBase;
-            baseBtn.classList.remove('hidden');
-          } else {
-            baseBtn.classList.add('hidden');
-          }
-        }
-
         if ($('exColSrcBox')) {
-          if (exColCtx.example) {
-            $('exColSrcEn').textContent = exColCtx.example;
-            $('exColSrcKo').textContent = exColCtx.exampleKo || '';
+          if (exEn) {
+            $('exColSrcEn').innerHTML = highlightWordInSourceEn(exEn, cleaned);
+            $('exColSrcKo').textContent = exKo || '';
             $('exColSrcBox').classList.remove('hidden');
           } else {
             $('exColSrcBox').classList.add('hidden');
           }
-        }
-
-        const stEl = $('exColStatus');
-        if (alreadySaved) {
-          stEl.className = 'ex-col-badge saved';
-          stEl.textContent = '✨ 이미 예문 수집 단어장에 저장된 단어 (수정 가능)';
-        } else if (localHit) {
-          stEl.className = 'ex-col-badge local';
-          stEl.textContent = '💡 ' + localHit.deckTitle + '에 있는 단어 · 바로 불러옴';
-        } else {
-          stEl.className = 'ex-col-badge';
-          stEl.textContent = '🌐 온라인 뜻 · 품사 자동 조회 중...';
         }
 
         const mv = getMyVocabDeck();
@@ -9480,21 +10260,9 @@ function formatHudProgress() {
         $('btnExColExport').textContent = '⬇️ JSON 저장 (' + mvCnt + ')';
         $('exWordModal').classList.remove('hidden');
 
-        if (!localHit) {
-          const found = await lookupWordOnline($('exColWordIn').value || cleaned);
-          if (mySeq !== exColLookupSeq) return;
-          if (found.pos && $('exColPosSel')) $('exColPosSel').value = found.pos;
-          if (found.meaning && !$('exColMeanIn').value.trim()) {
-            $('exColMeanIn').value = found.meaning;
-            if (!alreadySaved) {
-              stEl.className = 'ex-col-badge local';
-              stEl.textContent = '✅ 뜻 자동 조회 완료 — 확인 후 추가하세요';
-            }
-          } else if (!alreadySaved) {
-            stEl.className = 'ex-col-badge';
-            stEl.textContent = '✏️ 뜻을 직접 입력해 예문 단어장에 저장하세요';
-          }
-        }
+        // 단수형 독립명사(briefings -> briefing)는 briefing으로 조회, 그 외는 클릭한 단어 그대로 최우선 조회!
+        const initialTarget = isLexPluralToSing ? guessedBase : cleaned;
+        loadExColTarget(initialTarget, { allowAutoPromoteBase: !isLexPluralToSing });
       }
 
       function saveExWordToMyVocab() {
@@ -9532,11 +10300,13 @@ function formatHudProgress() {
         invalidateCardCache();
         saveLocal(true, false, true);
 
-        // Visually mark all matching tokens on screen as saved (원형/원본 동시 반영)
+        // 현재 화면의 해당 토큰만 정확히 저장 표시 (brief 저장 시 briefing을 잘못 표시하지 않음!)
         const origLower = String(exColCtx.word || '').trim().toLowerCase();
         document.querySelectorAll('.ex-tok').forEach((el) => {
           const tw = String(el.dataset.exWord || '').toLowerCase();
-          if (tw === keyLower || (origLower && tw === origLower) || guessBaseLemma(tw) === keyLower) el.classList.add('saved');
+          const matchDirect = (tw === keyLower) || (origLower && tw === origLower && origLower === keyLower);
+          const matchInflect = !LEXICALIZED_WORDS.has(tw) && getCandidateLemmas(tw).includes(keyLower);
+          if (matchDirect || matchInflect) el.classList.add('saved');
         });
         syncWordbookDeckOptions();
         if (!sess.active && !scan.active) renderCurrentTab();
@@ -9649,18 +10419,16 @@ function formatHudProgress() {
           const w = ($('exColWordIn').value || exColCtx.word || '').trim();
           if (w) { unlockAudio(); speakText(cleanEnglishForTts(w), 'en-US', state.settings.rate || 1.0); }
         });
-        if ($('btnExColBase')) $('btnExColBase').addEventListener('click', async () => {
-          if (!exColCtx.baseWord) return;
-          $('exColWordIn').value = exColCtx.baseWord;
-          $('btnExColBase').classList.add('hidden');
-          const hit = findLocalCardMatch(exColCtx.baseWord);
-          if (hit) {
-            $('exColPosSel').value = hit.pos;
-            $('exColMeanIn').value = hit.meaning;
-          } else {
-            const res = await lookupWordOnline(exColCtx.baseWord);
-            if (res.pos) $('exColPosSel').value = res.pos;
-            if (res.meaning) $('exColMeanIn').value = res.meaning;
+        if ($('btnExColLookup')) $('btnExColLookup').addEventListener('click', () => {
+          const customW = ($('exColWordIn').value || '').trim();
+          if (!customW) return;
+          loadExColTarget(customW, { userSwitched: true, allowAutoPromoteBase: false });
+        });
+        if ($('exColWordIn')) $('exColWordIn').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const customW = ($('exColWordIn').value || '').trim();
+            if (customW) loadExColTarget(customW, { userSwitched: true, allowAutoPromoteBase: false });
           }
         });
         if ($('btnExColSave')) $('btnExColSave').addEventListener('click', saveExWordToMyVocab);
