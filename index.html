@@ -5141,20 +5141,8 @@
 
         const allAttempts = [
           {
-            id: 'int:gemini-4-hydrogen',
-            label: 'gemini-4-hydrogen',
-            url: 'https://generativelanguage.googleapis.com/v1beta/interactions',
-            body: { model: 'gemini-4-hydrogen', input: promptStr }
-          },
-          {
-            id: 'int:gemini-2.5-flash-lite',
-            label: 'gemini-2.5-flash-lite',
-            url: 'https://generativelanguage.googleapis.com/v1beta/interactions',
-            body: { model: 'gemini-2.5-flash-lite', input: promptStr }
-          },
-          {
             id: 'gc:gemini-2.5-flash-lite',
-            label: 'gemini-2.5-flash-lite',
+            label: '2.5-flash-lite',
             url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent',
             body: {
               contents: [{ parts: [{ text: promptStr }] }],
@@ -5163,7 +5151,7 @@
           },
           {
             id: 'gc:gemini-2.5-flash',
-            label: 'gemini-2.5-flash',
+            label: '2.5-flash',
             url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
             body: {
               contents: [{ parts: [{ text: promptStr }] }],
@@ -5171,13 +5159,16 @@
             }
           },
           {
-            id: 'gc:gemini-2.0-flash',
-            label: 'gemini-2.0-flash',
-            url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent',
-            body: {
-              contents: [{ parts: [{ text: promptStr }] }],
-              generationConfig: { temperature: 0, maxOutputTokens: 120, responseMimeType: 'application/json' }
-            }
+            id: 'int:gemini-2.5-flash-lite',
+            label: '2.5-flash-lite(int)',
+            url: 'https://generativelanguage.googleapis.com/v1beta/interactions',
+            body: { model: 'gemini-2.5-flash-lite', input: promptStr }
+          },
+          {
+            id: 'int:gemini-4-hydrogen',
+            label: '4-hydrogen',
+            url: 'https://generativelanguage.googleapis.com/v1beta/interactions',
+            body: { model: 'gemini-4-hydrogen', input: promptStr }
           }
         ];
 
@@ -5187,6 +5178,7 @@
         const attempts = ready.length ? ready.concat(cooling) : allAttempts;
 
         const perTryMs = Math.max(2500, Number(timeoutMs) || 4000);
+        const failTrail = [];
         for (let i = 0; i < attempts.length; i++) {
           const att = attempts[i];
           const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -5206,11 +5198,15 @@
             if (!res.ok) {
               let errBody = '';
               try { errBody = await res.text(); } catch (e) {}
-              lastAiError = summarizeApiError(res.status, errBody);
+              const errSummary = summarizeApiError(res.status, errBody);
+              failTrail.push(att.label + ':' + res.status);
+              lastAiError = failTrail.join(', ') + ' (' + errSummary + ')';
               if (res.status === 401 || res.status === 403) {
                 return null;
               }
-              if (res.status === 429 || res.status === 500 || res.status === 502 || res.status === 503 || res.status === 504) {
+              if (res.status === 429) {
+                aiEndpointCooldown.set(att.id, Date.now() + 65000);
+              } else if (res.status === 500 || res.status === 502 || res.status === 503 || res.status === 504) {
                 aiEndpointCooldown.set(att.id, Date.now() + 180000);
               } else {
                 aiEndpointCooldown.set(att.id, Date.now() + 600000);
@@ -5227,14 +5223,17 @@
               aiEndpointCooldown.delete(att.id);
               return parsed;
             }
-            lastAiError = '응답 JSON 파싱 실패' + (txt ? (': ' + txt.slice(0, 60)) : '');
+            failTrail.push(att.label + ':parse');
+            lastAiError = failTrail.join(', ') + ' (응답 파싱 실패)';
             if (i < attempts.length - 1) continue;
             return null;
           } catch (e) {
             if (killer) clearTimeout(killer);
-            lastAiError = timedOut
-              ? ('시간 초과 (' + (perTryMs / 1000).toFixed(1) + 's · ' + att.label + ')')
-              : ('네트워크/CORS 오류: ' + String((e && e.message) || e || 'Failed to fetch').slice(0, 70));
+            const msg = timedOut
+              ? ('시간 초과 ' + (perTryMs / 1000).toFixed(1) + 's')
+              : ('네트워크/CORS: ' + String((e && e.message) || e || 'Failed to fetch').slice(0, 60));
+            failTrail.push(att.label + ':' + (timedOut ? 'timeout' : 'net'));
+            lastAiError = failTrail.join(', ') + ' (' + msg + ')';
             if (timedOut && i < attempts.length - 1) {
               aiEndpointCooldown.set(att.id, Date.now() + 120000);
               continue;
@@ -5329,7 +5328,7 @@
         '  var apiKey = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");',
         '  if (!apiKey) return ContentService.createTextOutput(JSON.stringify({ ok: false, judged: false, error: "NO_KEY" })).setMimeType(ContentService.MimeType.JSON);',
         '  var prompt = "토익 구두시험 채점관. 영어 " + payload.word + " (" + payload.pos + ", 뜻: " + payload.meaning + ")에 대해 한국어 발화 \\"" + payload.spoken + "\\"가 사회적으로 통용되는 동의어/의역이거나 명백한 STT 발음오인식이면 ok:true, 어미장난/반대말/너무포괄적/오답이면 ok:false. JSON만 응답: {\\"ok\\":true|false,\\"reason\\":\\"10자이내\\"}";',
-        '  var models = ["gemini-4-hydrogen", "gemini-2.5-flash-lite", "gemini-2.5-flash"];',
+        '  var models = ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-4-hydrogen"];',
         '  var r = null, code = 0;',
         '  for (var m = 0; m < models.length; m++) {',
         '    r = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {',
@@ -7029,7 +7028,7 @@
           } else if (isAiJudgeReady()) {
             $('aiJudgeStatusTxt').textContent = aiCfg.mode === 'proxy'
               ? '✅ 준비됨 · Apps Script 프록시 경유 (키 노출 없음)'
-              : '✅ 준비됨 · Gemini 직접 판정 (gemini-4-hydrogen · 이 기기 전용)';
+              : '✅ 준비됨 · Gemini 자동폴백 v4 (2.5-flash-lite 우선 · 이 기기 전용)';
             $('aiJudgeStatusTxt').style.color = 'var(--eme)';
           } else {
             $('aiJudgeStatusTxt').textContent = aiCfg.mode === 'proxy'
