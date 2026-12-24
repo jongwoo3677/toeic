@@ -2216,7 +2216,7 @@
               </div>
               <div id="aiDirectKeyWrap">
                 <span class="cfg-lbl">Gemini API 키 (Google AI Studio 무료 발급)</span>
-                <input id="aiKeyIn" class="txt-in" type="password" autocomplete="off" placeholder="AIza..." />
+                <input id="aiKeyIn" class="txt-in" type="password" name="toeic_gemini_key_nofill" autocomplete="new-password" data-lpignore="true" spellcheck="false" placeholder="AQ... 또는 AIza..." />
               </div>
               <div class="set-row" style="padding:4px 0 6px; border-bottom:none;">
                 <span style="font-size:12.5px;">AI 통과 시 개인 사전에 자동 학습 (다음엔 0ms)</span>
@@ -2258,7 +2258,7 @@
               </div>
               <div>
                 <span class="cfg-lbl">비밀번호 (SECRET_KEY)</span>
-                <input id="cloudKeyIn" class="txt-in" type="password" placeholder="Apps Script SECRET_KEY" />
+                <input id="cloudKeyIn" class="txt-in" type="password" name="toeic_sync_key_nofill" autocomplete="new-password" data-lpignore="true" spellcheck="false" placeholder="Apps Script SECRET_KEY" />
               </div>
               <div class="seg-row cols-2">
                 <button id="btnSaveCloud" class="chip eme" style="min-height:40px;" type="button">저장 & 동기화</button>
@@ -4793,6 +4793,39 @@
         '으로', '에서', '까지', '부터', '처럼', '같이', '대한', '관한', '위한', '통해', '따라'
       ]);
 
+      // 음성 기권/패스 명령어 (카드 정답에 해당하지 않을 때만 0ms 즉시 패스 · AI 호출 원천 차단)
+      const PASS_COMMANDS = new Set([
+        '몰라', '몰라요', '몰라염', '모름', '모르겠어', '모르겠어요', '모르겠다', '모르겠습니다',
+        '모르겠는데', '모르겠네요', '모르겠음', '잘몰라', '잘몰라요', '잘모르겠어', '잘모르겠어요',
+        '잘모르겠다', '잘모르겠습니다', '하나도모르겠어', '하나도몰라', '전혀모르겠어', '전혀몰라',
+        '기억안나', '기억이안나', '기억안나요', '기억이안나요', '생각안나', '생각이안나', '생각안나요', '생각이안나요',
+        '까먹었어', '까먹었어요', '까먹었다', '까먹음', '안떠올라', '안떠올라요',
+        '패스', '패스요', '패스할게', '패스할게요', '패스해', '패스해줘',
+        '스킵', '스킵요', '스킵할게', '스킵할게요', '스킵해', '스킵해줘',
+        '넘겨', '넘겨줘', '넘겨요', '넘어가', '넘어가자', '넘어가줘', '넘길게', '넘길게요',
+        '다음', '다음거', '다음단어', '다음으로', '기권', '포기', '포기요', 'pass', 'skip', 'next'
+      ]);
+
+      function isSpokenPassCommand(rawInput) {
+        const cleaned = stripSpokenFillers(rawInput);
+        const n1 = normKo(cleaned || rawInput);
+        const n2 = normKo(rawInput);
+        if ((n1 && PASS_COMMANDS.has(n1)) || (n2 && PASS_COMMANDS.has(n2))) return true;
+        // "잘 모르겠어요", "진짜 몰라", "아예 몰라" 등 짧은 기권 구문 지원
+        if (n1 && n1.length <= 10 && /(?:몰라요?|모르겠(?:어|어요|다|습니다|는데|네요|음)|까먹었(?:어|어요|다)|기억이?안나(?:요)?|생각이?안나(?:요)?|패스(?:할게|할게요|해줘|해요?)?|스킵(?:할게|할게요|해줘|해요?)?|넘겨(?:줘|요)?)$/.test(n1)) {
+          return true;
+        }
+        return false;
+      }
+
+      function findSpokenPassCommand(alts, fallbackTxt) {
+        const list = Array.isArray(alts) && alts.length ? alts.slice(0, 2) : (fallbackTxt ? [fallbackTxt] : []);
+        for (let i = 0; i < list.length; i++) {
+          if (isSpokenPassCommand(list[i])) return String(list[i] || '').trim();
+        }
+        return '';
+      }
+
       // 발화 앞뒤 추임새/망설임 제거 ("어... 잠깐만... 환급하다 맞나?" -> "환급하다")
       const LEAD_FILLERS = new Set([
         '어', '음', '그', '아', '에', '저', '뭐', '뭐지', '뭐였지', '뭐더라',
@@ -5426,7 +5459,8 @@
 
           if (disp && deviceInputMode !== 'ptt') {
             const probe = gradeCardCandidates(latestAlts, card, 'voice', false);
-            const waitMs = probe.ok ? 760 : 1350;
+            const isQuickPass = !probe.ok && !probe.otherPos && isSpokenPassCommand(disp);
+            const waitMs = probe.ok ? 760 : (isQuickPass ? 450 : 1350);
             const capAny = latestAlts.slice();
             silenceFinalizeTimer = setTimeout(() => {
               silenceFinalizeTimer = null;
@@ -8098,8 +8132,27 @@ function formatHudProgress() {
             return;
           }
 
+          // 음성 기권/패스 명령어 ("몰라", "모르겠어", "패스", "넘겨" 등) → AI 호출 없이 0ms 즉시 패스 처리
+          // (단, 1차 로컬 채점에서 카드 정답과 일치한 경우는 이미 res.ok=true로 통과됨!)
+          const voicePassTxt = (!res.ok && !res.otherPos && source === 'voice')
+            ? findSpokenPassCommand(alts, res.text)
+            : '';
+          if (voicePassTxt) {
+            source = 'pass';
+            res = {
+              ok: false,
+              otherPos: false,
+              text: voicePassTxt,
+              reason: '음성 패스 (AI 호출 생략)',
+              corrected: false,
+              fuzzyMatch: false,
+              aiMatch: false,
+              rank: 1
+            };
+          }
+
           // 하이브리드 2차: 로컬 오답 + 실제 발화가 있고 AI 판정기가 켜져 있으면 사회적 통용 의미 판정
-          if (!res.ok && !res.otherPos && res.text && isAiJudgeReady()) {
+          if (!res.ok && !res.otherPos && !voicePassTxt && res.text && isAiJudgeReady()) {
             const cleanForAi = stripSpokenFillers(res.text);
             const normForAi = normKo(cleanForAi || res.text);
             if (normForAi.length >= 2 && !STRAY_ENDINGS.has(normForAi)) {
@@ -10203,6 +10256,82 @@ function formatHudProgress() {
         return mv.items.filter((it) => it && String(it.word || '').trim().toLowerCase() === w);
       }
 
+      // -ing / -ed 제거 후 묵음 -e 복원이 정석인 영어 어근 판별 (예: renovat -> renovate, manag -> manage, receiv -> receive)
+      const NON_SILENT_E_STEMS = new Set([
+        'visit', 'limit', 'edit', 'audit', 'credit', 'debit', 'exhibit', 'prohibit', 'submit', 'permit',
+        'commit', 'emit', 'omit', 'admit', 'benefit', 'deposit', 'profit', 'budget', 'target', 'market',
+        'ticket', 'packet', 'carpet', 'offset', 'upset', 'reset', 'format', 'combat', 'focus', 'bonus',
+        'cancel', 'travel', 'label', 'model', 'panel', 'channel', 'level', 'fulfil', 'open', 'happen', 'listen',
+        'fasten', 'shorten', 'strengthen', 'broaden', 'widen', 'tighten', 'lessen', 'soften', 'lighten',
+        'brighten', 'heighten', 'weaken', 'sharpen', 'deepen', 'begin', 'develop', 'envelop', 'abandon',
+        'reason', 'season', 'summon', 'pardon', 'mention', 'caution', 'option', 'action', 'station',
+        'function', 'question', 'position', 'condition', 'petition', 'commission', 'confirm', 'inform',
+        'perform', 'transform', 'reform', 'conform', 'form', 'warm', 'harm', 'farm', 'alarm', 'charm',
+        'claim', 'aim', 'monitor', 'factor', 'sponsor', 'mirror', 'honor', 'favor', 'labor', 'color',
+        'tailor', 'anchor', 'harbor', 'tutor', 'mentor', 'order', 'border', 'offer', 'suffer', 'differ',
+        'prefer', 'refer', 'defer', 'infer', 'transfer', 'confer', 'enter', 'center', 'filter', 'alter',
+        'foster', 'master', 'register', 'administer', 'deliver', 'recover', 'discover', 'cover', 'uncover',
+        'hover', 'lower', 'power', 'empower', 'answer', 'gather', 'bother', 'weather', 'trigger', 'render',
+        'wonder', 'wander', 'ponder', 'hinder', 'remember', 'consider', 'encounter', 'counter', 'volunteer',
+        'engineer', 'pioneer', 'repair', 'chair', 'wait', 'suit', 'recruit', 'exit', 'orbit', 'merit',
+        'inherit', 'occur', 'incur', 'concur', 'recur', 'blur', 'slur', 'stir', 'bring', 'ring', 'sing',
+        'hang', 'belong', 'long', 'cling', 'fling', 'sting', 'string', 'swing', 'wring', 'bang', 'drag',
+        'flag', 'tag', 'bag', 'log', 'plug', 'shrug', 'hug', 'bug', 'dig', 'avoid', 'aid', 'raid', 'load',
+        'upload', 'download', 'head', 'lead', 'read', 'need', 'exceed', 'proceed', 'succeed', 'feed',
+        'spread', 'break', 'speak', 'seek', 'check', 'book', 'look', 'cook', 'work', 'park', 'mark', 'ask',
+        'risk', 'task', 'mask', 'walk', 'talk', 'thank', 'think', 'drink', 'link', 'sink', 'shrink', 'rank',
+        'bank', 'track', 'pack', 'back', 'lack', 'pick', 'click', 'stick', 'lock', 'block', 'stock',
+        'repeat', 'treat', 'cheat', 'defeat', 'retreat', 'sweat', 'beat', 'heat', 'seat', 'eat', 'bleat',
+        'float', 'coat', 'boat', 'gloat', 'bloat', 'clean', 'lean', 'mean', 'gain', 'rain', 'train', 'strain', 'drain', 'chain',
+        'explain', 'contain', 'maintain', 'obtain', 'retain', 'sustain', 'attain', 'detain', 'entertain',
+        'remain', 'complain', 'abstain', 'refrain', 'join', 'coin', 'point', 'appoint', 'disappoint', 'print',
+        'count', 'mount', 'amount', 'account', 'discount', 'paint', 'seem', 'deem', 'team', 'stream', 'dream',
+        'keep', 'sleep', 'sweep', 'ship', 'shop', 'stop', 'drop', 'step', 'plan', 'scan', 'run', 'win', 'cut',
+        'put', 'set', 'get', 'let', 'hit', 'sit', 'fit', 'shut', 'split', 'quit', 'bid', 'rid', 'add', 'pad',
+        'implement', 'document', 'supplement', 'complement', 'comment', 'present', 'prevent', 'invent',
+        'consent', 'represent', 'rent', 'sent', 'spent', 'want', 'grant', 'plant', 'assist', 'consist',
+        'insist', 'persist', 'resist', 'exist', 'list', 'host', 'post', 'cost', 'boost', 'adjust', 'trust',
+        'request', 'suggest', 'invest', 'test', 'rest', 'last', 'past', 'cast', 'broadcast', 'forecast',
+        'expect', 'inspect', 'respect', 'select', 'collect', 'connect', 'protect', 'reflect', 'reject',
+        'project', 'direct', 'correct', 'detect', 'affect', 'effect', 'attract', 'contract', 'contact',
+        'conduct', 'construct', 'instruct', 'adapt', 'adopt', 'accept', 'except', 'attempt', 'exempt',
+        'prompt', 'interrupt', 'corrupt', 'disrupt', 'report', 'support', 'export', 'import', 'transport',
+        'sort', 'short', 'start', 'part', 'depart', 'chart', 'convert', 'divert', 'insert', 'assert', 'alert',
+        'revert', 'exert', 'resort', 'escort', 'distort', 'award', 'reward', 'forward', 'record', 'afford',
+        'board', 'regard', 'guard', 'expand', 'extend', 'attend', 'intend', 'depend', 'spend', 'send', 'lend',
+        'bend', 'tend', 'mend', 'blend', 'recommend', 'commend', 'amend', 'suspend', 'defend', 'offend',
+        'respond', 'correspond', 'refund', 'fund', 'found', 'round', 'sound', 'bound', 'ground', 'surround',
+        'demand', 'command', 'stand', 'understand', 'withstand', 'hand', 'land', 'brand', 'allow', 'follow',
+        'borrow', 'narrow', 'grow', 'know', 'show', 'throw', 'blow', 'flow', 'glow', 'slow', 'snow', 'row',
+        'tow', 'bow', 'review', 'view', 'renew', 'preview', 'interview', 'pay', 'say', 'stay', 'play', 'delay',
+        'display', 'relay', 'convey', 'survey', 'obey', 'buy', 'try', 'apply', 'reply', 'supply', 'comply',
+        'rely', 'imply', 'multiply', 'verify', 'clarify', 'notify', 'specify', 'modify', 'qualify', 'justify',
+        'identify', 'certify', 'satisfy', 'simplify', 'amplify', 'classify', 'rectify', 'unify', 'signify',
+        'carry', 'marry', 'worry', 'hurry', 'vary', 'bury', 'copy', 'occupy', 'study', 'empty'
+      ]);
+
+      function shouldPreferSilentE(st) {
+        if (!st || st.length < 3 || st.endsWith('e')) return false;
+        if (NON_SILENT_E_STEMS.has(st)) return false;
+        // 1) 거의 100% 묵음 -e 복원 어근: -v (receiv->receive), -c (reduc->reduce), -u (issu->issue), -iz (organiz->organize), -rs (reimburs->reimburse), -dg/-rg
+        if (/(?:v|c|u|iz|rs|dg|rg)$/.test(st)) return true;
+        // 2) 자음+l (handl->handle, assembl->assemble) 및 자음+ul/il (schedul->schedule, compil->compile, profil->profile, reconcil->reconcile)
+        if (/[bcdfghjkmnpqstvwxz]l$/.test(st)) return true;
+        if (/[bcdfghjklmnpqrstvwxyz](?:ul|il)$/.test(st)) return true;
+        // 3) 다음절 -at/-ag (renovat->renovate, evaluat->evaluate, creat->create, negotiat->negotiate, manag->manage), -oat/-eat 비묵음은 NON_SILENT_E_STEMS로 제외
+        if (st.length >= 4 && /at$/.test(st) && !/oat$/.test(st)) return true;
+        if (st.length >= 4 && /[bcdfghjklmnpqrstvwxyz]ag$/.test(st)) return true;
+        // 4) -is/-os/-us/-as/-ais/-eas/-aus (revis->revise, propos->propose, refus->refuse, purchas->purchase, increas->increase, caus->cause)
+        if (/(?:is|os|us|as|ais|eas|aus)$/.test(st) && !/(?:ss|discuss|focus|status|campus|bonus|plus|bus|gas|bias|atlas)$/.test(st)) return true;
+        // 5) 자음(또는 qu) + ur/ir (ensur->ensure, secur->secure, featur->feature, requir->require, acquir->acquire, inquir->inquire, hir->hire)
+        if (st.length >= 3 && /(?:[bcdfghjklmnpqrstvwxyz]|qu)(?:ur|ir)$/.test(st)) return true;
+        // 6) 자음(또는 qu) + 단일 모음 + d/k/m/n/p/t 장모음 패턴 (provid->provide, includ->include, mak->make, assum->assume, defin->define, postpon->postpone, promot->promote, quot->quote, distribut->distribute, complet->complete)
+        if (st.length >= 3 && /(?:[bcdfghjklmnpqrstvwxyz]|qu)(?:id|ud|od|ad|ak|ik|ok|uk|am|im|um|om|in|on|an|op|ip|ap|up|it|ot|ut|et)$/.test(st)) return true;
+        // 7) -ang/-eng/-ung (arrang->arrange, chang->change, challeng->challenge, plung->plunge)
+        if (/(?:arrang|chang|challeng|rang|plung|hing|loung|infring|reveng|scaveng)$/.test(st)) return true;
+        return false;
+      }
+
       function getCandidateLemmas(raw) {
         const w = String(raw || '').trim().toLowerCase();
         if (w.length < 3) return [];
@@ -10216,19 +10345,31 @@ function formatHudProgress() {
         if (w.endsWith('ying') && w.length > 5) push(w.slice(0, -4) + 'ie');
         if (w.endsWith('ing') && w.length > 5) {
           const st = w.slice(0, -3);
-          if (st.length >= 3 && st[st.length - 1] === st[st.length - 2] && !/[lsz]$/.test(st)) {
+          const isDoubled = st.length >= 3 && st[st.length - 1] === st[st.length - 2] && !/[lsz]$/.test(st);
+          if (isDoubled) {
             push(st.slice(0, -1));
+            push(st);
+          } else if (shouldPreferSilentE(st)) {
+            push(st + 'e');
+            push(st);
+          } else {
+            push(st);
+            if (!st.endsWith('e')) push(st + 'e');
           }
-          push(st);
-          if (!st.endsWith('e')) push(st + 'e');
         }
         if (w.endsWith('ed') && w.length > 4) {
           const st = w.slice(0, -2);
-          if (st.length >= 3 && st[st.length - 1] === st[st.length - 2] && !/[lsz]$/.test(st)) {
+          const isDoubled = st.length >= 3 && st[st.length - 1] === st[st.length - 2] && !/[lsz]$/.test(st);
+          if (isDoubled) {
             push(st.slice(0, -1));
+            push(st);
+          } else if (shouldPreferSilentE(st)) {
+            push(st + 'e');
+            push(st);
+          } else {
+            push(st);
+            if (!st.endsWith('e')) push(st + 'e');
           }
-          push(st);
-          if (!st.endsWith('e')) push(st + 'e');
         }
         if (w.endsWith('es') && w.length > 4) {
           if (/(sh|ch|x|z|s|o)es$/.test(w)) push(w.slice(0, -2));
@@ -10449,15 +10590,20 @@ function formatHudProgress() {
           }
         }
 
-        // 2) Free Dictionary API 파싱 (IPA 발음기호 · 영영 정의 · 독립 표제어 판별)
+        // 2) Free Dictionary API 파싱 (IPA 발음기호 · 영영 정의 · 독립 표제어 판별 · 공식 원형 추출)
         let phonetic = '';
+        let apiHeadword = '';
         let dictHasNonInflection = false;
         let dictFirstPos = '';
-        const inflectionDefRe = /^(present participle|past tense|past participle|simple past|third-person singular|plural|comparative|superlative|alternative spelling)\s+of\b/i;
+        const inflectionDefRe = /^(present participle|past tense|past participle|simple past|third-person singular|plural|comparative|superlative|alternative spelling)\s+of\s+([a-z]+(?:-[a-z]+)?)/i;
 
         if (Array.isArray(dictData)) {
           dictData.forEach((entry) => {
             if (!entry || typeof entry !== 'object') return;
+            if (!apiHeadword && entry.word) {
+              const ew = String(entry.word).trim().toLowerCase();
+              if (ew && ew !== q) apiHeadword = ew;
+            }
             if (!phonetic && entry.phonetic) phonetic = String(entry.phonetic).trim();
             if (!phonetic && Array.isArray(entry.phonetics)) {
               const ph = entry.phonetics.find((x) => x && x.text);
@@ -10478,8 +10624,10 @@ function formatHudProgress() {
               if (firstDef && firstDef.definition) {
                 const sObj = ensureSense(pShort);
                 if (!sObj.engDef) sObj.engDef = String(firstDef.definition).trim();
-                if (!realDef && inflectionDefRe.test(String(firstDef.definition).trim())) {
+                const infM = String(firstDef.definition).trim().match(inflectionDefRe);
+                if (!realDef && infM) {
                   sObj.isInflectionOnly = true;
+                  if (!apiHeadword && infM[2] && infM[2].toLowerCase() !== q) apiHeadword = infM[2].toLowerCase();
                 }
               }
             });
@@ -10528,7 +10676,7 @@ function formatHudProgress() {
         const gtxHasIndependentPos = Array.from(senseMap.values()).some((s) => s.koTerms.length > 0 && ['n.', 'a.', 'ad.', 'prep.', 'conj.'].includes(s.pos));
         const isIndependentHeadword = LEXICALIZED_WORDS.has(q) || dictHasNonInflection || gtxHasIndependentPos;
 
-        const result = { word: q, phonetic, senses, isIndependentHeadword, directKo };
+        const result = { word: q, phonetic, apiHeadword, senses, isIndependentHeadword, directKo };
         if (senses.length || phonetic) {
           onlineLookupCache.set(q, result);
           if (onlineLookupCache.size > 160) {
@@ -10675,9 +10823,18 @@ function formatHudProgress() {
             stEl.textContent = '💡 ' + exactLocal[0].deckTitle + ' 수록 단어 · 정확 일치';
           }
 
-          // IPA 발음기호 & 영영 풀이만 백그라운드 보강 (로컬 토익 뜻은 절대 덮어쓰지 않음)
+          // IPA 발음기호 & 영영 풀이 & 공식 원형만 백그라운드 보강 (로컬 토익 뜻은 절대 덮어쓰지 않음)
           lookupWordRich(w).then((rich) => {
             if (mySeq !== exColLookupSeq || !rich) return;
+            if (rich.apiHeadword && Array.isArray(exColCtx.variants)) {
+              const ah = rich.apiHeadword.toLowerCase();
+              const vIdx = exColCtx.variants.findIndex((v) => v.tag === '원형' || v.tag === '어근');
+              if (vIdx >= 0 && exColCtx.variants[vIdx].word.toLowerCase() !== ah) {
+                exColCtx.variants[vIdx].word = ah;
+                exColCtx.baseWord = ah;
+                renderExColVariants();
+              }
+            }
             if (rich.phonetic && $('exColPhonetic')) {
               $('exColPhonetic').textContent = rich.phonetic;
               $('exColPhonetic').classList.remove('hidden');
@@ -10709,6 +10866,16 @@ function formatHudProgress() {
 
         const rich = await lookupWordRich(w);
         if (mySeq !== exColLookupSeq) return;
+
+        if (rich && rich.apiHeadword && Array.isArray(exColCtx.variants)) {
+          const ah = rich.apiHeadword.toLowerCase();
+          const vIdx = exColCtx.variants.findIndex((v) => v.tag === '원형' || v.tag === '어근');
+          if (vIdx >= 0 && exColCtx.variants[vIdx].word.toLowerCase() !== ah) {
+            exColCtx.variants[vIdx].word = ah;
+            exColCtx.baseWord = ah;
+            renderExColVariants();
+          }
+        }
 
         // 순수 동사 굴절형(예: reimbursed, submitted, held)이고 독립 표제어(briefing, attached 등)가 아닐 때만
         // 원형(reimburse, submit, hold)을 자동 추천 (단, 상단 변형어 칩으로 언제든 1탭 복귀 가능!)
