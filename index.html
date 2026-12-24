@@ -5073,6 +5073,8 @@
       }
 
       let lastAiError = '';
+      let lastAiModel = '';
+      const aiEndpointCooldown = new Map();
 
       function parseAiJsonResponse(rawTxt) {
         const txt = String(rawTxt || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
@@ -5134,22 +5136,44 @@
       async function callGeminiDirect(promptStr, timeoutMs) {
         const key = String(aiCfg.apiKey || '').trim();
         lastAiError = '';
+        lastAiModel = '';
         if (!key) { lastAiError = 'API 키 없음'; return null; }
 
-        const attempts = [
+        const allAttempts = [
           {
+            id: 'int:gemini-4-hydrogen',
+            label: 'gemini-4-hydrogen',
             url: 'https://generativelanguage.googleapis.com/v1beta/interactions',
             body: { model: 'gemini-4-hydrogen', input: promptStr }
           },
           {
-            url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent',
+            id: 'int:gemini-2.5-flash-lite',
+            label: 'gemini-2.5-flash-lite',
+            url: 'https://generativelanguage.googleapis.com/v1beta/interactions',
+            body: { model: 'gemini-2.5-flash-lite', input: promptStr }
+          },
+          {
+            id: 'gc:gemini-2.5-flash-lite',
+            label: 'gemini-2.5-flash-lite',
+            url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent',
             body: {
               contents: [{ parts: [{ text: promptStr }] }],
               generationConfig: { temperature: 0, maxOutputTokens: 120, responseMimeType: 'application/json' }
             }
           },
           {
-            url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent',
+            id: 'gc:gemini-2.5-flash',
+            label: 'gemini-2.5-flash',
+            url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+            body: {
+              contents: [{ parts: [{ text: promptStr }] }],
+              generationConfig: { temperature: 0, maxOutputTokens: 120, responseMimeType: 'application/json' }
+            }
+          },
+          {
+            id: 'gc:gemini-2.0-flash',
+            label: 'gemini-2.0-flash',
+            url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent',
             body: {
               contents: [{ parts: [{ text: promptStr }] }],
               generationConfig: { temperature: 0, maxOutputTokens: 120, responseMimeType: 'application/json' }
@@ -5157,7 +5181,12 @@
           }
         ];
 
-        const perTryMs = Math.max(2500, Number(timeoutMs) || 4500);
+        const now = Date.now();
+        const ready = allAttempts.filter((a) => (aiEndpointCooldown.get(a.id) || 0) <= now);
+        const cooling = allAttempts.filter((a) => (aiEndpointCooldown.get(a.id) || 0) > now);
+        const attempts = ready.length ? ready.concat(cooling) : allAttempts;
+
+        const perTryMs = Math.max(2500, Number(timeoutMs) || 4000);
         for (let i = 0; i < attempts.length; i++) {
           const att = attempts[i];
           const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -5178,9 +5207,15 @@
               let errBody = '';
               try { errBody = await res.text(); } catch (e) {}
               lastAiError = summarizeApiError(res.status, errBody);
-              if ((res.status === 404 || res.status === 400 || res.status === 405 || res.status === 501) && i < attempts.length - 1) {
-                continue;
+              if (res.status === 401 || res.status === 403) {
+                return null;
               }
+              if (res.status === 429 || res.status === 500 || res.status === 502 || res.status === 503 || res.status === 504) {
+                aiEndpointCooldown.set(att.id, Date.now() + 180000);
+              } else {
+                aiEndpointCooldown.set(att.id, Date.now() + 600000);
+              }
+              if (i < attempts.length - 1) continue;
               return null;
             }
             const data = await res.json();
@@ -5188,6 +5223,8 @@
             const parsed = parseAiJsonResponse(txt);
             if (parsed && typeof parsed.ok === 'boolean') {
               lastAiError = '';
+              lastAiModel = att.label;
+              aiEndpointCooldown.delete(att.id);
               return parsed;
             }
             lastAiError = '응답 JSON 파싱 실패' + (txt ? (': ' + txt.slice(0, 60)) : '');
@@ -5196,8 +5233,12 @@
           } catch (e) {
             if (killer) clearTimeout(killer);
             lastAiError = timedOut
-              ? ('시간 초과 (' + (perTryMs / 1000).toFixed(1) + 's)')
+              ? ('시간 초과 (' + (perTryMs / 1000).toFixed(1) + 's · ' + att.label + ')')
               : ('네트워크/CORS 오류: ' + String((e && e.message) || e || 'Failed to fetch').slice(0, 70));
+            if (timedOut && i < attempts.length - 1) {
+              aiEndpointCooldown.set(att.id, Date.now() + 120000);
+              continue;
+            }
             return null;
           }
         }
@@ -5288,15 +5329,21 @@
         '  var apiKey = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");',
         '  if (!apiKey) return ContentService.createTextOutput(JSON.stringify({ ok: false, judged: false, error: "NO_KEY" })).setMimeType(ContentService.MimeType.JSON);',
         '  var prompt = "토익 구두시험 채점관. 영어 " + payload.word + " (" + payload.pos + ", 뜻: " + payload.meaning + ")에 대해 한국어 발화 \\"" + payload.spoken + "\\"가 사회적으로 통용되는 동의어/의역이거나 명백한 STT 발음오인식이면 ok:true, 어미장난/반대말/너무포괄적/오답이면 ok:false. JSON만 응답: {\\"ok\\":true|false,\\"reason\\":\\"10자이내\\"}";',
-        '  var r = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {',
-        '    method: "post", contentType: "application/json", headers: { "x-goog-api-key": apiKey }, muteHttpExceptions: true,',
-        '    payload: JSON.stringify({ model: "gemini-4-hydrogen", input: prompt })',
-        '  });',
-        '  var code = r.getResponseCode();',
+        '  var models = ["gemini-4-hydrogen", "gemini-2.5-flash-lite", "gemini-2.5-flash"];',
+        '  var r = null, code = 0;',
+        '  for (var m = 0; m < models.length; m++) {',
+        '    r = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {',
+        '      method: "post", contentType: "application/json", headers: { "x-goog-api-key": apiKey }, muteHttpExceptions: true,',
+        '      payload: JSON.stringify({ model: models[m], input: prompt })',
+        '    });',
+        '    code = r.getResponseCode();',
+        '    if (code >= 200 && code < 300) break;',
+        '  }',
         '  if (code < 200 || code >= 300) return ContentService.createTextOutput(JSON.stringify({ ok: false, judged: false, error: "HTTP " + code + ": " + r.getContentText().slice(0, 80) })).setMimeType(ContentService.MimeType.JSON);',
         '  var j = JSON.parse(r.getContentText());',
         '  var outs = j.outputs || []; var t = "";',
-        '  for (var i = outs.length - 1; i >= 0; i--) { if (outs[i] && outs[i].text) { t = outs[i].text; break; } }',
+        '  for (var i = outs.length - 1; i >= 0; i--) { if (outs[i] && outs[i].type === "text" && outs[i].text) { t = outs[i].text; break; } }',
+        '  if (!t) { for (var i2 = outs.length - 1; i2 >= 0; i2--) { if (outs[i2] && outs[i2].text) { t = outs[i2].text; break; } } }',
         '  var p = JSON.parse(t.match(/\\{[\\s\\S]*\\}/)[0]);',
         '  return ContentService.createTextOutput(JSON.stringify({ ok: true, judged: true, pass: !!p.ok, reason: p.reason || "" })).setMimeType(ContentService.MimeType.JSON);',
         '}'
@@ -9080,6 +9127,7 @@ function formatHudProgress() {
         });
         if ($('aiKeyIn')) $('aiKeyIn').addEventListener('input', debounce((e) => {
           aiCfg.apiKey = String(e.target.value || '').trim();
+          aiEndpointCooldown.clear();
           saveAiCfgLocal();
           renderSettingsTab();
         }, 250));
@@ -9112,12 +9160,13 @@ function formatHudProgress() {
           const r = await runAiSemanticJudge({ id: '__test__', word: 'reimburse', pos: 'v.', meaning: '환급하다, 변제하다' }, '돈 돌려주다', ['돈 돌려주다'], { timeoutMs: 8000 });
           const dt = ((performance.now() - t0) / 1000).toFixed(2);
           const stEl = $('aiJudgeStatusTxt');
+          const mTag = lastAiModel ? (' · ' + lastAiModel) : '';
           if (r && r.ok) {
-            showToast('✅ AI 판정 성공 (' + dt + 's): ' + r.reason, 'ok', 3400);
-            if (stEl) { stEl.textContent = '✅ 테스트 통과 (' + dt + 's): ' + r.reason; stEl.style.color = 'var(--eme)'; }
+            showToast('✅ AI 판정 성공 (' + dt + 's' + mTag + '): ' + r.reason, 'ok', 3600);
+            if (stEl) { stEl.textContent = '✅ 테스트 통과 (' + dt + 's' + mTag + '): ' + r.reason; stEl.style.color = 'var(--eme)'; }
           } else if (r && !r.ok) {
-            showToast('ℹ️ AI 응답 (' + dt + 's): 거절 · ' + r.reason, '', 3400);
-            if (stEl) { stEl.textContent = 'ℹ️ 테스트 응답 (' + dt + 's): 거절 · ' + r.reason; stEl.style.color = 'var(--cya)'; }
+            showToast('ℹ️ AI 응답 (' + dt + 's' + mTag + '): 거절 · ' + r.reason, '', 3600);
+            if (stEl) { stEl.textContent = 'ℹ️ 테스트 응답 (' + dt + 's' + mTag + '): 거절 · ' + r.reason; stEl.style.color = 'var(--cya)'; }
           } else {
             const detail = lastAiError || '키·네트워크·프록시 배포를 확인해 주세요.';
             showToast('❌ AI 호출 실패 — ' + detail, 'err', 5500);
