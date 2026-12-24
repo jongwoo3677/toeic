@@ -728,6 +728,8 @@
       animation: silkFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
     .v-orb {
+      position: relative;
+      --mic-lvl: 0;
       width: 82px;
       height: 82px;
       border-radius: 50%;
@@ -743,8 +745,22 @@
       touch-action: none;
       transition: transform 0.12s, background 0.15s;
     }
+    .v-orb::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(167, 139, 250, 0.78);
+      box-shadow: 0 0 calc(8px + var(--mic-lvl) * 20px) rgba(139, 92, 246, calc(0.22 + var(--mic-lvl) * 0.58));
+      transform: scale(calc(1 + var(--mic-lvl) * 0.30));
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.06s linear;
+    }
     .v-orb:active { transform: scale(0.94); }
     .v-orb.listening { animation: pulseOrb 1.2s ease-in-out infinite; background: var(--vio); }
+    .v-orb.listening.mic-live { animation: none; }
+    .v-orb.listening.mic-live::after { opacity: calc(0.32 + var(--mic-lvl) * 0.68); }
     .v-orb.speaking { background: var(--pri); opacity: 0.9; }
     .v-orb.ok { background: var(--eme); }
     .v-orb.bad { background: var(--ros); }
@@ -1400,6 +1416,10 @@
     }
     .upload-drop:hover { background: var(--surface-2); border-color: var(--pri); }
     .upload-report { margin-top: 8px; padding: 9px 11px; border-radius: 10px; background: var(--eme-soft); font-size: 12px; color: var(--eme); font-weight: 700; line-height: 1.5; }
+    .storage-bar-track { width: 100%; height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin: 6px 0 8px; }
+    .storage-bar-fill { height: 100%; width: 0%; border-radius: 999px; background: var(--eme); transition: width 0.25s ease, background 0.25s ease; }
+    .storage-bar-fill.warn { background: var(--amb); }
+    .storage-bar-fill.danger { background: var(--ros); }
 
     /* 5x6 Tile Grid with Built-in Progress Bar Graphs */
     .day-tile-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
@@ -2137,6 +2157,17 @@
               <button id="btnToggleSynonym" class="chip eme" style="min-width:56px;" type="button">ON</button>
             </div>
             <div class="set-row">
+              <div style="min-width:0;">
+                <div>다의어 2차 검증 (Lv.2+)</div>
+                <div style="font-size:11px; color:var(--mut); margin-top:2px;">이미 맞힌 뜻만 반복하면 다른 뜻 1회 질문 (패스해도 정답 유지)</div>
+              </div>
+              <button id="btnTogglePolysemy" class="chip eme" style="min-width:56px;" type="button">ON</button>
+            </div>
+            <div class="set-row">
+              <span>마이크 실시간 음량 링</span>
+              <button id="btnToggleMicRing" class="chip eme" style="min-width:56px;" type="button">ON</button>
+            </div>
+            <div class="set-row">
               <span>오답 시 한국어 뜻 읽기</span>
               <button id="btnToggleKoTts" class="chip eme" style="min-width:56px;" type="button">ON</button>
             </div>
@@ -2193,7 +2224,7 @@
               <button id="btnToggleAiJudge" class="chip" style="min-width:56px;" type="button">OFF</button>
             </div>
             <p style="margin:0 0 10px; font-size:11.5px; color:var(--sub); line-height:1.5;">
-              1차 로컬 채점에서 놓친 <strong>사회적 통용 표현</strong>(예: reimburse → "돈 돌려주다")만 고속 AI 판정(최대 2.8초 컷 · 사고모드 OFF) 후 별칭에 자동 학습합니다. 지연 시 즉시 로컬 판정으로 넘깁니다.
+              1차 로컬 채점에서 놓친 <strong>사회적 통용 표현</strong>(예: reimburse → "돈 돌려주다")만 고속 AI 판정(최대 5.5초 컷 · 2단 폴백) 후 별칭에 자동 학습합니다. 핸즈프리 오답 자동넘김 시엔 백그라운드 비동기 구제로 0초 리듬을 유지합니다.
             </p>
             <div style="display:flex; flex-direction:column; gap:9px;">
               <div>
@@ -2267,6 +2298,15 @@
                 <input id="backupFileInput" type="file" accept=".json,application/json" class="hidden" />
               </label>
             </div>
+          </div>
+
+          <div class="panel">
+            <div class="sec-head">
+              <div class="sec-title">저장 공간 안전망</div>
+              <span id="storageMeterTxt" class="sec-sub num">계산 중...</span>
+            </div>
+            <div class="storage-bar-track"><div id="storageBarFill" class="storage-bar-fill"></div></div>
+            <button id="btnPruneStorage" class="chip" style="width:100%; min-height:36px;" type="button">🧹 구버전 캐시 · 오래된 기록 정리</button>
           </div>
 
           <div class="panel" style="border-color:rgba(244,63,94,0.3);">
@@ -2458,13 +2498,129 @@
       const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
       const memStore = Object.create(null);
+      const STORAGE_CAP_BYTES = 5 * 1024 * 1024;
+      const STORAGE_WARN_BYTES = 4 * 1024 * 1024;
+      let storageQuotaWarnedAt = 0;
+      let storageAutoPrunedAt = 0;
+      let storageNearFullNotified = false;
+
+      function estimateLocalStorageBytes() {
+        let total = 0;
+        try {
+          for (let i = 0; i < window.localStorage.length; i++) {
+            const k = window.localStorage.key(i);
+            if (!k) continue;
+            const v = window.localStorage.getItem(k) || '';
+            total += (k.length + v.length) * 2;
+          }
+        } catch (e) {}
+        return total;
+      }
+
+      function pruneStorageForQuota(excludeKey) {
+        let freed = 0;
+        const dropKey = (k) => {
+          if (!k || k === excludeKey) return;
+          try {
+            const prev = window.localStorage.getItem(k);
+            if (prev != null) {
+              freed += (k.length + prev.length) * 2;
+              window.localStorage.removeItem(k);
+            }
+          } catch (e) {}
+        };
+        dropKey('toeic_pwa_state_v5');
+        dropKey('toeic_pwa_resume_v6');
+        dropKey('toeic_pwa_scan_resume_v1');
+
+        // 이어풀기 맵 최근 5개만 유지
+        try {
+          if (excludeKey !== 'toeic_pwa_resume_map_v1') {
+            const raw = window.localStorage.getItem('toeic_pwa_resume_map_v1');
+            if (raw) {
+              const map = JSON.parse(raw);
+              if (map && typeof map === 'object') {
+                const keys = Object.keys(map).sort((a, b) => (Number(map[b].savedAt) || 0) - (Number(map[a].savedAt) || 0));
+                if (keys.length > 5) {
+                  keys.slice(5).forEach((k) => delete map[k]);
+                  const nextStr = JSON.stringify(map);
+                  freed += Math.max(0, (raw.length - nextStr.length) * 2);
+                  window.localStorage.setItem('toeic_pwa_resume_map_v1', nextStr);
+                }
+              }
+            }
+          }
+        } catch (e) {}
+
+        // 오래된 일일 고유 ID 기록(7일 이전) & 스캔 상태(8개 초과) 정리
+        try {
+          if (typeof state === 'object' && state) {
+            if (state.dailyUnique && typeof state.dailyUnique === 'object') {
+              const keep7 = new Set();
+              for (let d = 0; d < 7; d++) keep7.add(todayKey(-d));
+              Object.keys(state.dailyUnique).forEach((k) => { if (!keep7.has(k)) delete state.dailyUnique[k]; });
+            }
+            if (state.scanStates && typeof state.scanStates === 'object') {
+              const sk = Object.keys(state.scanStates).sort((a, b) => (Number(state.scanStates[b].savedAt) || 0) - (Number(state.scanStates[a].savedAt) || 0));
+              sk.slice(8).forEach((k) => delete state.scanStates[k]);
+            }
+            if (typeof pruneEmptyProgress === 'function') pruneEmptyProgress();
+          }
+        } catch (e) {}
+        return freed;
+      }
+
+      function renderStorageMeter(warnIfNearFull) {
+        const used = estimateLocalStorageBytes();
+        const mb = (used / (1024 * 1024)).toFixed(2);
+        const pct = Math.min(100, Math.round((used / STORAGE_CAP_BYTES) * 100));
+        const txt = $('storageMeterTxt');
+        const bar = $('storageBarFill');
+        if (txt) txt.textContent = mb + ' / 5.00 MB (' + pct + '%)';
+        if (bar) {
+          bar.style.width = Math.max(pct, used > 0 ? 2 : 0) + '%';
+          bar.className = 'storage-bar-fill' + (pct >= 85 ? ' danger' : (pct >= 70 ? ' warn' : ''));
+        }
+        if (warnIfNearFull && used >= STORAGE_WARN_BYTES && !storageNearFullNotified) {
+          storageNearFullNotified = true;
+          if (typeof showToast === 'function') {
+            showToast('⚠️ 저장 공간 ' + pct + '% 사용 중 (' + mb + 'MB) — 설정에서 백업·정리를 권장해요.', 'err', 4000);
+          }
+        }
+        return { used, pct };
+      }
+
       const safeStore = {
         get(k) {
           try { return window.localStorage.getItem(k); } catch (e) { return memStore[k] ?? null; }
         },
         set(k, v) {
-          memStore[k] = String(v);
-          try { window.localStorage.setItem(k, String(v)); } catch (e) {}
+          const str = String(v);
+          memStore[k] = str;
+          try {
+            window.localStorage.setItem(k, str);
+            return true;
+          } catch (e) {
+            pruneStorageForQuota(k);
+            try {
+              window.localStorage.setItem(k, str);
+              const now = Date.now();
+              if (now - storageAutoPrunedAt > 60000 && typeof showToast === 'function') {
+                storageAutoPrunedAt = now;
+                showToast('🧹 저장 공간을 자동 정리한 뒤 안전하게 저장했습니다.', 'ok', 2800);
+              }
+              return true;
+            } catch (e2) {
+              const now = Date.now();
+              if (now - storageQuotaWarnedAt > 15000) {
+                storageQuotaWarnedAt = now;
+                const msg = '⚠️ 브라우저 저장 공간이 가득 차 저장에 실패했습니다! 설정 → 동기화·JSON에서 백업 후 정리해 주세요.';
+                if (typeof showMicDiag === 'function') showMicDiag(msg);
+                if (typeof showToast === 'function') showToast(msg, 'err', 5000);
+              }
+              return false;
+            }
+          }
         },
         remove(k) {
           delete memStore[k];
@@ -2717,6 +2873,8 @@
             strictMode: 'normal',
             fuzzy2Enabled: true,
             synonymAssist: true,
+            polysemyCheck: true,
+            micRingEnabled: true,
             koTtsOnWrong: true,
             accentMix: false,
             enVoice: '',
@@ -2736,7 +2894,7 @@
       let hasUnsyncedChanges = false;
       let syncDebounceTimer = null;
 
-      const EMPTY_PROG = Object.freeze({ lv: 0, dueAt: 0, lapses: 0, fastStreak: 0, lastFastKey: '', grad: false, graduatedAt: 0, leech: false, wrongPending: false, wrongClearStreak: 0, leechClearStreak: 0, updatedAt: 0, passSteps: [], fastOffsets: [], lastReviewedStep: 0 });
+      const EMPTY_PROG = Object.freeze({ lv: 0, dueAt: 0, lapses: 0, fastStreak: 0, lastFastKey: '', grad: false, graduatedAt: 0, leech: false, wrongPending: false, wrongClearStreak: 0, leechClearStreak: 0, updatedAt: 0, passSteps: [], fastOffsets: [], lastReviewedStep: 0, lastMeaningSlot: -1 });
 
       function readProg(cardId) {
         return state.progress[cardId] || EMPTY_PROG;
@@ -2744,7 +2902,7 @@
 
       function ensureProg(cardId) {
         if (!state.progress[cardId]) {
-          state.progress[cardId] = { lv: 0, dueAt: 0, lapses: 0, fastStreak: 0, lastFastKey: '', grad: false, graduatedAt: 0, leech: false, wrongPending: false, wrongClearStreak: 0, leechClearStreak: 0, updatedAt: 0, passSteps: [], fastOffsets: [], lastReviewedStep: 0 };
+          state.progress[cardId] = { lv: 0, dueAt: 0, lapses: 0, fastStreak: 0, lastFastKey: '', grad: false, graduatedAt: 0, leech: false, wrongPending: false, wrongClearStreak: 0, leechClearStreak: 0, updatedAt: 0, passSteps: [], fastOffsets: [], lastReviewedStep: 0, lastMeaningSlot: -1 };
         } else {
           const p = state.progress[cardId];
           if (!Array.isArray(p.passSteps)) p.passSteps = [];
@@ -2753,6 +2911,7 @@
           if (typeof p.leechClearStreak !== 'number') p.leechClearStreak = 0;
           if (typeof p.graduatedAt !== 'number') p.graduatedAt = p.grad ? (p.updatedAt || 0) : 0;
           if (typeof p.lastFastKey !== 'string') p.lastFastKey = '';
+          if (typeof p.lastMeaningSlot !== 'number') p.lastMeaningSlot = -1;
         }
         return state.progress[cardId];
       }
@@ -2783,7 +2942,10 @@
       }
 
       function persistDecksLocal() {
-        try { safeStore.set(DECKS_KEY, JSON.stringify(state.decks || [])); } catch (e) {}
+        try {
+          safeStore.set(DECKS_KEY, JSON.stringify(state.decks || []));
+          renderStorageMeter(true);
+        } catch (e) {}
       }
 
       function persistProgLocal() {
@@ -4745,9 +4907,76 @@
           });
         }
 
+        // 다의어 의미 슬롯 군집화: 유의어·동일 어근으로 겹치는 뜻("정리하다, 배열하다" 등)은 1개 슬롯으로 합치고,
+        // 서로 다른 의미("작동하다, 운영하다, 수술하다" 등)만 별도 슬롯으로 분리
+        const rawSlotToks = String(card.meaning || '').split(/[,;/]/).map((s) => s.trim()).filter(Boolean);
+        const meaningSlots = [];
+        rawSlotToks.forEach((tok) => {
+          const cleanLbl = tok.replace(/\([^)]*\)/g, '').replace(/\[[^\]]*\]/g, '').trim();
+          if (!cleanLbl) return;
+          const slotSet = buildAcceptedSet(tok, useSyn);
+          if (!slotSet.size) return;
+          let merged = false;
+          for (let si = 0; si < meaningSlots.length; si++) {
+            const existing = meaningSlots[si];
+            let overlaps = false;
+            for (const item of slotSet) {
+              if (item.length >= 2 && !STRAY_ENDINGS.has(item) && !GENERIC_SUBSTR_BLOCK.has(item) && existing.set.has(item)) {
+                overlaps = true;
+                break;
+              }
+            }
+            if (overlaps) {
+              slotSet.forEach((x) => existing.set.add(x));
+              merged = true;
+              break;
+            }
+          }
+          if (!merged) {
+            const slotPk = new Set();
+            slotSet.forEach((a) => { if (a.length >= 2) slotPk.add(toKoPhonetic(a) + '|' + a.length); });
+            meaningSlots.push({ idx: meaningSlots.length, label: cleanLbl, set: slotSet, pkSet: slotPk });
+          }
+        });
+        if (meaningSlots.length >= 2) {
+          meaningSlots.forEach((sl) => {
+            sl.pkSet = new Set();
+            sl.set.forEach((a) => { if (a.length >= 2) sl.pkSet.add(toKoPhonetic(a) + '|' + a.length); });
+          });
+        }
+
         gradeCacheKey = key;
-        gradeCacheVal = { accepted, singleAllowed, pkSet, fuzzyTargets, aliasSet, otherSet, otherSingle, otherPkSet };
+        gradeCacheVal = { accepted, singleAllowed, pkSet, fuzzyTargets, aliasSet, otherSet, otherSingle, otherPkSet, meaningSlots };
         return gradeCacheVal;
+      }
+
+      function findMatchedMeaningSlot(rawInput, gd) {
+        if (!rawInput || !gd || !Array.isArray(gd.meaningSlots) || gd.meaningSlots.length < 2) return -1;
+        const cands = buildInputCandidates(rawInput, gd.singleAllowed || new Set());
+        for (let i = 0; i < gd.meaningSlots.length; i++) {
+          const sl = gd.meaningSlots[i];
+          for (let j = 0; j < cands.length; j++) {
+            const c = cands[j];
+            if (STRAY_ENDINGS.has(c)) continue;
+            if (sl.set.has(c)) return i;
+            if (c.length >= 2 && sl.pkSet && sl.pkSet.has(toKoPhonetic(c) + '|' + c.length)) return i;
+          }
+        }
+        // 어절 경계 부분 포함 매칭 확인
+        const cleanedRaw = stripSpokenFillers(rawInput);
+        for (let i = 0; i < gd.meaningSlots.length; i++) {
+          const sl = gd.meaningSlots[i];
+          for (let j = 0; j < cands.length; j++) {
+            const c = cands[j];
+            if (STRAY_ENDINGS.has(c)) continue;
+            for (const acc of sl.set) {
+              if (acc.length >= 2 && c.length > acc.length && isBoundarySubstrMatch(cleanedRaw || rawInput, c, acc)) {
+                return i;
+              }
+            }
+          }
+        }
+        return -1;
       }
 
       // 부정어 반전 오통과 차단 ("불가능하다" ↔ "가능하다", "부적절하다" ↔ "적절하다" 방지)
@@ -5042,6 +5271,7 @@
       let lastAiModel = '';
       let activeAiAbortCtrl = null;
       const aiEndpointCooldown = new Map();
+      const aiNoThinkingSet = new Set();
 
       function saveAiCfgLocal() {
         try { safeStore.set(AI_CFG_KEY, JSON.stringify(aiCfg)); } catch (e) {}
@@ -5140,7 +5370,7 @@
       function buildGeminiBody(promptStr, useThinkingZero) {
         const genCfg = {
           temperature: 0,
-          maxOutputTokens: 96,
+          maxOutputTokens: useThinkingZero ? 160 : 512,
           responseMimeType: 'application/json'
         };
         if (useThinkingZero) genCfg.thinkingConfig = { thinkingBudget: 0 };
@@ -5158,24 +5388,28 @@
         if (!key) { lastAiError = 'API 키 없음'; lastAiErrorShort = 'API 키 없음'; return null; }
 
         const ignoreCooldown = !!(opts && opts.ignoreCooldown);
-        const totalBudgetMs = Math.max(1200, Number(opts && opts.totalBudgetMs) || 2800);
-        const perModelCapMs = Math.max(900, Number(opts && opts.perModelMs) || 1700);
+        const totalBudgetMs = Math.max(2500, Number(opts && opts.totalBudgetMs) || 5500);
+        const perModelCapMs = Math.max(1800, Number(opts && opts.perModelMs) || 3600);
         const startedAt = Date.now();
         const now = startedAt;
 
-        // 실전 모드에서는 쿨다운 모델 완전 스킵 (불필요한 연쇄 지연 차단)
-        const attempts = ignoreCooldown
-          ? AI_V6_MODELS.slice()
-          : AI_V6_MODELS.filter((a) => (aiEndpointCooldown.get(a.id) || 0) <= now);
-
-        if (!attempts.length) {
-          lastAiError = 'cooldown (전체 모델 쿨다운 중)';
-          lastAiErrorShort = 'AI 혼잡 · 로컬 판정';
-          return null;
+        // 쿨다운이 아닌 모델 우선 시도. 전부 쿨다운 중이어도 0회 시도로 먹통 되지 않게 가장 먼저 풀릴 1개는 시도!
+        let attempts;
+        if (ignoreCooldown) {
+          attempts = AI_V6_MODELS.slice();
+        } else {
+          const ready = AI_V6_MODELS.filter((a) => (aiEndpointCooldown.get(a.id) || 0) <= now);
+          if (ready.length) {
+            attempts = ready;
+          } else {
+            const oldest = AI_V6_MODELS.slice().sort((a, b) => (aiEndpointCooldown.get(a.id) || 0) - (aiEndpointCooldown.get(b.id) || 0))[0];
+            attempts = oldest ? [oldest] : AI_V6_MODELS.slice();
+          }
         }
 
+        const isBg = !!(opts && opts.background);
         const budgetCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        activeAiAbortCtrl = budgetCtrl;
+        if (!isBg) activeAiAbortCtrl = budgetCtrl;
         const budgetKiller = budgetCtrl ? setTimeout(() => { try { budgetCtrl.abort(); } catch (e) {} }, totalBudgetMs) : null;
         const failTrail = [];
 
@@ -5184,16 +5418,16 @@
             if (budgetCtrl && budgetCtrl.signal.aborted) break;
             const elapsed = Date.now() - startedAt;
             const remBudget = totalBudgetMs - elapsed;
-            if (remBudget < 450) break;
+            if (remBudget < 700) break;
 
             const att = attempts[i];
             const tryMs = Math.min(perModelCapMs, remBudget);
-            let useThinkingZero = true;
+            let useThinkingZero = !aiNoThinkingSet.has(att.id);
 
             for (let subTry = 0; subTry < 2; subTry++) {
               if (budgetCtrl && budgetCtrl.signal.aborted) break;
               const subRem = totalBudgetMs - (Date.now() - startedAt);
-              if (subRem < 400) break;
+              if (subRem < 600) break;
 
               const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
               let timedOut = false;
@@ -5218,27 +5452,28 @@
                 if (!res.ok) {
                   let errBody = '';
                   try { errBody = await res.text(); } catch (e) {}
-                  // 일부 엔드포인트가 thinkingConfig를 거부(400)하면 1회만 제외 재시도
-                  if (res.status === 400 && useThinkingZero && /thinking/i.test(errBody) && (totalBudgetMs - (Date.now() - startedAt)) >= 900) {
+                  // HTTP 400 시 thinkingConfig 비호환 가능성 → 해당 모델 영구 기억 후 thinkingConfig 제거해 즉시 재시도
+                  if (res.status === 400 && useThinkingZero) {
+                    aiNoThinkingSet.add(att.id);
                     useThinkingZero = false;
-                    continue;
+                    if ((totalBudgetMs - (Date.now() - startedAt)) >= 800) continue;
                   }
                   const errSummary = summarizeApiError(res.status, errBody);
                   failTrail.push(att.label + ':' + res.status);
                   lastAiError = failTrail.join(', ') + ' (' + errSummary + ')';
                   if (res.status === 401 || res.status === 403) {
-                    lastAiErrorShort = 'AI 키 오류';
+                    lastAiErrorShort = 'AI 키 오류(' + res.status + ')';
                     return null;
                   }
                   if (res.status === 429) {
-                    aiEndpointCooldown.set(att.id, Date.now() + 65000);
-                    lastAiErrorShort = 'AI 한도 · 로컬 판정';
+                    aiEndpointCooldown.set(att.id, Date.now() + 45000);
+                    lastAiErrorShort = 'AI 한도(429) · 로컬 판정';
                   } else if (res.status >= 500) {
-                    aiEndpointCooldown.set(att.id, Date.now() + 90000);
-                    lastAiErrorShort = 'AI 혼잡 · 로컬 판정';
+                    aiEndpointCooldown.set(att.id, Date.now() + 30000);
+                    lastAiErrorShort = 'AI 혼잡(' + res.status + ') · 로컬 판정';
                   } else {
-                    aiEndpointCooldown.set(att.id, Date.now() + 180000);
-                    lastAiErrorShort = 'AI 오류 · 로컬 판정';
+                    aiEndpointCooldown.set(att.id, Date.now() + 60000);
+                    lastAiErrorShort = 'AI 오류(' + res.status + ') · 로컬 판정';
                   }
                   break;
                 }
@@ -5253,16 +5488,22 @@
                   aiEndpointCooldown.delete(att.id);
                   return parsed;
                 }
+                // JSON 잘림/파싱 실패 시 thinkingConfig가 원인이면 1회 해제 재시도
+                if (useThinkingZero && (totalBudgetMs - (Date.now() - startedAt)) >= 1000) {
+                  aiNoThinkingSet.add(att.id);
+                  useThinkingZero = false;
+                  continue;
+                }
                 failTrail.push(att.label + ':parse');
                 lastAiError = failTrail.join(', ') + ' (응답 파싱 실패)';
-                lastAiErrorShort = 'AI 지연 · 로컬 판정';
+                lastAiErrorShort = 'AI 파싱오류 · 로컬 판정';
                 break;
               } catch (e) {
                 if (killer) clearTimeout(killer);
                 if (budgetCtrl) budgetCtrl.signal.removeEventListener('abort', onBudgetAbort);
                 if (externallyAborted && !timedOut) {
                   lastAiError = failTrail.concat([att.label + ':budget']).join(', ') + ' (예산 초과 ' + (totalBudgetMs / 1000).toFixed(1) + 's)';
-                  lastAiErrorShort = 'AI 지연 · 로컬 판정';
+                  lastAiErrorShort = 'AI 지연(초과) · 로컬 판정';
                   return null;
                 }
                 const msg = timedOut
@@ -5270,9 +5511,10 @@
                   : ('네트워크: ' + String((e && e.message) || e || 'fetch error').slice(0, 50));
                 failTrail.push(att.label + ':' + (timedOut ? 'timeout' : 'net'));
                 lastAiError = failTrail.join(', ') + ' (' + msg + ')';
-                lastAiErrorShort = 'AI 지연 · 로컬 판정';
+                lastAiErrorShort = timedOut ? 'AI 지연(timeout) · 로컬 판정' : 'AI 통신오류 · 로컬 판정';
                 if (timedOut) {
-                  aiEndpointCooldown.set(att.id, Date.now() + 45000);
+                  // 타임아웃은 일시적 지연일 수 있으므로 짧은 15초 쿨다운만 적용
+                  aiEndpointCooldown.set(att.id, Date.now() + 15000);
                 }
                 break;
               }
@@ -5285,7 +5527,7 @@
 
         if (!lastAiErrorShort) lastAiErrorShort = 'AI 지연 · 로컬 판정';
         if (lastAiError) {
-          try { console.debug('[AI v6 fallback]', lastAiError); } catch (e) {}
+          try { console.debug('[AI v6.1 fallback]', lastAiError); } catch (e) {}
         }
         return null;
       }
@@ -5294,9 +5536,10 @@
         lastAiError = '';
         lastAiErrorShort = '';
         if (!cloudCfg.url || !cloudCfg.key) { lastAiError = 'Apps Script 미연결'; lastAiErrorShort = '프록시 미연결'; return null; }
-        const perTryMs = Math.max(1800, Number(opts && opts.totalBudgetMs) || 2800);
+        const perTryMs = Math.max(4000, Number(opts && opts.proxyTimeoutMs) || Number(opts && opts.totalBudgetMs) || 6500);
+        const isBg = !!(opts && opts.background);
         const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        activeAiAbortCtrl = ctrl;
+        if (!isBg) activeAiAbortCtrl = ctrl;
         let timedOut = false;
         const killer = ctrl ? setTimeout(() => { timedOut = true; try { ctrl.abort(); } catch (e) {} }, perTryMs) : null;
         try {
@@ -5319,7 +5562,7 @@
             let errBody = '';
             try { errBody = await res.text(); } catch (e) {}
             lastAiError = summarizeApiError(res.status, errBody);
-            lastAiErrorShort = 'AI 프록시 지연 · 로컬 판정';
+            lastAiErrorShort = 'AI 프록시(' + res.status + ') · 로컬 판정';
             return null;
           }
           const json = await res.json();
@@ -5330,12 +5573,12 @@
             return { ok: !!json.pass, reason: String(json.reason || (json.pass ? '의미 일치' : '불일치')) };
           }
           lastAiError = (json && json.error) ? ('프록시 오류: ' + String(json.error).slice(0, 70)) : '프록시 응답 형식 오류';
-          lastAiErrorShort = 'AI 프록시 지연 · 로컬 판정';
+          lastAiErrorShort = 'AI 프록시오류 · 로컬 판정';
           return null;
         } catch (e) {
           if (killer) clearTimeout(killer);
           lastAiError = timedOut ? '프록시 시간 초과' : ('프록시 통신 오류: ' + String((e && e.message) || e).slice(0, 60));
-          lastAiErrorShort = 'AI 지연 · 로컬 판정';
+          lastAiErrorShort = timedOut ? 'AI 프록시 지연 · 로컬 판정' : 'AI 통신오류 · 로컬 판정';
           return null;
         } finally {
           if (activeAiAbortCtrl === ctrl) activeAiAbortCtrl = null;
@@ -5356,12 +5599,14 @@
         const cacheKey = card.id + '::' + norm;
         if (!(opts && opts.bypassCache) && aiJudgeCache.has(cacheKey)) return aiJudgeCache.get(cacheKey);
 
-        const totalBudgetMs = (opts && Number(opts.totalBudgetMs || opts.timeoutMs)) || 2800;
-        const perModelMs = (opts && Number(opts.perModelMs)) || Math.min(1700, Math.round(totalBudgetMs * 0.65));
+        const totalBudgetMs = (opts && Number(opts.totalBudgetMs || opts.timeoutMs)) || 5500;
+        const perModelMs = (opts && Number(opts.perModelMs)) || Math.min(3600, Math.round(totalBudgetMs * 0.68));
         const callOpts = {
           totalBudgetMs,
           perModelMs,
-          ignoreCooldown: !!(opts && opts.ignoreCooldown)
+          proxyTimeoutMs: (opts && Number(opts.proxyTimeoutMs)) || Math.max(6500, totalBudgetMs),
+          ignoreCooldown: !!(opts && opts.ignoreCooldown),
+          background: !!(opts && opts.background)
         };
 
         let result = null;
@@ -5401,7 +5646,7 @@
         '    usedModel = models[m];',
         '    r = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + usedModel + ":generateContent", {',
         '      method: "post", contentType: "application/json", headers: { "x-goog-api-key": apiKey }, muteHttpExceptions: true,',
-        '      payload: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0, maxOutputTokens: 96, responseMimeType: "application/json", thinkingConfig: { thinkingBudget: 0 } } })',
+        '      payload: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0, maxOutputTokens: 256, responseMimeType: "application/json" } })',
         '    });',
         '    code = r.getResponseCode();',
         '    if (code >= 200 && code < 300) break;',
@@ -5440,15 +5685,112 @@
         silenceFinalizeTimer = null;
       }
 
+      const MIC_METER_SAFE_KEY = 'toeic_pwa_mic_meter_safe_v1';
+      const isMobileUa = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+      let micMeterStream = null;
+      let micMeterSource = null;
+      let micMeterAnalyser = null;
+      let micMeterRaf = 0;
+      let micMeterLevel = 0;
+      let micMeterTarget = 0;
+      let micMeterLiveMode = false;
+      let micMeterSeq = 0;
+
+      function stopMicMeter() {
+        micMeterSeq++;
+        if (micMeterRaf) { cancelAnimationFrame(micMeterRaf); micMeterRaf = 0; }
+        micMeterLevel = 0;
+        micMeterTarget = 0;
+        micMeterLiveMode = false;
+        if (micMeterSource) { try { micMeterSource.disconnect(); } catch (e) {} micMeterSource = null; }
+        micMeterAnalyser = null;
+        if (micMeterStream) {
+          try { micMeterStream.getTracks().forEach((tr) => tr.stop()); } catch (e) {}
+          micMeterStream = null;
+        }
+        const orb = $('voiceOrb');
+        if (orb) {
+          orb.classList.remove('mic-live');
+          orb.style.setProperty('--mic-lvl', '0');
+        }
+      }
+
+      function bumpMicRing(targetLvl) {
+        if (state.settings.micRingEnabled === false) return;
+        micMeterTarget = Math.max(micMeterTarget, Math.min(1, Number(targetLvl) || 0));
+      }
+
+      function startMicMeter() {
+        stopMicMeter();
+        if (state.settings.micRingEnabled === false) return;
+        const orb = $('voiceOrb');
+        if (!orb) return;
+        const mySeq = ++micMeterSeq;
+        orb.classList.add('mic-live');
+
+        // 1) 모든 기기에서 즉시 동작하는 부드러운 반응형 루프 시작
+        const runLoop = () => {
+          if (mySeq !== micMeterSeq || !isListening) { stopMicMeter(); return; }
+          if (micMeterAnalyser) {
+            const buf = new Uint8Array(micMeterAnalyser.fftSize);
+            micMeterAnalyser.getByteTimeDomainData(buf);
+            let sum = 0;
+            for (let i = 0; i < buf.length; i++) {
+              const v = (buf[i] - 128) / 128;
+              sum += v * v;
+            }
+            const rms = Math.sqrt(sum / buf.length);
+            const norm = Math.min(1, Math.max(0, (rms - 0.015) * 6.5));
+            micMeterTarget = Math.max(norm, micMeterTarget * 0.84);
+          } else {
+            // 모바일/폴백: STT 음성·인식 이벤트 기반 부드러운 감쇠
+            micMeterTarget *= 0.90;
+            if (micMeterTarget < 0.02) micMeterTarget = 0;
+          }
+          micMeterLevel += (micMeterTarget - micMeterLevel) * (micMeterTarget > micMeterLevel ? 0.42 : 0.18);
+          orb.style.setProperty('--mic-lvl', micMeterLevel.toFixed(3));
+          micMeterRaf = requestAnimationFrame(runLoop);
+        };
+        micMeterRaf = requestAnimationFrame(runLoop);
+
+        // 2) 데스크톱 PC에서는 실제 getUserMedia RMS 파형 연동 (모바일은 Android STT 충돌 방지를 위해 이벤트형 유지)
+        const gumBlocked = safeStore.get(MIC_METER_SAFE_KEY) === '1';
+        if (!isMobileUa && !gumBlocked && navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') {
+          navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+            .then((stream) => {
+              if (mySeq !== micMeterSeq || !isListening) {
+                try { stream.getTracks().forEach((tr) => tr.stop()); } catch (e) {}
+                return;
+              }
+              unlockAudio();
+              if (!audioCtx) {
+                try { stream.getTracks().forEach((tr) => tr.stop()); } catch (e) {}
+                return;
+              }
+              micMeterStream = stream;
+              micMeterSource = audioCtx.createMediaStreamSource(stream);
+              micMeterAnalyser = audioCtx.createAnalyser();
+              micMeterAnalyser.fftSize = 256;
+              micMeterSource.connect(micMeterAnalyser);
+              micMeterLiveMode = true;
+            })
+            .catch(() => {
+              // 권한 거부/장치 충돌 시 조용히 이벤트형 링으로 유지
+            });
+        }
+      }
+
       function setArenaOrb(mode) {
         const orb = $('voiceOrb');
         const ico = $('orbIco');
         const lbl = $('orbLbl');
         if (!orb || !ico || !lbl) return;
+        if (mode !== 'listening') stopMicMeter();
         orb.className = 'v-orb' + (mode && mode !== 'idle' ? ' ' + mode : '');
         if (mode === 'listening') {
           ico.textContent = '🎙️';
           lbl.textContent = '듣는 중';
+          if (micMeterRaf && state.settings.micRingEnabled !== false) orb.classList.add('mic-live');
         } else if (mode === 'speaking') {
           ico.textContent = '🔊';
           lbl.textContent = '발음 중';
@@ -5466,6 +5808,7 @@
 
       function abortRec(useStop) {
         clearSttTimers();
+        stopMicMeter();
         recSeq++;
         const old = rec;
         rec = null;
@@ -5552,13 +5895,20 @@
               startCountdown(sess.totalLimitMs || 6500);
             }
             setArenaOrb('listening');
+            startMicMeter();
             $('speechBubble').textContent = '🎙️ 듣는 중 — 지금 한국어 뜻을 말씀하세요!';
             $('speechBubble').style.color = '#c4b5fd';
           }
         };
 
+        r.onsoundstart = () => {
+          if (mySeq !== recSeq) return;
+          bumpMicRing(0.38);
+        };
+
         r.onspeechstart = () => {
           if (mySeq !== recSeq) return;
+          bumpMicRing(0.78);
           if (!speechOnsetTs) {
             speechOnsetTs = performance.now();
             extendCountdownIfNeeded(3000);
@@ -5643,6 +5993,7 @@
           }
 
           if (disp) {
+            bumpMicRing(0.92);
             $('speechBubble').textContent = '인식 중: "' + disp + '"';
             $('speechBubble').style.color = '#67e8f9';
           }
@@ -5703,6 +6054,10 @@
           isListening = false;
           isStartingRec = false;
           const err = (ev && ev.error) || 'unknown';
+          if (err === 'audio-capture' && micMeterLiveMode) {
+            safeStore.set(MIC_METER_SAFE_KEY, '1');
+            stopMicMeter();
+          }
           if (err === 'aborted') return;
 
           if (err === 'no-speech') {
@@ -6835,6 +7190,7 @@
         $('cloudUrlIn').value = cloudCfg.url || '';
         $('cloudKeyIn').value = cloudCfg.key || '';
         updateCloudBtnUI(hasUnsyncedChanges ? 'dirty' : 'ok');
+        renderStorageMeter(false);
       }
 
       function renderSettingsTab() {
@@ -6870,6 +7226,17 @@
         $('btnToggleSynonym').textContent = synOn ? 'ON' : 'OFF';
         $('btnToggleSynonym').className = 'chip ' + (synOn ? 'eme' : '');
 
+        const polyOn = state.settings.polysemyCheck !== false;
+        if ($('btnTogglePolysemy')) {
+          $('btnTogglePolysemy').textContent = polyOn ? 'ON' : 'OFF';
+          $('btnTogglePolysemy').className = 'chip ' + (polyOn ? 'eme' : '');
+        }
+        const micRingOn = state.settings.micRingEnabled !== false;
+        if ($('btnToggleMicRing')) {
+          $('btnToggleMicRing').textContent = micRingOn ? 'ON' : 'OFF';
+          $('btnToggleMicRing').className = 'chip ' + (micRingOn ? 'eme' : '');
+        }
+
         const koOn = !!state.settings.koTtsOnWrong;
         $('btnToggleKoTts').textContent = koOn ? 'ON' : 'OFF';
         $('btnToggleKoTts').className = 'chip ' + (koOn ? 'eme' : '');
@@ -6904,7 +7271,7 @@
           } else if (isAiJudgeReady()) {
             $('aiJudgeStatusTxt').textContent = aiCfg.mode === 'proxy'
               ? '✅ 준비됨 · Apps Script 프록시 경유 (키 노출 없음)'
-              : '✅ 준비됨 · Gemini v6 고속 폴백 (2.8s 컷 · 사고모드 OFF · 이 기기 전용)';
+              : '✅ 준비됨 · Gemini v6.1 안정화 (최대 5.5s 컷 · 2단 폴백 · 이 기기 전용)';
             $('aiJudgeStatusTxt').style.color = 'var(--eme)';
           } else {
             $('aiJudgeStatusTxt').textContent = aiCfg.mode === 'proxy'
@@ -7418,6 +7785,7 @@
       // =========================================================================
       const SRS_HOURS = [0, 12, 36, 96, 240];
       const sess = {
+        sessionId: 0,
         active: false,
         mode: 'normal',
         subType: '',
@@ -7456,6 +7824,8 @@
         lastSnapshot: null,
         history: [],
         otherPosRetried: false,
+        polyRetried: false,
+        polyFirstOk: null,
         cardAccent: 'en-US'
       };
 
@@ -7739,6 +8109,7 @@ function formatHudProgress() {
         const rKey = getResumeKey(m, state.selectedDeck, slotOff, state.scope);
         clearResumeState(rKey);
         showMicDiag('');
+        sess.sessionId = (sess.sessionId || 0) + 1;
         sess.active = true;
         sess.mode = m;
         sess.subType = built.subType || '';
@@ -7781,6 +8152,7 @@ function formatHudProgress() {
         }
         if (d.selectedDeck) state.selectedDeck = d.selectedDeck;
         showMicDiag('');
+        sess.sessionId = (sess.sessionId || 0) + 1;
         sess.active = true;
         sess.mode = d.mode || 'normal';
         sess.subType = d.subType || '';
@@ -7856,6 +8228,8 @@ function formatHudProgress() {
         sess.touchRevealTs = 0;
         sess.cardLoadedAt = performance.now();
         sess.otherPosRetried = false;
+        sess.polyRetried = false;
+        sess.polyFirstOk = null;
         sess.lastSnapshot = null;
         latestTrans = ''; latestAlts = []; speechOnsetTs = 0;
 
@@ -8140,11 +8514,15 @@ function formatHudProgress() {
         // AI 대기 시간이 내 응답 속도에 합산되지 않도록 판정 진입 시각을 먼저 고정
         const evalCapturedAt = performance.now();
 
-        let res = { ok: false, otherPos: false, text: '', reason: '', corrected: false, fuzzyMatch: false, aiMatch: false, aiFailed: false, rank: 1 };
+        const gdCard = getGradeDataForCard(c);
+        let res = { ok: false, otherPos: false, text: '', reason: '', corrected: false, fuzzyMatch: false, aiMatch: false, aiFailed: false, polyBonus: false, polyPartial: false, bgAiPending: false, rank: 1 };
         let aiLearnedAlias = '';
+        let matchedMeaningSlot = -1;
+        let pendingBgAi = null;
+
         if (source === 'voice' || source === 'text') {
           res = gradeCardCandidates(alts, c, source, false);
-          if (res.otherPos && !sess.otherPosRetried) {
+          if (res.otherPos && !sess.otherPosRetried && !sess.polyRetried) {
             sess.otherPosRetried = true;
             stopSessionTimers();
             abortRec(false);
@@ -8169,8 +8547,54 @@ function formatHudProgress() {
             return;
           }
 
+          if (res.ok) {
+            matchedMeaningSlot = findMatchedMeaningSlot(res.text, gdCard);
+          }
+
+          // ① 다의어 2차 검증 (Lv.2+ · 서로 다른 의미 슬롯 2개 이상 · 직전과 같은 뜻 반복 시 노란불 1회 질문)
+          if (
+            res.ok && !sess.polyRetried && state.settings.polysemyCheck !== false &&
+            gdCard.meaningSlots && gdCard.meaningSlots.length >= 2 && matchedMeaningSlot >= 0
+          ) {
+            const pCur = readProg(c.id);
+            if (pCur.lv >= 2 && !pCur.grad && typeof pCur.lastMeaningSlot === 'number' && pCur.lastMeaningSlot >= 0 && pCur.lastMeaningSlot === matchedMeaningSlot) {
+              const firstEnd = (source === 'voice' && speechOnsetTs > sess.startTs) ? speechOnsetTs : evalCapturedAt;
+              const firstElapsedMs = sess.startTs ? Math.max(150, firstEnd - sess.startTs) : 0;
+              sess.polyRetried = true;
+              sess.polyFirstOk = {
+                text: res.text,
+                slot: matchedMeaningSlot,
+                slotLabel: gdCard.meaningSlots[matchedMeaningSlot].label,
+                elapsedMs: firstElapsedMs,
+                fuzzyMatch: !!res.fuzzyMatch
+              };
+              stopSessionTimers();
+              abortRec(false);
+              playTone('warn');
+              vibrate([25, 35, 25]);
+              $('wordCard').className = 'card-stack warn';
+              $('speechBubble').textContent = '🟡 "' + res.text + '" 이미 아는 뜻! 다른 뜻 1개 더? (패스해도 정답)';
+              $('speechBubble').style.color = '#fcd34d';
+              showToast('🟡 다의어 체크! 다른 뜻 1개 더 말해 보세요 (모르면 패스 → 정답 유지)', '', 2600);
+              if (state.blindMode && state.settings.koTtsOnWrong) {
+                await speakText('다른 뜻 하나 더', 'ko-KR', 1.1);
+                if (!sess.active || sess.waitingNext || evalId !== evalLockToken) return;
+              }
+              if (deviceInputMode === 'handsfree') {
+                await sleep(160);
+                if (sess.active && !sess.waitingNext && !sess.paused) {
+                  startCountdown(4800);
+                  startRec({ syncTimer: true });
+                }
+              } else if (deviceInputMode === 'typing') {
+                $('typeInput').value = '';
+                try { $('typeInput').focus(); } catch (e) {}
+              }
+              return;
+            }
+          }
+
           // 음성 기권/패스 명령어 ("몰라", "모르겠어", "패스", "넘겨" 등) → AI 호출 없이 0ms 즉시 패스 처리
-          // (단, 1차 로컬 채점에서 카드 정답과 일치한 경우는 이미 res.ok=true로 통과됨!)
           const voicePassTxt = (!res.ok && !res.otherPos && source === 'voice')
             ? findSpokenPassCommand(alts, res.text)
             : '';
@@ -8188,51 +8612,67 @@ function formatHudProgress() {
             };
           }
 
-          // 하이브리드 2차 v6: 로컬 오답 + 실제 발화가 있고 AI 판정기가 켜져 있으면 2.8초 캡 고속 의미 판정
-          if (!res.ok && !res.otherPos && !voicePassTxt && res.text && isAiJudgeReady()) {
+          // 하이브리드 2차 v6: 로컬 오답 + 실제 발화가 있고 AI 판정기가 켜져 있을 때
+          // - 오답 멈춤 OFF(자동넘김) + 핸즈프리 음성: 0초 비동기 백그라운드 AI 구제
+          // - 오답 멈춤 ON / 타자 / PTT: 동기 2.8초 캡 고속 AI 판정
+          if (!res.ok && !res.otherPos && !voicePassTxt && !sess.polyRetried && res.text && isAiJudgeReady()) {
             const cleanForAi = stripSpokenFillers(res.text);
             const normForAi = normKo(cleanForAi || res.text);
             if (normForAi.length >= 2 && !STRAY_ENDINGS.has(normForAi)) {
-              stopSessionTimers();
-              abortRec(false);
-              sess.evaluatingAi = true;
-              setArenaOrb('speaking');
-              $('speechBubble').textContent = '🧠 AI 고속 판정 중... ("' + (cleanForAi || res.text) + '")';
-              $('speechBubble').style.color = '#67e8f9';
-              let aiRes = null;
-              try {
-                aiRes = await runAiSemanticJudge(c, cleanForAi || res.text, alts, { totalBudgetMs: 2800, perModelMs: 1700 });
-              } finally {
-                if (evalId === evalLockToken) sess.evaluatingAi = false;
-              }
-              if (!sess.active || sess.waitingNext || evalId !== evalLockToken) return;
-              if (aiRes && aiRes.ok) {
-                res = {
-                  ok: true,
-                  otherPos: false,
-                  text: cleanForAi || res.text,
-                  reason: 'AI 통용 의미 · ' + aiRes.reason,
-                  corrected: true,
-                  fuzzyMatch: false,
-                  aiMatch: true,
-                  aiFailed: false,
-                  rank: 1
-                };
-                if (aiCfg.autoCache !== false && aiRes.normSpoken && aiRes.normSpoken.length >= 2) {
-                  if (!state.aliases[c.id]) state.aliases[c.id] = [];
-                  if (!state.aliases[c.id].includes(aiRes.normSpoken)) {
-                    state.aliases[c.id].push(aiRes.normSpoken);
-                    aiLearnedAlias = aiRes.normSpoken;
-                    invalidateGradeCache();
-                  }
+              const useAsyncBgAi = (deviceInputMode === 'handsfree') && !isStopOnWrongActive() && (source === 'voice');
+              if (useAsyncBgAi) {
+                if (shouldSkipAiForPureAsciiEcho(c, cleanForAi || res.text, alts)) {
+                  res.reason = '영어 발음 인식 · 로컬 판정';
+                } else {
+                  pendingBgAi = {
+                    spoken: cleanForAi || res.text,
+                    alts: Array.isArray(alts) ? alts.slice(0, 4) : [res.text]
+                  };
+                  res.bgAiPending = true;
+                  res.reason = '🧠 백그라운드 AI 확인 중...';
                 }
-              } else if (aiRes && !aiRes.ok && aiRes.skippedAscii) {
-                res.reason = '영어 발음 인식 · 로컬 판정';
-              } else if (aiRes && !aiRes.ok && aiRes.reason) {
-                res.reason = 'AI 거절 · ' + aiRes.reason;
-              } else if (!aiRes) {
-                res.aiFailed = true;
-                res.reason = lastAiErrorShort || 'AI 지연 · 로컬 판정';
+              } else {
+                stopSessionTimers();
+                abortRec(false);
+                sess.evaluatingAi = true;
+                setArenaOrb('speaking');
+                $('speechBubble').textContent = '🧠 AI 고속 판정 중... ("' + (cleanForAi || res.text) + '")';
+                $('speechBubble').style.color = '#67e8f9';
+                let aiRes = null;
+                try {
+                  aiRes = await runAiSemanticJudge(c, cleanForAi || res.text, alts, { totalBudgetMs: 5500, perModelMs: 3600, proxyTimeoutMs: 6500 });
+                } finally {
+                  if (evalId === evalLockToken) sess.evaluatingAi = false;
+                }
+                if (!sess.active || sess.waitingNext || evalId !== evalLockToken) return;
+                if (aiRes && aiRes.ok) {
+                  res = {
+                    ok: true,
+                    otherPos: false,
+                    text: cleanForAi || res.text,
+                    reason: 'AI 통용 의미 · ' + aiRes.reason,
+                    corrected: true,
+                    fuzzyMatch: false,
+                    aiMatch: true,
+                    aiFailed: false,
+                    rank: 1
+                  };
+                  if (aiCfg.autoCache !== false && aiRes.normSpoken && aiRes.normSpoken.length >= 2) {
+                    if (!state.aliases[c.id]) state.aliases[c.id] = [];
+                    if (!state.aliases[c.id].includes(aiRes.normSpoken)) {
+                      state.aliases[c.id].push(aiRes.normSpoken);
+                      aiLearnedAlias = aiRes.normSpoken;
+                      invalidateGradeCache();
+                    }
+                  }
+                } else if (aiRes && !aiRes.ok && aiRes.skippedAscii) {
+                  res.reason = '영어 발음 인식 · 로컬 판정';
+                } else if (aiRes && !aiRes.ok && aiRes.reason) {
+                  res.reason = 'AI 거절 · ' + aiRes.reason;
+                } else if (!aiRes) {
+                  res.aiFailed = true;
+                  res.reason = lastAiErrorShort || 'AI 지연 · 로컬 판정';
+                }
               }
             }
           }
@@ -8246,6 +8686,36 @@ function formatHudProgress() {
           res = { ok: false, text: '', reason: '패스' };
         }
 
+        // 다의어 2차 질문 결과 정산 (이미 1뜻을 맞혔으므로 절대 오답 페널티 없음!)
+        if (sess.polyRetried && sess.polyFirstOk) {
+          const first = sess.polyFirstOk;
+          const otherLabels = (gdCard.meaningSlots || [])
+            .filter((s) => s.idx !== first.slot)
+            .map((s) => s.label)
+            .slice(0, 2)
+            .join(', ');
+          if (res.ok && matchedMeaningSlot >= 0 && matchedMeaningSlot !== first.slot) {
+            res.polyBonus = true;
+            res.reason = '다의어 추가 확인 (' + first.text + ' + ' + res.text + ')';
+          } else {
+            res = {
+              ok: true,
+              otherPos: false,
+              text: first.text,
+              reason: '1뜻 통과 · 다른 뜻(' + (otherLabels || '추가 뜻') + ')도 확인!',
+              corrected: false,
+              fuzzyMatch: first.fuzzyMatch,
+              aiMatch: false,
+              aiFailed: false,
+              polyBonus: false,
+              polyPartial: true,
+              bgAiPending: false,
+              rank: 1
+            };
+            matchedMeaningSlot = first.slot;
+          }
+        }
+
         sess.waitingNext = true;
         const fbTk = ++sess.token;
         stopSessionTimers();
@@ -8256,12 +8726,18 @@ function formatHudProgress() {
           : ((source === 'touch-ok' || source === 'touch-bad') && sess.touchRevealTs > sess.startTs
             ? sess.touchRevealTs
             : evalCapturedAt);
-        const elapsedMs = sess.startTs ? Math.max(150, refEnd - sess.startTs) : 0;
+        const rawElapsedMs = sess.startTs ? Math.max(150, refEnd - sess.startTs) : 0;
+        const elapsedMs = (sess.polyRetried && sess.polyFirstOk && sess.polyFirstOk.elapsedMs > 0)
+          ? sess.polyFirstOk.elapsedMs
+          : rawElapsedMs;
         const elapsedSec = elapsedMs / 1000;
         const easyMs = state.settings.easyMs || 2000;
 
         let grade = 1;
-        if (res.ok) grade = elapsedMs <= easyMs ? 4 : (elapsedMs <= easyMs + 1800 ? 3 : 2);
+        if (res.ok) {
+          grade = elapsedMs <= easyMs ? 4 : (elapsedMs <= easyMs + 1800 ? 3 : 2);
+          if (res.polyPartial && grade > 3) grade = 3;
+        }
 
         const existedBefore = !!state.progress[c.id];
         const addedTodayUnique = recordTodayStudy(c.id);
@@ -8306,8 +8782,30 @@ function formatHudProgress() {
         }
 
         const srsRes = applySrs(c, grade, { fuzzyMatch: !!res.fuzzyMatch });
+        if (res.ok && matchedMeaningSlot >= 0) {
+          ensureProg(c.id).lastMeaningSlot = matchedMeaningSlot;
+        }
         saveLocal(true, true);
         saveResumeState();
+
+        if (pendingBgAi && !res.ok) {
+          const localUpdAt = readProg(c.id).updatedAt || Date.now();
+          launchBackgroundAiRescue({
+            sessionId: sess.sessionId,
+            card: c,
+            cardIdx: sess.idx,
+            spoken: pendingBgAi.spoken,
+            alts: pendingBgAi.alts,
+            existedBefore,
+            prevProg: existedBefore && sess.lastSnapshot && sess.lastSnapshot.prog ? JSON.parse(JSON.stringify(sess.lastSnapshot.prog)) : null,
+            localUpdatedAt: localUpdAt,
+            elapsedSec,
+            gradeIfOk: elapsedMs <= easyMs ? 4 : (elapsedMs <= easyMs + 1800 ? 3 : 2),
+            hadWrongBefore: sess.lastSnapshot ? !!sess.lastSnapshot.hadWrong : false,
+            wasRequeuedBefore: sess.lastSnapshot ? !!sess.lastSnapshot.wasRequeued : false,
+            prevSessionLapse: sess.lastSnapshot ? (sess.lastSnapshot.sessionLapse || 0) : 0
+          });
+        }
 
         $('cardEn').textContent = c.word;
         $('cardEn').classList.remove('hidden');
@@ -8322,7 +8820,7 @@ function formatHudProgress() {
           : (srsRes.gradDemoted
             ? '🔄 졸업 해제 · 복귀'
             : (res.ok
-              ? (res.aiMatch ? '🧠 AI 의미 인정' : (grade === 4 ? (res.fuzzyMatch ? '✓ 정답 (음향 보정)' : '⚡ 2초 즉답 정답!') : '✓ 정답'))
+              ? (res.polyBonus ? '✨ 다의어 2뜻 통과!' : (res.polyPartial ? '✓ 1뜻 통과 · 다른 뜻 확인' : (res.aiMatch ? '🧠 AI 의미 인정' : (grade === 4 ? (res.fuzzyMatch ? '✓ 정답 (음향 보정)' : '⚡ 2초 즉답 정답!') : '✓ 정답'))))
               : (source === 'timeout' ? '⏰ 시간 초과' : (source === 'pass' ? '⏭ 패스' : '✕ 오답'))));
         if (srsRes.autoGraduated) {
           showToast('🎓 "' + c.word + '" 장기 복습 즉답 통과로 자동 졸업!', 'ok', 2600);
@@ -8480,6 +8978,99 @@ function formatHudProgress() {
         else delete state.progress[snap.cardId];
       }
 
+      async function launchBackgroundAiRescue(job) {
+        if (!job || !job.card || !job.spoken || !isAiJudgeReady()) return;
+        const r = await runAiSemanticJudge(job.card, job.spoken, job.alts, {
+          totalBudgetMs: 6500,
+          perModelMs: 4000,
+          proxyTimeoutMs: 7500,
+          background: true
+        });
+
+        const stillOnSameFeedback = !!(
+          sess.active && sess.sessionId === job.sessionId &&
+          sess.waitingNext && sess.idx === job.cardIdx &&
+          sess.queue[sess.idx] && sess.queue[sess.idx].id === job.card.id && !sess.lastCorrect
+        );
+
+        if (r && r.ok) {
+          let learnedAlias = '';
+          if (aiCfg.autoCache !== false && r.normSpoken && r.normSpoken.length >= 2) {
+            if (!state.aliases[job.card.id]) state.aliases[job.card.id] = [];
+            if (!state.aliases[job.card.id].includes(r.normSpoken)) {
+              state.aliases[job.card.id].push(r.normSpoken);
+              learnedAlias = r.normSpoken;
+              invalidateGradeCache();
+            }
+          }
+
+          if (stillOnSameFeedback) {
+            if (sess.lastSnapshot && learnedAlias) sess.lastSnapshot.aiLearnedAlias = learnedAlias;
+            $('fbSub').textContent = '인식: "' + job.spoken + '" · 🧠 AI 통용 의미 · ' + r.reason;
+            regradeCurrentCard(job.gradeIfOk || 3);
+            showToast('🧠 AI 구제 통과! (' + r.reason + ')', 'ok', 2200);
+            return;
+          }
+
+          // 이미 다음 카드로 넘어간 뒤 사후 백그라운드 구제 반영 (중복 수정 방지: localUpdatedAt 일치 확인)
+          const curP = state.progress[job.card.id];
+          if (curP && curP.updatedAt === job.localUpdatedAt) {
+            if (job.existedBefore && job.prevProg) state.progress[job.card.id] = JSON.parse(JSON.stringify(job.prevProg));
+            else delete state.progress[job.card.id];
+
+            if (sess.sessionId === job.sessionId) {
+              sess.sessionLapses[job.card.id] = job.prevSessionLapse;
+            }
+            applySrs(job.card, job.gradeIfOk || 3, { fuzzyMatch: false });
+
+            if (sess.active && sess.sessionId === job.sessionId) {
+              // 아직 도달하지 않은 세션 끝 재출제 복제본이 있으면 조용히 제거
+              if (!job.wasRequeuedBefore) {
+                const tailIdx = sess.queue.lastIndexOf(job.card);
+                if (tailIdx > sess.idx) {
+                  sess.queue.splice(tailIdx, 1);
+                  if (sess.requeuedSet) sess.requeuedSet.delete(job.card.id);
+                  if (Array.isArray(sess.history)) {
+                    sess.history.forEach((h) => {
+                      if (h && typeof h.queueLen === 'number' && h.queueLen > sess.queue.length) {
+                        h.queueLen = sess.queue.length;
+                      }
+                    });
+                  }
+                }
+              }
+              sess.correct++;
+              if (!job.hadWrongBefore) sess.wrongMap.delete(job.card.id);
+              if (job.elapsedSec > 0) sess.times.push(job.elapsedSec);
+              $('hudProg').textContent = formatHudProgress();
+              if (sess.answered > 0) $('hudAcc').textContent = Math.round((sess.correct / sess.answered) * 100) + '%';
+              saveResumeState();
+            }
+            saveLocal(true, true);
+            showToast('🧠 방금 "' + job.card.word + '" AI 구제됨 ✓ (' + r.reason + ')', 'ok', 2800);
+            if (!sess.active && currentTab === 'home') renderHome();
+          } else if (learnedAlias) {
+            saveLocal(true, true);
+            showToast('🧠 "' + job.card.word + '" 별칭 자동 등록됨', 'ok', 2000);
+          }
+          return;
+        }
+
+        // AI 거절 또는 지연 시: 같은 카드 피드백 화면에 머물러 있을 때만 상태 문구 갱신 (넘어갔으면 무소음)
+        if (stillOnSameFeedback) {
+          if (r && !r.ok && r.reason) {
+            $('fbSub').textContent = '인식: "' + job.spoken + '" · AI 거절 · ' + r.reason;
+          } else if (!r) {
+            $('fbSub').textContent = '인식: "' + job.spoken + '" · ' + (lastAiErrorShort || 'AI 지연 · 로컬 판정');
+            if ($('btnRetryAiJudge')) {
+              $('btnRetryAiJudge').classList.remove('hidden');
+              $('btnRetryAiJudge').disabled = false;
+              $('btnRetryAiJudge').textContent = '🧠 AI 재확인';
+            }
+          }
+        }
+      }
+
       function regradeCurrentCard(newGrade) {
         if (!sess.active || !sess.waitingNext || !sess.lastSnapshot) return;
         cancelAutoNext(false);
@@ -8489,7 +9080,7 @@ function formatHudProgress() {
         if (!c || c.id !== snap.cardId) return;
 
         restoreSnapshotProg(snap);
-        sess.queue.length = snap.queueLen;
+        sess.queue.length = Math.min(sess.queue.length, snap.queueLen);
         if (typeof snap.timesLen === 'number') sess.times.length = snap.timesLen;
         if (sess.requeuedSet && !snap.wasRequeued) sess.requeuedSet.delete(c.id);
         sess.sessionLapses[c.id] = snap.sessionLapse;
@@ -8571,8 +9162,9 @@ function formatHudProgress() {
         const myIdx = sess.idx;
         if (btn) { btn.disabled = true; btn.textContent = '🧠 재확인 중...'; }
         const r = await runAiSemanticJudge(c, spoken, sess.lastAlts, {
-          totalBudgetMs: 5500,
-          perModelMs: 3500,
+          totalBudgetMs: 7500,
+          perModelMs: 4500,
+          proxyTimeoutMs: 8500,
           ignoreCooldown: true,
           bypassCache: true
         });
@@ -8626,8 +9218,9 @@ function formatHudProgress() {
           invalidateGradeCache();
         }
         restoreSnapshotProg(snap);
-        if (typeof snap.idx === 'number') sess.idx = Math.max(0, Math.min(snap.queueLen - 1, snap.idx));
-        sess.queue.length = snap.queueLen;
+        const safeQLen = Math.min(sess.queue.length, snap.queueLen);
+        if (typeof snap.idx === 'number') sess.idx = Math.max(0, Math.min(safeQLen - 1, snap.idx));
+        sess.queue.length = safeQLen;
         if (typeof snap.timesLen === 'number') sess.times.length = snap.timesLen;
         if (sess.requeuedSet && !snap.wasRequeued) sess.requeuedSet.delete(snap.cardId);
         sess.sessionLapses[snap.cardId] = snap.sessionLapse;
@@ -9064,6 +9657,26 @@ function formatHudProgress() {
           showToast('✅ 2음절 음향 유사 보정: ' + (state.settings.fuzzy2Enabled ? 'ON (자동 졸업 제외)' : 'OFF'), 'ok');
         });
         $('btnToggleSynonym').addEventListener('click', () => { state.settings.synonymAssist = state.settings.synonymAssist === false; invalidateGradeCache(); saveLocal(true, false); renderSettingsTab(); showToast('✅ 토익 유의어 인정: ' + (state.settings.synonymAssist ? 'ON' : 'OFF'), 'ok'); });
+        if ($('btnTogglePolysemy')) $('btnTogglePolysemy').addEventListener('click', () => {
+          state.settings.polysemyCheck = state.settings.polysemyCheck === false;
+          saveLocal(true, false);
+          renderSettingsTab();
+          showToast('✅ 다의어 2차 검증 (Lv.2+): ' + (state.settings.polysemyCheck ? 'ON' : 'OFF'), 'ok');
+        });
+        if ($('btnToggleMicRing')) $('btnToggleMicRing').addEventListener('click', () => {
+          state.settings.micRingEnabled = state.settings.micRingEnabled === false;
+          if (!state.settings.micRingEnabled) stopMicMeter();
+          saveLocal(false, false);
+          renderSettingsTab();
+          showToast('✅ 마이크 실시간 음량 링: ' + (state.settings.micRingEnabled ? 'ON' : 'OFF'), 'ok');
+        });
+        if ($('btnPruneStorage')) $('btnPruneStorage').addEventListener('click', () => {
+          const freed = pruneStorageForQuota('');
+          persistProgLocal();
+          const info = renderStorageMeter(false);
+          const kb = Math.round(freed / 1024);
+          showToast(kb > 0 ? ('🧹 ' + kb + 'KB 정리 완료! (현재 ' + info.pct + '%)') : ('✅ 이미 깨끗한 상태입니다 (현재 ' + info.pct + '%)'), 'ok', 2600);
+        });
         $('btnToggleKoTts').addEventListener('click', () => { state.settings.koTtsOnWrong = !state.settings.koTtsOnWrong; saveLocal(true, false); renderSettingsTab(); showToast('✅ 오답 시 한국어 뜻 읽기: ' + (state.settings.koTtsOnWrong ? 'ON' : 'OFF'), 'ok'); });
         if ($('btnToggleNativeAudio')) $('btnToggleNativeAudio').addEventListener('click', () => { state.settings.nativeAudio = state.settings.nativeAudio === false; saveLocal(true, false); renderSettingsTab(); showToast('✅ 원어민 사전 발음 MP3: ' + (state.settings.nativeAudio ? 'ON (무료)' : 'OFF (TTS)'), 'ok'); });
         $('btnToggleAccentMix').addEventListener('click', () => { state.settings.accentMix = !state.settings.accentMix; saveLocal(true, false); renderSettingsTab(); showToast('✅ 미·영·호·캐 4개국 발음 랜덤: ' + (state.settings.accentMix ? 'ON' : 'OFF'), 'ok'); });
@@ -9081,6 +9694,7 @@ function formatHudProgress() {
         if ($('aiKeyIn')) $('aiKeyIn').addEventListener('input', debounce((e) => {
           aiCfg.apiKey = String(e.target.value || '').trim();
           aiEndpointCooldown.clear();
+          aiNoThinkingSet.clear();
           saveAiCfgLocal();
           renderSettingsTab();
         }, 250));
@@ -9110,7 +9724,7 @@ function formatHudProgress() {
           showToast('🧠 테스트 중: reimburse ← "돈 돌려주다"...', '', 2500);
           aiJudgeCache.delete('__test__::돈돌려주다');
           const t0 = performance.now();
-          const r = await runAiSemanticJudge({ id: '__test__', word: 'reimburse', pos: 'v.', meaning: '환급하다, 변제하다' }, '돈 돌려주다', ['돈 돌려주다'], { totalBudgetMs: 6500, perModelMs: 4000, ignoreCooldown: true, bypassCache: true });
+          const r = await runAiSemanticJudge({ id: '__test__', word: 'reimburse', pos: 'v.', meaning: '환급하다, 변제하다' }, '돈 돌려주다', ['돈 돌려주다'], { totalBudgetMs: 8000, perModelMs: 4500, proxyTimeoutMs: 9000, ignoreCooldown: true, bypassCache: true });
           const dt = ((performance.now() - t0) / 1000).toFixed(2);
           const stEl = $('aiJudgeStatusTxt');
           const mTag = lastAiModel ? (' · ' + lastAiModel) : '';
@@ -9762,6 +10376,7 @@ function formatHudProgress() {
         if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = loadVoices;
         loadLocalAudioIndex();
         updateCloudBtnUI('ok');
+        renderStorageMeter(true);
         showScreen('home');
         checkHashAutoConnect();
         initBackGuard();
