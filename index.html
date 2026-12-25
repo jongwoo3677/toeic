@@ -2328,13 +2328,12 @@
       <div class="sec-head" style="margin-bottom:10px;">
         <div>
           <div class="sec-title">에빙하우스 복습</div>
-          <div id="slotsSheetSub" class="sec-sub">+1 · +3 · +7 · +14일 전 미졸업 전체</div>
+          <div id="slotsSheetSub" class="sec-sub">학습 일차 기준 · +1 · +3 · +7 · +14일차 전</div>
         </div>
         <button id="btnCloseSlots" class="mini-pill" type="button">닫기</button>
       </div>
       <button id="btnSlotsStartAll" class="btn-hero-primary" style="height:44px; font-size:14px; margin-bottom:10px;" type="button">오늘 전체 복습 시작</button>
-      <div id="slotsSheetList" style="overflow-y:auto; max-height:46dvh; border-top:1px solid var(--bd);"></div>
-      <button id="btnSlotsAllDue" class="btn-hero-ghost" style="margin-top:10px; width:100%;" type="button">기한 복습 (전체 Due 0장)</button>
+      <div id="slotsSheetList" style="overflow-y:auto; max-height:52dvh; border-top:1px solid var(--bd);"></div>
     </div>
   </div>
 
@@ -2803,12 +2802,12 @@
       const RESUME_MAP_KEY = 'toeic_pwa_resume_map_v1';
       const SCAN_RESUME_KEY = 'toeic_pwa_scan_resume_v1';
 
-      // 15일 완성 에빙하우스: [+1, +3, +7, +14]일 전 · Cap 없음 · 미졸업 전체 복습
+      // 15일 완성 에빙하우스: 실제 날짜가 아닌 학습 일차(planDay) 기준 [+1, +3, +7, +14]일차 전 미졸업 전체 복습
       const PLAN_SLOTS = [
-        { offset: 1, label: '1일 전' },
-        { offset: 3, label: '3일 전' },
-        { offset: 7, label: '7일 전' },
-        { offset: 14, label: '14일 전' }
+        { offset: 1, label: '1일차 전' },
+        { offset: 3, label: '3일차 전' },
+        { offset: 7, label: '7일차 전' },
+        { offset: 14, label: '14일차 전' }
       ];
       const GRAD_CHECK_MS = 21 * 24 * 3600 * 1000;
 
@@ -2819,10 +2818,18 @@
         return m ? parseInt(m[0], 10) : 0;
       }
 
+      // DAY 자체 학습에서 틀린 미해결 오답 (에빙하우스 오답은 ebWrongPending으로 분리)
       function isWrongPending(p) {
         if (!p || p.grad) return false;
         if (typeof p.wrongPending === 'boolean') return p.wrongPending;
+        if (p.ebWrongPending) return false;
         return (p.lapses || 0) > 0 || !!p.leech;
+      }
+
+      // DAY 오답 + 에빙하우스 복습 오답 통합 판별
+      function isAnyWrong(p) {
+        if (!p || p.grad) return false;
+        return isWrongPending(p) || !!p.ebWrongPending;
       }
 
       const DEFAULT_SAMPLE_DECKS = [
@@ -2894,7 +2901,7 @@
       let hasUnsyncedChanges = false;
       let syncDebounceTimer = null;
 
-      const EMPTY_PROG = Object.freeze({ lv: 0, dueAt: 0, lapses: 0, fastStreak: 0, lastFastKey: '', grad: false, graduatedAt: 0, leech: false, wrongPending: false, wrongClearStreak: 0, leechClearStreak: 0, updatedAt: 0, passSteps: [], fastOffsets: [], lastReviewedStep: 0, lastMeaningSlot: -1 });
+      const EMPTY_PROG = Object.freeze({ lv: 0, dueAt: 0, lapses: 0, fastStreak: 0, lastFastKey: '', grad: false, graduatedAt: 0, leech: false, wrongPending: false, ebWrongPending: false, wrongClearStreak: 0, leechClearStreak: 0, updatedAt: 0, passSteps: [], fastOffsets: [], lastReviewedStep: 0, lastMeaningSlot: -1 });
 
       function readProg(cardId) {
         return state.progress[cardId] || EMPTY_PROG;
@@ -2902,11 +2909,12 @@
 
       function ensureProg(cardId) {
         if (!state.progress[cardId]) {
-          state.progress[cardId] = { lv: 0, dueAt: 0, lapses: 0, fastStreak: 0, lastFastKey: '', grad: false, graduatedAt: 0, leech: false, wrongPending: false, wrongClearStreak: 0, leechClearStreak: 0, updatedAt: 0, passSteps: [], fastOffsets: [], lastReviewedStep: 0, lastMeaningSlot: -1 };
+          state.progress[cardId] = { lv: 0, dueAt: 0, lapses: 0, fastStreak: 0, lastFastKey: '', grad: false, graduatedAt: 0, leech: false, wrongPending: false, ebWrongPending: false, wrongClearStreak: 0, leechClearStreak: 0, updatedAt: 0, passSteps: [], fastOffsets: [], lastReviewedStep: 0, lastMeaningSlot: -1 };
         } else {
           const p = state.progress[cardId];
           if (!Array.isArray(p.passSteps)) p.passSteps = [];
           if (!Array.isArray(p.fastOffsets)) p.fastOffsets = [];
+          if (typeof p.ebWrongPending !== 'boolean') p.ebWrongPending = false;
           if (typeof p.wrongClearStreak !== 'number') p.wrongClearStreak = 0;
           if (typeof p.leechClearStreak !== 'number') p.leechClearStreak = 0;
           if (typeof p.graduatedAt !== 'number') p.graduatedAt = p.grad ? (p.updatedAt || 0) : 0;
@@ -3233,9 +3241,12 @@
         dmKeys.forEach((k) => {
           const lm = (local.deckMilestones || {})[k] || {};
           const rm = (remote.deckMilestones || {})[k] || {};
+          const ls = Number(lm.studiedAt) || 0;
+          const rs = Number(rm.studiedAt) || 0;
+          const studiedAt = (ls > 0 && rs > 0) ? Math.min(ls, rs) : (ls || rs);
           const clearedAt = Math.max(Number(lm.clearedAt) || 0, Number(rm.clearedAt) || 0);
           const graduatedAt = Math.max(Number(lm.graduatedAt) || 0, Number(rm.graduatedAt) || 0);
-          if (clearedAt > 0 || graduatedAt > 0) dms[k] = { clearedAt, graduatedAt };
+          if (studiedAt > 0 || clearedAt > 0 || graduatedAt > 0) dms[k] = { studiedAt, clearedAt, graduatedAt };
         });
         out.deckMilestones = dms;
 
@@ -3376,10 +3387,10 @@
         const mode = d.mode || 'normal';
         const planDay = Math.max(1, Math.min(29, Number(state.planDay) || 1));
 
-        // 1) 일회성(scanBatch/wrongMini) 잔여 키나 지난 일차의 에빙하우스 복습 스냅샷은 자동 만료
+        // 1) 일회성(scanBatch/wrongMini) 잔여 키나 다른 일차의 에빙하우스 복습 스냅샷은 무조건 만료 (구버전 포함)
         if (
           mode === 'scanBatch' || mode === 'wrongMini' ||
-          ((mode === 'planReview' || mode === 'planSlot') && d.planDay && Number(d.planDay) !== planDay)
+          ((mode === 'planReview' || mode === 'planSlot') && Number(d.planDay || 0) !== planDay)
         ) {
           if (mapObj && key && mapObj[key]) { delete mapObj[key]; writeResumeMap(mapObj); }
           return null;
@@ -3540,6 +3551,19 @@
         }
       }
 
+      function clearPlanResumeEntries() {
+        const map = readResumeMap();
+        let changed = false;
+        Object.keys(map).forEach((k) => {
+          const m = map[k] && map[k].mode;
+          if (m === 'planReview' || m === 'planSlot' || m === 'allDue' || k.startsWith('planReview|') || k.startsWith('planSlot|')) {
+            delete map[k];
+            changed = true;
+          }
+        });
+        if (changed) writeResumeMap(map);
+      }
+
       // =========================================================================
       // 3. JSON 단어팩 파서(검증 리포트) · 카드 캐시 · 필터 · 통계
       // =========================================================================
@@ -3695,8 +3719,10 @@
         const all = [];
         const byDeck = new Map();
         const byId = new Map();
+        const hasRealDecks = (state.decks || []).some((d) => d && !String(d.deckId || '').toLowerCase().startsWith('sample'));
 
         (state.decks || []).forEach((deck) => {
+          const isHiddenSample = hasRealDecks && String(deck.deckId || '').toLowerCase().startsWith('sample');
           const deckCards = [];
           const wordGroupMap = new Map();
 
@@ -3742,7 +3768,7 @@
               };
 
               deckCards.push(card);
-              all.push(card);
+              if (!isHiddenSample) all.push(card);
               byId.set(id, card);
 
               const grp = wordGroupMap.get(wLower) || [];
@@ -3791,7 +3817,7 @@
       }
 
       function computeStats() {
-        const all = getAllCards();
+        const all = getAllCards().filter((c) => state.scope === 'all' || c.section === state.scope);
         const now = Date.now();
         let due = 0, leech = 0, grad = 0;
         for (let i = 0; i < all.length; i++) {
@@ -6325,41 +6351,53 @@
       }
 
       function syncDeckMilestone(deckId, notify) {
-        if (!deckId || deckId === 'all') return { clearedAt: 0, graduatedAt: 0, isDone: false, isMastered: false };
+        if (!deckId || deckId === 'all') return { studiedAt: 0, clearedAt: 0, graduatedAt: 0, isDone: false, isMastered: false };
         const cards = getDeckCards(deckId).filter((c) => state.scope === 'all' || c.section === state.scope);
-        let grad = 0, unseen = 0, wrong = 0, maxUpd = 0, maxGrad = 0;
+        let grad = 0, unseen = 0, wrong = 0, minUpd = 0, maxUpd = 0, maxGrad = 0;
         for (let i = 0; i < cards.length; i++) {
           const p = readProg(cards[i].id);
-          if ((p.updatedAt || 0) > maxUpd) maxUpd = p.updatedAt;
+          const upd = Number(p.updatedAt) || 0;
+          if (upd > 0) {
+            if (!minUpd || upd < minUpd) minUpd = upd;
+            if (upd > maxUpd) maxUpd = upd;
+          }
           if (p.grad) {
             grad++;
-            const gt = p.graduatedAt || p.updatedAt || 0;
+            const gt = p.graduatedAt || upd || 0;
             if (gt > maxGrad) maxGrad = gt;
           } else {
-            if (!p.updatedAt && p.lv === 0) unseen++;
+            if (!upd && p.lv === 0) unseen++;
             if (isWrongPending(p)) wrong++;
           }
         }
         const total = cards.length;
+        const hasStudied = total > 0 && unseen < total;
         const isDone = total > 0 && unseen === 0 && wrong === 0;
         const isMastered = total > 0 && grad === total;
 
         if (!state.deckMilestones || typeof state.deckMilestones !== 'object') state.deckMilestones = {};
-        const prev = state.deckMilestones[deckId] || { clearedAt: 0, graduatedAt: 0 };
+        const prev = state.deckMilestones[deckId] || { studiedAt: 0, clearedAt: 0, graduatedAt: 0 };
         const next = {
+          studiedAt: Number(prev.studiedAt) || 0,
           clearedAt: Number(prev.clearedAt) || 0,
           graduatedAt: Number(prev.graduatedAt) || 0
         };
         let changed = false;
         let justMastered = false;
 
+        if (hasStudied && !next.studiedAt) {
+          next.studiedAt = next.clearedAt || minUpd || maxUpd || Date.now();
+          changed = true;
+        }
         if (isDone && !next.clearedAt) {
           next.clearedAt = maxUpd || Date.now();
+          if (!next.studiedAt) next.studiedAt = minUpd || next.clearedAt;
           changed = true;
         }
         if (isMastered && !next.graduatedAt) {
           next.graduatedAt = maxGrad || maxUpd || Date.now();
           if (!next.clearedAt) next.clearedAt = next.graduatedAt;
+          if (!next.studiedAt) next.studiedAt = minUpd || next.clearedAt;
           changed = true;
           justMastered = true;
         } else if (!isMastered && next.graduatedAt) {
@@ -6368,7 +6406,7 @@
         }
 
         if (changed) {
-          if (next.clearedAt || next.graduatedAt) state.deckMilestones[deckId] = next;
+          if (next.studiedAt || next.clearedAt || next.graduatedAt) state.deckMilestones[deckId] = next;
           else delete state.deckMilestones[deckId];
           persistProgLocal();
         }
@@ -6376,7 +6414,7 @@
           const deck = (state.decks || []).find((d) => d.deckId === deckId);
           showToast('👑 ' + (deck ? deck.title : deckId.toUpperCase()) + ' 완전 졸업 달성!', 'ok', 3200);
         }
-        return { clearedAt: next.clearedAt, graduatedAt: next.graduatedAt, isDone, isMastered };
+        return { studiedAt: next.studiedAt, clearedAt: next.clearedAt, graduatedAt: next.graduatedAt, isDone, isMastered };
       }
 
       function tickStudyTime() {
@@ -6643,6 +6681,8 @@
           const pa = readProg(a.id), pb = readProg(b.id);
           const leechDiff = (pb.leech ? 1 : 0) - (pa.leech ? 1 : 0);
           if (leechDiff !== 0) return leechDiff;
+          const wrongDiff = (isAnyWrong(pb) ? 1 : 0) - (isAnyWrong(pa) ? 1 : 0);
+          if (wrongDiff !== 0) return wrongDiff;
           const lapDiff = (pb.lapses || 0) - (pa.lapses || 0);
           if (lapDiff !== 0) return lapDiff;
           return (pa.updatedAt || 0) - (pb.updatedAt || 0);
@@ -6670,7 +6710,7 @@
           const pa = readProg(a.id), pb = readProg(b.id);
           const leechDiff = (pb.leech ? 1 : 0) - (pa.leech ? 1 : 0);
           if (leechDiff !== 0) return leechDiff;
-          const wrongDiff = (isWrongPending(pb) ? 1 : 0) - (isWrongPending(pa) ? 1 : 0);
+          const wrongDiff = (isAnyWrong(pb) ? 1 : 0) - (isAnyWrong(pa) ? 1 : 0);
           if (wrongDiff !== 0) return wrongDiff;
           const lapDiff = (pb.lapses || 0) - (pa.lapses || 0);
           if (lapDiff !== 0) return lapDiff;
@@ -6686,7 +6726,7 @@
           const pa = readProg(a.id), pb = readProg(b.id);
           const leechDiff = (pb.leech ? 1 : 0) - (pa.leech ? 1 : 0);
           if (leechDiff !== 0) return leechDiff;
-          const wrongDiff = (isWrongPending(pb) ? 1 : 0) - (isWrongPending(pa) ? 1 : 0);
+          const wrongDiff = (isAnyWrong(pb) ? 1 : 0) - (isAnyWrong(pa) ? 1 : 0);
           if (wrongDiff !== 0) return wrongDiff;
           return (pa.dueAt || 0) - (pb.dueAt || 0);
         });
@@ -6711,6 +6751,7 @@
 
       function setPlanDay(nextDay) {
         const clamped = Math.max(1, Math.min(29, Number(nextDay) || 1));
+        if (state.planDay !== clamped) clearPlanResumeEntries();
         state.planDay = clamped;
         state.planDayUpdatedAt = Date.now();
         saveLocal(true, false);
@@ -6817,9 +6858,15 @@
         const cleared = ms.isDone;
 
         let dateStrip = null;
-        if ((cleared && ms.clearedAt) || (isMastered && ms.graduatedAt)) {
+        if (ms.studiedAt || (cleared && ms.clearedAt) || (isMastered && ms.graduatedAt)) {
           dateStrip = document.createElement('div');
           dateStrip.className = 'day-date-strip';
+          if (ms.studiedAt) {
+            const p0 = document.createElement('span');
+            p0.className = 'day-date-pill';
+            p0.innerHTML = '<span class="dp-k">📅 학습</span><span class="dp-v">' + escapeHtml(formatMilestoneDate(ms.studiedAt, 'pretty')) + '</span>';
+            dateStrip.appendChild(p0);
+          }
           if (cleared && ms.clearedAt) {
             const p1 = document.createElement('span');
             p1.className = 'day-date-pill cleared';
@@ -6956,10 +7003,10 @@
               : (gradPct > 0 ? (gradPct + '%') : (seenPct > 0 ? ('학습 ' + seenPct + '%') : '미학습')));
 
           const crownHtml = isMastered ? '<span class="dt-crown">👑</span>' : '';
-          const dotsHtml = ((wrong > 0 || leech > 0) || hasResume)
+          const dotsHtml = (wrong > 0 || hasResume)
             ? '<span class="dt-dots">' +
                 (hasResume ? '<span class="dt-dot amb"></span>' : '') +
-                ((wrong > 0 || leech > 0) ? '<span class="dt-dot ros"></span>' : '') +
+                (wrong > 0 ? '<span class="dt-dot ros"></span>' : '') +
               '</span>'
             : '';
 
@@ -7040,7 +7087,7 @@
           const c = source[i];
           const p = readProg(c.id);
           if (st === 'active' && p.grad) continue;
-           if (st === 'wrong' && !isWrongPending(p)) continue;
+          if (st === 'wrong' && !isAnyWrong(p)) continue;
           if (st === 'leech' && !p.leech) continue;
           if (st === 'grad' && !p.grad) continue;
           if (q && !c.wordLower.includes(q) && !c.meaningLower.includes(q) && !c.memoLower.includes(q) && !(c.collocLower && c.collocLower.includes(q))) continue;
@@ -7788,6 +7835,8 @@
         sessionId: 0,
         active: false,
         mode: 'normal',
+        originMode: 'normal',
+        originSlotOffset: 0,
         subType: '',
         baseLen: 0,
         resumeKey: '',
@@ -8066,7 +8115,6 @@ function formatHudProgress() {
           const c = scoped[i];
           const p = readProg(c.id);
           if (!p.updatedAt && p.lv === 0) newTier.push(c);
-          else if (isCardDue(p, now)) dueTier.push(c);
           else seenTier.push(c);
         }
 
@@ -8112,6 +8160,8 @@ function formatHudProgress() {
         sess.sessionId = (sess.sessionId || 0) + 1;
         sess.active = true;
         sess.mode = m;
+        sess.originMode = (m === 'wrongMini' && opts && opts.originMode) ? opts.originMode : (m === 'scanBatch' ? 'normal' : m);
+        sess.originSlotOffset = (m === 'wrongMini' && opts && typeof opts.originSlotOffset === 'number') ? opts.originSlotOffset : slotOff;
         sess.subType = built.subType || '';
         sess.baseLen = q.length;
         sess.resumeKey = rKey;
@@ -8155,6 +8205,8 @@ function formatHudProgress() {
         sess.sessionId = (sess.sessionId || 0) + 1;
         sess.active = true;
         sess.mode = d.mode || 'normal';
+        sess.originMode = d.mode || 'normal';
+        sess.originSlotOffset = Number(d.planSlotOffset) || 0;
         sess.subType = d.subType || '';
         sess.baseLen = Number(d.baseLen) || d.queue.length;
         sess.resumeKey = d.key || getResumeKey(d.mode, d.selectedDeck, d.planSlotOffset, d.scope);
@@ -8248,7 +8300,7 @@ function formatHudProgress() {
           ? '🎓 졸업점검'
           : (p.leech
             ? ('🩸 거머리' + (p.leechClearStreak > 0 ? (' (' + p.leechClearStreak + '/2)') : ''))
-            : (isWrongPending(p) && p.wrongClearStreak > 0
+            : (isAnyWrong(p) && p.wrongClearStreak > 0
               ? ('Lv.' + p.lv + ' · 오답 ' + p.wrongClearStreak + '/2')
               : ('Lv.' + p.lv)));
         $('fbBox').classList.add('hidden');
@@ -8332,13 +8384,19 @@ function formatHudProgress() {
         }
       }
 
+      function isEbbinghausSessionContext() {
+        const effMode = sess.mode === 'wrongMini' ? (sess.originMode || 'normal') : sess.mode;
+        return effMode === 'planReview' || effMode === 'planSlot' || effMode === 'allDue';
+      }
+
       function applySrs(card, grade, opts) {
         const p = ensureProg(card.id);
         const now = Date.now();
-        const tk = todayKey(0);
         const wasGrad = !!p.grad;
         const isFuzzy = !!(opts && opts.fuzzyMatch);
         const planDay = Math.max(1, Math.min(29, Number(state.planDay) || 1));
+        const stepKey = 'step:' + planDay;
+        const isEbCtx = (opts && typeof opts.fromEbbinghaus === 'boolean') ? opts.fromEbbinghaus : isEbbinghausSessionContext();
         if (!Array.isArray(p.passSteps)) p.passSteps = [];
         if (!Array.isArray(p.fastOffsets)) p.fastOffsets = [];
 
@@ -8347,6 +8405,7 @@ function formatHudProgress() {
           p.graduatedAt = now;
           p.leech = false;
           p.wrongPending = false;
+          p.ebWrongPending = false;
           p.wrongClearStreak = 0;
           p.leechClearStreak = 0;
           p.lv = 4;
@@ -8364,7 +8423,13 @@ function formatHudProgress() {
           p.lastFastKey = '';
           p.fastOffsets = [];
           p.lapses = (p.lapses || 0) + 1;
-          p.wrongPending = true;
+          if (isEbCtx) {
+            // 에빙하우스 복습 오답은 원래 DAY의 격파·오답 상태를 오염시키지 않도록 별도 분리
+            if (typeof p.wrongPending !== 'boolean') p.wrongPending = false;
+            p.ebWrongPending = true;
+          } else {
+            p.wrongPending = true;
+          }
           p.wrongClearStreak = 0;
           p.leechClearStreak = 0;
           p.dueAt = now + 4 * 3600 * 1000;
@@ -8389,6 +8454,7 @@ function formatHudProgress() {
           p.grad = true;
           p.graduatedAt = now;
           p.wrongPending = false;
+          p.ebWrongPending = false;
           p.wrongClearStreak = 0;
           p.leech = false;
           p.leechClearStreak = 0;
@@ -8400,14 +8466,14 @@ function formatHudProgress() {
         let wrongCleared = false, wrongClearStep = 0;
         let leechCleared = false, leechClearStep = 0;
 
-        // 오답·거머리 연속 2회 정답 해제 (보통/빠름 + 음향 자모 보정 제외)
-        const wasWrong = isWrongPending(p);
-        if (wasWrong) {
-          p.wrongPending = true;
-          if (!isFuzzy && grade >= 3) {
+        // 오답·거머리 연속 2회 정답 해제 (느린 정답·음향 보정 포함 grade >= 2면 확실히 카운트!)
+        const wasAnyWrong = isAnyWrong(p);
+        if (wasAnyWrong) {
+          if (grade >= 2) {
             p.wrongClearStreak = (p.wrongClearStreak || 0) + 1;
             if (p.wrongClearStreak >= 2) {
               p.wrongPending = false;
+              p.ebWrongPending = false;
               p.wrongClearStreak = 0;
               wrongCleared = true;
             } else {
@@ -8416,16 +8482,21 @@ function formatHudProgress() {
           }
         } else {
           p.wrongPending = false;
+          p.ebWrongPending = false;
           p.wrongClearStreak = 0;
         }
 
         if (p.leech) {
-          if (!isFuzzy && grade >= 3) {
+          if (grade >= 2) {
             p.leechClearStreak = (p.leechClearStreak || 0) + 1;
             if (p.leechClearStreak >= 2) {
               p.leech = false;
               p.leechClearStreak = 0;
-              p.lapses = Math.max(0, (p.lapses || 1) - 2);
+              p.lapses = Math.min(1, p.lapses || 0);
+              // 거머리 탈출 시 미해결 오답도 함께 깔끔하게 해제
+              p.wrongPending = false;
+              p.ebWrongPending = false;
+              p.wrongClearStreak = 0;
               leechCleared = true;
             } else {
               leechClearStep = p.leechClearStreak;
@@ -8439,9 +8510,9 @@ function formatHudProgress() {
 
         if (grade === 4) {
           p.lv = Math.min(4, p.lv + 1);
-          if (!isFuzzy && p.lastFastKey !== tk) {
+          if (!isFuzzy && p.lastFastKey !== stepKey) {
             p.fastStreak = (p.fastStreak || 0) + 1;
-            p.lastFastKey = tk;
+            p.lastFastKey = stepKey;
           }
         } else if (grade === 3) {
           p.lv = Math.min(4, p.lv + 1);
@@ -8451,10 +8522,10 @@ function formatHudProgress() {
           if (!isFuzzy) { p.fastStreak = 0; p.lastFastKey = ''; }
         }
 
-        // 자동 졸업 규칙 (오답·거머리 해제 상태 + 음향 자모 보정 제외 + 2초 즉답):
-        // ① 무오답 Day 단어: +7일 이상 슬롯을 포함해 서로 다른 2회 이상 2초 즉답
-        // ② 과거 오답 이력(lapses > 0) 또는 커스텀/장기 SRS: Lv.4 도달 + 서로 다른 3일 연속 2초 즉답
-        if (!isFuzzy && grade === 4 && !p.wrongPending && !p.leech) {
+        // 자동 졸업 규칙 (오답·거머리 해제 상태 + 음향 자모 보정 제외 + 2초 즉답 · 학습 일차 기준):
+        // ① 무오답 Day 단어: +7일차 이상 슬롯을 포함해 서로 다른 2일차 이상 2초 즉답
+        // ② 과거 오답 이력(lapses > 0) 또는 커스텀 덱: Lv.4 도달 + 서로 다른 3일차 연속 2초 즉답
+        if (!isFuzzy && grade === 4 && !p.wrongPending && !p.ebWrongPending && !p.leech) {
           if ((p.lapses || 0) === 0) {
             const dn = getDeckDayNum(card.deckId);
             if (dn > 0) {
@@ -8801,6 +8872,7 @@ function formatHudProgress() {
             localUpdatedAt: localUpdAt,
             elapsedSec,
             gradeIfOk: elapsedMs <= easyMs ? 4 : (elapsedMs <= easyMs + 1800 ? 3 : 2),
+            fromEbbinghaus: isEbbinghausSessionContext(),
             hadWrongBefore: sess.lastSnapshot ? !!sess.lastSnapshot.hadWrong : false,
             wasRequeuedBefore: sess.lastSnapshot ? !!sess.lastSnapshot.wasRequeued : false,
             prevSessionLapse: sess.lastSnapshot ? (sess.lastSnapshot.sessionLapse || 0) : 0
@@ -8837,9 +8909,7 @@ function formatHudProgress() {
         else if (srsRes.leechClearStep > 0) extraNotes.push('거머리 탈출 ' + srsRes.leechClearStep + '/2');
         if (srsRes.wrongCleared) extraNotes.push('오답 해제 완료');
         else if (srsRes.wrongClearStep > 0) extraNotes.push('오답 해제 ' + srsRes.wrongClearStep + '/2');
-        else if (res.ok && (isWrongPending(readProg(c.id)) || readProg(c.id).leech) && (grade < 3 || res.fuzzyMatch)) {
-          extraNotes.push(res.fuzzyMatch ? '음향 보정은 오답·거머리 해제 제외' : '느린 정답 (보통 이상 2회 시 해제)');
-        }
+
         $('fbMean').textContent = c.pos + ' ' + c.meaning;
         $('fbMemo').textContent = c.memo ? c.memo : '';
         $('fbMemo').classList.toggle('hidden', !c.memo);
@@ -9021,7 +9091,7 @@ function formatHudProgress() {
             if (sess.sessionId === job.sessionId) {
               sess.sessionLapses[job.card.id] = job.prevSessionLapse;
             }
-            applySrs(job.card, job.gradeIfOk || 3, { fuzzyMatch: false });
+            applySrs(job.card, job.gradeIfOk || 3, { fuzzyMatch: false, fromEbbinghaus: !!job.fromEbbinghaus });
 
             if (sess.active && sess.sessionId === job.sessionId) {
               // 아직 도달하지 않은 세션 끝 재출제 복제본이 있으면 조용히 제거
@@ -9267,26 +9337,29 @@ function formatHudProgress() {
         $('resCombo').textContent = String(sess.maxCombo);
         $('resSpeed').textContent = avg + 's';
         const planDay = Math.max(1, Math.min(29, Number(state.planDay) || 1));
+        const effMode = sess.mode === 'wrongMini' ? (sess.originMode || 'normal') : sess.mode;
+        const effSlotOff = sess.mode === 'wrongMini' ? (sess.originSlotOffset || sess.planSlotOffset || 1) : (sess.planSlotOffset || 1);
+        const isEbCtx = (effMode === 'planReview' || effMode === 'planSlot');
         const btnRetry = $('btnResRetry');
         btnRetry.classList.remove('hidden');
-        if (sess.mode === 'planReview') {
+        if (effMode === 'planReview') {
           const remRev = getAllPlanReviewCards(planDay).cards.length;
-          if (remRev > 0) btnRetry.textContent = '다음 ' + Math.min(state.batchSize, remRev) + '장 복습 계속 (남은 ' + remRev + ')';
+          if (remRev > 0) btnRetry.textContent = '다음 ' + Math.min(state.batchSize, remRev) + '장 에빙하우스 복습 (남은 ' + remRev + ')';
           else btnRetry.classList.add('hidden');
-        } else if (sess.mode === 'planSlot') {
-          const slot = PLAN_SLOTS.find((s) => s.offset === sess.planSlotOffset) || PLAN_SLOTS[0];
+        } else if (effMode === 'planSlot') {
+          const slot = PLAN_SLOTS.find((s) => s.offset === effSlotOff) || PLAN_SLOTS[0];
           const remSlot = getPlanSlotReviewCards(planDay, slot).cards.length;
           if (remSlot > 0) btnRetry.textContent = '다음 ' + Math.min(state.batchSize, remSlot) + '장 복습 계속 (남은 ' + remSlot + ')';
           else btnRetry.classList.add('hidden');
-        } else if (sess.mode === 'allDue') {
-          const remDue = getAllDueCards().length;
-          if (remDue > 0) btnRetry.textContent = '다음 ' + Math.min(state.batchSize, remDue) + '장 기한 복습 (남은 ' + remDue + ')';
+        } else if (effMode === 'leech') {
+          const remLeech = getAllCards().filter((c) => (state.scope === 'all' || c.section === state.scope) && readProg(c.id).leech && !readProg(c.id).grad).length;
+          if (remLeech > 0) btnRetry.textContent = '남은 거머리 ' + Math.min(state.batchSize, remLeech) + '장 계속';
           else btnRetry.classList.add('hidden');
-        } else if (sess.mode === 'gradReview') {
+        } else if (effMode === 'gradReview') {
           const remGrad = getGradReviewCards().cards.length;
           if (remGrad > 0) btnRetry.textContent = '졸업 단어 더 점검 (' + Math.min(state.batchSize, remGrad) + '장)';
           else btnRetry.classList.add('hidden');
-        } else if (sess.mode === 'normal' || sess.mode === 'scanBatch' || sess.mode === 'wrongMini') {
+        } else if (effMode === 'normal' || effMode === 'scanBatch') {
           const prevSel = state.selectedDeck;
           state.selectedDeck = sess.selectedDeck || prevSel;
           const remScoped = getScopedCards();
@@ -9295,7 +9368,7 @@ function formatHudProgress() {
           if (remUnseen > 0) btnRetry.textContent = '다음 신규 ' + Math.min(state.batchSize, remUnseen) + '장 도전';
           else if (remScoped.length > 0) btnRetry.textContent = '재복습 ' + Math.min(state.batchSize, remScoped.length) + '장 도전';
           else btnRetry.classList.add('hidden');
-        } else if (sess.mode === 'dayWrong') {
+        } else if (effMode === 'dayWrong') {
           const remW = getDayWrongCards(sess.selectedDeck).length;
           if (remW > 0) btnRetry.textContent = '남은 오답 ' + Math.min(state.batchSize, remW) + '장 계속';
           else btnRetry.classList.add('hidden');
@@ -9305,7 +9378,7 @@ function formatHudProgress() {
 
         const unresolvedSession = wrongs.filter((w) => {
           const p = readProg(w.id);
-          return !p.grad && isWrongPending(p);
+          return !p.grad && (isEbCtx ? isAnyWrong(p) : isWrongPending(p));
         });
         const miniLimit = state.batchSize >= 999 ? unresolvedSession.length : state.batchSize;
         lastSessionWrongs = unresolvedSession.slice(0, miniLimit);
@@ -9322,12 +9395,13 @@ function formatHudProgress() {
           wl.innerHTML = '';
           wrongs.forEach((w) => {
             const p = readProg(w.id);
+            const stillPending = isEbCtx ? isAnyWrong(p) : isWrongPending(p);
             let badgeCls = 'pending';
             let badgeTxt = '미해결 0/2';
             if (p.grad) {
               badgeCls = 'done';
               badgeTxt = '🎓 졸업';
-            } else if (!isWrongPending(p)) {
+            } else if (!stillPending) {
               badgeCls = 'done';
               badgeTxt = '해제 완료';
             } else if (p.leech) {
@@ -9372,7 +9446,7 @@ function formatHudProgress() {
           }
         }
 
-        const isDayContext = (sess.mode === 'normal' || sess.mode === 'dayWrong' || sess.mode === 'scanBatch' || sess.mode === 'wrongMini');
+        const isDayContext = (effMode === 'normal' || effMode === 'dayWrong' || effMode === 'scanBatch');
         const targetDeckId = sess.selectedDeck || state.selectedDeck || 'all';
         const dayWrongCards = isDayContext ? getDayWrongCards(targetDeckId) : [];
         const btnResDayWrong = $('btnResDayWrong');
@@ -9492,7 +9566,7 @@ function formatHudProgress() {
             const now = Date.now();
             cards.forEach((c) => {
               const p = ensureProg(c.id);
-              p.grad = true; p.graduatedAt = now; p.leech = false; p.wrongPending = false; p.wrongClearStreak = 0; p.leechClearStreak = 0; p.lv = 4; p.dueAt = 0; p.updatedAt = now;
+              p.grad = true; p.graduatedAt = now; p.leech = false; p.wrongPending = false; p.ebWrongPending = false; p.wrongClearStreak = 0; p.leechClearStreak = 0; p.lv = 4; p.dueAt = 0; p.updatedAt = now;
             });
             const touchedBulk = new Set(cards.map((c) => c.deckId).filter(Boolean));
             touchedBulk.forEach((dk) => syncDeckMilestone(dk, false));
@@ -9826,7 +9900,7 @@ function formatHudProgress() {
           if (!c) return;
           const p = ensureProg(c.id);
           const now = Date.now();
-          p.grad = true; p.graduatedAt = now; p.leech = false; p.wrongPending = false; p.wrongClearStreak = 0; p.leechClearStreak = 0; p.lv = 4; p.dueAt = 0; p.updatedAt = now;
+          p.grad = true; p.graduatedAt = now; p.leech = false; p.wrongPending = false; p.ebWrongPending = false; p.wrongClearStreak = 0; p.leechClearStreak = 0; p.lv = 4; p.dueAt = 0; p.updatedAt = now;
           recordTodayStudy(c.id);
           syncDeckMilestone(c.deckId, true);
           saveLocal(true, true);
@@ -9979,7 +10053,7 @@ function formatHudProgress() {
           const prevProgCopy = existedBefore ? JSON.parse(JSON.stringify(state.progress[c.id])) : null;
           const p = ensureProg(c.id);
           const now = Date.now();
-          p.grad = true; p.graduatedAt = now; p.leech = false; p.wrongPending = false; p.wrongClearStreak = 0; p.leechClearStreak = 0; p.lv = 4; p.dueAt = 0; p.updatedAt = now;
+          p.grad = true; p.graduatedAt = now; p.leech = false; p.wrongPending = false; p.ebWrongPending = false; p.wrongClearStreak = 0; p.leechClearStreak = 0; p.lv = 4; p.dueAt = 0; p.updatedAt = now;
           const addedUniq = recordTodayStudy(c.id);
           if (!Array.isArray(sess.history)) sess.history = [];
           sess.history.push({
@@ -10206,7 +10280,9 @@ function formatHudProgress() {
 
         if ($('btnResMiniWrong')) $('btnResMiniWrong').addEventListener('click', () => {
           $('resultModal').classList.add('hidden');
-          if (lastSessionWrongs.length) startRecallSession('wrongMini', lastSessionWrongs.slice());
+          const origM = sess.mode === 'wrongMini' ? (sess.originMode || 'normal') : sess.mode;
+          const origSlot = sess.mode === 'wrongMini' ? (sess.originSlotOffset || sess.planSlotOffset || 0) : (sess.planSlotOffset || 0);
+          if (lastSessionWrongs.length) startRecallSession('wrongMini', lastSessionWrongs.slice(), { originMode: origM, originSlotOffset: origSlot });
           else startRecallSession('dayWrong');
         });
         if ($('btnResWrongScan')) $('btnResWrongScan').addEventListener('click', () => {
@@ -10214,7 +10290,7 @@ function formatHudProgress() {
           const curWrongs = lastSessionWrongs.length
             ? lastSessionWrongs.slice()
             : Array.from(sess.wrongMap.values()).filter((w) => {
-                const p = readProg(w.id); return !p.grad && isWrongPending(p);
+                const p = readProg(w.id); return !p.grad && isAnyWrong(p);
               });
           startWrongScanSession(sess.selectedDeck || 'all', curWrongs);
         });
@@ -10226,8 +10302,9 @@ function formatHudProgress() {
         $('btnResRetry').addEventListener('click', () => {
           $('resultModal').classList.add('hidden');
           if (sess.selectedDeck) state.selectedDeck = sess.selectedDeck;
-          const nextM = (sess.mode === 'scanBatch' || sess.mode === 'wrongMini') ? 'normal' : sess.mode;
-          startRecallSession(nextM, sess.planSlotOffset);
+          const nextM = sess.mode === 'scanBatch' ? 'normal' : (sess.mode === 'wrongMini' ? (sess.originMode || 'normal') : sess.mode);
+          const nextSlot = sess.mode === 'wrongMini' ? (sess.originSlotOffset || sess.planSlotOffset || 0) : sess.planSlotOffset;
+          startRecallSession(nextM, nextSlot);
         });
         $('btnResHome').addEventListener('click', () => { $('resultModal').classList.add('hidden'); showScreen('home'); });
         $('btnConfirmCancel').addEventListener('click', () => { $('confirmModal').classList.add('hidden'); confirmCallback = null; });
@@ -10485,7 +10562,7 @@ function formatHudProgress() {
             el.classList.remove('resume-on');
           }
         };
-        setTileSub('h1DueSub', resPlanRev, '+1·3·7·14일');
+        setTileSub('h1DueSub', resPlanRev, '+1·3·7·14일차');
         setTileSub('h1LeechSub', resLeech, '반복 오답');
         setTileSub('h1GradSub', resGrad, 'Lv.4 검증');
 
@@ -10533,7 +10610,7 @@ function formatHudProgress() {
           if (subRow) subRow.classList.add('hidden');
           if (planRev.cards.length > 0 || resPlanRev) {
             if (titleEl) titleEl.textContent = '오늘 에빙하우스 복습';
-            if (metaEl) metaEl.textContent = '남은 복습 ' + planRev.cards.length + '장 · 전체 기한 ' + allDue.length + '장';
+            if (metaEl) metaEl.textContent = planDay + '일차 에빙하우스 · 남은 복습 ' + planRev.cards.length + '장';
             if (priBtn) {
               const rRem = resPlanRev ? Math.max(1, resPlanRev.remaining || (resPlanRev.queue.length - resPlanRev.idx)) : 0;
               priBtn.textContent = resPlanRev
@@ -10633,11 +10710,13 @@ function formatHudProgress() {
         const savedWSc = loadScanResumeState(deck.deckId, state.scope, 'wrong');
 
         const heroTimeLbl = formatDeckDuration((state.deckTimeSec || {})[deck.deckId] || 0);
+        const heroMs = syncDeckMilestone(deck.deckId, false);
+        const heroDateLbl = formatMilestoneDate(heroMs.clearedAt || heroMs.studiedAt, 'tile');
         if (titleEl) titleEl.textContent = deck.title;
         if (metaEl) {
           const baseMeta = info.done
-            ? ('격파 완료 · 졸업 ' + info.grad + ' / ' + info.total + '장')
-            : ('미학습 ' + info.unseen + ' / ' + info.total + ' · 졸업 ' + info.grad + (info.wrong > 0 ? (' · 오답 ' + info.wrong) : ''));
+            ? ('격파 완료' + (heroDateLbl ? (' (' + heroDateLbl + ')') : '') + ' · 졸업 ' + info.grad + ' / ' + info.total + '장')
+            : ('미학습 ' + info.unseen + ' / ' + info.total + ' · 졸업 ' + info.grad + (info.wrong > 0 ? (' · 오답 ' + info.wrong) : '') + (heroDateLbl ? (' · ' + heroDateLbl + ' 학습') : ''));
           metaEl.textContent = baseMeta + (heroTimeLbl ? (' · 누적 ' + heroTimeLbl) : '');
         }
         if (priBtn) {
@@ -10737,12 +10816,16 @@ function formatHudProgress() {
         syncH1Home();
       }
 
-      // ===== 에빙하우스 복습 통합 시트 (전체 시작 + 슬롯별 드릴다운) =====
+      // ===== 에빙하우스 복습 통합 시트 (학습 일차 기준 · 실제 학습 날짜 표기) =====
       function openSlotsSheet() {
         const planDay = Math.max(1, Math.min(29, Number(state.planDay) || 1));
         const rev = getAllPlanReviewCards(planDay);
         const active = rev.slotsInfo.filter((s) => s.targetStep >= 1);
         const resPlanRev = loadResumeFor('planReview', null, 0, state.scope);
+
+        if ($('slotsSheetSub')) {
+          $('slotsSheetSub').textContent = '현재 ' + planDay + '일차 기준 · +1 · +3 · +7 · +14일차 전';
+        }
 
         const btnAll = $('btnSlotsStartAll');
         if (btnAll) {
@@ -10752,11 +10835,11 @@ function formatHudProgress() {
             btnAll.onclick = () => { $('slotsSheet').classList.add('hidden'); startRecallSession('planReview'); };
           } else if (rev.cards.length > 0) {
             btnAll.disabled = false;
-            btnAll.textContent = '오늘 전체 에빙하우스 복습 시작 (' + Math.min(state.batchSize, rev.cards.length) + ' / ' + rev.cards.length + '장)';
+            btnAll.textContent = planDay + '일차 에빙하우스 복습 시작 (' + Math.min(state.batchSize, rev.cards.length) + ' / ' + rev.cards.length + '장)';
             btnAll.onclick = () => { $('slotsSheet').classList.add('hidden'); startRecallSession('planReview'); };
           } else {
             btnAll.disabled = true;
-            btnAll.textContent = '오늘 에빙하우스 복습 완료 (0장)';
+            btnAll.textContent = planDay + '일차 에빙하우스 복습 완료 (0장)';
             btnAll.onclick = null;
           }
         }
@@ -10765,16 +10848,30 @@ function formatHudProgress() {
         if (!list) return;
         list.innerHTML = '';
         if (!active.length) {
-          list.innerHTML = '<div style="padding:18px;text-align:center;color:var(--sub);font-size:13px;">1일 차에는 복습 슬롯이 없습니다. 오늘 신규 2Day에 집중하세요.</div>';
+          list.innerHTML = '<div style="padding:18px;text-align:center;color:var(--sub);font-size:13px;">1일차에는 복습 슬롯이 없습니다. 오늘 신규 2Day에 집중하세요.</div>';
         } else {
           active.forEach((info) => {
             const cnt = info.cards.length;
             const savedSlot = loadResumeFor('planSlot', null, info.slot.offset, state.scope);
+            // 해당 일차 DAY들의 실제 학습/격파 날짜 표기
+            let slotDateTs = 0;
+            info.dayNums.forEach((dn) => {
+              const dk = findDeckByDayNum(dn);
+              if (!dk) return;
+              const ms = syncDeckMilestone(dk.deckId, false);
+              const ts = ms.clearedAt || ms.studiedAt || 0;
+              if (ts > slotDateTs) slotDateTs = ts;
+            });
+            const dateLbl = formatMilestoneDate(slotDateTs, 'tile');
+            const ebErrCnt = info.cards.filter((c) => !!readProg(c.id).ebWrongPending).length;
+            const subTxt = (cnt === 0 ? '오늘 복습 완료' : ('미졸업 ' + cnt + '장 남음' + (ebErrCnt > 0 ? (' · 복습오답 ' + ebErrCnt) : ''))) +
+              (dateLbl ? (' · ' + dateLbl + ' 학습') : '');
+
             const row = document.createElement('div');
             row.className = 'slot-row';
             row.innerHTML =
-              '<div><div style="font-size:13.5px;font-weight:800;">' + info.slot.label + ' · DAY ' + info.dayNums[0] + '–' + info.dayNums[1] + '</div>' +
-              '<div style="font-size:11.5px;color:var(--sub);margin-top:2px;">' + (cnt === 0 ? '오늘 복습 완료' : ('미졸업 ' + cnt + '장 남음')) + '</div></div>';
+              '<div><div style="font-size:13.5px;font-weight:800;">' + info.slot.label + ' · ' + info.targetStep + '일차 (DAY ' + info.dayNums[0] + '–' + info.dayNums[1] + ')</div>' +
+              '<div style="font-size:11.5px;color:var(--sub);margin-top:2px;">' + escapeHtml(subTxt) + '</div></div>';
             if (cnt > 0 || savedSlot) {
               const btn = document.createElement('button');
               btn.type = 'button';
@@ -10790,16 +10887,6 @@ function formatHudProgress() {
             }
             list.appendChild(row);
           });
-        }
-        const btnDue = $('btnSlotsAllDue');
-        if (btnDue) {
-          const dueCnt = getAllDueCards().length;
-          const resDue = loadResumeFor('allDue', null, 0, state.scope);
-          btnDue.textContent = resDue
-            ? ('기한 복습 이어풀기 (' + (resDue.idx + 1) + '/' + resDue.queue.length + ')')
-            : ('기한 복습 · 전체 Due (' + dueCnt + '장)');
-          btnDue.disabled = dueCnt === 0 && !resDue;
-          btnDue.onclick = () => { $('slotsSheet').classList.add('hidden'); startRecallSession('allDue'); };
         }
         $('slotsSheet').classList.remove('hidden');
       }
