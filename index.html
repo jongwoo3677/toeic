@@ -463,9 +463,9 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 74px;
-      padding: 12px 14px;
-      border-radius: 16px;
+      min-height: 64px;
+      padding: 10px 13px;
+      border-radius: 15px;
       background: var(--surface);
       border: 1px solid var(--bd);
       text-align: left;
@@ -488,6 +488,7 @@
     .q-dot.cya { background: var(--cya); }
     .q-dot.ros { background: var(--ros); }
     .q-dot.eme { background: var(--eme); }
+    .q-dot.vio { background: var(--vio); }
     .q-foot { display: flex; align-items: baseline; justify-content: space-between; margin-top: 10px; }
     .q-num { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; color: var(--txt); line-height: 1; }
     .q-sub { font-size: 11px; font-weight: 600; color: var(--mut); }
@@ -515,7 +516,7 @@
     /* =====================================================================
        6. Screen 2: Focused Recall Arena & Auto-Scan Stage
        ===================================================================== */
-    #viewScan, #viewArena {
+    #viewScan, #viewArena, #viewPodcast {
       flex: 1;
       min-height: 0;
       display: flex;
@@ -982,6 +983,184 @@
       background: rgba(255, 255, 255, 0.92);
       border-color: rgba(5, 150, 105, 0.2);
       border-left-color: #059669;
+    }
+
+    .layer-confuse {
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(244, 63, 94, 0.10));
+      border: 1px solid rgba(245, 158, 11, 0.36);
+      border-left: 3px solid var(--amb);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    html[data-theme="light"] .layer-confuse {
+      background: linear-gradient(135deg, #FFFBEB, #FFF1F2);
+      border-color: #FCD34D;
+      border-left-color: #D97706;
+    }
+    .confuse-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--amb);
+    }
+    html[data-theme="light"] .confuse-head { color: #B45309; }
+    .confuse-head strong { color: var(--txt); }
+    .confuse-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .confuse-row {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.14);
+    }
+    html[data-theme="light"] .confuse-row { background: rgba(255, 255, 255, 0.78); }
+    .confuse-row.cur { background: rgba(16, 185, 129, 0.12); }
+    .confuse-w { font-weight: 800; color: var(--txt); white-space: nowrap; }
+    .confuse-m { color: var(--sub); font-weight: 600; overflow-wrap: anywhere; }
+
+    .layer-family {
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: var(--inp);
+      border: 1px solid var(--bd);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .fam-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .fam-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--bd2);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--txt);
+      transition: transform 0.08s, border-color 0.12s;
+    }
+    .fam-chip:active { transform: scale(0.96); }
+    .fam-chip .fam-pos { font-size: 10px; color: var(--pri-ink); font-weight: 800; }
+    .fam-chip .fam-st { font-size: 10px; color: var(--mut); font-weight: 700; }
+    .fam-chip.grad { border-color: rgba(16, 185, 129, 0.35); }
+    .fam-chip.grad .fam-st { color: var(--eme); }
+
+    .w-ctx-chunk {
+      font-size: clamp(20px, 5.4vw, 27px);
+      font-weight: 800;
+      letter-spacing: -0.022em;
+      line-height: 1.32;
+      color: var(--sub);
+    }
+    .w-ctx-chunk .ctx-hl {
+      color: var(--txt);
+      background: var(--cya-soft);
+      border-bottom: 2px solid var(--cya);
+      padding: 0 5px;
+      border-radius: 6px;
+    }
+    .ctx-badge {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--cya-soft);
+      color: var(--cya);
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+    .rt-slow-tag {
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--amb-soft);
+      color: var(--amb);
+      font-size: 10px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Podcast Loop UI */
+    .pod-src-bar {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      padding: 3px;
+      border-radius: 11px;
+      background: var(--inp);
+      border: 1px solid var(--bd);
+      margin-bottom: 8px;
+    }
+    .pod-src-btn {
+      height: 30px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--sub);
+      transition: background 0.14s, color 0.14s;
+    }
+    .pod-src-btn.active {
+      background: var(--pri);
+      color: var(--pri-txt);
+    }
+    .pod-phases {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      margin-top: 10px;
+    }
+    .pod-ph {
+      padding: 5px 3px;
+      border-radius: 8px;
+      background: var(--inp);
+      border: 1px solid var(--bd);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--mut);
+      text-align: center;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .pod-ph.active {
+      background: var(--pri-soft);
+      border-color: var(--pri);
+      color: var(--pri-ink);
+    }
+    .pod-ph.done {
+      background: var(--eme-soft);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: var(--eme);
+    }
+    .pod-ctrl-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .pod-ctrl-row .chip {
+      padding: 5px 4px;
+      font-size: 11px;
+      min-height: 34px;
+    }
+    .storage-sub-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin: 4px 0 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--sub);
     }
 
     .fb-box { text-align: left; }
@@ -1777,7 +1956,7 @@
           </div>
         </div>
 
-        <!-- 3큐 콤팩트 그리드 (무스크롤) -->
+        <!-- 5큐 콤팩트 그리드 -->
         <div class="h1-grid">
           <button id="h1TilePlanRev" class="q-tile wide" type="button">
             <div class="q-head"><span class="q-dot amb"></span><span>에빙하우스 복습</span></div>
@@ -1790,6 +1969,18 @@
           <button id="h1TileGrad" class="q-tile" type="button">
             <div class="q-head"><span class="q-dot eme"></span><span>졸업 점검</span></div>
             <div class="q-foot"><strong id="h1GradNum" class="q-num num">0</strong><span id="h1GradSub" class="q-sub">Lv.4 검증</span></div>
+          </button>
+          <button id="h1TileConfusion" class="q-tile" type="button">
+            <div class="q-head"><span class="q-dot vio"></span><span>혼동 쌍 대결</span></div>
+            <div class="q-foot"><strong id="h1ConfuseNum" class="q-num num">0</strong><span id="h1ConfuseSub" class="q-sub">1:1 변별</span></div>
+          </button>
+          <button id="h1TileHesitation" class="q-tile" type="button">
+            <div class="q-head"><span class="q-dot cya"></span><span>머뭇거림 드릴</span></div>
+            <div class="q-foot"><strong id="h1HesitNum" class="q-num num">0</strong><span id="h1HesitSub" class="q-sub">2초 돌파</span></div>
+          </button>
+          <button id="h1TilePodcast" class="q-tile wide" type="button">
+            <div class="q-head"><span class="q-dot cya"></span><span>🎧 오답·거머리 팟캐스트 루프</span></div>
+            <div class="q-foot"><span id="h1PodSub" class="q-sub">무조작 무한 청취</span><strong id="h1PodNum" class="q-num num">0</strong></div>
           </button>
         </div>
 
@@ -1926,6 +2117,90 @@
         </div>
       </section>
 
+      <!-- ================= ARENA 1.5: 무조작 오답·거머리 팟캐스트 루프 ================= -->
+      <section id="viewPodcast" class="hidden">
+        <div class="hud">
+          <button id="btnExitPodcast" class="chip" type="button">← 홈</button>
+          <div class="hud-mid">
+            <span id="podProg" class="m-chip">1 / 10</span>
+            <span id="podLoopBadge" class="m-chip" style="color:var(--cya);">🔁 1회전</span>
+          </div>
+          <div class="btn-row">
+            <button id="btnPodPocket" class="chip" style="padding:4px 8px;" type="button" title="OLED 포켓 잠금">잠금</button>
+            <button id="btnPodPause" class="chip amb" type="button">⏸ 일시정지</button>
+          </div>
+        </div>
+
+        <div id="podSourcePills" class="pod-src-bar">
+          <button class="pod-src-btn active" data-pod-src="wrong" type="button">오답·거머리</button>
+          <button class="pod-src-btn" data-pod-src="plan" type="button">오늘 복습</button>
+          <button class="pod-src-btn" data-pod-src="day" type="button">현재 Day</button>
+          <button class="pod-src-btn" data-pod-src="all" type="button">전체 미졸업</button>
+        </div>
+
+        <div class="arena-stage">
+          <div id="podStageScroll" class="stage-scroll">
+            <div id="podCard" class="card-stack">
+              <div class="card-face">
+                <div class="c-top">
+                  <div class="c-meta">
+                    <span class="ctx-badge">🎧 팟캐스트</span>
+                    <span id="podDeckTag">DAY</span>
+                    <span id="podPosTag" class="pos-tag">v.</span>
+                    <span id="podAccentTag" class="acc-tag hidden"></span>
+                  </div>
+                  <span id="podCardTag" class="lv-tag">오답</span>
+                </div>
+
+                <div class="card-hero-zone">
+                  <div class="w-en-wrap"><div id="podWordEn" class="w-en">word</div></div>
+                  <div id="podStatusLine" class="scan-wait-line waiting">🔊 영어 발음 재생 중...</div>
+                  <div class="pod-phases">
+                    <div id="podPh1" class="pod-ph active">1. 영어</div>
+                    <div id="podPh2" class="pod-ph">2. 떠올리기</div>
+                    <div id="podPh3" class="pod-ph">3. 뜻</div>
+                    <div id="podPh4" class="pod-ph">4. 예문</div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="podAnswerCurtain" class="answer-curtain">
+                <div class="answer-curtain-inner">
+                  <div id="podAnswerDrawer" class="answer-drawer">
+                    <div class="scan-mean-wrap cascade-1">
+                      <span class="ed-kicker" style="color:var(--eme);">MEANING</span>
+                      <div id="podMeanKo" class="scan-mean">뜻</div>
+                      <div id="podMemoTxt" class="fb-memo hidden"></div>
+                    </div>
+                    <div id="podCollocBox" class="layer-colloc cascade-2 hidden"></div>
+                    <div id="podDiffBox" class="layer-diff cascade-3 hidden"></div>
+                    <div id="podExBox" class="layer-ex cascade-4 hidden">
+                      <span class="ed-kicker" style="color:var(--eme);"><span>EXAMPLE</span><span class="ed-hint">모르는 단어 탭 → 수집</span></span>
+                      <div id="podExEn" class="scan-ex-en"></div>
+                      <div id="podExKo" class="scan-ex-ko"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stage-dock">
+            <div class="thumb-bar">
+              <button id="btnPodPrev" class="thumb-btn" type="button">← 이전</button>
+              <button id="btnPodPlayToggle" class="thumb-btn next-go" type="button">⏸ 일시정지</button>
+              <button id="btnPodNext" class="thumb-btn pass" type="button">다음 →</button>
+            </div>
+            <div class="pod-ctrl-row">
+              <button id="btnPodExToggle" class="chip eme" type="button">예문 ON</button>
+              <button id="btnPodGapToggle" class="chip cya" type="button">정적 1.5s</button>
+              <button id="btnPodSpeedToggle" class="chip" type="button">속도 1.0x</button>
+              <button id="btnPodShuffle" class="chip" type="button">🔀 섞기</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- ================= ARENA 2: 2단계 균형 즉답 아레나 ================= -->
       <section id="viewArena" class="hidden">
         <div class="hud">
@@ -1954,8 +2229,10 @@
                     <span id="cardPos" class="pos-tag">v.</span>
                     <span id="cardLv" class="lv-tag">Lv.0</span>
                     <span id="cardAccentTag" class="acc-tag hidden"></span>
+                    <span id="cardCtxBadge" class="ctx-badge hidden">연어 문맥</span>
                   </div>
                   <div class="btn-row">
+                    <button id="btnArenaCtxMode" class="mini-pill" type="button" title="연어·문맥 청취 즉답 모드 전환">문맥 Lv.3+</button>
                     <button id="btnArenaStopWrong" class="mini-pill on-amb" type="button" title="핸즈프리에서 틀리면 자동 멈춤">오답 멈춤 ON</button>
                   </div>
                 </div>
@@ -2001,8 +2278,10 @@
                       <span id="fbTime" class="m-chip">0.0s</span>
                     </div>
 
+                    <div id="fbConfuseBox" class="layer-confuse cascade-2 hidden"></div>
                     <div id="fbColloc" class="layer-colloc cascade-2 hidden"></div>
                     <div id="fbExample" class="layer-ex cascade-3 hidden"></div>
+                    <div id="fbFamilyBox" class="layer-family cascade-4 hidden"></div>
                     <div id="fbSub" class="fb-sub cascade-4"></div>
 
                     <div id="fbAutoBar" class="fb-auto-bar cascade-4 hidden">
@@ -2165,6 +2444,13 @@
               <span>블루투스 이어폰 모드 (+400ms 안정화)</span>
               <button id="btnToggleBtMode" class="chip" style="min-width:56px;" type="button">OFF</button>
             </div>
+            <div class="set-row">
+              <div style="min-width:0;">
+                <div>이어폰 터치 제어 (Media Session)</div>
+                <div style="font-size:11px; color:var(--mut); margin-top:2px;">포켓 잠금·팟캐스트 중 이어폰 탭으로 일시정지·다음·다시듣기</div>
+              </div>
+              <button id="btnToggleMediaCtrl" class="chip eme" style="min-width:56px;" type="button">ON</button>
+            </div>
             <div class="set-row col-stack">
               <span>음성 응답 제한 시간 (핸즈프리)</span>
               <select id="selVoiceTimeout" class="txt-in">
@@ -2195,6 +2481,21 @@
                 <div style="font-size:11px; color:var(--mut); margin-top:2px;">이미 맞힌 뜻만 반복하면 다른 뜻 1회 질문 (패스해도 정답 유지)</div>
               </div>
               <button id="btnTogglePolysemy" class="chip eme" style="min-width:56px;" type="button">ON</button>
+            </div>
+            <div class="set-row">
+              <div style="min-width:0;">
+                <div>오답 착각 교정 음성 ("그건 oversee")</div>
+                <div style="font-size:11px; color:var(--mut); margin-top:2px;">다른 단어 뜻으로 착각했을 때 실제 영단어를 먼저 짚어줌</div>
+              </div>
+              <button id="btnToggleConfuseCue" class="chip eme" style="min-width:56px;" type="button">ON</button>
+            </div>
+            <div class="set-row col-stack">
+              <span>연어·문맥 청취 즉답 모드 (실전 전이)</span>
+              <select id="selContextRecallMode" class="txt-in">
+                <option value="lv3">Lv.3+ · 졸업 점검에서 자동 활성화 (권장)</option>
+                <option value="always">항상 켜기 (연어·예문 청크로 즉답)</option>
+                <option value="off">끄기 (단어 단독 출제만)</option>
+              </select>
             </div>
             <div class="set-row">
               <span>마이크 실시간 음량 링</span>
@@ -2335,11 +2636,18 @@
 
           <div class="panel">
             <div class="sec-head">
-              <div class="sec-title">저장 공간 안전망</div>
+              <div class="sec-title">저장 공간 · 오프라인 캐시</div>
               <span id="storageMeterTxt" class="sec-sub num">계산 중...</span>
             </div>
             <div class="storage-bar-track"><div id="storageBarFill" class="storage-bar-fill"></div></div>
-            <button id="btnPruneStorage" class="chip" style="width:100%; min-height:36px;" type="button">🧹 구버전 캐시 · 오래된 기록 정리</button>
+            <div class="storage-sub-meta">
+              <span id="idbStatusTxt">🗄️ IndexedDB 단어장 분리 저장 확인 중...</span>
+              <span id="audioCacheTxt">🔊 오프라인 원어민 오디오 캐시: 계산 중...</span>
+            </div>
+            <div class="seg-row cols-2">
+              <button id="btnPruneStorage" class="chip" style="min-height:36px;" type="button">🧹 기록 정리</button>
+              <button id="btnClearAudioCache" class="chip" style="min-height:36px;" type="button">🗑️ 오디오 캐시 비우기</button>
+            </div>
           </div>
 
           <div class="panel" style="border-color:rgba(244,63,94,0.3);">
@@ -2470,6 +2778,7 @@
         <div id="resWrongList" class="w-list" style="max-height:150px; overflow-y:auto;"></div>
       </div>
       <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:8px;">
+        <button id="btnResConfusionDuel" class="chip amb hidden" style="width:100%; min-height:40px;" type="button">⚔️ 이번 세션 혼동 쌍 1:1 대결</button>
         <button id="btnResMiniWrong" class="btn-main leech hidden" type="button">미해결 오답만 바로 재도전</button>
         <button id="btnResWrongScan" class="chip cya hidden" style="width:100%; min-height:40px;" type="button">오답 스캔으로 먼저 훑기</button>
         <button id="btnResDayWrong" class="chip ros hidden" style="width:100%; min-height:38px;" type="button">이 Day 전체 오답 복습</button>
@@ -2618,6 +2927,17 @@
           storageNearFullNotified = true;
           if (typeof showToast === 'function') {
             showToast('⚠️ 저장 공간 ' + pct + '% 사용 중 (' + mb + 'MB) — 설정에서 백업·정리를 권장해요.', 'err', 4000);
+          }
+        }
+        const idbEl = $('idbStatusTxt');
+        if (idbEl) {
+          const dkCnt = (typeof state === 'object' && state && Array.isArray(state.decks)) ? state.decks.length : 0;
+          if (typeof idbDecksActive !== 'undefined' && idbDecksActive) {
+            idbEl.textContent = '✅ IndexedDB 분리 저장 활성 (' + dkCnt + '개 덱 · 용량 제한 없음)';
+            idbEl.style.color = 'var(--eme)';
+          } else {
+            idbEl.textContent = 'ℹ️ localStorage 통합 모드 (' + dkCnt + '개 덱)';
+            idbEl.style.color = 'var(--sub)';
           }
         }
         return { used, pct };
@@ -2897,6 +3217,7 @@
           dailyAttempts: {},
           deckTimeSec: {},
           deckMilestones: {},
+          confusionPairs: {},
           planDay: 1,
           planDayUpdatedAt: 0,
           planChecks: {},
@@ -2917,6 +3238,11 @@
             fuzzy2Enabled: true,
             synonymAssist: true,
             polysemyCheck: true,
+            confuseVoiceCue: true,
+            contextRecallMode: 'lv3',
+            mediaSessionCtrl: true,
+            podReadEx: true,
+            podGapMs: 1500,
             micRingEnabled: true,
             koTtsOnWrong: true,
             accentMix: false,
@@ -2937,7 +3263,7 @@
       let hasUnsyncedChanges = false;
       let syncDebounceTimer = null;
 
-      const EMPTY_PROG = Object.freeze({ lv: 0, dueAt: 0, lapses: 0, fastStreak: 0, lastFastKey: '', grad: false, graduatedAt: 0, leech: false, wrongPending: false, ebWrongPending: false, wrongClearStreak: 0, leechClearStreak: 0, updatedAt: 0, passSteps: [], fastOffsets: [], lastReviewedStep: 0, lastMeaningSlot: -1 });
+      const EMPTY_PROG = Object.freeze({ lv: 0, dueAt: 0, lapses: 0, fastStreak: 0, lastFastKey: '', grad: false, graduatedAt: 0, leech: false, wrongPending: false, ebWrongPending: false, wrongClearStreak: 0, leechClearStreak: 0, updatedAt: 0, passSteps: [], fastOffsets: [], lastReviewedStep: 0, lastMeaningSlot: -1, avgMs: 0, rtCount: 0 });
 
       function readProg(cardId) {
         return state.progress[cardId] || EMPTY_PROG;
@@ -2945,7 +3271,7 @@
 
       function ensureProg(cardId) {
         if (!state.progress[cardId]) {
-          state.progress[cardId] = { lv: 0, dueAt: 0, lapses: 0, fastStreak: 0, lastFastKey: '', grad: false, graduatedAt: 0, leech: false, wrongPending: false, ebWrongPending: false, wrongClearStreak: 0, leechClearStreak: 0, updatedAt: 0, passSteps: [], fastOffsets: [], lastReviewedStep: 0, lastMeaningSlot: -1 };
+          state.progress[cardId] = { lv: 0, dueAt: 0, lapses: 0, fastStreak: 0, lastFastKey: '', grad: false, graduatedAt: 0, leech: false, wrongPending: false, ebWrongPending: false, wrongClearStreak: 0, leechClearStreak: 0, updatedAt: 0, passSteps: [], fastOffsets: [], lastReviewedStep: 0, lastMeaningSlot: -1, avgMs: 0, rtCount: 0 };
         } else {
           const p = state.progress[cardId];
           if (!Array.isArray(p.passSteps)) p.passSteps = [];
@@ -2956,6 +3282,8 @@
           if (typeof p.graduatedAt !== 'number') p.graduatedAt = p.grad ? (p.updatedAt || 0) : 0;
           if (typeof p.lastFastKey !== 'string') p.lastFastKey = '';
           if (typeof p.lastMeaningSlot !== 'number') p.lastMeaningSlot = -1;
+          if (typeof p.avgMs !== 'number') p.avgMs = 0;
+          if (typeof p.rtCount !== 'number') p.rtCount = 0;
         }
         return state.progress[cardId];
       }
@@ -2985,11 +3313,132 @@
         return { updatedAt: 0, deletedAt: 0 };
       }
 
+      // ===== Phase 3A: IndexedDB 분리 저장 엔진 (무거운 decks & 오디오 URL 맵 영구 저장 · 5MB 한계 돌파) =====
+      const IDB_NAME = 'toeic_pwa_db_v1';
+      const IDB_STORE = 'kv';
+      const IDB_DECKS_KEY = 'decks_v6';
+      const IDB_AUDIO_URLS_KEY = 'audio_url_map_v1';
+      let idbPromise = null;
+      let idbDecksActive = false;
+      let idbAudioSaveTimer = null;
+
+      function openAppIdb() {
+        if (idbPromise) return idbPromise;
+        if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+        idbPromise = new Promise((resolve) => {
+          try {
+            const req = indexedDB.open(IDB_NAME, 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          } catch (e) {
+            resolve(null);
+          }
+        });
+        return idbPromise;
+      }
+
+      async function idbGet(key) {
+        const db = await openAppIdb();
+        if (!db) return null;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).get(key);
+            req.onsuccess = () => resolve(req.result === undefined ? null : req.result);
+            req.onerror = () => resolve(null);
+          } catch (e) {
+            resolve(null);
+          }
+        });
+      }
+
+      async function idbSet(key, val) {
+        const db = await openAppIdb();
+        if (!db) return false;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).put(val, key);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch (e) {
+            resolve(false);
+          }
+        });
+      }
+
       function persistDecksLocal() {
+        const decksCopy = state.decks || [];
+        if (typeof indexedDB !== 'undefined') {
+          idbSet(IDB_DECKS_KEY, decksCopy).then((ok) => {
+            if (ok) {
+              idbDecksActive = true;
+              try { safeStore.remove(DECKS_KEY); } catch (e) {}
+              renderStorageMeter(false);
+            } else {
+              safeStore.set(DECKS_KEY, JSON.stringify(decksCopy));
+              renderStorageMeter(true);
+            }
+          });
+        } else {
+          try {
+            safeStore.set(DECKS_KEY, JSON.stringify(decksCopy));
+            renderStorageMeter(true);
+          } catch (e) {}
+        }
+      }
+
+      function scheduleSaveAudioUrlMap() {
+        clearTimeout(idbAudioSaveTimer);
+        idbAudioSaveTimer = setTimeout(() => {
+          const obj = {};
+          let cnt = 0;
+          nativeAudioCache.forEach((v, k) => {
+            if (v && v.any && cnt < 4500) { obj[k] = v; cnt++; }
+          });
+          if (cnt > 0) idbSet(IDB_AUDIO_URLS_KEY, obj);
+        }, 1200);
+      }
+
+      async function hydratePhase3Storage() {
         try {
-          safeStore.set(DECKS_KEY, JSON.stringify(state.decks || []));
-          renderStorageMeter(true);
+          const [idbDecks, savedAudioMap] = await Promise.all([
+            idbGet(IDB_DECKS_KEY),
+            idbGet(IDB_AUDIO_URLS_KEY)
+          ]);
+
+          if (savedAudioMap && typeof savedAudioMap === 'object') {
+            Object.keys(savedAudioMap).forEach((k) => {
+              if (!nativeAudioCache.has(k) && savedAudioMap[k] && savedAudioMap[k].any) {
+                nativeAudioCache.set(k, savedAudioMap[k]);
+              }
+            });
+          }
+
+          if (Array.isArray(idbDecks) && idbDecks.length) {
+            idbDecksActive = true;
+            const hasLocalLegacyDecks = !!safeStore.get(DECKS_KEY);
+            if (!hasLocalLegacyDecks || idbDecks.length >= (state.decks || []).length) {
+              state.decks = idbDecks;
+              invalidateCardCache();
+            } else {
+              await idbSet(IDB_DECKS_KEY, state.decks);
+            }
+            try { safeStore.remove(DECKS_KEY); } catch (e) {}
+          } else if (Array.isArray(state.decks) && state.decks.length) {
+            const ok = await idbSet(IDB_DECKS_KEY, state.decks);
+            if (ok) {
+              idbDecksActive = true;
+              try { safeStore.remove(DECKS_KEY); } catch (e) {}
+            }
+          }
         } catch (e) {}
+        renderStorageMeter(false);
+        updateAudioCacheMeterUI();
       }
 
       function persistProgLocal() {
@@ -3008,6 +3457,7 @@
             dailyAttempts: state.dailyAttempts,
             deckTimeSec: state.deckTimeSec,
             deckMilestones: state.deckMilestones,
+            confusionPairs: state.confusionPairs,
             planDay: state.planDay,
             planDayUpdatedAt: state.planDayUpdatedAt,
             planChecks: state.planChecks,
@@ -3038,6 +3488,7 @@
           if (rawProg.dailyAttempts && typeof rawProg.dailyAttempts === 'object') base.dailyAttempts = rawProg.dailyAttempts;
           if (rawProg.deckTimeSec && typeof rawProg.deckTimeSec === 'object') base.deckTimeSec = rawProg.deckTimeSec;
           if (rawProg.deckMilestones && typeof rawProg.deckMilestones === 'object') base.deckMilestones = rawProg.deckMilestones;
+          if (rawProg.confusionPairs && typeof rawProg.confusionPairs === 'object') base.confusionPairs = rawProg.confusionPairs;
            if (typeof rawProg.planDay === 'number') base.planDay = Math.max(1, Math.min(29, Math.round(rawProg.planDay)));
           if (typeof rawProg.planDayUpdatedAt === 'number') base.planDayUpdatedAt = rawProg.planDayUpdatedAt;
           if (rawProg.planChecks && typeof rawProg.planChecks === 'object') base.planChecks = rawProg.planChecks;
@@ -3286,6 +3737,21 @@
         });
         out.deckMilestones = dms;
 
+        const cps = {};
+        const cpKeys = new Set([...Object.keys(local.confusionPairs || {}), ...Object.keys(remote.confusionPairs || {})]);
+        cpKeys.forEach((k) => {
+          const lp = (local.confusionPairs || {})[k];
+          const rp = (remote.confusionPairs || {})[k];
+          if (lp && rp) {
+            const win = (Number(rp.updatedAt) || 0) > (Number(lp.updatedAt) || 0) ? Object.assign({}, rp) : Object.assign({}, lp);
+            win.count = Math.max(Number(lp.count) || 1, Number(rp.count) || 1);
+            cps[k] = win;
+          } else if (lp || rp) {
+            cps[k] = Object.assign({}, lp || rp);
+          }
+        });
+        out.confusionPairs = cps;
+
         // 7) 15일 완성 + 16~29일 마무리 복습 스텝 병합
         const lPlanTs = Number(local.planDayUpdatedAt) || 0;
         const rPlanTs = Number(remote.planDayUpdatedAt) || 0;
@@ -3383,6 +3849,8 @@
         if (m === 'allDue') return '기한 복습';
         if (m === 'gradReview') return '졸업 점검';
         if (m === 'leech') return '거머리 격리';
+        if (m === 'confusion') return '혼동 쌍 대결';
+        if (m === 'hesitation') return '머뭇거림 드릴';
         const dk = d.selectedDeck || 'all';
         const dn = getDeckDayNum(dk);
         const dayLbl = dk === 'all' ? '전체' : (dn > 0 ? ('DAY ' + dn) : (d.deckTitle || dk.toUpperCase()));
@@ -3743,11 +4211,15 @@
       let cardCache = null;
       let deckCardMap = null;
       let cardIdMap = null;
+      let reverseMeaningCache = null;
+      let crossDayAliasCache = null;
 
       function invalidateCardCache() {
         cardCache = null;
         deckCardMap = null;
         cardIdMap = null;
+        reverseMeaningCache = null;
+        crossDayAliasCache = null;
         if (typeof invalidateGradeCache === 'function') invalidateGradeCache();
       }
 
@@ -3950,9 +4422,206 @@
       let activeTtsTimer = null;
       let activeAudio = null;
       let ttsSeq = 0;
+      const AUDIO_CACHE_NAME = 'toeic_native_audio_v1';
       const nativeAudioCache = new Map();
       const nativeAudioPending = new Map();
       const preloadedAudioMap = new Map();
+      const blobUrlCache = new Map();
+      const cachingInFlight = new Set();
+
+      async function resolveOfflineAudioSrc(url) {
+        if (!url) return url;
+        if (blobUrlCache.has(url)) return blobUrlCache.get(url);
+        if (typeof caches === 'undefined') return url;
+        try {
+          const cache = await caches.open(AUDIO_CACHE_NAME);
+          const match = await cache.match(url);
+          if (match) {
+            const blob = await match.blob();
+            if (blob && blob.size > 200) {
+              const bUrl = URL.createObjectURL(blob);
+              blobUrlCache.set(url, bUrl);
+              if (blobUrlCache.size > 120) {
+                const fk = blobUrlCache.keys().next().value;
+                const oldB = blobUrlCache.get(fk);
+                blobUrlCache.delete(fk);
+                try { URL.revokeObjectURL(oldB); } catch (e) {}
+              }
+              return bUrl;
+            }
+          }
+        } catch (e) {}
+        return url;
+      }
+
+      function cacheAudioUrlInBackground(url) {
+        if (!url || typeof caches === 'undefined' || blobUrlCache.has(url) || cachingInFlight.has(url)) return;
+        cachingInFlight.add(url);
+        caches.open(AUDIO_CACHE_NAME)
+          .then((cache) => cache.match(url).then((hit) => {
+            if (hit) return;
+            return fetch(url, { mode: 'cors', credentials: 'omit' }).then((res) => {
+              if (res && res.ok) return cache.put(url, res.clone());
+            });
+          }))
+          .catch(() => {})
+          .finally(() => { cachingInFlight.delete(url); });
+      }
+
+      async function updateAudioCacheMeterUI() {
+        const el = $('audioCacheTxt');
+        if (!el) return;
+        if (typeof caches === 'undefined') {
+          el.textContent = '🔇 이 브라우저는 오프라인 오디오 캐시를 지원하지 않습니다.';
+          return;
+        }
+        try {
+          const cache = await caches.open(AUDIO_CACHE_NAME);
+          const keys = await cache.keys();
+          el.textContent = '🔊 오프라인 원어민 오디오 캐시: ' + keys.length.toLocaleString() + '곡 저장됨 (무지연·오프라인 재생)';
+          el.style.color = keys.length > 0 ? 'var(--cya)' : 'var(--sub)';
+        } catch (e) {
+          el.textContent = '🔊 오프라인 원어민 오디오 캐시 확인 불가';
+        }
+      }
+
+      async function clearOfflineAudioCache() {
+        blobUrlCache.forEach((b) => { try { URL.revokeObjectURL(b); } catch (e) {} });
+        blobUrlCache.clear();
+        preloadedAudioMap.clear();
+        if (typeof caches !== 'undefined') {
+          try { await caches.delete(AUDIO_CACHE_NAME); } catch (e) {}
+        }
+        updateAudioCacheMeterUI();
+        showToast('🗑️ 오프라인 오디오 캐시를 비웠습니다.', 'ok');
+      }
+
+      // ===== Phase 3D: 블루투스 이어폰 터치 제어 (Media Session API + 무음 WAV 앵커) =====
+      let mediaAnchorEl = null;
+      let mediaAnchorBlobUrl = '';
+      let mediaAnchorActive = false;
+
+      function buildSilentWavBlobUrl() {
+        if (mediaAnchorBlobUrl) return mediaAnchorBlobUrl;
+        try {
+          const sampleRate = 8000;
+          const numSamples = sampleRate;
+          const buffer = new ArrayBuffer(44 + numSamples * 2);
+          const view = new DataView(buffer);
+          const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+          writeStr(0, 'RIFF');
+          view.setUint32(4, 36 + numSamples * 2, true);
+          writeStr(8, 'WAVE');
+          writeStr(12, 'fmt ');
+          view.setUint32(16, 16, true);
+          view.setUint16(20, 1, true);
+          view.setUint16(22, 1, true);
+          view.setUint32(24, sampleRate, true);
+          view.setUint32(28, sampleRate * 2, true);
+          view.setUint16(32, 2, true);
+          view.setUint16(34, 16, true);
+          writeStr(36, 'data');
+          view.setUint32(40, numSamples * 2, true);
+          const blob = new Blob([buffer], { type: 'audio/wav' });
+          mediaAnchorBlobUrl = URL.createObjectURL(blob);
+          return mediaAnchorBlobUrl;
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function ensureMediaAnchor() {
+        if (mediaAnchorEl) return mediaAnchorEl;
+        const url = buildSilentWavBlobUrl();
+        if (!url) return null;
+        const a = document.createElement('audio');
+        a.src = url;
+        a.loop = true;
+        a.volume = 0.01;
+        a.setAttribute('playsinline', '');
+        mediaAnchorEl = a;
+        return a;
+      }
+
+      function startMediaSessionAnchor(meta) {
+        if (state.settings.mediaSessionCtrl === false) return;
+        const a = ensureMediaAnchor();
+        if (a) {
+          try {
+            const p = a.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+            mediaAnchorActive = true;
+          } catch (e) {}
+        }
+        registerMediaSessionHandlers();
+        if (meta) updateMediaSessionMeta(meta.title, meta.artist, true);
+      }
+
+      function pauseMediaSessionAnchor(keepMeta) {
+        if (mediaAnchorEl && !mediaAnchorEl.paused) {
+          try { mediaAnchorEl.pause(); } catch (e) {}
+        }
+        mediaAnchorActive = false;
+        if ('mediaSession' in navigator) {
+          try {
+            navigator.mediaSession.playbackState = keepMeta ? 'paused' : 'none';
+          } catch (e) {}
+        }
+      }
+
+      function updateMediaSessionMeta(title, artist, isPlaying) {
+        if (!('mediaSession' in navigator) || state.settings.mediaSessionCtrl === false) return;
+        try {
+          if (typeof MediaMetadata !== 'undefined') {
+            navigator.mediaSession.metadata = new MediaMetadata({
+              title: String(title || '토익 음성 트레이너'),
+              artist: String(artist || '핸즈프리 학습'),
+              album: '토익 음성 즉답 트레이너'
+            });
+          }
+          navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+        } catch (e) {}
+      }
+
+      let mediaHandlersBound = false;
+      function registerMediaSessionHandlers() {
+        if (mediaHandlersBound || !('mediaSession' in navigator)) return;
+        mediaHandlersBound = true;
+        const safeBind = (action, fn) => {
+          try { navigator.mediaSession.setActionHandler(action, fn); } catch (e) {}
+        };
+        const handleTogglePause = (forceState) => {
+          if (typeof pod !== 'undefined' && pod.active) {
+            if (forceState === 'play' && !pod.paused) return;
+            if (forceState === 'pause' && pod.paused) return;
+            togglePodcastPause();
+          } else if (typeof scan !== 'undefined' && scan.active) {
+            if (forceState === 'play' && !scan.paused) return;
+            if (forceState === 'pause' && scan.paused) return;
+            if (!scan.manual) $('btnScanPause').click();
+          } else if (typeof sess !== 'undefined' && sess.active) {
+            if (forceState === 'play' && !sess.paused) return;
+            if (forceState === 'pause' && sess.paused) return;
+            $('btnArenaPause').click();
+          }
+        };
+        safeBind('play', () => handleTogglePause('play'));
+        safeBind('pause', () => handleTogglePause('pause'));
+        safeBind('nexttrack', () => {
+          if (typeof pod !== 'undefined' && pod.active) podStep(1);
+          else if (typeof scan !== 'undefined' && scan.active) $('btnScanNext').click();
+          else if (typeof sess !== 'undefined' && sess.active) {
+            if (sess.waitingNext) nextRecallCard();
+            else if (!sess.evaluatingAi) $('btnArenaThumbThird').click();
+          }
+        });
+        safeBind('previoustrack', () => {
+          if (typeof pod !== 'undefined' && pod.active) podStep(-1);
+          else if (typeof scan !== 'undefined' && scan.active) $('btnScanPrev').click();
+          else if (typeof sess !== 'undefined' && sess.active) replayCurrentWordCleanly();
+        });
+        safeBind('stop', () => handleTogglePause('pause'));
+      }
       let localAudioMap = new Map();
       let localAudioBase = './audio';
       let localAudioExt = '.mp3';
@@ -4107,18 +4776,23 @@
       }
 
       function warmAudioUrl(url) {
-        if (!url || preloadedAudioMap.has(url)) return;
-        try {
-          const a = new Audio();
-          a.preload = 'auto';
-          a.src = url;
-          a.load();
-          preloadedAudioMap.set(url, a);
-          if (preloadedAudioMap.size > 40) {
-            const firstKey = preloadedAudioMap.keys().next().value;
-            preloadedAudioMap.delete(firstKey);
-          }
-        } catch (e) {}
+        if (!url) return;
+        cacheAudioUrlInBackground(url);
+        if (preloadedAudioMap.has(url)) return;
+        resolveOfflineAudioSrc(url).then((resolvedSrc) => {
+          if (preloadedAudioMap.has(url)) return;
+          try {
+            const a = new Audio();
+            a.preload = 'auto';
+            a.src = resolvedSrc;
+            a.load();
+            preloadedAudioMap.set(url, a);
+            if (preloadedAudioMap.size > 40) {
+              const firstKey = preloadedAudioMap.keys().next().value;
+              preloadedAudioMap.delete(firstKey);
+            }
+          } catch (e) {}
+        });
       }
 
       function fetchNativeAudioUrls(rawWord) {
@@ -4155,6 +4829,7 @@
             }
             const finalVal = urls.any ? urls : null;
             nativeAudioCache.set(clean, finalVal);
+            if (finalVal) scheduleSaveAudioUrlMap();
             return finalVal;
           })
           .catch(() => null)
@@ -4228,10 +4903,13 @@
           const onStop = () => finish(true, false);
           activeTtsDone = onStop;
 
-          try {
+          cacheAudioUrlInBackground(url);
+          resolveOfflineAudioSrc(url).then((playSrc) => {
+            if (settled) return;
+            try {
             let audio = preloadedAudioMap.get(url);
-            if (!audio) {
-              audio = new Audio(url);
+            if (!audio || (playSrc !== url && audio.src !== playSrc)) {
+              audio = new Audio(playSrc);
               audio.preload = 'auto';
               preloadedAudioMap.set(url, audio);
             }
@@ -4264,6 +4942,7 @@
           } catch (e) {
             finish(false, false);
           }
+          }).catch(() => finish(false, false));
         });
       }
 
@@ -4956,16 +5635,414 @@
       function invalidateGradeCache() {
         gradeCacheKey = '';
         gradeCacheVal = null;
+        crossDayAliasCache = null;
+      }
+
+      function getCrossDayAliasesForCard(card) {
+        if (!card) return [];
+        if (!crossDayAliasCache) {
+          crossDayAliasCache = new Map();
+          const allAl = state.aliases || {};
+          Object.keys(allAl).forEach((cid) => {
+            const parts = String(cid).split('::');
+            if (parts.length < 3) return;
+            const wpKey = parts[1].toLowerCase() + '::' + parts[2];
+            const set = crossDayAliasCache.get(wpKey) || new Set();
+            (allAl[cid] || []).forEach((a) => { if (a) set.add(a); });
+            crossDayAliasCache.set(wpKey, set);
+          });
+        }
+        const wpKey = card.wordLower + '::' + card.pos;
+        const shared = crossDayAliasCache.get(wpKey);
+        const direct = state.aliases[card.id] || [];
+        if (!shared || !shared.size) return direct;
+        const merged = new Set(direct);
+        shared.forEach((a) => merged.add(a));
+        return Array.from(merged);
+      }
+
+      function getReverseMeaningIndex() {
+        if (reverseMeaningCache) return reverseMeaningCache;
+        const exactMap = new Map(); // normKo -> Card[]
+        const phonMap = new Map();  // phonetic|len -> Card[]
+        const addTo = (map, key, card) => {
+          if (!key) return;
+          let arr = map.get(key);
+          if (!arr) { arr = []; map.set(key, arr); }
+          if (!arr.some((x) => x.wordLower === card.wordLower && x.pos === card.pos)) arr.push(card);
+        };
+        const all = getAllCards();
+        for (let i = 0; i < all.length; i++) {
+          const c = all[i];
+          if (!c || !c.meaning || c.deckId === 'myvocab') continue;
+          const rawToks = String(c.meaning).split(/[,;/]/).map((s) => s.trim()).filter(Boolean);
+          rawToks.forEach((tok) => {
+            const cleanT = tok.replace(/\([^)]*\)/g, '').replace(/\[[^\]]*\]/g, '').trim();
+            if (!cleanT) return;
+            const forms = new Set();
+            const n0 = normKo(cleanT);
+            if (n0) forms.add(n0);
+            const stripped = stripLeadingTildeParticle(cleanT);
+            if (stripped) forms.add(normKo(stripped));
+            const mid = stripMidParticles(cleanT);
+            if (mid) forms.add(mid);
+            Array.from(forms).forEach((base) => {
+              if (!base || base.length < 2 || STRAY_ENDINGS.has(base) || GENERIC_SUBSTR_BLOCK.has(base)) return;
+              expandKoVerb(base).forEach((v) => {
+                if (v.length < 2 || STRAY_ENDINGS.has(v) || GENERIC_SUBSTR_BLOCK.has(v)) return;
+                addTo(exactMap, v, c);
+                addTo(phonMap, toKoPhonetic(v) + '|' + v.length, c);
+              });
+            });
+          });
+        }
+        reverseMeaningCache = { exactMap, phonMap };
+        return reverseMeaningCache;
+      }
+
+      function levenshteinDist(a, b) {
+        const s = String(a || ''), t = String(b || '');
+        const m = s.length, n = t.length;
+        if (!m) return n;
+        if (!n) return m;
+        let prev = new Array(n + 1);
+        let curr = new Array(n + 1);
+        for (let j = 0; j <= n; j++) prev[j] = j;
+        for (let i = 1; i <= m; i++) {
+          curr[0] = i;
+          for (let j = 1; j <= n; j++) {
+            const cost = s[i - 1] === t[j - 1] ? 0 : 1;
+            curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+          }
+          const tmp = prev; prev = curr; curr = tmp;
+        }
+        return prev[n];
+      }
+
+      function wordVisualSim(w1, w2) {
+        const a = String(w1 || '').toLowerCase().replace(/[^a-z]/g, '');
+        const b = String(w2 || '').toLowerCase().replace(/[^a-z]/g, '');
+        if (!a || !b || a === b) return 0;
+        const maxLen = Math.max(a.length, b.length);
+        const editSim = 1 - (levenshteinDist(a, b) / maxLen);
+        let pref = 0;
+        while (pref < a.length && pref < b.length && a[pref] === b[pref]) pref++;
+        let suf = 0;
+        while (suf < a.length && suf < b.length && a[a.length - 1 - suf] === b[b.length - 1 - suf]) suf++;
+        const prefBonus = pref >= 3 ? Math.min(0.28, pref * 0.06) : 0;
+        const sufBonus = suf >= 3 ? Math.min(0.14, suf * 0.03) : 0;
+        return Math.min(1, editSim + prefBonus + sufBonus);
+      }
+
+      function extractDiffPartnerWords(card) {
+        if (!card || !card.diff) return [];
+        const raw = String(card.diff);
+        const matches = raw.match(/[A-Za-z][A-Za-z'\- ]{1,24}/g) || [];
+        const out = [];
+        const seen = new Set([card.wordLower, 'vs']);
+        matches.forEach((m) => {
+          const w = m.trim().toLowerCase().replace(/\s+/g, ' ');
+          if (w.length >= 2 && !seen.has(w)) {
+            seen.add(w);
+            out.push(w);
+          }
+        });
+        return out;
+      }
+
+      // Phase 1A: 0ms 역매칭 오답 교정 ("그거는 oversee예요!")
+      function findConfusedCardForSpoken(card, spoken, alts) {
+        if (!card) return null;
+        const list = (Array.isArray(alts) && alts.length ? alts.slice(0, 3) : (spoken ? [spoken] : []))
+          .map((x) => String(x || '').trim())
+          .filter(Boolean);
+        if (!list.length) return null;
+
+        const all = getAllCards();
+        const emptySingle = new Set();
+
+        // 1순위: card.diff에 명시된 혼동어휘 짝꿍과 의미가 일치하면 100% 최우선 매칭
+        const diffPartners = extractDiffPartnerWords(card);
+        if (diffPartners.length) {
+          for (let pi = 0; pi < diffPartners.length; pi++) {
+            const pw = diffPartners[pi];
+            const pCards = all.filter((x) => x.wordLower === pw && x.deckId !== 'myvocab');
+            for (let ci = 0; ci < pCards.length; ci++) {
+              const pc = pCards[ci];
+              const pAcc = buildAcceptedSet(pc.meaning, state.settings.synonymAssist !== false);
+              const pPk = new Set();
+              pAcc.forEach((a) => { if (a.length >= 2) pPk.add(toKoPhonetic(a) + '|' + a.length); });
+              for (let ai = 0; ai < list.length; ai++) {
+                const t = list[ai];
+                const chk = gradeSingleKo(t, pAcc, emptySingle, pPk, null, false, 'voice', false);
+                if (chk.ok) {
+                  return { card: pc, spokenTerm: stripSpokenFillers(t) || t, tier: 'diff', sim: Math.max(0.8, wordVisualSim(card.wordLower, pc.wordLower)) };
+                }
+              }
+            }
+          }
+        }
+
+        // 2순위: 전체 단어장 0ms 역색인 조회 (오탐 차단 3단 정밀 필터)
+        const rev = getReverseMeaningIndex();
+        const candMap = new Map(); // wordLower -> { card, spokenTerm, score, sim }
+        const matchedWords = new Set();
+
+        for (let ai = 0; ai < list.length; ai++) {
+          const rawT = list[ai];
+          if (isPureFillerUtterance(rawT) || isSpokenPassCommand(rawT)) continue;
+          const cleanDisp = stripSpokenFillers(rawT) || rawT;
+          const cands = buildInputCandidates(cleanDisp, emptySingle);
+          for (let ci = 0; ci < cands.length; ci++) {
+            const nk = cands[ci];
+            if (nk.length < 2 || STRAY_ENDINGS.has(nk) || GENERIC_SUBSTR_BLOCK.has(nk) || getCoreStemLen(nk) < 2) continue;
+            const hitsExact = rev.exactMap.get(nk) || [];
+            const hitsPhon = hitsExact.length ? [] : (rev.phonMap.get(toKoPhonetic(nk) + '|' + nk.length) || []);
+            const hits = hitsExact.length ? hitsExact : hitsPhon;
+            if (!hits.length) continue;
+
+            for (let hi = 0; hi < hits.length; hi++) {
+              const hc = hits[hi];
+              if (hc.wordLower === card.wordLower) continue;
+              matchedWords.add(hc.wordLower);
+              const sim = wordVisualSim(card.wordLower, hc.wordLower);
+              const p = readProg(hc.id);
+              const studiedBonus = (p.updatedAt > 0 || p.lv > 0 || p.grad) ? 0.14 : 0;
+              const posBonus = hc.pos === card.pos ? 0.08 : 0;
+              const sameDeckBonus = hc.deckId === card.deckId ? 0.06 : 0;
+              const exactBonus = hitsExact.length ? 0.12 : 0;
+              const score = sim * 1.4 + studiedBonus + posBonus + sameDeckBonus + exactBonus;
+              const prev = candMap.get(hc.wordLower);
+              if (!prev || score > prev.score) {
+                candMap.set(hc.wordLower, { card: hc, spokenTerm: cleanDisp, score, sim });
+              }
+            }
+            if (candMap.size) break;
+          }
+          if (candMap.size) break;
+        }
+
+        if (!candMap.size) return null;
+        const ranked = Array.from(candMap.values()).sort((a, b) => b.score - a.score);
+        const top = ranked[0];
+
+        // 정밀 게이트: 철자 유사도가 높거나(>=0.42), 해당 한국어 뜻이 1~3개 단어에만 고유하게 매핑될 때만 표시!
+        if (top.sim >= 0.42) {
+          return { card: top.card, spokenTerm: top.spokenTerm, tier: 'sim', sim: top.sim };
+        }
+        if (matchedWords.size <= 3) {
+          return { card: top.card, spokenTerm: top.spokenTerm, tier: 'exact', sim: top.sim };
+        }
+        return null;
+      }
+
+      function makeConfusionPairKey(w1, w2) {
+        const a = String(w1 || '').trim().toLowerCase();
+        const b = String(w2 || '').trim().toLowerCase();
+        return a < b ? (a + '|' + b) : (b + '|' + a);
+      }
+
+      function recordConfusionPair(cardA, cardB) {
+        if (!cardA || !cardB || cardA.wordLower === cardB.wordLower) return null;
+        if (!state.confusionPairs || typeof state.confusionPairs !== 'object') state.confusionPairs = {};
+        const key = makeConfusionPairKey(cardA.wordLower, cardB.wordLower);
+        const prev = state.confusionPairs[key] ? JSON.parse(JSON.stringify(state.confusionPairs[key])) : null;
+        const ordered = cardA.wordLower < cardB.wordLower ? [cardA, cardB] : [cardB, cardA];
+        state.confusionPairs[key] = {
+          a: ordered[0].id,
+          b: ordered[1].id,
+          wordA: ordered[0].word,
+          wordB: ordered[1].word,
+          count: (prev ? (Number(prev.count) || 0) : 0) + 1,
+          clearStreak: 0,
+          updatedAt: Date.now()
+        };
+        return { key, prev };
+      }
+
+      function advanceConfusionPairsOnPass(cardId) {
+        if (!cardId || !state.confusionPairs) return 0;
+        let clearedNow = 0;
+        const now = Date.now();
+        Object.keys(state.confusionPairs).forEach((k) => {
+          const cp = state.confusionPairs[k];
+          if (!cp || (cp.clearStreak || 0) >= 2) return;
+          if (cp.a === cardId || cp.b === cardId) {
+            cp.clearStreak = (Number(cp.clearStreak) || 0) + 1;
+            cp.updatedAt = now;
+            if (cp.clearStreak >= 2) clearedNow++;
+          }
+        });
+        return clearedNow;
+      }
+
+      function getActiveConfusionPairs() {
+        const cardMap = getCardMap();
+        const pairs = [];
+        const raw = state.confusionPairs || {};
+        Object.keys(raw).forEach((k) => {
+          const cp = raw[k];
+          if (!cp || (cp.clearStreak || 0) >= 2) return;
+          const cA = cardMap.get(cp.a);
+          const cB = cardMap.get(cp.b);
+          if (cA && cB) pairs.push({ key: k, cardA: cA, cardB: cB, count: cp.count || 1, updatedAt: cp.updatedAt || 0 });
+        });
+        pairs.sort((x, y) => (y.updatedAt - x.updatedAt) || (y.count - x.count));
+        return pairs;
+      }
+
+      function getBuiltInDiffPairs() {
+        const all = getAllCards().filter((c) => (state.scope === 'all' || c.section === state.scope) && c.deckId !== 'myvocab' && c.diff);
+        const byWord = new Map();
+        getAllCards().forEach((c) => {
+          if (c.deckId === 'myvocab') return;
+          if (!byWord.has(c.wordLower)) byWord.set(c.wordLower, c);
+        });
+        const seenKeys = new Set();
+        const out = [];
+        for (let i = 0; i < all.length; i++) {
+          const c = all[i];
+          const partners = extractDiffPartnerWords(c);
+          for (let j = 0; j < partners.length; j++) {
+            const pc = byWord.get(partners[j]);
+            if (!pc || pc.wordLower === c.wordLower) continue;
+            const k = makeConfusionPairKey(c.wordLower, pc.wordLower);
+            if (seenKeys.has(k)) continue;
+            seenKeys.add(k);
+            const pA = readProg(c.id), pB = readProg(pc.id);
+            const priority = (!pA.grad || !pB.grad ? 2 : 0) + ((pA.updatedAt > 0 || pB.updatedAt > 0) ? 1 : 0);
+            out.push({ key: k, cardA: c, cardB: pc, priority });
+          }
+        }
+        out.sort((a, b) => b.priority - a.priority);
+        return out;
+      }
+
+      // Phase 1D: 파생어·어근 패밀리 연결
+      function getMorphRoot(wordLower) {
+        const w = String(wordLower || '').trim().toLowerCase();
+        if (!w || w.includes(' ') || w.length < 4) return '';
+        let st = w.replace(/(ation|ition|ization|isation|ments|ment|ness|able|ible|tion|sion|ally|ance|ence|ship|ity|ive|ous|ful|less|ize|ise|ing|ied|ies|ed|er|or|ly|al|ic|es|s)$/, '');
+        if (st.length < 4) st = w.slice(0, Math.min(5, w.length));
+        return st.length >= 4 ? st : '';
+      }
+
+      function getWordFamilyCards(card) {
+        if (!card || !card.wordLower) return [];
+        const all = getAllCards();
+        const root = getMorphRoot(card.wordLower);
+        const isSingle = !card.wordLower.includes(' ') && card.wordLower.length >= 4;
+        const results = [];
+        const seen = new Set([card.wordLower + '::' + card.pos]);
+
+        for (let i = 0; i < all.length && results.length < 5; i++) {
+          const o = all[i];
+          if (!o || o.id === card.id || o.deckId === 'myvocab') continue;
+          const key = o.wordLower + '::' + o.pos;
+          if (seen.has(key)) continue;
+
+          let matched = false;
+          if (o.wordLower === card.wordLower && o.pos !== card.pos) {
+            matched = true;
+          } else if (isSingle && o.wordLower.includes(' ')) {
+            const toks = o.wordLower.split(/[\s\-]+/);
+            if (toks.includes(card.wordLower)) matched = true;
+          } else if (!isSingle && !o.wordLower.includes(' ') && o.wordLower.length >= 4) {
+            const toks = card.wordLower.split(/[\s\-]+/);
+            if (toks.includes(o.wordLower)) matched = true;
+          } else if (root && root.length >= 4 && !o.wordLower.includes(' ') && o.wordLower !== card.wordLower) {
+            const oRoot = getMorphRoot(o.wordLower);
+            if (oRoot && (oRoot === root || (root.length >= 5 && (o.wordLower.startsWith(root) || card.wordLower.startsWith(oRoot))))) {
+              matched = true;
+            }
+          }
+
+          if (matched) {
+            seen.add(key);
+            results.push(o);
+          }
+        }
+        return results;
+      }
+
+      // Phase 2A: 머뭇거림(Hesitation) 반응속도 카드 추출
+      function getHesitationCards() {
+        const easyMs = state.settings.easyMs || 2000;
+        const list = getAllCards().filter((c) => {
+          if (state.scope !== 'all' && c.section !== state.scope) return false;
+          const p = readProg(c.id);
+          return !p.grad && !isAnyWrong(p) && (Number(p.avgMs) || 0) > easyMs;
+        });
+        list.sort((a, b) => (Number(readProg(b.id).avgMs) || 0) - (Number(readProg(a.id).avgMs) || 0));
+        return list;
+      }
+
+      // Phase 2B: Lv.3+ / 졸업 점검용 연어·문맥 청취 프롬프트 생성
+      function pickContextPromptForCard(card) {
+        if (!card) return null;
+        const mode = state.settings.contextRecallMode || 'lv3';
+        if (mode === 'off') return null;
+        const p = readProg(card.id);
+        const eligible = mode === 'always' || (mode === 'lv3' && (p.lv >= 3 || p.grad || sess.mode === 'gradReview'));
+        if (!eligible) return null;
+
+        // 1순위: 토익 연어(collocations) 중 타깃 단어(또는 어근)가 포함된 간결한 표현
+        const stem = card.wordLower.length >= 4 ? card.wordLower.slice(0, Math.min(card.wordLower.length, 5)) : card.wordLower;
+        const collocs = Array.isArray(card.collocations) ? card.collocations : [];
+        const validCollocs = collocs.filter((it) => {
+          const en = String((it && it.en) || '').trim();
+          return en && en.length <= 44 && en.toLowerCase() !== card.wordLower && en.toLowerCase().includes(stem);
+        });
+        if (validCollocs.length) {
+          const pick = validCollocs[Math.floor(Math.random() * validCollocs.length)];
+          return { text: String(pick.en).trim(), ko: String(pick.ko || '').trim(), type: 'colloc' };
+        }
+
+        // 2순위: 예문에서 타깃 단어 주변 4~7어절 핵심 청크 추출
+        if (card.example) {
+          const ex = String(card.example).trim();
+          const words = ex.split(/\s+/);
+          if (words.length >= 3 && words.length <= 10) {
+            return { text: ex.replace(/[.!?]+$/, ''), ko: '', type: 'example' };
+          }
+          const idx = words.findIndex((t) => t.toLowerCase().replace(/[^a-z\-]/g, '').startsWith(stem));
+          if (idx >= 0) {
+            const sIdx = Math.max(0, idx - 2);
+            const eIdx = Math.min(words.length, idx + 4);
+            const chunk = words.slice(sIdx, eIdx).join(' ').replace(/^[,;:\-]+|[,;:\-.!?]+$/g, '').trim();
+            if (chunk && chunk.toLowerCase() !== card.wordLower) {
+              return { text: chunk, ko: '', type: 'example' };
+            }
+          }
+        }
+        return null;
+      }
+
+      function renderContextChunkHtml(chunkText, targetWord) {
+        const raw = String(chunkText || '');
+        const w = String(targetWord || '').trim().toLowerCase();
+        if (!raw || !w) return escapeHtml(raw);
+        if (w.includes(' ')) {
+          const esc = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          return escapeHtml(raw).replace(new RegExp('(' + esc + ')', 'ig'), '<span class="ctx-hl">$1</span>');
+        }
+        const stem = w.length >= 4 ? w.slice(0, Math.min(w.length, 5)) : w;
+        const escStem = stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return escapeHtml(raw).replace(new RegExp('\\b(' + escStem + '[a-z]*)\\b', 'ig'), '<span class="ctx-hl">$1</span>');
       }
 
       function getGradeDataForCard(card) {
         const useSyn = state.settings.synonymAssist !== false;
         const useFuzzy2 = state.settings.fuzzy2Enabled !== false;
-        const aliases = state.aliases[card.id] || [];
-        const key = card.id + '|' + card.meaning + '|' + (useSyn ? '1' : '0') + '|' + (useFuzzy2 ? '1' : '0') + '|' + aliases.join(',');
+        const aliases = getCrossDayAliasesForCard(card);
+        const ctxKo = (sess && sess.active && sess.activeCtxPrompt && sess.queue[sess.idx] && sess.queue[sess.idx].id === card.id && sess.activeCtxPrompt.ko)
+          ? sess.activeCtxPrompt.ko
+          : '';
+        const key = card.id + '|' + card.meaning + '|' + ctxKo + '|' + (useSyn ? '1' : '0') + '|' + (useFuzzy2 ? '1' : '0') + '|' + aliases.join(',');
         if (gradeCacheKey === key && gradeCacheVal) return gradeCacheVal;
 
-        const accepted = buildAcceptedSet(card.meaning, useSyn);
+        const combinedMeaning = ctxKo ? (card.meaning + ', ' + ctxKo) : card.meaning;
+        const accepted = buildAcceptedSet(combinedMeaning, useSyn);
         const singleAllowed = new Set();
         const pkSet = new Set();
         const fuzzyTargets = [];
@@ -6109,6 +7186,7 @@
 
         if (rec || isListening || isStartingRec || recRestartTimer) abortRec(false);
         if (!keepAudioTail) stopTts();
+        if (isMobileUa && mediaAnchorActive) pauseMediaSessionAnchor(true);
 
         const mySeq = ++recSeq;
         const mySessTk = sess.token;
@@ -6768,6 +7846,8 @@
           deckId = sess.queue[sess.idx].deckId || '';
         } else if (scan && scan.active && !scan.paused && !scan.finished && scan.queue && scan.queue[scan.idx]) {
           deckId = scan.queue[scan.idx].deckId || '';
+        } else if (typeof pod !== 'undefined' && pod.active && !pod.paused && pod.queue && pod.queue[pod.idx]) {
+          deckId = pod.queue[pod.idx].deckId || '';
         }
         if (!deckId) return;
         if (!state.deckTimeSec || typeof state.deckTimeSec !== 'object') state.deckTimeSec = {};
@@ -6797,7 +7877,10 @@
       function updatePocketStatusText() {
         const st = $('pocketStatusTxt');
         if (!st) return;
-        if (sess.active) {
+        if (typeof pod !== 'undefined' && pod.active) {
+          const curW = pod.queue[pod.idx] ? (' · ' + pod.queue[pod.idx].word) : '';
+          st.textContent = '🎧 팟캐스트 ' + (pod.idx + 1) + '/' + pod.queue.length + ' (🔁' + pod.loopCnt + ')' + curW;
+        } else if (sess.active) {
           const prefix = state.blindMode ? '🎧 블라인드 즉답' : '🎤 즉답 훈련';
           st.textContent = prefix + ' · ' + formatHudProgress();
         } else {
@@ -6845,7 +7928,7 @@
       }
 
       function enterPocketLock() {
-        if (!sess.active) return;
+        if (!sess.active && !(typeof pod !== 'undefined' && pod.active)) return;
         pocketLocked = true;
         pocketHolding = false;
         setPocketRingProgress(0);
@@ -6914,6 +7997,11 @@
               history.pushState({ __toeicGuard: true }, '');
               return;
             }
+            if (typeof pod !== 'undefined' && pod.active) {
+              exitPodcast();
+              history.pushState({ __toeicGuard: true }, '');
+              return;
+            }
             if (currentTab !== 'home') {
               showScreen('home');
               history.pushState({ __toeicGuard: true }, '');
@@ -6943,6 +8031,7 @@
           days: 'viewDays',
           wordbook: 'viewWordbook',
           scan: 'viewScan',
+          podcast: 'viewPodcast',
           arena: 'viewArena'
         };
         Object.keys(mainViews).forEach((k) => {
@@ -6950,7 +8039,7 @@
           if (el) el.classList.toggle('hidden', k !== currentTab);
         });
 
-        const isSession = (currentTab === 'scan' || currentTab === 'arena');
+        const isSession = (currentTab === 'scan' || currentTab === 'podcast' || currentTab === 'arena');
         const topBar = document.querySelector('header.top-bar');
         if (topBar) topBar.classList.toggle('hidden', isSession);
         if ($('bottomNav')) $('bottomNav').classList.toggle('hidden', isSession);
@@ -7544,6 +8633,13 @@
           right.className = 'btn-row';
           right.style.flexShrink = '0';
 
+          const easyLim = state.settings.easyMs || 2000;
+          if (!p.grad && (Number(p.avgMs) || 0) > easyLim) {
+            const rtEl = document.createElement('span');
+            rtEl.className = 'rt-slow-tag';
+            rtEl.textContent = '🐢 ' + (p.avgMs / 1000).toFixed(1) + 's';
+            right.appendChild(rtEl);
+          }
           const lv = document.createElement('span');
           lv.className = 'm-chip';
           lv.style.fontSize = '11px';
@@ -7581,6 +8677,7 @@
         $('cloudKeyIn').value = cloudCfg.key || '';
         updateCloudBtnUI(hasUnsyncedChanges ? 'dirty' : 'ok');
         renderStorageMeter(false);
+        updateAudioCacheMeterUI();
       }
 
       function renderSettingsTab() {
@@ -7602,6 +8699,11 @@
         const btOn = !!state.settings.btMode;
         $('btnToggleBtMode').textContent = btOn ? 'ON' : 'OFF';
         $('btnToggleBtMode').className = 'chip ' + (btOn ? 'cya' : '');
+        const msOn = state.settings.mediaSessionCtrl !== false;
+        if ($('btnToggleMediaCtrl')) {
+          $('btnToggleMediaCtrl').textContent = msOn ? 'ON' : 'OFF';
+          $('btnToggleMediaCtrl').className = 'chip ' + (msOn ? 'eme' : '');
+        }
         if ($('selVoiceTimeout')) $('selVoiceTimeout').value = String(getVoiceTimeoutMs());
 
         $('selStrictMode').value = state.settings.strictMode || 'normal';
@@ -7623,6 +8725,12 @@
           $('btnTogglePolysemy').textContent = polyOn ? 'ON' : 'OFF';
           $('btnTogglePolysemy').className = 'chip ' + (polyOn ? 'eme' : '');
         }
+        const confCueOn = state.settings.confuseVoiceCue !== false;
+        if ($('btnToggleConfuseCue')) {
+          $('btnToggleConfuseCue').textContent = confCueOn ? 'ON' : 'OFF';
+          $('btnToggleConfuseCue').className = 'chip ' + (confCueOn ? 'eme' : '');
+        }
+        if ($('selContextRecallMode')) $('selContextRecallMode').value = state.settings.contextRecallMode || 'lv3';
         const micRingOn = state.settings.micRingEnabled !== false;
         if ($('btnToggleMicRing')) {
           $('btnToggleMicRing').textContent = micRingOn ? 'ON' : 'OFF';
@@ -8038,6 +9146,7 @@
         scan.cardAccent = state.settings.accentMix ? pickAccentLang() : 'en-US';
         setAccentBadge('scanAccentTag', null);
         $('scanProg').textContent = (scan.idx + 1) + ' / ' + scan.queue.length;
+        if (!scan.manual) startMediaSessionAnchor({ title: c.word + ' (' + c.pos + ')', artist: '⚡ 스캔 ' + (scan.idx + 1) + '/' + scan.queue.length });
         $('scanDeckTag').textContent = c.deckTitle;
         $('scanPosTag').textContent = c.pos;
         const scanWordEl = $('scanWordEn');
@@ -8167,7 +9276,317 @@
         scan.active = false;
         scan.token++;
         stopTts();
+        pauseMediaSessionAnchor(false);
         releaseWakeLock();
+        if (hasUnsyncedChanges && cloudCfg.url && cloudCfg.key) pushCloud(false);
+        showScreen('home');
+      }
+
+      // =========================================================================
+      // 9.5. Phase 3C: 무조작 '오답·거머리 팟캐스트 루프' (영어 → 정적 → 뜻 → 예문 무한 청취)
+      // =========================================================================
+      const pod = {
+        active: false,
+        source: 'wrong',
+        queue: [],
+        idx: 0,
+        loopCnt: 1,
+        paused: false,
+        readExample: true,
+        gapMs: 1500,
+        speed: 1.0,
+        cardAccent: 'en-US',
+        token: 0
+      };
+
+      function getPodcastPool(src) {
+        const mode = src || 'wrong';
+        const all = getAllCards().filter((c) => state.scope === 'all' || c.section === state.scope);
+        if (mode === 'wrong') {
+          const seen = new Set();
+          const out = [];
+          const pushC = (c) => {
+            if (!c || seen.has(c.id)) return;
+            seen.add(c.id);
+            out.push(c);
+          };
+          const wl = all.filter((c) => { const p = readProg(c.id); return !p.grad && (p.leech || isAnyWrong(p)); });
+          wl.sort((a, b) => {
+            const pa = readProg(a.id), pb = readProg(b.id);
+            const ld = (pb.leech ? 1 : 0) - (pa.leech ? 1 : 0);
+            if (ld !== 0) return ld;
+            return (pb.lapses || 0) - (pa.lapses || 0);
+          });
+          wl.forEach(pushC);
+          getActiveConfusionPairs().forEach((pr) => { pushC(pr.cardA); pushC(pr.cardB); });
+          return out;
+        }
+        if (mode === 'plan') {
+          const planDay = Math.max(1, Math.min(29, Number(state.planDay) || 1));
+          return getAllPlanReviewCards(planDay).cards;
+        }
+        if (mode === 'day') {
+          const dk = state.selectedDeck && state.selectedDeck !== 'all'
+            ? state.selectedDeck
+            : ((getPlanNewDayNums(state.planDay).map(findDeckByDayNum).find(Boolean) || state.decks[0] || {}).deckId || 'all');
+          const base = dk === 'all' ? all : getDeckCards(dk).filter((c) => state.scope === 'all' || c.section === state.scope);
+          const active = base.filter((c) => !readProg(c.id).grad);
+          return active.length ? active : base;
+        }
+        return all.filter((c) => !readProg(c.id).grad);
+      }
+
+      function updatePodcastControlsUI() {
+        document.querySelectorAll('#podSourcePills .pod-src-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.podSrc === pod.source);
+        });
+        if ($('btnPodPause')) $('btnPodPause').textContent = pod.paused ? '▶ 재개' : '⏸ 일시정지';
+        if ($('btnPodPlayToggle')) {
+          $('btnPodPlayToggle').textContent = pod.paused ? '▶ 재생' : '⏸ 일시정지';
+          $('btnPodPlayToggle').className = 'thumb-btn ' + (pod.paused ? 'grad' : 'next-go');
+        }
+        if ($('btnPodExToggle')) {
+          $('btnPodExToggle').textContent = pod.readExample ? '예문 ON' : '예문 OFF';
+          $('btnPodExToggle').className = 'chip ' + (pod.readExample ? 'eme' : '');
+        }
+        if ($('btnPodGapToggle')) {
+          $('btnPodGapToggle').textContent = '정적 ' + (pod.gapMs / 1000).toFixed(1) + 's';
+        }
+        if ($('btnPodSpeedToggle')) {
+          $('btnPodSpeedToggle').textContent = '속도 ' + pod.speed.toFixed(1) + 'x';
+        }
+      }
+
+      function setPodcastPhaseUI(phaseIdx, statusTxt) {
+        for (let i = 1; i <= 4; i++) {
+          const el = $('podPh' + i);
+          if (!el) continue;
+          el.classList.toggle('active', i === phaseIdx);
+          el.classList.toggle('done', i < phaseIdx);
+        }
+        const st = $('podStatusLine');
+        if (st && statusTxt) {
+          st.textContent = statusTxt;
+          st.className = 'scan-wait-line' + (phaseIdx === 2 ? ' waiting' : '');
+        }
+      }
+
+      function startPodcastLoop(preferredSrc) {
+        unlockAudio();
+        let src = preferredSrc || 'wrong';
+        let pool = getPodcastPool(src);
+        if (!pool.length && src === 'wrong') {
+          const planPool = getPodcastPool('plan');
+          if (planPool.length) {
+            src = 'plan'; pool = planPool;
+            showToast('오답·거머리가 0장이라 오늘 에빙하우스 복습으로 팟캐스트를 시작합니다!', 'ok', 2600);
+          } else {
+            const dayPool = getPodcastPool('day');
+            if (dayPool.length) {
+              src = 'day'; pool = dayPool;
+              showToast('오답·복습이 0장이라 현재 Day로 팟캐스트를 시작합니다!', 'ok', 2600);
+            }
+          }
+        }
+        if (!pool.length) {
+          showToast('재생할 단어가 없습니다. 단어팩을 먼저 등록해 주세요.', 'err');
+          return;
+        }
+        pod.active = true;
+        pod.source = src;
+        pod.queue = pool.slice();
+        pod.idx = 0;
+        pod.loopCnt = 1;
+        pod.paused = false;
+        pod.readExample = state.settings.podReadEx !== false;
+        pod.gapMs = Number(state.settings.podGapMs) || 1500;
+        pod.speed = Number(state.settings.rate) || 1.0;
+        pod.token++;
+        markStudyActivity();
+        for (let k = 0; k < 3; k++) {
+          if (pod.queue[k]) prefetchNativeAudio(pod.queue[k].word);
+        }
+        updatePodcastControlsUI();
+        showScreen('podcast');
+        requestWakeLock();
+        startMediaSessionAnchor({ title: pod.queue[0].word, artist: '🎧 팟캐스트 루프 · 1 / ' + pod.queue.length });
+        runPodcastCard();
+      }
+
+      function switchPodcastSource(nextSrc) {
+        const pool = getPodcastPool(nextSrc);
+        if (!pool.length) {
+          const lbl = nextSrc === 'wrong' ? '오답·거머리' : (nextSrc === 'plan' ? '오늘 복습' : '해당 범위');
+          showToast(lbl + ' 단어가 0장입니다.', '', 1800);
+          return;
+        }
+        pod.source = nextSrc;
+        pod.queue = pool.slice();
+        pod.idx = 0;
+        pod.loopCnt = 1;
+        pod.paused = false;
+        pod.token++;
+        stopTts();
+        updatePodcastControlsUI();
+        runPodcastCard();
+      }
+
+      function togglePodcastPause() {
+        if (!pod.active) return;
+        pod.paused = !pod.paused;
+        pod.token++;
+        updatePodcastControlsUI();
+        if (pod.paused) {
+          stopTts();
+          pauseMediaSessionAnchor(true);
+          setPodcastPhaseUI(0, '⏸ 일시정지됨 · Space 또는 이어폰 탭으로 재개');
+        } else {
+          const c = pod.queue[pod.idx];
+          startMediaSessionAnchor({ title: c ? (c.word + ' (' + c.pos + ')') : '팟캐스트', artist: '🎧 팟캐스트 · ' + (pod.idx + 1) + '/' + pod.queue.length });
+          runPodcastCard();
+        }
+      }
+
+      function podStep(delta) {
+        if (!pod.active || !pod.queue.length) return;
+        pod.idx = (pod.idx + delta + pod.queue.length) % pod.queue.length;
+        pod.paused = false;
+        pod.token++;
+        stopTts();
+        updatePodcastControlsUI();
+        runPodcastCard();
+      }
+
+      async function runPodcastCard() {
+        if (!pod.active || pod.paused || !pod.queue.length) return;
+        if (pod.idx >= pod.queue.length) { pod.idx = 0; pod.loopCnt++; }
+        const tk = ++pod.token;
+        const c = pod.queue[pod.idx];
+        const p = readProg(c.id);
+        markStudyActivity();
+
+        if (pod.queue[(pod.idx + 1) % pod.queue.length]) prefetchNativeAudio(pod.queue[(pod.idx + 1) % pod.queue.length].word);
+        if (pod.queue[(pod.idx + 2) % pod.queue.length]) prefetchNativeAudio(pod.queue[(pod.idx + 2) % pod.queue.length].word);
+
+        pod.cardAccent = state.settings.accentMix ? pickAccentLang() : 'en-US';
+        setAccentBadge('podAccentTag', null);
+        $('podProg').textContent = (pod.idx + 1) + ' / ' + pod.queue.length;
+        $('podLoopBadge').textContent = '🔁 ' + pod.loopCnt + '회전';
+        $('podDeckTag').textContent = c.deckTitle;
+        $('podPosTag').textContent = c.pos;
+        if ($('podCardTag')) {
+          $('podCardTag').textContent = p.leech ? '🩸 거머리' : (isAnyWrong(p) ? '✕ 오답' : ('Lv.' + p.lv));
+        }
+
+        const wEl = $('podWordEn');
+        wEl.classList.remove('word-arrive');
+        wEl.textContent = c.word;
+        void wEl.offsetWidth;
+        wEl.classList.add('word-arrive');
+        if ($('podStageScroll')) $('podStageScroll').scrollTop = 0;
+
+        updateMediaSessionMeta(c.word + ' (' + c.pos + ')', '🎧 ' + (pod.idx + 1) + '/' + pod.queue.length + ' · 🔁' + pod.loopCnt + '회전 · ' + c.meaning, true);
+        if (pocketLocked) updatePocketStatusText();
+
+        const cur = $('podAnswerCurtain');
+        const closeDrawerInstant = () => {
+          if (!cur) return;
+          cur.classList.add('instant');
+          cur.classList.remove('open');
+          void cur.offsetHeight;
+          cur.classList.remove('instant');
+        };
+        const openDrawerSmooth = () => {
+          $('podMeanKo').textContent = c.meaning;
+          if ($('podMemoTxt')) { $('podMemoTxt').textContent = c.memo || ''; $('podMemoTxt').classList.toggle('hidden', !c.memo); }
+          const cBox = $('podCollocBox');
+          const dBox = $('podDiffBox');
+          const eBox = $('podExBox');
+          const collocs = Array.isArray(c.collocations) ? c.collocations : [];
+          if (cBox) {
+            if (collocs.length) {
+              cBox.innerHTML = '<span class="ed-kicker" style="color:var(--pri-ink);">COLLOCATIONS</span><div class="scan-colloc-list">' + collocs.map((it) =>
+                '<div class="scan-colloc-row"><span class="scan-colloc-en">' + escapeHtml(it.en || '') + '</span>' + (it.ko ? ('<span class="scan-colloc-ko">' + escapeHtml(it.ko) + '</span>') : '') + '</div>'
+              ).join('') + '</div>';
+              cBox.classList.remove('hidden');
+            } else { cBox.innerHTML = ''; cBox.classList.add('hidden'); }
+          }
+          if (dBox) {
+            if (c.diff) { dBox.innerHTML = '<span class="ed-kicker" style="color:var(--amb);">USAGE NOTE</span>' + escapeHtml(c.diff); dBox.classList.remove('hidden'); }
+            else { dBox.innerHTML = ''; dBox.classList.add('hidden'); }
+          }
+          if (eBox) {
+            if (c.example) {
+              $('podExEn').dataset.cardId = c.id;
+              $('podExEn').innerHTML = renderInteractiveExampleHtml(c.example, c.word);
+              $('podExKo').textContent = c.exampleKo || '';
+              $('podExKo').classList.toggle('hidden', !c.exampleKo);
+              eBox.classList.remove('hidden');
+            } else { eBox.classList.add('hidden'); }
+          }
+          if (cur) {
+            closeDrawerInstant();
+            requestAnimationFrame(() => { if (pod.active && pod.token === tk) cur.classList.add('open'); });
+          }
+        };
+
+        closeDrawerInstant();
+
+        // Step 1: 영어 발음
+        setPodcastPhaseUI(1, '🔊 영어 발음을 들으세요');
+        await speakText(cleanEnglishForTts(c.word), 'en-US', pod.speed, {
+          fixedLang: pod.cardAccent,
+          onMeta: (m) => setAccentBadge('podAccentTag', m)
+        });
+        if (!pod.active || pod.paused || pod.token !== tk) return;
+
+        // Step 2: 골든 타임 정적 (속으로 뜻 떠올리기)
+        setPodcastPhaseUI(2, '⏳ 속으로 뜻을 떠올려 보세요 (' + (pod.gapMs / 1000).toFixed(1) + '초)');
+        await sleep(Math.round(pod.gapMs / Math.max(0.85, Math.min(1.2, pod.speed))));
+        if (!pod.active || pod.paused || pod.token !== tk) return;
+
+        // Step 3: 한국어 뜻 공개 + 음성 안내
+        openDrawerSmooth();
+        setPodcastPhaseUI(3, '🇰🇷 ' + c.meaning);
+        await speakText(c.meaning.replace(/\([^)]*\)/g, ''), 'ko-KR', Math.min(1.3, 1.08 * pod.speed));
+        if (!pod.active || pod.paused || pod.token !== tk) return;
+
+        // Step 4: 예문 영어 청취 (옵션 ON + 예문 또는 연어가 있을 때)
+        const exSpeakText = c.example
+          ? cleanEnglishForTts(c.example)
+          : (Array.isArray(c.collocations) && c.collocations[0] && c.collocations[0].en ? cleanEnglishForTts(c.collocations[0].en) : '');
+        if (pod.readExample && exSpeakText) {
+          await sleep(240);
+          if (!pod.active || pod.paused || pod.token !== tk) return;
+          setPodcastPhaseUI(4, '📖 예문 청취 중...');
+          await speakText(exSpeakText, 'en-US', Math.min(1.2, pod.speed), { fixedLang: pod.cardAccent });
+          if (!pod.active || pod.paused || pod.token !== tk) return;
+        }
+
+        await sleep(Math.round(680 / Math.max(0.85, pod.speed)));
+        if (!pod.active || pod.paused || pod.token !== tk) return;
+
+        // 무한 루프 전진
+        if (pod.idx + 1 >= pod.queue.length) {
+          pod.idx = 0;
+          pod.loopCnt++;
+          pod.queue = shuffle(pod.queue);
+          showToast('🔁 ' + pod.loopCnt + '회전 루프 시작! (셔플됨)', 'ok', 1800);
+        } else {
+          pod.idx++;
+        }
+        runPodcastCard();
+      }
+
+      function exitPodcast() {
+        exitPocketLock(false);
+        pod.active = false;
+        pod.paused = false;
+        pod.token++;
+        stopTts();
+        pauseMediaSessionAnchor(false);
+        releaseWakeLock();
+        saveLocal(true, true);
         if (hasUnsyncedChanges && cloudCfg.url && cloudCfg.key) pushCloud(false);
         showScreen('home');
       }
@@ -8220,6 +9639,9 @@
         otherPosRetried: false,
         polyRetried: false,
         polyFirstOk: null,
+        activeCtxPrompt: null,
+        lastConfusedInfo: null,
+        sessionConfusions: [],
         cardAccent: 'en-US'
       };
 
@@ -8246,6 +9668,14 @@
         const stopOn = isStopOnWrongActive();
         btn.classList.toggle('on-amb', stopOn);
         btn.textContent = stopOn ? '오답 멈춤 ON' : '오답 자동넘김';
+      }
+
+      function updateArenaCtxModeUI() {
+        const btn = $('btnArenaCtxMode');
+        if (!btn) return;
+        const m = state.settings.contextRecallMode || 'lv3';
+        btn.textContent = m === 'always' ? '문맥 ON' : (m === 'lv3' ? '문맥 Lv.3+' : '문맥 OFF');
+        btn.classList.toggle('on', m !== 'off');
       }
 
       function setFbAutoBarMode(mode, txt) {
@@ -8445,6 +9875,42 @@ function formatHudProgress() {
           };
         }
 
+        // 0-E) 혼동 쌍 1:1 대결 (Phase 1B)
+        if (mode === 'confusion') {
+          let pairs = [];
+          if (Array.isArray(extraParam) && extraParam.length) {
+            pairs = extraParam;
+          } else {
+            const activeP = getActiveConfusionPairs();
+            pairs = activeP.length ? activeP : getBuiltInDiffPairs();
+          }
+          const maxPairs = Math.max(1, Math.floor((limit >= 999 ? 40 : limit) / 2));
+          const chosen = shuffle(pairs.slice(0, maxPairs * 2)).slice(0, maxPairs);
+          const q = [];
+          chosen.forEach((pr) => {
+            if (Math.random() < 0.5) { q.push(pr.cardA, pr.cardB); }
+            else { q.push(pr.cardB, pr.cardA); }
+          });
+          const isPersonal = getActiveConfusionPairs().length > 0 || (Array.isArray(extraParam) && extraParam.length > 0);
+          return {
+            queue: q,
+            summary: q.length
+              ? ('⚔️ ' + (isPersonal ? '내 혼동 쌍 ' : '토익 혼동어휘 ') + chosen.length + '쌍 1:1 대결 (' + q.length + '장)')
+              : ''
+          };
+        }
+
+        // 0-F) 머뭇거림(Hesitation) 스피드 드릴 (Phase 2A)
+        if (mode === 'hesitation') {
+          const hes = getHesitationCards();
+          const batch = hes.slice(0, limit);
+          const easySec = ((state.settings.easyMs || 2000) / 1000).toFixed(1);
+          return {
+            queue: shuffle(batch),
+            summary: batch.length ? ('⚡ 머뭇거림 스피드 드릴 ' + batch.length + '장 (' + easySec + '초 돌파 목표!)') : ''
+          };
+        }
+
         // 1) 거머리 시험
         if (mode === 'leech') {
           const leeches = all.filter((c) => { const p = readProg(c.id); return (state.scope === 'all' || c.section === state.scope) && p.leech && !p.grad; });
@@ -8504,8 +9970,10 @@ function formatHudProgress() {
             ? '🎉 오늘 에빙하우스 복습을 모두 마쳤습니다!'
             : (m === 'allDue' ? '🎉 현재 기한이 도래한 복습 단어가 없습니다!'
               : (m === 'gradReview' ? '🎓 아직 졸업한 단어가 없습니다.'
-                : (m === 'leech' ? '🎉 거머리 단어가 없습니다!'
-                  : (m === 'dayWrong' ? '🎉 틀린 단어가 없습니다!' : '출제할 단어가 없습니다. Day나 필터를 확인하세요.'))));
+                : (m === 'confusion' ? '⚔️ 대결할 혼동 쌍이 아직 없습니다! (학습 중 헷갈리면 자동 수집)'
+                  : (m === 'hesitation' ? '⚡ 모든 학습 단어가 2초 이내 반사신경! 머뭇거림 0장'
+                    : (m === 'leech' ? '🎉 거머리 단어가 없습니다!'
+                      : (m === 'dayWrong' ? '🎉 틀린 단어가 없습니다!' : '출제할 단어가 없습니다. Day나 필터를 확인하세요.'))))));
           showToast(emptyMsg, 'ok');
           return;
         }
@@ -8536,6 +10004,9 @@ function formatHudProgress() {
         sess.sessionLapses = {};
         sess.times = [];
         sess.history = [];
+        sess.sessionConfusions = [];
+        sess.activeCtxPrompt = null;
+        sess.lastConfusedInfo = null;
         sess.token++;
         $('btnArenaPause').textContent = '⏸';
         showScreen('arena');
@@ -8586,6 +10057,9 @@ function formatHudProgress() {
         sess.sessionLapses = (d.sessionLapses && typeof d.sessionLapses === 'object') ? d.sessionLapses : {};
         sess.times = Array.isArray(d.times) ? d.times.slice() : [];
         sess.history = [];
+        sess.sessionConfusions = [];
+        sess.activeCtxPrompt = null;
+        sess.lastConfusedInfo = null;
         sess.token++;
         $('btnArenaPause').textContent = '⏸';
         showScreen('arena');
@@ -8613,6 +10087,7 @@ function formatHudProgress() {
         }
         $('inpBar').classList.toggle('hidden', !isTyping);
         updateArenaStopWrongUI();
+        updateArenaCtxModeUI();
       }
 
       async function loadRecallCard() {
@@ -8626,10 +10101,11 @@ function formatHudProgress() {
         const c = sess.queue[sess.idx];
         const p = readProg(c.id);
 
+        sess.activeCtxPrompt = pickContextPromptForCard(c);
+        sess.lastConfusedInfo = null;
         getGradeDataForCard(c);
         if (sess.queue[sess.idx + 1]) prefetchNativeAudio(sess.queue[sess.idx + 1].word);
         if (sess.queue[sess.idx + 2]) prefetchNativeAudio(sess.queue[sess.idx + 2].word);
-
 
         sess.waitingNext = false;
         sess.touchRevealTs = 0;
@@ -8641,6 +10117,12 @@ function formatHudProgress() {
         latestTrans = ''; latestAlts = []; speechOnsetTs = 0;
 
         $('hudProg').textContent = formatHudProgress();
+        if (deviceInputMode === 'touch' || !isMobileUa) {
+          startMediaSessionAnchor({ title: state.blindMode ? '🎧 블라인드 즉답' : (c.word + ' (' + c.pos + ')'), artist: '🎤 즉답 · ' + formatHudProgress() });
+        } else {
+          registerMediaSessionHandlers();
+          updateMediaSessionMeta(state.blindMode ? '🎧 블라인드 즉답' : (c.word + ' (' + c.pos + ')'), '🎤 즉답 · ' + formatHudProgress(), true);
+        }
         $('hudAcc').textContent = (sess.answered ? Math.round((sess.correct / sess.answered) * 100) : 0) + '%';
         $('hudCombo').textContent = '🔥 ' + sess.combo;
 
@@ -8660,6 +10142,8 @@ function formatHudProgress() {
               : ('Lv.' + p.lv)));
         $('fbBox').classList.add('hidden');
         $('fbAutoBar').classList.add('hidden');
+        if ($('fbConfuseBox')) { $('fbConfuseBox').classList.add('hidden'); $('fbConfuseBox').innerHTML = ''; }
+        if ($('fbFamilyBox')) { $('fbFamilyBox').classList.add('hidden'); $('fbFamilyBox').innerHTML = ''; }
         if (typeof syncCollocSlot === 'function') syncCollocSlot();
         markStudyActivity();
         if ($('fbAliasChips')) { $('fbAliasChips').innerHTML = ''; $('fbAliasChips').classList.add('hidden'); }
@@ -8689,18 +10173,29 @@ function formatHudProgress() {
         const blindPosMode = state.settings.blindPosMode || 'cue';
         const needBlindPosCue = !!(state.blindMode && hasMultiPos && blindPosMode === 'cue');
 
+        const ctxP = sess.activeCtxPrompt;
+        if ($('cardCtxBadge')) {
+          $('cardCtxBadge').classList.toggle('hidden', !ctxP);
+          if (ctxP) $('cardCtxBadge').textContent = ctxP.type === 'colloc' ? '연어 문맥' : '예문 문맥';
+        }
         if (state.blindMode) {
           $('cardEn').classList.add('hidden');
+          const ctxTag = ctxP ? ' · 연어 문맥' : '';
           $('cardBlind').textContent = hasMultiPos
             ? (blindPosMode === 'accept'
-              ? '🎧 블라인드 모드 — 발음을 듣고 뜻을 답하세요 (다품사 인정)'
-              : ('🎧 블라인드 모드 · [' + posKoLbl + '] 뜻을 답하세요'))
-            : '블라인드 모드 — 발음을 듣고 뜻을 답하세요';
+              ? ('🎧 블라인드' + ctxTag + ' — 발음을 듣고 뜻을 답하세요 (다품사 인정)')
+              : ('🎧 블라인드' + ctxTag + ' · [' + posKoLbl + '] 뜻을 답하세요'))
+            : ('🎧 블라인드' + ctxTag + ' — 발음을 듣고 뜻을 답하세요');
           $('cardBlind').classList.remove('hidden');
         } else {
           const ce = $('cardEn');
-          ce.classList.remove('word-arrive');
-          ce.textContent = c.word;
+          ce.classList.remove('word-arrive', 'w-ctx-chunk');
+          if (ctxP) {
+            ce.classList.add('w-ctx-chunk');
+            ce.innerHTML = renderContextChunkHtml(ctxP.text, c.word);
+          } else {
+            ce.textContent = c.word;
+          }
           ce.classList.remove('hidden');
           void ce.offsetWidth;
           ce.classList.add('word-arrive');
@@ -8713,20 +10208,34 @@ function formatHudProgress() {
         updateArenaModeUI();
 
         setArenaOrb('speaking');
-        $('speechBubble').textContent = needBlindPosCue
-          ? ('🔊 발음 + [' + posKoLbl + '] 품사 안내 중...')
-          : '🔊 영어 발음을 들려드리는 중...';
+        $('speechBubble').textContent = ctxP
+          ? (needBlindPosCue ? ('🔊 연어 문맥 + [' + posKoLbl + '] 안내 중...') : '🔊 연어·문맥 청취 중...')
+          : (needBlindPosCue ? ('🔊 발음 + [' + posKoLbl + '] 품사 안내 중...') : '🔊 영어 발음을 들려드리는 중...');
         $('speechBubble').style.color = '#818cf8';
 
         const btOn = !!state.settings.btMode;
-        // 모바일에서는 오디오 포커스 충돌 방지를 위해 발음 완료 후 안정화 간격을 두고 마이크 오픈 (PC 비블루투스만 고속 오버랩)
-        const useOverlap = !isMobileUa && !btOn && !needBlindPosCue && deviceInputMode === 'handsfree';
-        await speakText(cleanEnglishForTts(c.word), 'en-US', state.settings.rate || 1.0, {
-          fixedLang: sess.cardAccent,
-          earlyResolveMs: useOverlap ? 110 : 0,
-          onMeta: (m) => setAccentBadge('cardAccentTag', m)
-        });
+        const useOverlap = !isMobileUa && !btOn && !needBlindPosCue && !ctxP && deviceInputMode === 'handsfree';
+        if (ctxP && !state.blindMode) {
+          await speakText(cleanEnglishForTts(ctxP.text), 'en-US', state.settings.rate || 1.0, {
+            fixedLang: sess.cardAccent,
+            onMeta: (m) => setAccentBadge('cardAccentTag', m)
+          });
+        } else {
+          await speakText(cleanEnglishForTts(c.word), 'en-US', state.settings.rate || 1.0, {
+            fixedLang: sess.cardAccent,
+            earlyResolveMs: useOverlap ? 110 : 0,
+            onMeta: (m) => setAccentBadge('cardAccentTag', m)
+          });
+        }
         if (!sess.active || sess.token !== tk || sess.paused || sess.waitingNext) return;
+
+        // 블라인드 + 연어 문맥 모드: 타깃 단어를 먼저 명확히 들려준 뒤 0.16초 후 연어 청크를 이어 재생
+        if (ctxP && state.blindMode) {
+          await sleep(160);
+          if (!sess.active || sess.token !== tk || sess.paused || sess.waitingNext) return;
+          await speakText(cleanEnglishForTts(ctxP.text), 'en-US', state.settings.rate || 1.0, { fixedLang: sess.cardAccent });
+          if (!sess.active || sess.token !== tk || sess.paused || sess.waitingNext) return;
+        }
 
         if (needBlindPosCue) {
           await sleep(60);
@@ -8742,9 +10251,11 @@ function formatHudProgress() {
         }
 
         if (deviceInputMode === 'handsfree') {
-          // 모바일은 비프음 대신 onstart 진동 큐를 써서 오디오 포커스·AEC 충돌을 원천 차단
           if (!isMobileUa && !btOn) playTone('ready');
-          const limitMs = getVoiceTimeoutMs();
+          const baseLimit = getVoiceTimeoutMs();
+          const limitMs = (sess.mode === 'hesitation' && baseLimit > 0)
+            ? Math.min(baseLimit, Math.max(3500, (state.settings.easyMs || 2000) + 1500))
+            : baseLimit;
           sess.startTs = performance.now();
           sess.totalLimitMs = limitMs;
           setTimerBarRatio(1);
@@ -8787,10 +10298,24 @@ function formatHudProgress() {
         const hasMultiPos = Array.isArray(c.otherPosMeanings) && c.otherPosMeanings.length > 0;
         const needBlindPosCue = !!(state.blindMode && hasMultiPos && (state.settings.blindPosMode || 'cue') === 'cue');
 
-        await speakText(cleanEnglishForTts(c.word), 'en-US', state.settings.rate || 1.0, {
-          fixedLang: sess.cardAccent,
-          onMeta: (m) => setAccentBadge('cardAccentTag', m)
-        });
+        const ctxP = sess.activeCtxPrompt;
+        if (ctxP && !state.blindMode) {
+          await speakText(cleanEnglishForTts(ctxP.text), 'en-US', state.settings.rate || 1.0, {
+            fixedLang: sess.cardAccent,
+            onMeta: (m) => setAccentBadge('cardAccentTag', m)
+          });
+        } else {
+          await speakText(cleanEnglishForTts(c.word), 'en-US', state.settings.rate || 1.0, {
+            fixedLang: sess.cardAccent,
+            onMeta: (m) => setAccentBadge('cardAccentTag', m)
+          });
+          if (ctxP && state.blindMode && sess.active && sess.token === tk && !sess.paused && !sess.waitingNext) {
+            await sleep(160);
+            if (sess.active && sess.token === tk && !sess.paused && !sess.waitingNext) {
+              await speakText(cleanEnglishForTts(ctxP.text), 'en-US', state.settings.rate || 1.0, { fixedLang: sess.cardAccent });
+            }
+          }
+        }
         if (!sess.active || sess.token !== tk || sess.paused || sess.waitingNext) return;
         if (needBlindPosCue) {
           await sleep(60);
@@ -9301,9 +10826,43 @@ function formatHudProgress() {
         }
 
         const srsRes = applySrs(c, grade, { fuzzyMatch: !!res.fuzzyMatch });
+        const pNow = ensureProg(c.id);
+        let hesitBreakthrough = false;
         if (res.ok && matchedMeaningSlot >= 0) {
-          ensureProg(c.id).lastMeaningSlot = matchedMeaningSlot;
+          pNow.lastMeaningSlot = matchedMeaningSlot;
         }
+        // Phase 2A: 카드별 평균 인출 속도(avgMs) 지수이동평균(EMA) 누적
+        if (res.ok && (source === 'voice' || source === 'text') && elapsedMs > 0 && elapsedMs < 15000) {
+          const prevAvg = Number(pNow.avgMs) || 0;
+          const wasSlow = prevAvg > easyMs;
+          pNow.avgMs = prevAvg > 0 ? Math.round(prevAvg * 0.6 + elapsedMs * 0.4) : Math.round(elapsedMs);
+          pNow.rtCount = (Number(pNow.rtCount) || 0) + 1;
+          if (wasSlow && pNow.avgMs <= easyMs) hesitBreakthrough = true;
+        }
+        // Phase 1B: 혼동 쌍 대결에서 통과 시 혼동 쌍 해소 카운트 증가
+        let pairClearedCnt = 0;
+        if (res.ok && grade >= 3 && sess.mode === 'confusion') {
+          pairClearedCnt = advanceConfusionPairsOnPass(c.id);
+        }
+
+        // Phase 1A: "그거는 이거입니다" 0ms 역매칭 오답 교정
+        let confusedInfo = null;
+        if (!res.ok && (source === 'voice' || source === 'text') && res.text && !isSpokenPassCommand(res.text)) {
+          confusedInfo = findConfusedCardForSpoken(c, res.text, alts);
+          if (confusedInfo && confusedInfo.card) {
+            const recPair = recordConfusionPair(c, confusedInfo.card);
+            if (recPair && sess.lastSnapshot) {
+              sess.lastSnapshot.confusedPairKey = recPair.key;
+              sess.lastSnapshot.confusedPairPrev = recPair.prev;
+            }
+            if (!Array.isArray(sess.sessionConfusions)) sess.sessionConfusions = [];
+            if (!sess.sessionConfusions.some((x) => x.key === (recPair && recPair.key))) {
+              sess.sessionConfusions.push({ key: recPair ? recPair.key : makeConfusionPairKey(c.wordLower, confusedInfo.card.wordLower), cardA: c, cardB: confusedInfo.card });
+            }
+          }
+        }
+        sess.lastConfusedInfo = confusedInfo;
+
         saveLocal(true, true);
         saveResumeState();
 
@@ -9327,6 +10886,7 @@ function formatHudProgress() {
           });
         }
 
+        $('cardEn').classList.remove('w-ctx-chunk');
         $('cardEn').textContent = c.word;
         $('cardEn').classList.remove('hidden');
         $('cardBlind').classList.add('hidden');
@@ -9350,6 +10910,10 @@ function formatHudProgress() {
           showToast('🎉 "' + c.word + '" 연속 2회 통과로 거머리 탈출!', 'ok', 2400);
         } else if (srsRes.wrongCleared) {
           showToast('✅ "' + c.word + '" 연속 2회 통과로 오답 완전 해제!', 'ok', 2200);
+        } else if (hesitBreakthrough) {
+          showToast('⚡ "' + c.word + '" 반사신경 돌파! (평균 ' + (pNow.avgMs / 1000).toFixed(1) + 's)', 'ok', 2400);
+        } else if (pairClearedCnt > 0) {
+          showToast('⚔️ 혼동 쌍 완전 변별 완료!', 'ok', 2200);
         }
         const extraNotes = [];
         if (srsRes.requeued) extraNotes.push('세션 끝에 1회 재출제');
@@ -9368,8 +10932,13 @@ function formatHudProgress() {
           : '';
         $('fbSub').textContent = (extraNotes.length ? (baseSub + ' · ' + extraNotes.join(' · ')) : baseSub) + candHint;
         $('hudProg').textContent = formatHudProgress();
-        $('fbTime').textContent = elapsedSec.toFixed(1) + 's';
+        const avgNowMs = Number(readProg(c.id).avgMs) || 0;
+        const rtCntNow = Number(readProg(c.id).rtCount) || 0;
+        $('fbTime').textContent = (rtCntNow >= 2 && avgNowMs > 0)
+          ? (elapsedSec.toFixed(1) + 's · 평균 ' + (avgNowMs / 1000).toFixed(1) + 's')
+          : (elapsedSec.toFixed(1) + 's');
         $('fbBox').classList.remove('hidden');
+        if (typeof renderConfuseAndFamilySlots === 'function') renderConfuseAndFamilySlots(c, confusedInfo);
         if (typeof syncCollocSlot === 'function') syncCollocSlot();
         const arenaCurOpen = $('arenaAnswerCurtain');
         if (arenaCurOpen) {
@@ -9476,6 +11045,17 @@ function formatHudProgress() {
           }
 
           if (state.settings.koTtsOnWrong) {
+            if (confusedInfo && confusedInfo.card && state.settings.confuseVoiceCue !== false) {
+              const spokenShort = String(confusedInfo.spokenTerm || res.text || '').trim().slice(0, 12);
+              if (spokenShort) {
+                await speakText(spokenShort + '는', 'ko-KR', 1.18);
+                if (!sess.active || evalId !== evalLockToken) return;
+              }
+              await speakText(cleanEnglishForTts(confusedInfo.card.word), 'en-US', state.settings.rate || 1.0);
+              if (!sess.active || evalId !== evalLockToken) return;
+              await sleep(140);
+              if (!sess.active || evalId !== evalLockToken) return;
+            }
             await speakText(c.meaning.replace(/\([^)]*\)/g, ''), 'ko-KR', 1.05);
             if (!sess.active || evalId !== evalLockToken) return;
           }
@@ -9640,6 +11220,12 @@ function formatHudProgress() {
           invalidateGradeCache();
         }
         if (isOk && $('fbAliasChips')) { $('fbAliasChips').innerHTML = ''; $('fbAliasChips').classList.add('hidden'); }
+        if (isOk && snap.confusedPairKey && state.confusionPairs) {
+          if (snap.confusedPairPrev) state.confusionPairs[snap.confusedPairKey] = JSON.parse(JSON.stringify(snap.confusedPairPrev));
+          else delete state.confusionPairs[snap.confusedPairKey];
+          snap.confusedPairKey = '';
+          if ($('fbConfuseBox')) { $('fbConfuseBox').classList.add('hidden'); $('fbConfuseBox').innerHTML = ''; }
+        }
         if ($('btnRescueRight')) $('btnRescueRight').classList.toggle('hidden', isOk);
         if ($('btnMarkWrong')) $('btnMarkWrong').classList.toggle('hidden', !isOk);
         if (isOk && $('btnRetryAiJudge')) $('btnRetryAiJudge').classList.add('hidden');
@@ -9735,6 +11321,10 @@ function formatHudProgress() {
           if (!state.aliases[snap.cardId].length) delete state.aliases[snap.cardId];
           invalidateGradeCache();
         }
+        if (snap.confusedPairKey && state.confusionPairs) {
+          if (snap.confusedPairPrev) state.confusionPairs[snap.confusedPairKey] = JSON.parse(JSON.stringify(snap.confusedPairPrev));
+          else delete state.confusionPairs[snap.confusedPairKey];
+        }
         restoreSnapshotProg(snap);
         const safeQLen = Math.min(sess.queue.length, snap.queueLen);
         if (typeof snap.idx === 'number') sess.idx = Math.max(0, Math.min(safeQLen - 1, snap.idx));
@@ -9774,6 +11364,7 @@ function formatHudProgress() {
         stopSessionTimers();
         abortRec(false);
         stopTts();
+        pauseMediaSessionAnchor(false);
         releaseWakeLock();
         playTone('ok');
 
@@ -9817,6 +11408,14 @@ function formatHudProgress() {
           state.selectedDeck = prevSel;
           if (remUnseen > 0) btnRetry.textContent = '다음 신규 ' + Math.min(state.batchSize, remUnseen) + '장 도전';
           else if (remScoped.length > 0) btnRetry.textContent = '재복습 ' + Math.min(state.batchSize, remScoped.length) + '장 도전';
+          else btnRetry.classList.add('hidden');
+        } else if (effMode === 'confusion') {
+          const remC = getActiveConfusionPairs().length;
+          if (remC > 0) btnRetry.textContent = '남은 혼동 ' + remC + '쌍 계속 대결';
+          else btnRetry.textContent = '토익 혼동어휘 추가 대결';
+        } else if (effMode === 'hesitation') {
+          const remH = getHesitationCards().length;
+          if (remH > 0) btnRetry.textContent = '남은 머뭇거림 ' + Math.min(state.batchSize, remH) + '장 계속';
           else btnRetry.classList.add('hidden');
         } else if (effMode === 'dayWrong') {
           const remW = getDayWrongCards(sess.selectedDeck).length;
@@ -9877,6 +11476,12 @@ function formatHudProgress() {
           ww.classList.add('hidden');
         }
 
+        const btnConfDuel = $('btnResConfusionDuel');
+        if (btnConfDuel) {
+          const scList = Array.isArray(sess.sessionConfusions) ? sess.sessionConfusions : [];
+          btnConfDuel.classList.toggle('hidden', !scList.length);
+          if (scList.length) btnConfDuel.textContent = '⚔️ 이번 세션 혼동 ' + scList.length + '쌍 1:1 대결';
+        }
         const btnMini = $('btnResMiniWrong');
         if (btnMini) {
           if (lastSessionWrongs.length > 0) {
@@ -9925,6 +11530,7 @@ function formatHudProgress() {
         stopSessionTimers();
         abortRec(false);
         stopTts();
+        pauseMediaSessionAnchor(false);
         releaseWakeLock();
         if (hasUnsyncedChanges && cloudCfg.url && cloudCfg.key) pushCloud(false);
         showScreen('home');
@@ -10013,6 +11619,18 @@ function formatHudProgress() {
           saveLocal(false, false);
           renderSettingsTab();
           showToast('✅ 블루투스 이어폰 모드: ' + (state.settings.btMode ? 'ON (+400ms 안정화)' : 'OFF'), 'ok');
+        });
+        if ($('btnToggleMediaCtrl')) $('btnToggleMediaCtrl').addEventListener('click', () => {
+          state.settings.mediaSessionCtrl = state.settings.mediaSessionCtrl === false;
+          if (!state.settings.mediaSessionCtrl) pauseMediaSessionAnchor(false);
+          saveLocal(false, false);
+          renderSettingsTab();
+          showToast('✅ 이어폰 터치 제어 (Media Session): ' + (state.settings.mediaSessionCtrl ? 'ON' : 'OFF'), 'ok');
+        });
+        if ($('btnClearAudioCache')) $('btnClearAudioCache').addEventListener('click', () => {
+          openConfirm('오디오 캐시 비우기', '기기에 저장된 오프라인 원어민 MP3 캐시를 모두 삭제할까요? (단어장·진도는 유지)', () => {
+            clearOfflineAudioCache();
+          });
         });
         if ($('selVoiceTimeout')) $('selVoiceTimeout').addEventListener('change', (e) => {
           const val = parseInt(e.target.value, 10);
@@ -10162,6 +11780,7 @@ function formatHudProgress() {
             state.dailyAttempts = {};
             state.deckTimeSec = {};
             state.deckMilestones = {};
+            state.confusionPairs = {};
             state.planDay = 1;
             state.planDayUpdatedAt = Date.now();
             state.planChecks = {};
@@ -10201,6 +11820,29 @@ function formatHudProgress() {
           saveLocal(true, false);
           renderSettingsTab();
           showToast('✅ 다의어 2차 검증 (Lv.2+): ' + (state.settings.polysemyCheck ? 'ON' : 'OFF'), 'ok');
+        });
+        if ($('btnToggleConfuseCue')) $('btnToggleConfuseCue').addEventListener('click', () => {
+          state.settings.confuseVoiceCue = state.settings.confuseVoiceCue === false;
+          saveLocal(true, false);
+          renderSettingsTab();
+          showToast('✅ 오답 착각 교정 음성: ' + (state.settings.confuseVoiceCue ? 'ON' : 'OFF'), 'ok');
+        });
+        if ($('selContextRecallMode')) $('selContextRecallMode').addEventListener('change', (e) => {
+          state.settings.contextRecallMode = e.target.value || 'lv3';
+          saveLocal(true, false);
+          updateArenaCtxModeUI();
+          const lbl = e.target.value === 'always' ? '항상 켜기' : (e.target.value === 'off' ? '끄기' : 'Lv.3+ · 졸업점검');
+          showToast('✅ 연어·문맥 청취 즉답: ' + lbl, 'ok');
+        });
+        if ($('btnArenaCtxMode')) $('btnArenaCtxMode').addEventListener('click', (e) => {
+          e.currentTarget.blur();
+          const cur = state.settings.contextRecallMode || 'lv3';
+          const next = cur === 'lv3' ? 'always' : (cur === 'always' ? 'off' : 'lv3');
+          state.settings.contextRecallMode = next;
+          saveLocal(true, false);
+          updateArenaCtxModeUI();
+          const lbl = next === 'always' ? '항상 켜기 (다음 카드부터)' : (next === 'lv3' ? 'Lv.3+ · 졸업점검' : '끄기 (단어 단독)');
+          showToast('🎯 연어·문맥 즉답: ' + lbl, 'ok', 1800);
         });
         if ($('btnToggleMicRing')) $('btnToggleMicRing').addEventListener('click', () => {
           state.settings.micRingEnabled = state.settings.micRingEnabled === false;
@@ -10763,6 +12405,13 @@ function formatHudProgress() {
           showToast('🔄 졸업 취소 및 Lv.0으로 리셋되었습니다.', 'ok');
         });
 
+        if ($('btnResConfusionDuel')) $('btnResConfusionDuel').addEventListener('click', () => {
+          $('resultModal').classList.add('hidden');
+          const pairs = Array.isArray(sess.sessionConfusions) && sess.sessionConfusions.length
+            ? sess.sessionConfusions.slice()
+            : getActiveConfusionPairs();
+          startRecallSession('confusion', pairs, { fresh: true });
+        });
         if ($('btnResMiniWrong')) $('btnResMiniWrong').addEventListener('click', () => {
           $('resultModal').classList.add('hidden');
           const origM = sess.mode === 'wrongMini' ? (sess.originMode || 'normal') : sess.mode;
@@ -10820,6 +12469,15 @@ function formatHudProgress() {
           markStudyActivity();
           if (hasOpenOverlay()) return;
           const isSpace = (e.code === 'Space' || e.key === ' ');
+          if (typeof pod !== 'undefined' && pod.active) {
+            const tag = (document.activeElement && document.activeElement.tagName) || '';
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+            if (isSpace) { e.preventDefault(); togglePodcastPause(); }
+            else if (e.key === 'ArrowRight') { e.preventDefault(); podStep(1); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); podStep(-1); }
+            else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); pod.paused = false; pod.token++; stopTts(); updatePodcastControlsUI(); runPodcastCard(); }
+            return;
+          }
           if (scan.active) {
             const tag = (document.activeElement && document.activeElement.tagName) || '';
             if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
@@ -10933,7 +12591,7 @@ function formatHudProgress() {
             if (pendingTimeSaveTicks > 0) { pendingTimeSaveTicks = 0; persistProgLocal(); }
             flushCloudOnLeave();
           } else if (document.visibilityState === 'visible') {
-            if (pocketLocked) {
+            if (pocketLocked && !(typeof pod !== 'undefined' && pod.active)) {
               exitPocketLock(false);
             }
             if ((sess.active && sess.paused) || (scan.active && scan.paused)) {
@@ -10960,11 +12618,14 @@ function formatHudProgress() {
         updateCloudBtnUI('ok');
         renderStorageMeter(true);
         showScreen('home');
-        checkHashAutoConnect();
         initBackGuard();
-        if (cloudCfg.url && cloudCfg.key && !window.location.hash.startsWith('#sync=')) {
-          syncWithCloud(false);
-        }
+        hydratePhase3Storage().then(() => {
+          renderCurrentTab();
+          checkHashAutoConnect();
+          if (cloudCfg.url && cloudCfg.key && !window.location.hash.startsWith('#sync=')) {
+            syncWithCloud(false);
+          }
+        });
         try {
           if ('serviceWorker' in navigator && window.location.href.startsWith('https://')) {
             navigator.serviceWorker.register('./sw.js').then((reg) => {
@@ -11046,14 +12707,25 @@ function formatHudProgress() {
         const gradInfo = getGradReviewCards();
         const allWrongCnt = getAllCards().filter((c) => (state.scope === 'all' || c.section === state.scope) && isWrongPending(readProg(c.id))).length;
 
-        // 3큐 타일 숫자 + 진행 중 이어풀기 표시
+        // 5큐 타일 숫자 + 진행 중 이어풀기 표시
         const resPlanRev = loadResumeFor('planReview', null, 0, state.scope);
         const resLeech = loadResumeFor('leech', null, 0, state.scope);
         const resGrad = loadResumeFor('gradReview', null, 0, state.scope);
+        const resConf = loadResumeFor('confusion', null, 0, state.scope);
+        const resHes = loadResumeFor('hesitation', null, 0, state.scope);
+        const activeConfPairs = getActiveConfusionPairs();
+        const builtInConfPairs = activeConfPairs.length ? [] : getBuiltInDiffPairs();
+        const hesCards = getHesitationCards();
+        const easySecLbl = ((state.settings.easyMs || 2000) / 1000).toFixed(1) + '초 돌파';
 
         if ($('h1DueNum')) $('h1DueNum').textContent = String(planRev.cards.length);
         if ($('h1LeechNum')) $('h1LeechNum').textContent = String(stats.leech);
         if ($('h1GradNum')) $('h1GradNum').textContent = String(gradInfo.staleCount > 0 ? gradInfo.staleCount : gradInfo.cards.length);
+        if ($('h1ConfuseNum')) $('h1ConfuseNum').textContent = String(activeConfPairs.length || builtInConfPairs.length);
+        if ($('h1HesitNum')) $('h1HesitNum').textContent = String(hesCards.length);
+        const podPool = getPodcastPool('wrong');
+        if ($('h1PodNum')) $('h1PodNum').textContent = String(podPool.length);
+        if ($('h1PodSub')) $('h1PodSub').textContent = podPool.length ? '오답·거머리·혼동 무한 청취' : '복습·현재 Day로 청취 가능';
 
         const setTileSub = (id, res, defTxt) => {
           const el = $(id);
@@ -11070,6 +12742,8 @@ function formatHudProgress() {
         setTileSub('h1DueSub', resPlanRev, '+1·3·7·14일차');
         setTileSub('h1LeechSub', resLeech, '반복 오답');
         setTileSub('h1GradSub', resGrad, 'Lv.4 검증');
+        setTileSub('h1ConfuseSub', resConf, activeConfPairs.length ? ('내 혼동 ' + activeConfPairs.length + '쌍') : '토익 혼동어휘');
+        setTileSub('h1HesitSub', resHes, hesCards.length ? ('평균 ' + (readProg(hesCards[0].id).avgMs / 1000).toFixed(1) + 's↑') : easySecLbl);
 
         // 블라인드 · 일차 스테퍼
         const blindBtn = $('h1BlindBtn');
@@ -11417,6 +13091,72 @@ function formatHudProgress() {
           const mv = (state.decks || []).find((d) => d.deckId === 'myvocab');
           const showExp = (dk === 'myvocab') && mv && (mv.items || []).length > 0;
           expBtn.classList.toggle('hidden', !showExp);
+        }
+      }
+
+      function renderConfuseAndFamilySlots(card, confusedInfo) {
+        const cBox = $('fbConfuseBox');
+        if (cBox) {
+          if (confusedInfo && confusedInfo.card) {
+            const partner = confusedInfo.card;
+            const spkTerm = confusedInfo.spokenTerm || '';
+            const tierBadge = confusedInfo.tier === 'diff' ? '혼동어휘 저격' : '착각 교정';
+            cBox.innerHTML =
+              '<div class="confuse-head">' +
+                '<span>⚡ ' + tierBadge + ' · "' + escapeHtml(spkTerm) + '" → <strong>' + escapeHtml(partner.word) + '</strong> (' + escapeHtml(partner.pos) + ')</span>' +
+                '<button id="btnSpeakConfused" class="mini-pill" type="button" style="height:24px;padding:0 7px;">🔊</button>' +
+              '</div>' +
+              '<div class="confuse-grid">' +
+                '<div class="confuse-row"><span class="confuse-w">' + escapeHtml(partner.word) + '</span><span class="confuse-m">' + escapeHtml(partner.meaning) + '</span></div>' +
+                '<div class="confuse-row cur"><span class="confuse-w">' + escapeHtml(card.word) + '</span><span class="confuse-m">' + escapeHtml(card.meaning) + '</span></div>' +
+              '</div>';
+            cBox.classList.remove('hidden');
+            const spkBtn = $('btnSpeakConfused');
+            if (spkBtn) {
+              spkBtn.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                cancelAutoNext(false);
+                unlockAudio();
+                speakText(cleanEnglishForTts(partner.word), 'en-US', state.settings.rate || 1.0);
+              });
+            }
+          } else {
+            cBox.innerHTML = '';
+            cBox.classList.add('hidden');
+          }
+        }
+
+        const fBox = $('fbFamilyBox');
+        if (fBox) {
+          const sibs = getWordFamilyCards(card);
+          if (sibs.length) {
+            fBox.innerHTML = '<span class="ed-kicker" style="margin-bottom:0;">WORD FAMILY · 어근 패밀리</span><div class="fam-chips"></div>';
+            const wrap = fBox.querySelector('.fam-chips');
+            sibs.forEach((s) => {
+              const sp = readProg(s.id);
+              const stTxt = sp.grad ? '🎓' : (sp.leech ? '🩸' : (sp.lv > 0 ? ('Lv.' + sp.lv) : '미학습'));
+              const chip = document.createElement('button');
+              chip.type = 'button';
+              chip.className = 'fam-chip' + (sp.grad ? ' grad' : '');
+              chip.title = s.meaning;
+              chip.innerHTML =
+                '<span>' + escapeHtml(s.word) + '</span>' +
+                '<span class="fam-pos">' + escapeHtml(s.pos) + '</span>' +
+                '<span class="fam-st">' + escapeHtml(stTxt) + '</span>';
+              chip.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                cancelAutoNext(false);
+                unlockAudio();
+                speakText(cleanEnglishForTts(s.word), 'en-US', state.settings.rate || 1.0);
+                showToast(s.word + ' (' + s.pos + ') · ' + s.meaning, '', 2600);
+              });
+              wrap.appendChild(chip);
+            });
+            fBox.classList.remove('hidden');
+          } else {
+            fBox.innerHTML = '';
+            fBox.classList.add('hidden');
+          }
         }
       }
 
@@ -12452,6 +14192,9 @@ function formatHudProgress() {
         if (sess.active && sess.waitingNext) {
           cancelAutoNext(false);
         }
+        if (typeof pod !== 'undefined' && pod.active && !pod.paused) {
+          togglePodcastPause();
+        }
 
         const low = cleaned.toLowerCase();
         const exEn = (sourceCard && sourceCard.example) || '';
@@ -12619,6 +14362,51 @@ function formatHudProgress() {
         $('h1TilePlanRev').addEventListener('click', openSlotsSheet);
         $('h1TileLeech').addEventListener('click', () => startRecallSession('leech'));
         $('h1TileGrad').addEventListener('click', () => startRecallSession('gradReview'));
+        if ($('h1TileConfusion')) $('h1TileConfusion').addEventListener('click', () => startRecallSession('confusion'));
+        if ($('h1TileHesitation')) $('h1TileHesitation').addEventListener('click', () => startRecallSession('hesitation'));
+        if ($('h1TilePodcast')) $('h1TilePodcast').addEventListener('click', () => startPodcastLoop('wrong'));
+        if ($('btnExitPodcast')) $('btnExitPodcast').addEventListener('click', exitPodcast);
+        if ($('btnPodPause')) $('btnPodPause').addEventListener('click', togglePodcastPause);
+        if ($('btnPodPlayToggle')) $('btnPodPlayToggle').addEventListener('click', togglePodcastPause);
+        if ($('btnPodPrev')) $('btnPodPrev').addEventListener('click', () => podStep(-1));
+        if ($('btnPodNext')) $('btnPodNext').addEventListener('click', () => podStep(1));
+        if ($('btnPodPocket')) $('btnPodPocket').addEventListener('click', (e) => { e.currentTarget.blur(); enterPocketLock(); });
+        document.querySelectorAll('#podSourcePills .pod-src-btn').forEach((b) => {
+          b.addEventListener('click', () => switchPodcastSource(b.dataset.podSrc));
+        });
+        if ($('btnPodExToggle')) $('btnPodExToggle').addEventListener('click', () => {
+          pod.readExample = !pod.readExample;
+          state.settings.podReadEx = pod.readExample;
+          saveLocal(false, false);
+          updatePodcastControlsUI();
+          showToast('📖 팟캐스트 예문 읽기: ' + (pod.readExample ? 'ON' : 'OFF'), 'ok', 1400);
+        });
+        if ($('btnPodGapToggle')) $('btnPodGapToggle').addEventListener('click', () => {
+          const order = [1000, 1500, 2500];
+          pod.gapMs = order[(order.indexOf(pod.gapMs) + 1) % order.length];
+          state.settings.podGapMs = pod.gapMs;
+          saveLocal(false, false);
+          updatePodcastControlsUI();
+          showToast('⏳ 속으로 떠올리기 정적: ' + (pod.gapMs / 1000).toFixed(1) + '초', 'ok', 1400);
+        });
+        if ($('btnPodSpeedToggle')) $('btnPodSpeedToggle').addEventListener('click', () => {
+          const order = [0.85, 1.0, 1.2];
+          const curIdx = order.findIndex((x) => Math.abs(x - pod.speed) < 0.05);
+          pod.speed = order[(curIdx + 1) % order.length];
+          updatePodcastControlsUI();
+          showToast('⚡ 팟캐스트 속도: ' + pod.speed.toFixed(2).replace(/0$/, '') + 'x', 'ok', 1400);
+        });
+        if ($('btnPodShuffle')) $('btnPodShuffle').addEventListener('click', () => {
+          if (!pod.active || !pod.queue.length) return;
+          pod.queue = shuffle(pod.queue);
+          pod.idx = 0;
+          pod.paused = false;
+          pod.token++;
+          stopTts();
+          updatePodcastControlsUI();
+          showToast('🔀 팟캐스트 재생 목록을 섞었습니다!', 'ok', 1500);
+          runPodcastCard();
+        });
         $('btnCloseSlots').addEventListener('click', () => $('slotsSheet').classList.add('hidden'));
         $('slotsSheet').addEventListener('click', (e) => { if (e.target.id === 'slotsSheet') $('slotsSheet').classList.add('hidden'); });
 
@@ -12673,6 +14461,7 @@ function formatHudProgress() {
             srcCard = getCardMap().get(holder.dataset.cardId) || null;
           }
           if (!srcCard && scan.active && scan.queue[scan.idx]) srcCard = scan.queue[scan.idx];
+          if (!srcCard && typeof pod !== 'undefined' && pod.active && pod.queue[pod.idx]) srcCard = pod.queue[pod.idx];
           if (!srcCard && sess.active && sess.queue[sess.idx]) srcCard = sess.queue[sess.idx];
           openExWordCollector(rawW, srcCard);
         });
