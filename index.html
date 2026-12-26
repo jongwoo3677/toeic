@@ -762,6 +762,7 @@
     .v-orb.listening.mic-live { animation: none; }
     .v-orb.listening.mic-live::after { opacity: calc(0.32 + var(--mic-lvl) * 0.68); }
     .v-orb.speaking { background: var(--pri); opacity: 0.9; }
+    .v-orb.opening { background: var(--pri); opacity: 0.78; transform: scale(0.96); }
     .v-orb.ok { background: var(--eme); }
     .v-orb.bad { background: var(--ros); }
     @keyframes pulseOrb {
@@ -1242,6 +1243,21 @@
       font-weight: 800;
     }
     .btn-ex-lookup:active { transform: scale(0.95); }
+    .btn-ex-ai {
+      flex-shrink: 0;
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(6, 182, 212, 0.45);
+      background: var(--cya-soft);
+      color: var(--cya);
+      font-size: 12px;
+      font-weight: 800;
+      transition: transform 0.08s, opacity 0.14s;
+    }
+    .btn-ex-ai:active { transform: scale(0.95); }
+    .btn-ex-ai:disabled { opacity: 0.5; }
+    .ex-sense-rec.ai { background: var(--cya-soft); color: var(--cya); }
 
     @media (prefers-reduced-motion: reduce) {
       .answer-curtain, .answer-curtain *, .scan-wait-line, .w-en, .day-tile.mastered::after {
@@ -2137,9 +2153,26 @@
                 <option value="always">끄기 (오답도 1.8초 뒤 자동 넘김)</option>
               </select>
             </div>
+            <div class="set-row col-stack">
+              <span>블라인드 다품사 단어 처리 (예: order 동사/명사)</span>
+              <select id="selBlindPosMode" class="txt-in">
+                <option value="cue">사전 음성 안내 ("동사"·"명사" 먼저 읽기 · 권장)</option>
+                <option value="accept">품사 무관 정답 인정 (블라인드 전용)</option>
+                <option value="retry">안내 없음 (다른 품사 답하면 1회 재도전)</option>
+              </select>
+            </div>
             <div class="set-row">
-              <span>블루투스 이어폰 모드 (+350ms)</span>
+              <span>블루투스 이어폰 모드 (+400ms 안정화)</span>
               <button id="btnToggleBtMode" class="chip" style="min-width:56px;" type="button">OFF</button>
+            </div>
+            <div class="set-row col-stack">
+              <span>음성 응답 제한 시간 (핸즈프리)</span>
+              <select id="selVoiceTimeout" class="txt-in">
+                <option value="5000">5초 (스피드 즉답)</option>
+                <option value="6500">6.5초 (표준 · 권장)</option>
+                <option value="9000">9초 (여유 있게)</option>
+                <option value="0">무제한 (말할 때까지 대기)</option>
+              </select>
             </div>
             <div class="set-row col-stack">
               <span>음성 채점 강도</span>
@@ -2363,7 +2396,8 @@
               <span class="cfg-lbl">저장할 영어 단어</span>
               <div class="ex-word-inp-row">
                 <input id="exColWordIn" class="txt-in" type="text" autocomplete="off" />
-                <button id="btnExColLookup" class="btn-ex-lookup" type="button" title="입력한 단어 다시 조회">🔍</button>
+                <button id="btnExColLookup" class="btn-ex-lookup" type="button" title="입력한 단어 사전 다시 조회">🔍</button>
+                <button id="btnExColAi" class="btn-ex-ai" type="button" title="Gemini AI로 예문 문맥에 맞는 깔끔한 뜻 추천">🧠 AI</button>
               </div>
             </div>
             <div>
@@ -2876,6 +2910,8 @@
           reviewMix: false,
           settings: {
             autoNextOnWrong: 'blind',
+            blindPosMode: 'cue',
+            voiceTimeoutMs: 6500,
             btMode: false,
             strictMode: 'normal',
             fuzzy2Enabled: true,
@@ -3719,6 +3755,7 @@
         const all = [];
         const byDeck = new Map();
         const byId = new Map();
+        const allWordGroupMap = new Map();
         const hasRealDecks = (state.decks || []).some((d) => d && !String(d.deckId || '').toLowerCase().startsWith('sample'));
 
         (state.decks || []).forEach((deck) => {
@@ -3774,18 +3811,49 @@
               const grp = wordGroupMap.get(wLower) || [];
               grp.push(card);
               wordGroupMap.set(wLower, grp);
+
+              if (!isHiddenSample && deck.deckId !== 'myvocab') {
+                const agrp = allWordGroupMap.get(wLower) || [];
+                agrp.push(card);
+                allWordGroupMap.set(wLower, agrp);
+              }
             });
           });
 
-          // 같은 Day 내 다품사 단어끼리 다른 품사 뜻 연결 (노란불 재도전용)
+          // 같은 Day 내 다품사 단어끼리 다른 품사 뜻 연결
           wordGroupMap.forEach((grp) => {
             if (grp.length < 2) return;
             grp.forEach((c) => {
-              c.otherPosMeanings = grp.filter((o) => o.id !== c.id).map((o) => o.meaning);
+              const seenM = new Set();
+              const others = [];
+              grp.forEach((o) => {
+                if (o.id !== c.id && o.pos !== c.pos && o.meaning && !seenM.has(o.meaning)) {
+                  seenM.add(o.meaning);
+                  others.push(o.meaning);
+                }
+              });
+              c.otherPosMeanings = others;
             });
           });
 
           byDeck.set(deck.deckId, deckCards);
+        });
+
+        // 전 덱 교차 다품사 연결 (예: Day 12 switch v. ↔ Day 28 switch n.도 블라인드에서 자동 인식)
+        allWordGroupMap.forEach((agrp) => {
+          const posSet = new Set(agrp.map((x) => x.pos));
+          if (posSet.size < 2) return;
+          agrp.forEach((c) => {
+            const seenM = new Set(c.otherPosMeanings || []);
+            const merged = (c.otherPosMeanings || []).slice();
+            agrp.forEach((o) => {
+              if (o.pos !== c.pos && o.meaning && !seenM.has(o.meaning)) {
+                seenM.add(o.meaning);
+                merged.push(o.meaning);
+              }
+            });
+            c.otherPosMeanings = merged;
+          });
         });
 
         cardCache = all;
@@ -5070,6 +5138,26 @@
         return '';
       }
 
+      const REPLAY_COMMANDS = new Set([
+        '다시', '다시요', '다시들려줘', '다시듣기', '다시발음', '다시말해줘',
+        '한번더', '한번만더', '못들었어', '못들었어요', '안들렸어', '안들렸어요', '뭐라고', '뭐라고요'
+      ]);
+
+      function isSpokenReplayCommand(rawInput) {
+        const cleaned = stripSpokenFillers(rawInput);
+        const n1 = normKo(cleaned || rawInput);
+        const n2 = normKo(rawInput);
+        return !!((n1 && REPLAY_COMMANDS.has(n1)) || (n2 && REPLAY_COMMANDS.has(n2)));
+      }
+
+      function isPureFillerUtterance(rawInput) {
+        const s = String(rawInput || '').trim().replace(/[.,?!~…]+/g, '').trim();
+        if (!s) return true;
+        const words = s.split(/\s+/).map(normKo).filter(Boolean);
+        if (!words.length) return true;
+        return words.every((w) => LEAD_FILLERS.has(w) || w === '음음' || w === '어어' || w === '으음');
+      }
+
       // 발화 앞뒤 추임새/망설임 제거 ("어... 잠깐만... 환급하다 맞나?" -> "환급하다")
       const LEAD_FILLERS = new Set([
         '어', '음', '그', '아', '에', '저', '뭐', '뭐지', '뭐였지', '뭐더라',
@@ -5393,10 +5481,11 @@
         return 'HTTP ' + status + (msg ? (': ' + msg) : '');
       }
 
-      function buildGeminiBody(promptStr, useThinkingZero) {
+      function buildGeminiBody(promptStr, useThinkingZero, maxTok) {
+        const baseTok = Math.max(120, Number(maxTok) || 160);
         const genCfg = {
           temperature: 0,
-          maxOutputTokens: useThinkingZero ? 160 : 512,
+          maxOutputTokens: useThinkingZero ? baseTok : Math.max(512, baseTok * 2),
           responseMimeType: 'application/json'
         };
         if (useThinkingZero) genCfg.thinkingConfig = { thinkingBudget: 0 };
@@ -5404,6 +5493,105 @@
           contents: [{ parts: [{ text: promptStr }] }],
           generationConfig: genCfg
         };
+      }
+
+      function parseAnyJsonObject(rawTxt) {
+        const txt = String(rawTxt || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+        if (!txt) return null;
+        try {
+          const p = JSON.parse(txt);
+          if (p && typeof p === 'object') return p;
+        } catch (e) {}
+        const first = txt.indexOf('{');
+        const last = txt.lastIndexOf('}');
+        if (first >= 0 && last > first) {
+          try {
+            const p = JSON.parse(txt.slice(first, last + 1));
+            if (p && typeof p === 'object') return p;
+          } catch (e2) {}
+        }
+        return null;
+      }
+
+      async function callGeminiJsonGeneric(promptStr, opts) {
+        const key = String(aiCfg.apiKey || '').trim();
+        if (!key) return null;
+        const totalBudgetMs = Math.max(3000, Number(opts && opts.totalBudgetMs) || 6500);
+        const perModelCapMs = Math.max(2000, Number(opts && opts.perModelMs) || 4000);
+        const maxTok = Number(opts && opts.maxTokens) || 280;
+        const startedAt = Date.now();
+        const now = startedAt;
+        const ready = AI_V6_MODELS.filter((a) => (aiEndpointCooldown.get(a.id) || 0) <= now);
+        const attempts = ready.length ? ready : AI_V6_MODELS.slice();
+
+        for (let i = 0; i < attempts.length; i++) {
+          const remBudget = totalBudgetMs - (Date.now() - startedAt);
+          if (remBudget < 800) break;
+          const att = attempts[i];
+          const tryMs = Math.min(perModelCapMs, remBudget);
+          let useThinkingZero = !aiNoThinkingSet.has(att.id);
+
+          for (let sub = 0; sub < 2; sub++) {
+            const subRem = totalBudgetMs - (Date.now() - startedAt);
+            if (subRem < 700) break;
+            const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const killer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, Math.min(tryMs, subRem)) : null;
+            try {
+              const res = await fetch(att.url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+                signal: ctrl ? ctrl.signal : undefined,
+                body: JSON.stringify(buildGeminiBody(promptStr, useThinkingZero, maxTok))
+              });
+              if (killer) clearTimeout(killer);
+              if (!res.ok) {
+                if (res.status === 400 && useThinkingZero) {
+                  aiNoThinkingSet.add(att.id);
+                  useThinkingZero = false;
+                  continue;
+                }
+                if (res.status === 401 || res.status === 403) return null;
+                break;
+              }
+              const data = await res.json();
+              const txt = extractGeminiText(data);
+              const parsed = parseAnyJsonObject(txt);
+              if (parsed) return parsed;
+              if (useThinkingZero) {
+                aiNoThinkingSet.add(att.id);
+                useThinkingZero = false;
+                continue;
+              }
+              break;
+            } catch (e) {
+              if (killer) clearTimeout(killer);
+              break;
+            }
+          }
+        }
+        return null;
+      }
+
+      async function callAppsScriptDefine(word, example, exampleKo) {
+        if (!cloudCfg.url || !cloudCfg.key) return null;
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const killer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 6500) : null;
+        try {
+          const res = await fetch(cloudCfg.url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            signal: ctrl ? ctrl.signal : undefined,
+            body: JSON.stringify({ action: 'define', key: cloudCfg.key, word, example, exampleKo })
+          });
+          if (killer) clearTimeout(killer);
+          if (!res.ok) return null;
+          const json = await res.json();
+          if (json && json.ok && json.defined && json.meaning) return json;
+          return null;
+        } catch (e) {
+          if (killer) clearTimeout(killer);
+          return null;
+        }
       }
 
       async function callGeminiDirect(promptStr, opts) {
@@ -5683,6 +5871,20 @@
         '  var t = parts.filter(function(p){ return p && !p.thought && p.text; }).map(function(p){ return p.text; }).join("\n");',
         '  var p = JSON.parse(t.match(/\{[\s\S]*\}/)[0]);',
         '  return ContentService.createTextOutput(JSON.stringify({ ok: true, judged: true, pass: !!p.ok, reason: p.reason || "", model: usedModel })).setMimeType(ContentService.MimeType.JSON);',
+        '}',
+        'if (payload.action === "define") {',
+        '  var apiKey2 = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");',
+        '  if (!apiKey2) return ContentService.createTextOutput(JSON.stringify({ ok: false, defined: false })).setMimeType(ContentService.MimeType.JSON);',
+        '  var dPrompt = "토익 영단어장 편집자. 예문 속 단어의 표제어 원형(소문자, 단수/동사원형, 단 분사형 형용사·독립명사는 유지), 문맥 품사(v.|n.|a.|ad.|phr.|prep.|conj.), 일상적·간결한 한국어 뜻 1~3개(쉼표 구분, 품사 어미 일치, 사전 찌꺼기 금지)를 JSON으로 반환.\n단어: " + payload.word + "\n예문: " + (payload.example || "") + "\n해석: " + (payload.exampleKo || "") + "\nJSON: {\"lemma\":\"...\",\"pos\":\"...\",\"meaning\":\"...\",\"note\":\"18자이내\",\"others\":[{\"pos\":\"...\",\"meaning\":\"...\"}]}";',
+        '  var r2 = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent", {',
+        '    method: "post", contentType: "application/json", headers: { "x-goog-api-key": apiKey2 }, muteHttpExceptions: true,',
+        '    payload: JSON.stringify({ contents: [{ parts: [{ text: dPrompt }] }], generationConfig: { temperature: 0, maxOutputTokens: 320, responseMimeType: "application/json" } })',
+        '  });',
+        '  var j2 = JSON.parse(r2.getContentText());',
+        '  var p2s = (j2.candidates && j2.candidates[0] && j2.candidates[0].content && j2.candidates[0].content.parts) || [];',
+        '  var t2 = p2s.filter(function(x){ return x && !x.thought && x.text; }).map(function(x){ return x.text; }).join("\n");',
+        '  var d = JSON.parse(t2.match(/\{[\s\S]*\}/)[0]);',
+        '  return ContentService.createTextOutput(JSON.stringify({ ok: true, defined: true, lemma: d.lemma || payload.word, pos: d.pos || "n.", meaning: d.meaning || "", note: d.note || "", others: Array.isArray(d.others) ? d.others : [] })).setMimeType(ContentService.MimeType.JSON);',
         '}'
       ].join('\n');
 
@@ -5696,12 +5898,17 @@
       let isStartingRec = false;
       let isMicTest = false;
       let recStartedAt = 0;
+      let recTriggerAt = 0;
       let recRetryCount = 0;
+      let recLastErr = '';
+      let recResultOffset = 0;
       let latestTrans = '';
       let latestAlts = [];
       let speechOnsetTs = 0;
       let interimHitTimer = null;
       let silenceFinalizeTimer = null;
+      let recRestartTimer = null;
+      let recStartWatchdog = null;
       let evalLockToken = 0;
 
       function clearSttTimers() {
@@ -5709,6 +5916,17 @@
         interimHitTimer = null;
         clearTimeout(silenceFinalizeTimer);
         silenceFinalizeTimer = null;
+        clearTimeout(recRestartTimer);
+        recRestartTimer = null;
+        clearTimeout(recStartWatchdog);
+        recStartWatchdog = null;
+      }
+
+      function getVoiceTimeoutMs() {
+        const raw = state.settings.voiceTimeoutMs;
+        if (raw === 0 || raw === '0') return 0;
+        const n = Number(raw);
+        return n > 0 ? n : 6500;
       }
 
       const MIC_METER_SAFE_KEY = 'toeic_pwa_mic_meter_safe_v1';
@@ -5820,6 +6038,9 @@
         } else if (mode === 'speaking') {
           ico.textContent = '🔊';
           lbl.textContent = '발음 중';
+        } else if (mode === 'opening') {
+          ico.textContent = '🎤';
+          lbl.textContent = '준비 중';
         } else if (mode === 'ok') {
           ico.textContent = '✓';
           lbl.textContent = '정답!';
@@ -5871,6 +6092,8 @@
         const isRetry = !!(opts && opts.isRetry);
         const syncTimer = !!(opts && opts.syncTimer);
         const keepAudioTail = !!(opts && opts.keepAudioTail);
+        const reqLimitMs = (opts && typeof opts.limitMs === 'number') ? opts.limitMs : getVoiceTimeoutMs();
+
         if (!SR) {
           const msg = 'ℹ️ 이 브라우저는 음성 인식을 지원하지 않습니다. Chrome으로 열거나 설정에서 터치/타자 모드를 사용해 주세요.';
           showMicDiag(msg); showToast(msg, 'err', 3500);
@@ -5884,15 +6107,26 @@
           return;
         }
 
-        if (rec || isListening || isStartingRec) abortRec(false);
+        if (rec || isListening || isStartingRec || recRestartTimer) abortRec(false);
         if (!keepAudioTail) stopTts();
 
         const mySeq = ++recSeq;
+        const mySessTk = sess.token;
         if (!isRetry) recRetryCount = 0;
+        recLastErr = '';
+        recResultOffset = 0;
+        recStartedAt = 0;
+        recTriggerAt = performance.now();
         isStartingRec = true;
         latestTrans = '';
         latestAlts = [];
         speechOnsetTs = 0;
+
+        if (!isMicTest && sess.active && !sess.waitingNext && !isRetry) {
+          setArenaOrb('opening');
+          $('speechBubble').textContent = '🎤 마이크 준비 중...';
+          $('speechBubble').style.color = '#94a3b8';
+        }
 
         let r;
         try { r = new SR(); } catch (e) {
@@ -5904,11 +6138,36 @@
         r.lang = 'ko-KR';
         r.interimResults = true;
         r.maxAlternatives = 5;
-        r.continuous = false;
+        // PC 크롬에서는 continuous=true로 카운트다운 끝까지 무중단 유지 / 모바일 안드로이드는 중복 버그 방지를 위해 false + 단일소유 재연결
+        r.continuous = !isMobileUa && !isMicTest && deviceInputMode === 'handsfree';
         rec = r;
+
+        // 브라우저가 onstart를 2.8초 넘게 안 주는(오디오 포커스 교착) 경우 1회 안전 복구
+        recStartWatchdog = setTimeout(() => {
+          recStartWatchdog = null;
+          if (mySeq !== recSeq || !isStartingRec || isListening) return;
+          if (!isMicTest && (!sess.active || sess.waitingNext || sess.paused || sess.token !== mySessTk)) return;
+          abortRec(false);
+          if (recRetryCount < 1 && !isMicTest && deviceInputMode === 'handsfree') {
+            recRetryCount++;
+            recRestartTimer = setTimeout(() => {
+              recRestartTimer = null;
+              if (sess.active && !sess.waitingNext && !sess.paused && sess.token === mySessTk) {
+                startRec({ isRetry: true, syncTimer, limitMs: reqLimitMs });
+              }
+            }, 350);
+          } else {
+            if (isMicTest) isMicTest = false;
+            setArenaOrb('idle');
+            $('speechBubble').textContent = '🎤 마이크 열림 지연 · 버튼을 눌러 다시 말씀하세요.';
+            $('speechBubble').style.color = '#94a3b8';
+          }
+        }, 2800);
 
         r.onstart = () => {
           if (mySeq !== recSeq) return;
+          clearTimeout(recStartWatchdog);
+          recStartWatchdog = null;
           isStartingRec = false;
           isListening = true;
           recStartedAt = performance.now();
@@ -5916,14 +6175,21 @@
           if (isMicTest) {
             showToast('🎤 마이크 ON! 지금 한국어로 아무 단어나 말해 보세요...', 'ok', 3500);
           } else if (sess.active && !sess.waitingNext) {
+            // 마이크가 실제로 열린 정확한 순간에 카운트다운 시작 (모바일/블루투스 오픈 지연이 내 시간을 깎아먹지 않도록!)
             if (syncTimer && !isRetry && deviceInputMode === 'handsfree') {
               sess.startTs = recStartedAt;
-              startCountdown(sess.totalLimitMs || 6500);
+              startCountdown(reqLimitMs);
             }
+            // 모바일에서는 오디오 충돌 없는 14ms 미세 진동으로 "지금 말해도 됨" 신호 전달
+            if (isMobileUa && !isRetry && deviceInputMode === 'handsfree') vibrate(14);
             setArenaOrb('listening');
             startMicMeter();
-            $('speechBubble').textContent = '🎙️ 듣는 중 — 지금 한국어 뜻을 말씀하세요!';
-            $('speechBubble').style.color = '#c4b5fd';
+            if (!isRetry) {
+              $('speechBubble').textContent = reqLimitMs === 0
+                ? '🎙️ 듣는 중 (무제한) — 뜻을 말하거나 "다시"·"패스"'
+                : '🎙️ 듣는 중 — 지금 한국어 뜻을 말씀하세요!';
+              $('speechBubble').style.color = '#c4b5fd';
+            }
           }
         };
 
@@ -5937,7 +6203,7 @@
           bumpMicRing(0.78);
           if (!speechOnsetTs) {
             speechOnsetTs = performance.now();
-            extendCountdownIfNeeded(3000);
+            extendCountdownIfNeeded(3200);
           }
           if (isMicTest) {
             showToast('🎙️ 목소리 감지됨! 인식 중...', 'ok', 2000);
@@ -5952,8 +6218,11 @@
           let interim = '', finalStr = '';
           const alts = [];
           let hasAnyFinal = false;
-          for (let i = 0; i < ev.results.length; i++) {
+          const startIdx = Math.min(recResultOffset, ev.results.length);
+          const segList = [];
+          for (let i = startIdx; i < ev.results.length; i++) {
             const res = ev.results[i];
+            segList.push(res);
             if (res.isFinal) {
               hasAnyFinal = true;
               finalStr += (finalStr ? ' ' : '') + res[0].transcript;
@@ -5961,10 +6230,12 @@
               interim += (interim ? ' ' : '') + res[0].transcript;
             }
           }
-          const lastSeg = ev.results[ev.results.length - 1];
+          if (!segList.length) return;
+
+          const lastSeg = segList[segList.length - 1];
           if (lastSeg) {
-            const prefix = ev.results.length > 1
-              ? Array.from(ev.results).slice(0, -1).map((x) => x[0].transcript).join(' ').trim()
+            const prefix = segList.length > 1
+              ? segList.slice(0, -1).map((x) => x[0].transcript).join(' ').trim()
               : '';
             for (let k = 0; k < lastSeg.length; k++) {
               const cand = (prefix ? (prefix + ' ' + lastSeg[k].transcript) : lastSeg[k].transcript).trim();
@@ -5977,7 +6248,7 @@
           if (disp) {
             if (!speechOnsetTs) {
               speechOnsetTs = performance.now();
-              extendCountdownIfNeeded(3000);
+              extendCountdownIfNeeded(3200);
             }
             latestTrans = disp;
             latestAlts = alts.length ? alts : [disp];
@@ -6006,16 +6277,31 @@
           const card = sess.queue[sess.idx];
           if (!card) return;
 
-          // 핸즈프리 시작 직후(380ms 이내) 스피커에서 새어 나온 영단어 ASCII 에코만 조용히 무시 (한글 발화는 그대로 통과)
-          if (deviceInputMode === 'handsfree' && disp && recStartedAt && (performance.now() - recStartedAt) < 380) {
+          // 핸즈프리 시작 직후(420ms 이내) 스피커에서 새어 나온 영단어 ASCII 에코만 조용히 무시 (한글 발화는 그대로 통과)
+          if (deviceInputMode === 'handsfree' && disp && recStartedAt && (performance.now() - recStartedAt) < 420) {
             const cleanDisp = disp.toLowerCase().replace(/[^a-z0-9\s'-]/g, '').trim();
             const cleanTarget = cleanEnglishForTts(card.word).toLowerCase();
             if (/^[a-z0-9\s'-]+$/i.test(disp) && cleanDisp && cleanTarget && (cleanDisp === cleanTarget || cleanTarget.includes(cleanDisp))) {
+              if (hasAnyFinal) recResultOffset = ev.results.length;
               latestTrans = '';
               latestAlts = [];
               speechOnsetTs = 0;
               return;
             }
+          }
+
+          // "어...", "음...", "잠깐" 같은 순수 망설임 추임새만 확정되었을 때 즉각 오답 처리 방지!
+          if (finalStr.trim() && isPureFillerUtterance(finalStr)) {
+            recResultOffset = ev.results.length;
+            latestTrans = '';
+            latestAlts = [];
+            speechOnsetTs = 0;
+            clearTimeout(interimHitTimer); interimHitTimer = null;
+            clearTimeout(silenceFinalizeTimer); silenceFinalizeTimer = null;
+            extendCountdownIfNeeded(3000);
+            $('speechBubble').textContent = '🎙️ 생각 중... 뜻을 이어서 말씀하세요!';
+            $('speechBubble').style.color = '#c4b5fd';
+            return;
           }
 
           if (disp) {
@@ -6025,6 +6311,14 @@
           }
 
           if (finalStr.trim()) {
+            const probeFin = gradeCardCandidates(latestAlts, card, 'voice', false);
+            if (!probeFin.ok && !probeFin.otherPos && isSpokenReplayCommand(finalStr)) {
+              clearSttTimers();
+              latestTrans = ''; latestAlts = [];
+              abortRec(false);
+              replayCurrentWordCleanly();
+              return;
+            }
             clearSttTimers();
             const cap = latestAlts.slice();
             latestTrans = ''; latestAlts = [];
@@ -6037,7 +6331,13 @@
 
           clearTimeout(silenceFinalizeTimer); silenceFinalizeTimer = null;
 
-          // 중간 결과(interim)는 1순위 정확 일치(범용 경동사·어미 제외)일 때만 420ms 조기 확정
+          // 중간 결과(interim)가 순수 망설임 추임새이면 조기 확정하지 않고 대기
+          if (isPureFillerUtterance(disp)) {
+            clearTimeout(interimHitTimer); interimHitTimer = null;
+            return;
+          }
+
+          // 중간 결과(interim)는 1순위 정확 일치(범용 경동사·어미 제외)일 때만 빠른 조기 확정
           const cleanDispNorm = normKo(stripSpokenFillers(disp));
           if (cleanDispNorm.length >= 2 && !STRAY_ENDINGS.has(cleanDispNorm) && !GENERIC_SUBSTR_BLOCK.has(cleanDispNorm)) {
             const quick = gradeCardCandidates(latestAlts, card, 'voice', true);
@@ -6051,7 +6351,7 @@
                     abortRec(true);
                     evaluateRecall(capOk, 'voice');
                   }
-                }, 420);
+                }, isMobileUa ? 320 : 400);
               }
               return;
             }
@@ -6061,52 +6361,40 @@
           if (disp && deviceInputMode !== 'ptt') {
             const probe = gradeCardCandidates(latestAlts, card, 'voice', false);
             const isQuickPass = !probe.ok && !probe.otherPos && isSpokenPassCommand(disp);
-            const waitMs = probe.ok ? 760 : (isQuickPass ? 450 : 1350);
+            const isQuickReplay = !probe.ok && !probe.otherPos && isSpokenReplayCommand(disp);
+            const waitMs = probe.ok
+              ? 720
+              : ((isQuickPass || isQuickReplay) ? 450 : (cleanDispNorm.length <= 1 ? 1550 : 1280));
             const capAny = latestAlts.slice();
             silenceFinalizeTimer = setTimeout(() => {
               silenceFinalizeTimer = null;
               if (mySeq === recSeq && sess.active && !sess.waitingNext) {
                 latestTrans = ''; latestAlts = [];
                 abortRec(true);
-                evaluateRecall(capAny, 'voice');
+                if (isQuickReplay) replayCurrentWordCleanly();
+                else evaluateRecall(capAny, 'voice');
               }
             }, waitMs);
           }
         };
 
+        // r.onerror는 절대 재시작 타이머를 중복 예약하지 않음! (모바일 꺼졌다 켜졌다 플리커의 근본 원인 제거)
         r.onerror = (ev) => {
           if (mySeq !== recSeq) return;
-          clearSttTimers();
+          clearTimeout(recStartWatchdog);
+          recStartWatchdog = null;
+          clearTimeout(interimHitTimer); interimHitTimer = null;
+          clearTimeout(silenceFinalizeTimer); silenceFinalizeTimer = null;
+          const err = (ev && ev.error) || 'unknown';
+          recLastErr = err;
           isListening = false;
           isStartingRec = false;
-          const err = (ev && ev.error) || 'unknown';
+
           if (err === 'audio-capture' && micMeterLiveMode) {
             safeStore.set(MIC_METER_SAFE_KEY, '1');
             stopMicMeter();
           }
-          if (err === 'aborted') return;
-
-          if (err === 'no-speech') {
-            if (isMicTest) {
-              isMicTest = false;
-              showToast('⚠️ 목소리가 감지되지 않았습니다. 테스트를 다시 눌러 바로 말해 보세요.', 'err', 3000);
-            } else if (sess.active && !sess.waitingNext) {
-              const remMs = sess.deadlineTs ? (sess.deadlineTs - performance.now()) : 0;
-              if (deviceInputMode === 'handsfree' && !sess.paused && remMs >= 1500) {
-                setTimeout(() => {
-                  if (sess.active && !sess.waitingNext && !sess.paused && deviceInputMode === 'handsfree') {
-                    const curRem = sess.deadlineTs ? (sess.deadlineTs - performance.now()) : 0;
-                    if (curRem >= 1500) startRec({ isRetry: true });
-                  }
-                }, 200);
-                return;
-              }
-              setArenaOrb('idle');
-              $('speechBubble').textContent = '목소리가 안 들렸어요. 마이크 버튼을 눌러 다시 말씀하세요.';
-              $('speechBubble').style.color = '#94a3b8';
-            }
-            return;
-          }
+          if (err === 'aborted' || err === 'no-speech') return;
 
           const diag = diagnoseSttError(err);
           showMicDiag(diag); showToast(diag, 'err', 4200);
@@ -6114,10 +6402,14 @@
           if (sess.active && !sess.waitingNext) setArenaOrb('idle');
         };
 
+        // r.onend가 재연결/종료/타임아웃 동기화의 단일 소유자 (Single-Owner Lifecycle)
         r.onend = () => {
           if (mySeq !== recSeq) return;
-          clearSttTimers();
+          clearTimeout(recStartWatchdog); recStartWatchdog = null;
+          clearTimeout(interimHitTimer); interimHitTimer = null;
+          clearTimeout(silenceFinalizeTimer); silenceFinalizeTimer = null;
           const livedMs = recStartedAt ? (performance.now() - recStartedAt) : 0;
+          const errCode = recLastErr;
           isListening = false;
           isStartingRec = false;
           rec = null;
@@ -6130,27 +6422,73 @@
             return;
           }
 
-         if (sess.active && !sess.waitingNext) {
-            if (latestTrans.trim()) {
-              const cap = latestAlts.length ? latestAlts.slice() : [latestTrans.trim()];
-              latestTrans = ''; latestAlts = [];
-              evaluateRecall(cap, 'voice');
-            } else if (deviceInputMode === 'handsfree' && !sess.paused && recRetryCount < 2) {
-              const remMs = sess.deadlineTs ? (sess.deadlineTs - performance.now()) : 0;
-              if (remMs >= 1500) {
-                recRetryCount++;
-                setTimeout(() => {
-                  if (sess.active && !sess.waitingNext && !sess.paused && deviceInputMode === 'handsfree') {
-                    startRec({ isRetry: true });
-                  }
-                }, 250);
-              } else {
-                setArenaOrb('idle');
+          if (!sess.active || sess.waitingNext || sess.paused || sess.token !== mySessTk) return;
+
+          // 1) 이미 인식된 실질 한국어 발화가 있으면 즉시 채점 (또는 음성 다시듣기)
+          if (latestTrans.trim() && !isPureFillerUtterance(latestTrans)) {
+            const cap = latestAlts.length ? latestAlts.slice() : [latestTrans.trim()];
+            const cardNow = sess.queue[sess.idx];
+            latestTrans = ''; latestAlts = [];
+            if (cardNow) {
+              const pCheck = gradeCardCandidates(cap, cardNow, 'voice', false);
+              if (!pCheck.ok && !pCheck.otherPos && isSpokenReplayCommand(cap[0])) {
+                replayCurrentWordCleanly();
+                return;
               }
-            } else {
-              setArenaOrb('idle');
             }
+            evaluateRecall(cap, 'voice');
+            return;
           }
+          latestTrans = ''; latestAlts = [];
+
+          // 2) 권한/네트워크 등 치명 오류면 재시도하지 않고 정지
+          if (errCode === 'not-allowed' || errCode === 'service-not-allowed' || errCode === 'audio-capture' || errCode === 'network') {
+            setArenaOrb('idle');
+            return;
+          }
+
+          // 3) 핸즈프리 모드: 타이머와 100% 동기화된 단일 소유 유지/종료
+          if (deviceInputMode === 'handsfree') {
+            const isUnlimited = sess.totalLimitMs === 0;
+            const remMs = isUnlimited ? 99999 : (sess.deadlineTs ? (sess.deadlineTs - performance.now()) : 0);
+            const maxRetries = isUnlimited ? 6 : 3;
+
+            if (remMs >= 900 && recRetryCount < maxRetries) {
+              recRetryCount++;
+              // 0.4초 미만으로 급종료됐으면 OS 오디오 포커스 안정화를 위해 여유 백오프(420ms)
+              const backoffMs = livedMs < 400 ? 420 : (isUnlimited ? 320 : 220);
+              recRestartTimer = setTimeout(() => {
+                recRestartTimer = null;
+                if (mySeq !== recSeq || !sess.active || sess.waitingNext || sess.paused || sess.token !== mySessTk || deviceInputMode !== 'handsfree') return;
+                if (!isUnlimited) {
+                  const curRem = sess.deadlineTs ? (sess.deadlineTs - performance.now()) : 0;
+                  if (curRem < 750) {
+                    stopSessionTimers();
+                    evaluateRecall([], 'timeout');
+                    return;
+                  }
+                }
+                startRec({ isRetry: true, syncTimer: false, limitMs: sess.totalLimitMs });
+              }, backoffMs);
+              return;
+            }
+
+            // 마지막 <0.9초 구간에서 무음으로 STT가 끝난 경우: 죽은 마이크로 1초 멍때리지 않고 타이머와 깔끔히 동시 종료!
+            if (!isUnlimited && remMs < 900 && !speechOnsetTs) {
+              stopSessionTimers();
+              evaluateRecall([], 'timeout');
+              return;
+            }
+
+            setArenaOrb('idle');
+            $('speechBubble').textContent = isUnlimited
+              ? '⏸ 말이 없어 절전 대기 중 · 마이크 버튼을 눌러 다시 말씀하세요.'
+              : '🎤 목소리가 안 들렸어요. 마이크 버튼을 눌러 다시 말씀하세요.';
+            $('speechBubble').style.color = '#94a3b8';
+            return;
+          }
+
+          setArenaOrb('idle');
         };
 
         try {
@@ -6158,9 +6496,14 @@
         } catch (err) {
           clearSttTimers();
           isStartingRec = false; isListening = false; rec = null;
-          if (recRetryCount < 1) {
+          if (recRetryCount < 1 && !isMicTest) {
             recRetryCount++;
-            setTimeout(() => startRec({ isRetry: true }), 260);
+            recRestartTimer = setTimeout(() => {
+              recRestartTimer = null;
+              if (sess.active && !sess.waitingNext && !sess.paused && sess.token === mySessTk) {
+                startRec({ isRetry: true, syncTimer, limitMs: reqLimitMs });
+              }
+            }, 340);
           } else {
             isMicTest = false;
             const msg = '⚠️ 마이크 시작 실패(' + (err && err.name ? err.name : '오류') + '). 버튼을 한 번 더 눌러 주세요.';
@@ -7252,12 +7595,14 @@
         });
 
         $('selAutoNextWrong').value = state.settings.autoNextOnWrong || 'blind';
+        if ($('selBlindPosMode')) $('selBlindPosMode').value = state.settings.blindPosMode || 'cue';
 
         
 
         const btOn = !!state.settings.btMode;
         $('btnToggleBtMode').textContent = btOn ? 'ON' : 'OFF';
         $('btnToggleBtMode').className = 'chip ' + (btOn ? 'cya' : '');
+        if ($('selVoiceTimeout')) $('selVoiceTimeout').value = String(getVoiceTimeoutMs());
 
         $('selStrictMode').value = state.settings.strictMode || 'normal';
         $('selRate').value = String(state.settings.rate || 1);
@@ -7981,7 +8326,7 @@
       }
 
       function extendCountdownIfNeeded(minRemainMs) {
-        if (!sess.active || sess.waitingNext || !sess.timerIv) return;
+        if (!sess.active || sess.waitingNext || !sess.timerIv || sess.totalLimitMs === 0) return;
         const now = performance.now();
         if (sess.deadlineTs - now < minRemainMs) {
           sess.deadlineTs = now + minRemainMs;
@@ -7991,8 +8336,16 @@
 
       function startCountdown(limitMs) {
         clearInterval(sess.timerIv);
-        sess.totalLimitMs = limitMs;
-        sess.deadlineTs = performance.now() + limitMs;
+        sess.timerIv = null;
+        const ms = Number(limitMs) || 0;
+        if (ms <= 0) {
+          sess.totalLimitMs = 0;
+          sess.deadlineTs = 0;
+          setTimerBarRatio(1);
+          return;
+        }
+        sess.totalLimitMs = ms;
+        sess.deadlineTs = performance.now() + ms;
         setTimerBarRatio(1);
         sess.timerIv = setInterval(() => {
           if (!sess.active || sess.paused || sess.waitingNext) return;
@@ -8000,12 +8353,14 @@
           setTimerBarRatio(rem / sess.totalLimitMs);
           if (rem <= 0) {
             stopSessionTimers();
-            if (latestTrans.trim()) {
+            if (latestTrans.trim() && !isPureFillerUtterance(latestTrans)) {
               const cap = latestAlts.length ? latestAlts.slice() : [latestTrans.trim()];
               latestTrans = ''; latestAlts = [];
               abortRec(false);
               evaluateRecall(cap, 'voice');
             } else {
+              latestTrans = ''; latestAlts = [];
+              abortRec(false);
               evaluateRecall([], 'timeout');
             }
           }
@@ -8328,8 +8683,19 @@ function formatHudProgress() {
           void arenaCur.offsetHeight;
           arenaCur.classList.remove('instant');
         }
+        const posKoMap = { 'v.': '동사', 'n.': '명사', 'a.': '형용사', 'ad.': '부사', 'phr.': '숙어', 'prep.': '전치사', 'conj.': '접속사' };
+        const posKoLbl = posKoMap[c.pos] || '단어';
+        const hasMultiPos = Array.isArray(c.otherPosMeanings) && c.otherPosMeanings.length > 0;
+        const blindPosMode = state.settings.blindPosMode || 'cue';
+        const needBlindPosCue = !!(state.blindMode && hasMultiPos && blindPosMode === 'cue');
+
         if (state.blindMode) {
           $('cardEn').classList.add('hidden');
+          $('cardBlind').textContent = hasMultiPos
+            ? (blindPosMode === 'accept'
+              ? '🎧 블라인드 모드 — 발음을 듣고 뜻을 답하세요 (다품사 인정)'
+              : ('🎧 블라인드 모드 · [' + posKoLbl + '] 뜻을 답하세요'))
+            : '블라인드 모드 — 발음을 듣고 뜻을 답하세요';
           $('cardBlind').classList.remove('hidden');
         } else {
           const ce = $('cardEn');
@@ -8347,11 +8713,14 @@ function formatHudProgress() {
         updateArenaModeUI();
 
         setArenaOrb('speaking');
-        $('speechBubble').textContent = '🔊 영어 발음을 들려드리는 중...';
+        $('speechBubble').textContent = needBlindPosCue
+          ? ('🔊 발음 + [' + posKoLbl + '] 품사 안내 중...')
+          : '🔊 영어 발음을 들려드리는 중...';
         $('speechBubble').style.color = '#818cf8';
 
         const btOn = !!state.settings.btMode;
-        const useOverlap = !btOn && deviceInputMode === 'handsfree';
+        // 모바일에서는 오디오 포커스 충돌 방지를 위해 발음 완료 후 안정화 간격을 두고 마이크 오픈 (PC 비블루투스만 고속 오버랩)
+        const useOverlap = !isMobileUa && !btOn && !needBlindPosCue && deviceInputMode === 'handsfree';
         await speakText(cleanEnglishForTts(c.word), 'en-US', state.settings.rate || 1.0, {
           fixedLang: sess.cardAccent,
           earlyResolveMs: useOverlap ? 110 : 0,
@@ -8359,18 +8728,27 @@ function formatHudProgress() {
         });
         if (!sess.active || sess.token !== tk || sess.paused || sess.waitingNext) return;
 
-        if (btOn) {
-          await sleep(380);
+        if (needBlindPosCue) {
+          await sleep(60);
+          if (!sess.active || sess.token !== tk || sess.paused || sess.waitingNext) return;
+          await speakText(posKoLbl, 'ko-KR', 1.24);
+          if (!sess.active || sess.token !== tk || sess.paused || sess.waitingNext) return;
+        }
+
+        const settleMs = btOn ? 400 : (isMobileUa ? 140 : 0);
+        if (settleMs > 0) {
+          await sleep(settleMs);
           if (!sess.active || sess.token !== tk || sess.paused || sess.waitingNext) return;
         }
 
         if (deviceInputMode === 'handsfree') {
-          if (!btOn) playTone('ready');
+          // 모바일은 비프음 대신 onstart 진동 큐를 써서 오디오 포커스·AEC 충돌을 원천 차단
+          if (!isMobileUa && !btOn) playTone('ready');
+          const limitMs = getVoiceTimeoutMs();
           sess.startTs = performance.now();
-          $('speechBubble').textContent = '🎤 마이크 여는 중...';
-          $('speechBubble').style.color = '#94a3b8';
-          startCountdown(6500);
-          startRec({ syncTimer: true, keepAudioTail: useOverlap });
+          sess.totalLimitMs = limitMs;
+          setTimerBarRatio(1);
+          startRec({ syncTimer: true, limitMs, keepAudioTail: useOverlap });
         } else if (deviceInputMode === 'ptt') {
           setArenaOrb('idle');
           sess.startTs = performance.now();
@@ -8381,6 +8759,57 @@ function formatHudProgress() {
         } else if (deviceInputMode === 'typing') {
           sess.startTs = performance.now();
           try { $('typeInput').focus(); } catch (e) {}
+        }
+      }
+
+      async function replayCurrentWordCleanly() {
+        const c = sess.queue[sess.idx];
+        if (!c || !sess.active) return;
+        unlockAudio();
+        if (sess.waitingNext || sess.paused || deviceInputMode !== 'handsfree') {
+          speakText(cleanEnglishForTts(c.word), 'en-US', state.settings.rate || 1.0, {
+            fixedLang: sess.cardAccent,
+            onMeta: (m) => setAccentBadge('cardAccentTag', m)
+          });
+          return;
+        }
+        const tk = ++sess.token;
+        stopSessionTimers();
+        abortRec(false);
+        stopTts();
+        setArenaOrb('speaking');
+        $('speechBubble').textContent = '🔊 다시 들려드리는 중...';
+        $('speechBubble').style.color = '#818cf8';
+
+        const btOn = !!state.settings.btMode;
+        const posKoMap = { 'v.': '동사', 'n.': '명사', 'a.': '형용사', 'ad.': '부사', 'phr.': '숙어', 'prep.': '전치사', 'conj.': '접속사' };
+        const posKoLbl = posKoMap[c.pos] || '단어';
+        const hasMultiPos = Array.isArray(c.otherPosMeanings) && c.otherPosMeanings.length > 0;
+        const needBlindPosCue = !!(state.blindMode && hasMultiPos && (state.settings.blindPosMode || 'cue') === 'cue');
+
+        await speakText(cleanEnglishForTts(c.word), 'en-US', state.settings.rate || 1.0, {
+          fixedLang: sess.cardAccent,
+          onMeta: (m) => setAccentBadge('cardAccentTag', m)
+        });
+        if (!sess.active || sess.token !== tk || sess.paused || sess.waitingNext) return;
+        if (needBlindPosCue) {
+          await sleep(60);
+          if (!sess.active || sess.token !== tk || sess.paused || sess.waitingNext) return;
+          await speakText(posKoLbl, 'ko-KR', 1.24);
+          if (!sess.active || sess.token !== tk || sess.paused || sess.waitingNext) return;
+        }
+        const settleMs = btOn ? 400 : (isMobileUa ? 140 : 0);
+        if (settleMs > 0) {
+          await sleep(settleMs);
+          if (!sess.active || sess.token !== tk || sess.paused || sess.waitingNext) return;
+        }
+        if (deviceInputMode === 'handsfree') {
+          if (!isMobileUa && !btOn) playTone('ready');
+          const limitMs = getVoiceTimeoutMs();
+          sess.startTs = performance.now();
+          sess.totalLimitMs = limitMs;
+          setTimerBarRatio(1);
+          startRec({ syncTimer: true, limitMs });
         }
       }
 
@@ -8593,7 +9022,19 @@ function formatHudProgress() {
 
         if (source === 'voice' || source === 'text') {
           res = gradeCardCandidates(alts, c, source, false);
-          if (res.otherPos && !sess.otherPosRetried && !sess.polyRetried) {
+          if (res.otherPos && state.blindMode && (state.settings.blindPosMode || 'cue') === 'accept') {
+            res = {
+              ok: true,
+              otherPos: false,
+              text: res.text,
+              reason: '블라인드 다른 품사 인정',
+              corrected: true,
+              fuzzyMatch: false,
+              aiMatch: false,
+              aiFailed: false,
+              rank: 1
+            };
+          } else if (res.otherPos && !sess.otherPosRetried && !sess.polyRetried) {
             sess.otherPosRetried = true;
             stopSessionTimers();
             abortRec(false);
@@ -8603,16 +9044,20 @@ function formatHudProgress() {
             $('speechBubble').textContent = '🟡 "' + res.text + '" — ' + res.reason;
             $('speechBubble').style.color = '#fcd34d';
             showToast('🟡 ' + res.reason);
-            if (state.blindMode && state.settings.koTtsOnWrong) {
-              const posLabel = c.pos === 'a.' ? '형용사' : (c.pos === 'n.' ? '명사' : (c.pos === 'ad.' ? '부사' : '동사'));
-              await speakText(posLabel + ' 뜻으로', 'ko-KR', 1.08);
+            if (state.blindMode) {
+              const posMap = { 'v.': '동사', 'n.': '명사', 'a.': '형용사', 'ad.': '부사', 'phr.': '숙어', 'prep.': '전치사', 'conj.': '접속사' };
+              const posLabel = posMap[c.pos] || '해당 품사';
+              await speakText(posLabel + ' 뜻으로', 'ko-KR', 1.12);
               if (!sess.active || sess.waitingNext || evalId !== evalLockToken) return;
             }
             if (deviceInputMode === 'handsfree') {
-              await sleep(180);
-              if (sess.active && !sess.waitingNext && !sess.paused) {
-                startCountdown(5000);
-                startRec({ syncTimer: true });
+              const rSettle = state.settings.btMode ? 380 : (isMobileUa ? 220 : 160);
+              await sleep(rSettle);
+              if (sess.active && !sess.waitingNext && !sess.paused && evalId === evalLockToken) {
+                const retryLimit = getVoiceTimeoutMs() === 0 ? 0 : 5500;
+                sess.totalLimitMs = retryLimit;
+                setTimerBarRatio(1);
+                startRec({ syncTimer: true, limitMs: retryLimit });
               }
             }
             return;
@@ -8652,10 +9097,13 @@ function formatHudProgress() {
                 if (!sess.active || sess.waitingNext || evalId !== evalLockToken) return;
               }
               if (deviceInputMode === 'handsfree') {
-                await sleep(160);
-                if (sess.active && !sess.waitingNext && !sess.paused) {
-                  startCountdown(4800);
-                  startRec({ syncTimer: true });
+                const pSettle = state.settings.btMode ? 380 : (isMobileUa ? 220 : 160);
+                await sleep(pSettle);
+                if (sess.active && !sess.waitingNext && !sess.paused && evalId === evalLockToken) {
+                  const retryLimit = getVoiceTimeoutMs() === 0 ? 0 : 5200;
+                  sess.totalLimitMs = retryLimit;
+                  setTimerBarRatio(1);
+                  startRec({ syncTimer: true, limitMs: retryLimit });
                 }
               } else if (deviceInputMode === 'typing') {
                 $('typeInput').value = '';
@@ -9310,6 +9758,8 @@ function formatHudProgress() {
 
       function nextRecallCard() {
         if (!sess.active) return;
+        sess.paused = false;
+        if ($('btnArenaPause')) $('btnArenaPause').textContent = '⏸';
         abortActiveAiJudge();
         stopSessionTimers();
         sess.idx++;
@@ -9549,12 +9999,27 @@ function formatHudProgress() {
             : (e.target.value === 'blind' ? '화면 볼 때만 오답 멈춤' : '오답도 자동 넘김');
           showToast('✅ 핸즈프리 설정: ' + lbl, 'ok');
         });
+        if ($('selBlindPosMode')) $('selBlindPosMode').addEventListener('change', (e) => {
+          state.settings.blindPosMode = e.target.value || 'cue';
+          saveLocal(true, false);
+          const lbl = e.target.value === 'accept'
+            ? '품사 무관 정답 인정'
+            : (e.target.value === 'retry' ? '다른 품사 시 1회 재도전' : '사전 품사 음성 안내');
+          showToast('✅ 블라인드 다품사 설정: ' + lbl, 'ok');
+        });
         
         $('btnToggleBtMode').addEventListener('click', () => {
           state.settings.btMode = !state.settings.btMode;
           saveLocal(false, false);
           renderSettingsTab();
-          showToast('✅ 블루투스 이어폰 모드: ' + (state.settings.btMode ? 'ON (+350ms)' : 'OFF'), 'ok');
+          showToast('✅ 블루투스 이어폰 모드: ' + (state.settings.btMode ? 'ON (+400ms 안정화)' : 'OFF'), 'ok');
+        });
+        if ($('selVoiceTimeout')) $('selVoiceTimeout').addEventListener('change', (e) => {
+          const val = parseInt(e.target.value, 10);
+          state.settings.voiceTimeoutMs = isNaN(val) ? 6500 : val;
+          saveLocal(true, false);
+          const lbl = val === 0 ? '무제한 (말할 때까지 대기)' : ((val / 1000) + '초');
+          showToast('✅ 음성 응답 제한 시간: ' + lbl, 'ok');
         });
 
 
@@ -10005,11 +10470,11 @@ function formatHudProgress() {
               $('touchJudgeRow').classList.add('hidden');
               setArenaOrb('idle');
             } else if (deviceInputMode === 'handsfree') {
+              const limitMs = getVoiceTimeoutMs();
               sess.startTs = performance.now();
-              $('speechBubble').textContent = '🎤 마이크 여는 중...';
-              $('speechBubble').style.color = '#94a3b8';
-              startCountdown(6500);
-              startRec({ syncTimer: true });
+              sess.totalLimitMs = limitMs;
+              setTimerBarRatio(1);
+              startRec({ syncTimer: true, limitMs });
             } else {
               setArenaOrb('idle');
               $('speechBubble').textContent = '👆 마이크 버튼을 꾹 누른 채 뜻을 말하세요.';
@@ -10018,27 +10483,30 @@ function formatHudProgress() {
           }
         });
         $('btnArenaPause').addEventListener('click', (e) => {
-          e.currentTarget.blur();
+          if (e && e.currentTarget) e.currentTarget.blur();
           sess.paused = !sess.paused;
           $('btnArenaPause').textContent = sess.paused ? '▶' : '⏸';
           if (sess.paused) {
             abortActiveAiJudge(); stopSessionTimers(); abortRec(false); stopTts();
+            if (sess.waitingNext) {
+              setFbAutoBarMode('paused', '⏸ 일시정지됨 · Space(재개) 또는 →(다음)');
+              setArenaNextBtnStyle(true);
+            } else {
+              setArenaOrb('idle');
+              $('speechBubble').textContent = '⏸ 일시정지됨 · Space 또는 ▶ 눌러 재개';
+              $('speechBubble').style.color = '#fcd34d';
+            }
+            showToast('⏸ 일시정지 (Space로 재개)', '', 1400);
             saveResumeState();
             if (hasUnsyncedChanges && cloudCfg.url && cloudCfg.key) pushCloud(false);
-          } else if (sess.waitingNext) {
-            nextRecallCard();
           } else {
-            loadRecallCard();
+            showToast('▶ 재개합니다', 'ok', 1000);
+            if (sess.waitingNext) nextRecallCard();
+            else loadRecallCard();
           }
         });
         $('btnArenaReplay').addEventListener('click', () => {
-          const c = sess.queue[sess.idx];
-          if (!c) return;
-          unlockAudio();
-          speakText(cleanEnglishForTts(c.word), 'en-US', state.settings.rate || 1.0, {
-            fixedLang: sess.cardAccent,
-            onMeta: (m) => setAccentBadge('cardAccentTag', m)
-          });
+          replayCurrentWordCleanly();
         });
         $('btnArenaMaster').addEventListener('click', () => {
           const c = sess.queue[sess.idx];
@@ -10115,14 +10583,31 @@ function formatHudProgress() {
           e.currentTarget.blur();
           if (!sess.active || sess.waitingNext || deviceInputMode === 'ptt') return;
           unlockAudio();
+          // 마이크가 막 열리는 중(600ms 이내) 실수 중복 탭으로 꺼지는 현상 방지
+          if (isStartingRec && !isListening && (performance.now() - recTriggerAt) < 600) return;
           if (isListening || isStartingRec) {
-            if (latestTrans.trim()) {
+            if (latestTrans.trim() && !isPureFillerUtterance(latestTrans)) {
               const cap = latestAlts.length ? latestAlts.slice() : [latestTrans.trim()];
               latestTrans = ''; latestAlts = [];
               abortRec(false);
               evaluateRecall(cap, 'voice');
-            } else { abortRec(false); setArenaOrb('idle'); }
-          } else { stopTts(); startRec(); }
+            } else {
+              stopSessionTimers();
+              abortRec(false);
+              setArenaOrb('idle');
+              $('speechBubble').textContent = '⏸ 마이크 일시 멈춤 · 버튼을 눌러 다시 말씀하세요.';
+              $('speechBubble').style.color = '#fcd34d';
+            }
+          } else {
+            sess.paused = false;
+            if ($('btnArenaPause')) $('btnArenaPause').textContent = '⏸';
+            const limitMs = getVoiceTimeoutMs();
+            sess.startTs = performance.now();
+            sess.totalLimitMs = limitMs;
+            setTimerBarRatio(1);
+            stopTts();
+            startRec({ syncTimer: true, limitMs });
+          }
         });
 
         $('btnTouchReveal').addEventListener('click', (e) => {
@@ -10334,10 +10819,17 @@ function formatHudProgress() {
         document.addEventListener('keydown', (e) => {
           markStudyActivity();
           if (hasOpenOverlay()) return;
+          const isSpace = (e.code === 'Space' || e.key === ' ');
           if (scan.active) {
             const tag = (document.activeElement && document.activeElement.tagName) || '';
             if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-            if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); $('btnScanNext').click(); }
+            if (isSpace) {
+              e.preventDefault();
+              if (document.activeElement && typeof document.activeElement.blur === 'function') document.activeElement.blur();
+              if (!scan.manual) $('btnScanPause').click();
+              else showToast('수동 스캔 모드입니다 (→ 다음 · ← 이전)', '', 1400);
+            }
+            else if (e.key === 'ArrowRight') { e.preventDefault(); $('btnScanNext').click(); }
             else if (e.key === 'ArrowLeft') { e.preventDefault(); $('btnScanPrev').click(); }
             else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); $('btnScanReplay').click(); }
             else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); $('btnScanMaster').click(); }
@@ -10346,8 +10838,21 @@ function formatHudProgress() {
           if (!sess.active) return;
           const tag = (document.activeElement && document.activeElement.tagName) || '';
           if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-          if (e.key === ' ') { e.preventDefault(); if (sess.evaluatingAi) return; if (sess.waitingNext) nextRecallCard(); else $('voiceOrb').click(); }
+          if (isSpace) {
+            e.preventDefault();
+            if (document.activeElement && typeof document.activeElement.blur === 'function') document.activeElement.blur();
+            $('btnArenaPause').click();
+          }
+          else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            if (sess.evaluatingAi) return;
+            if (sess.waitingNext) nextRecallCard();
+            else if (deviceInputMode === 'touch' && $('btnTouchReveal') && !$('btnTouchReveal').classList.contains('hidden')) $('btnTouchReveal').click();
+            else $('btnArenaThumbThird').click();
+          }
+          else if (e.key === 'ArrowLeft') { e.preventDefault(); undoLastStep(); }
           else if (e.key === 'Enter' && sess.waitingNext) { e.preventDefault(); nextRecallCard(); }
+          else if (e.key === 'v' || e.key === 'V') { e.preventDefault(); if (!sess.waitingNext && !sess.paused && (deviceInputMode === 'handsfree' || deviceInputMode === 'ptt')) $('voiceOrb').click(); }
           else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); $('btnArenaReplay').click(); }
           else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); $('btnArenaMaster').click(); }
           else if (e.key === 'k' || e.key === 'K') { e.preventDefault(); showToast('무오답 스킵'); nextRecallCard(); }
@@ -10970,8 +11475,94 @@ function formatHudProgress() {
 
       // ===== 예문 모르는 단어 원탭 수집 → 문맥 맞춤 다품사 사전 & 나만의 예문 단어장 (myvocab) =====
       let exColLookupSeq = 0;
-      let exColCtx = { word: '', activeWord: '', baseWord: '', contextPos: '', example: '', exampleKo: '', sourceTitle: '', variants: [], senses: [] };
+      let exColCtx = { word: '', activeWord: '', baseWord: '', contextPos: '', example: '', exampleKo: '', sourceTitle: '', variants: [], senses: [], userEdited: false };
       const onlineLookupCache = new Map();
+      const aiDefineCache = new Map();
+      const PRESERVE_ACRONYMS = new Set(['CEO', 'CFO', 'CTO', 'COO', 'CV', 'IT', 'HR', 'PR', 'AI', 'LED', 'HD', 'HDMI', 'USB', 'QR', 'PDF', 'URL', 'VIP', 'TV', 'US', 'UK', 'EU', 'UN', 'ATM', 'FAQ', 'ROI', 'KPI', 'R&D', 'B2B', 'B2C', 'HVAC']);
+
+      function normalizeExWordCase(raw) {
+        const s = String(raw || '').replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, '').trim();
+        if (!s) return '';
+        if (PRESERVE_ACRONYMS.has(s.toUpperCase()) && s === s.toUpperCase()) return s.toUpperCase();
+        return s.toLowerCase();
+      }
+
+      const DICT_NOISE_TERMS = new Set(['수축근', '바름', '회전식 십자문', '제비', '많음', '한 떼', '한 번의 거래 단위', '원기를 회복시키다', '건축 청부업자', '일신하다']);
+
+      function cleanDictGlossTerm(rawTerm, posShort) {
+        let t = String(rawTerm || '').trim();
+        if (!t) return '';
+        t = t.replace(/\.{2,}|…/g, '').replace(/\([^)]*\)/g, '').replace(/\[[^\]]*\]/g, '').replace(/^~\s*(의|을|를|에|에서|으로|로)\s*/, '').trim();
+        if (!t || t.length > 14) return '';
+        if (DICT_NOISE_TERMS.has(t)) return '';
+        if (/^[a-zA-Z0-9\s\-]+$/.test(t)) return '';
+        if (posShort === 'v.' && !t.endsWith('다')) return '';
+        if (posShort === 'n.' && t.endsWith('다')) return '';
+        if (posShort === 'a.' && t.endsWith('다')) return '';
+        return t;
+      }
+
+      async function lookupWordAiContext(word, example, exampleKo, opts) {
+        if (!isAiJudgeReady()) return null;
+        const w = String(word || '').trim();
+        if (!w) return null;
+        const cacheKey = w.toLowerCase() + '::' + String(example || '').slice(0, 70);
+        if (!(opts && opts.bypassCache) && aiDefineCache.has(cacheKey)) return aiDefineCache.get(cacheKey);
+
+        let parsed = null;
+        if (aiCfg.mode === 'proxy') {
+          parsed = await callAppsScriptDefine(w, example || '', exampleKo || '');
+        } else {
+          const promptStr = [
+            '토익(TOEIC) 영단어장 전문 편집자.',
+            '주어진 예문 문맥에서 타깃 단어의 깔끔한 표제어 원형과 한국어 뜻을 정리해 JSON만 응답하세요.',
+            '규칙:',
+            '1) lemma: 소문자 단수명사/동사원형. 단 예문에서 분사형 형용사(worn, archived, damaged 등)나 독립명사(briefing, troubleshooting, savings 등)로 쓰이면 그 형태 유지.',
+            '2) pos: 예문 문맥 품사 하나만 선택 (v. / n. / a. / ad. / phr. / prep. / conj.).',
+            '3) meaning: 토익·실무·일상에서 바로 쓰는 자연스럽고 간결한 한국어 뜻 1~3개 (쉼표 구분). 품사 어미 정확히 일치(v.는 ~다, a.는 ~한/~된/~의, n.은 명사). "수축근·바름·따위·...의·사전식 긴 풀어쓰기" 절대 금지.',
+            '4) note: 이 예문 속 뉘앙스 1줄(18자 이내).',
+            '5) others: 토익 빈출 다른 품사 뜻이 있으면 최대 2개 [{"pos":"...","meaning":"..."}], 없으면 [].',
+            '단어: ' + w,
+            example ? ('예문: ' + example) : '',
+            exampleKo ? ('해석: ' + exampleKo) : '',
+            'JSON: {"lemma":"...","pos":"...","meaning":"...","note":"...","others":[]}'
+          ].filter(Boolean).join('\n');
+          parsed = await callGeminiJsonGeneric(promptStr, { totalBudgetMs: 6000, perModelMs: 3800, maxTokens: 320 });
+        }
+
+        if (!parsed || typeof parsed !== 'object' || !parsed.meaning) return null;
+        const lemma = normalizeExWordCase(parsed.lemma || w) || w.toLowerCase();
+        const mainPos = normPos(parsed.pos || exColCtx.contextPos || 'n.');
+        const mainMeaning = String(parsed.meaning || '').replace(/\.{2,}|…/g, '').trim();
+        if (!mainMeaning) return null;
+
+        const senses = [{
+          pos: mainPos,
+          meaning: mainMeaning,
+          engDef: String(parsed.note || '').trim(),
+          source: 'ai',
+          deckTag: 'AI 추천'
+        }];
+        const seenPos = new Set([mainPos]);
+        if (Array.isArray(parsed.others)) {
+          parsed.others.slice(0, 2).forEach((o) => {
+            if (!o || !o.meaning) return;
+            const op = normPos(o.pos);
+            const om = String(o.meaning || '').trim();
+            if (om && !seenPos.has(op)) {
+              seenPos.add(op);
+              senses.push({ pos: op, meaning: om, engDef: '', source: 'ai', deckTag: 'AI 다른품사' });
+            }
+          });
+        }
+        const out = { lemma, pos: mainPos, meaning: mainMeaning, note: String(parsed.note || '').trim(), senses };
+        aiDefineCache.set(cacheKey, out);
+        if (aiDefineCache.size > 150) {
+          const fk = aiDefineCache.keys().next().value;
+          aiDefineCache.delete(fk);
+        }
+        return out;
+      }
 
       // 독립 표제어 보호 세트: -ing / -ed / -s 형태 자체가 별도 뜻(명사·형용사·전치사 등)을 가진 토익 핵심 어휘
       const LEXICALIZED_WORDS = new Set([
@@ -11406,8 +11997,8 @@ function formatHudProgress() {
               const terms = Array.isArray(blk[1]) ? blk[1] : [];
               const sObj = ensureSense(pShort);
               terms.forEach((t) => {
-                const cleanT = String(t || '').trim();
-                if (cleanT && cleanT.toLowerCase() !== q && !sObj.koTerms.includes(cleanT) && sObj.koTerms.length < 4) {
+                const cleanT = cleanDictGlossTerm(t, pShort);
+                if (cleanT && cleanT.toLowerCase() !== q && !sObj.koTerms.includes(cleanT) && sObj.koTerms.length < 3) {
                   sObj.koTerms.push(cleanT);
                 }
               });
@@ -11551,7 +12142,8 @@ function formatHudProgress() {
         const defEl = $('exColEngDef');
         if (defEl) {
           if (sense.engDef) {
-            defEl.textContent = 'EN · ' + sense.engDef;
+            const prefix = sense.source === 'ai' ? '🧠 문맥 · ' : 'EN · ';
+            defEl.textContent = prefix + sense.engDef;
             defEl.classList.remove('hidden');
           } else {
             defEl.textContent = '';
@@ -11574,9 +12166,11 @@ function formatHudProgress() {
           return;
         }
 
-        // 문맥 품사(contextPos)가 일치하는 뜻을 최상단으로 정렬해 자동 추천
+        // AI 문맥 추천이 맨 앞에 있으면 최우선, 아니면 문맥 품사(contextPos) 일치 항목 자동 추천
         let bestIdx = 0;
-        if (contextPos) {
+        if (exColCtx.senses[0] && exColCtx.senses[0].source === 'ai') {
+          bestIdx = 0;
+        } else if (contextPos) {
           const hitIdx = exColCtx.senses.findIndex((s) => s.pos === contextPos);
           if (hitIdx >= 0) bestIdx = hitIdx;
         }
@@ -11586,12 +12180,18 @@ function formatHudProgress() {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'ex-sense-chip' + (i === bestIdx ? ' active' : '');
-          const isRec = !!(contextPos && s.pos === contextPos);
+          const isAiMain = s.source === 'ai' && i === 0;
+          const isRec = !isAiMain && !!(contextPos && s.pos === contextPos);
+          const tagHtml = isAiMain
+            ? '<span class="ex-sense-rec ai">🧠 AI 문맥</span>'
+            : (isRec
+              ? '<span class="ex-sense-rec">문맥 추천</span>'
+              : (s.deckTag ? ('<span class="ex-sense-rec" style="background:var(--surface-2);color:var(--sub);">' + escapeHtml(s.deckTag) + '</span>') : ''));
           btn.innerHTML =
             '<span class="ex-sense-pos">' + escapeHtml(s.pos) + '</span>' +
             '<span class="ex-sense-txt">' + escapeHtml(s.meaning) + '</span>' +
-            (isRec ? '<span class="ex-sense-rec">문맥 추천</span>' : (s.deckTag ? ('<span class="ex-sense-rec" style="background:var(--surface-2);color:var(--sub);">' + escapeHtml(s.deckTag) + '</span>') : ''));
-          btn.addEventListener('click', () => applyExColSense(s, i));
+            tagHtml;
+          btn.addEventListener('click', () => { exColCtx.userEdited = false; applyExColSense(s, i); });
           bar.appendChild(btn);
         });
         bar.classList.remove('hidden');
@@ -11683,13 +12283,46 @@ function formatHudProgress() {
           return;
         }
 
-        // 2) 로컬에 정확 일치가 없을 때: 먼저 클릭한 단어 그대로(예: briefing) 온라인 다품사 사전 조회!
+        // 2) 로컬에 정확 일치가 없을 때: 로컬 원형 매치 우선 확인 (일반 복수명사·굴절형 → 내 토익 단어장 원형 즉시 연결)
+        const stemRef = findLocalStemMatch(w);
+        const guessedBase = (stemRef && stemRef.lemma) || guessBaseLemma(w);
+        const isRegularPlural = low.endsWith('s') && !low.endsWith('ss') && !low.endsWith('us') && !low.endsWith('is') &&
+          !LEXICALIZED_PLURALS.has(low) && !LEXICALIZED_WORDS.has(low);
+
+        if (!userSwitched && allowAutoPromoteBase && stemRef && stemRef.cards.length && !LEXICALIZED_WORDS.has(low) && !LEXICALIZED_PLURALS.has(low)) {
+          exColCtx.activeWord = stemRef.lemma;
+          $('exColTitle').textContent = stemRef.lemma;
+          $('exColWordIn').value = stemRef.lemma;
+          renderExColVariants();
+          const stemSenses = [];
+          const seenP = new Set();
+          stemRef.cards.forEach((c) => {
+            if (seenP.has(c.pos)) return;
+            seenP.add(c.pos);
+            const dn = getDeckDayNum(c.deckId);
+            stemSenses.push({ pos: c.pos, meaning: c.meaning, engDef: '', deckTag: dn > 0 ? ('DAY ' + dn) : '단어장' });
+          });
+          renderExColSenses(stemSenses, exColCtx.contextPos);
+          stEl.className = 'ex-col-badge local';
+          stEl.textContent = '💡 "' + w + '"의 원형 · ' + stemRef.cards[0].deckTitle + ' 수록';
+          return;
+        }
+
+        // 3) 새 단어: 정제 사전(Google+FreeDict) + Gemini AI 문맥 사전을 병렬 호출!
         $('exColMeanIn').value = '';
         renderExColSenses([], '');
+        const useAiDefine = isAiJudgeReady();
         stEl.className = 'ex-col-badge';
-        stEl.textContent = '🌐 "' + w + '" 문맥 맞춤 사전 조회 중...';
+        stEl.textContent = useAiDefine
+          ? ('🧠 "' + w + '" AI 문맥 맞춤 뜻 분석 중...')
+          : ('🌐 "' + w + '" 문맥 맞춤 사전 조회 중...');
 
-        const rich = await lookupWordRich(w);
+        const lookupKeyWord = (!userSwitched && isRegularPlural && guessedBase && guessedBase !== low) ? guessedBase : w;
+        const aiPromise = useAiDefine
+          ? lookupWordAiContext(w, exColCtx.example, exColCtx.exampleKo)
+          : Promise.resolve(null);
+
+        const rich = await lookupWordRich(lookupKeyWord);
         if (mySeq !== exColLookupSeq) return;
 
         if (rich && rich.apiHeadword && Array.isArray(exColCtx.variants)) {
@@ -11702,51 +12335,111 @@ function formatHudProgress() {
           }
         }
 
-        // 순수 동사 굴절형(예: reimbursed, submitted, held)이고 독립 표제어(briefing, attached 등)가 아닐 때만
-        // 원형(reimburse, submit, hold)을 자동 추천 (단, 상단 변형어 칩으로 언제든 1탭 복귀 가능!)
-        const stemRef = findLocalStemMatch(w);
-        const guessedBase = (stemRef && stemRef.lemma) || guessBaseLemma(w);
-        const isPureInflection = !userSwitched && allowAutoPromoteBase && guessedBase && guessedBase !== low &&
-          !rich.isIndependentHeadword && !LEXICALIZED_WORDS.has(low) && !LEXICALIZED_PLURALS.has(low);
-
-        if (isPureInflection && stemRef && stemRef.cards.length) {
-          exColCtx.activeWord = stemRef.lemma;
-          $('exColTitle').textContent = stemRef.lemma;
-          $('exColWordIn').value = stemRef.lemma;
-          renderExColVariants();
-          const stemSenses = stemRef.cards.map((c) => {
-            const dn = getDeckDayNum(c.deckId);
-            return { pos: c.pos, meaning: c.meaning, engDef: '', deckTag: dn > 0 ? ('DAY ' + dn) : '단어장' };
-          });
-          renderExColSenses(stemSenses, exColCtx.contextPos);
-          stEl.className = 'ex-col-badge local';
-          stEl.textContent = '💡 "' + w + '"의 원형 · ' + stemRef.cards[0].deckTitle + ' 수록';
-          return;
-        }
-
-        if (rich.phonetic && $('exColPhonetic')) {
+        if (rich && rich.phonetic && $('exColPhonetic')) {
           $('exColPhonetic').textContent = rich.phonetic;
           $('exColPhonetic').classList.remove('hidden');
         }
 
-        if (rich.senses && rich.senses.length) {
-          renderExColSenses(rich.senses, exColCtx.contextPos);
-          const recHit = exColCtx.contextPos && rich.senses.some((s) => s.pos === exColCtx.contextPos);
+        // 사전 결과가 먼저 오면 즉시 표시 (AI 대기 중에도 화면이 비어있지 않게!)
+        let dictSenses = (rich && Array.isArray(rich.senses)) ? rich.senses : [];
+        if (!exColCtx.userEdited && dictSenses.length) {
+          if (lookupKeyWord !== w) {
+            exColCtx.activeWord = lookupKeyWord;
+            $('exColTitle').textContent = lookupKeyWord;
+            $('exColWordIn').value = lookupKeyWord;
+            renderExColVariants();
+          }
+          renderExColSenses(dictSenses, exColCtx.contextPos);
+          if (!useAiDefine) {
+            const recHit = exColCtx.contextPos && dictSenses.some((s) => s.pos === exColCtx.contextPos);
+            stEl.className = 'ex-col-badge local';
+            stEl.textContent = recHit
+              ? ('✅ 문맥 맞춤 조회 완료 (' + exColCtx.contextPos + ' 추천)')
+              : ('✅ 사전 조회 완료 · 품사 ' + dictSenses.length + '종');
+          }
+        }
+
+        // AI 문맥 맞춤 사전 결과 도착 시 깔끔한 표제어 + 일상 한국어 뜻으로 업그레이드!
+        const aiRes = await aiPromise;
+        if (mySeq !== exColLookupSeq) return;
+
+        if (aiRes && aiRes.senses && aiRes.senses.length) {
+          if (!exColCtx.userEdited) {
+            if (!userSwitched && aiRes.lemma && aiRes.lemma.toLowerCase() !== exColCtx.activeWord.toLowerCase()) {
+              exColCtx.activeWord = aiRes.lemma;
+              $('exColTitle').textContent = aiRes.lemma;
+              $('exColWordIn').value = aiRes.lemma;
+              if (Array.isArray(exColCtx.variants) && !exColCtx.variants.some((v) => v.word.toLowerCase() === aiRes.lemma.toLowerCase())) {
+                exColCtx.variants.unshift({ word: aiRes.lemma, tag: 'AI 원형' });
+              }
+              renderExColVariants();
+            }
+            const combined = aiRes.senses.slice();
+            dictSenses.forEach((ds) => {
+              if (!combined.some((x) => x.pos === ds.pos)) combined.push(ds);
+            });
+            renderExColSenses(combined, aiRes.pos || exColCtx.contextPos);
+          }
           stEl.className = 'ex-col-badge local';
-          stEl.textContent = recHit
-            ? ('✅ 문맥 맞춤 조회 완료 (' + exColCtx.contextPos + ' 추천)')
-            : ('✅ 사전 조회 완료 · 품사 ' + rich.senses.length + '종');
-        } else if (guessedBase && guessedBase !== low && allowAutoPromoteBase) {
-          // 온라인에도 굴절형 자체가 아예 없을 때만 원형으로 부드럽게 폴백 조회
-          loadExColTarget(guessedBase, { userSwitched: true, allowAutoPromoteBase: false });
+          stEl.textContent = '🧠 AI 문맥 맞춤 추천 (' + aiRes.pos + ')' + (aiRes.note ? (' · ' + aiRes.note) : '');
+          return;
+        }
+
+        if (!dictSenses.length) {
+          if (guessedBase && guessedBase !== low && allowAutoPromoteBase) {
+            loadExColTarget(guessedBase, { userSwitched: true, allowAutoPromoteBase: false });
+          } else {
+            stEl.className = 'ex-col-badge';
+            stEl.textContent = '✏️ 뜻을 직접 입력해 예문 단어장에 저장하세요';
+          }
+        } else if (useAiDefine) {
+          stEl.className = 'ex-col-badge local';
+          stEl.textContent = '✅ 정제 사전 조회 완료 (상단 🧠 AI 버튼으로 재추천 가능)';
+        }
+      }
+
+      async function runExColAiRefine() {
+        const w = ($('exColWordIn').value || exColCtx.activeWord || exColCtx.word || '').trim();
+        if (!w) return;
+        if (!isAiJudgeReady()) {
+          showToast('⚠️ 설정에서 AI 의미 판정기(Gemini API 키)를 먼저 켜주세요.', 'err', 2800);
+          return;
+        }
+        const btn = $('btnExColAi');
+        const stEl = $('exColStatus');
+        const mySeq = ++exColLookupSeq;
+        if (btn) { btn.disabled = true; btn.textContent = '⏳'; }
+        if (stEl) { stEl.className = 'ex-col-badge'; stEl.textContent = '🧠 AI가 예문 문맥에 맞게 뜻을 다듬는 중...'; }
+        exColCtx.userEdited = false;
+
+        const aiRes = await lookupWordAiContext(w, exColCtx.example, exColCtx.exampleKo, { bypassCache: true });
+        if (btn) { btn.disabled = false; btn.textContent = '🧠 AI'; }
+        if (mySeq !== exColLookupSeq) return;
+
+        if (aiRes && aiRes.senses && aiRes.senses.length) {
+          if (aiRes.lemma) {
+            exColCtx.activeWord = aiRes.lemma;
+            $('exColTitle').textContent = aiRes.lemma;
+            $('exColWordIn').value = aiRes.lemma;
+            if (Array.isArray(exColCtx.variants) && !exColCtx.variants.some((v) => v.word.toLowerCase() === aiRes.lemma.toLowerCase())) {
+              exColCtx.variants.unshift({ word: aiRes.lemma, tag: 'AI 원형' });
+            }
+            renderExColVariants();
+          }
+          renderExColSenses(aiRes.senses, aiRes.pos);
+          if (stEl) {
+            stEl.className = 'ex-col-badge local';
+            stEl.textContent = '🧠 AI 문맥 다듬기 완료 (' + aiRes.pos + ')' + (aiRes.note ? (' · ' + aiRes.note) : '');
+          }
+          showToast('🧠 문맥에 맞는 깔끔한 뜻으로 갱신됨!', 'ok', 1800);
         } else {
-          stEl.className = 'ex-col-badge';
-          stEl.textContent = '✏️ 뜻을 직접 입력해 예문 단어장에 저장하세요';
+          if (stEl) { stEl.className = 'ex-col-badge'; stEl.textContent = '⚠️ AI 응답 지연 — 잠시 후 다시 눌러 주세요'; }
+          showToast('⚠️ AI 조회 실패 — 네트워크/키를 확인해 주세요.', 'err', 2400);
         }
       }
 
       async function openExWordCollector(rawWord, sourceCard) {
-        const cleaned = String(rawWord || '').replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, '').trim();
+        const cleaned = normalizeExWordCase(rawWord);
         if (!cleaned) return;
 
         // 자동 스캔 / 즉답 자동 넘김 일시 정지
@@ -11800,7 +12493,8 @@ function formatHudProgress() {
           exampleKo: exKo,
           sourceTitle: (sourceCard && sourceCard.deckTitle) || '',
           variants,
-          senses: []
+          senses: [],
+          userEdited: false
         };
 
         if ($('exColSrcBox')) {
@@ -11992,8 +12686,11 @@ function formatHudProgress() {
         if ($('btnExColLookup')) $('btnExColLookup').addEventListener('click', () => {
           const customW = ($('exColWordIn').value || '').trim();
           if (!customW) return;
+          exColCtx.userEdited = false;
           loadExColTarget(customW, { userSwitched: true, allowAutoPromoteBase: false });
         });
+        if ($('btnExColAi')) $('btnExColAi').addEventListener('click', runExColAiRefine);
+        if ($('exColMeanIn')) $('exColMeanIn').addEventListener('input', () => { exColCtx.userEdited = true; });
         if ($('exColWordIn')) $('exColWordIn').addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
             e.preventDefault();
