@@ -1163,6 +1163,110 @@
       color: var(--sub);
     }
 
+    /* Phase 3.5: LC Sound-alike Warning Card */
+    .layer-soundalike {
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.13), rgba(99, 102, 241, 0.10));
+      border: 1px solid rgba(6, 182, 212, 0.36);
+      border-left: 3px solid var(--cya);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    html[data-theme="light"] .layer-soundalike {
+      background: linear-gradient(135deg, #ECFEFF, #EEF2FF);
+      border-color: #67E8F9;
+      border-left-color: #0284C7;
+    }
+    .soundalike-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--cya);
+      flex-wrap: wrap;
+    }
+    .soundalike-head strong { color: var(--txt); }
+
+    /* M4: 1-Screen Weakness Insight Report */
+    .h1-prog-right { display: flex; align-items: center; gap: 7px; }
+    .btn-insight-pill {
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: var(--pri-soft);
+      border: 1px solid rgba(99, 102, 241, 0.38);
+      color: var(--pri-ink);
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      transition: transform 0.08s, background 0.14s;
+    }
+    .btn-insight-pill:active { transform: scale(0.95); }
+    .ins-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .ins-kpi {
+      background: var(--inp);
+      border: 1px solid var(--bd);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .ins-kpi-lbl { font-size: 10.5px; font-weight: 700; color: var(--sub); }
+    .ins-kpi-val { font-size: 18px; font-weight: 900; color: var(--txt); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .ins-kpi-sub { font-size: 10px; font-weight: 600; color: var(--mut); margin-top: 1px; }
+    .ins-pace-card {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(6, 182, 212, 0.10));
+      border: 1px solid rgba(99, 102, 241, 0.30);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .ins-pace-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .ins-pace-main { font-size: 14px; font-weight: 800; color: var(--txt); }
+    .ins-pace-sub { font-size: 11.5px; font-weight: 600; color: var(--sub); }
+    .ins-sec {
+      background: var(--inp);
+      border: 1px solid var(--bd);
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+    }
+    .ins-sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .ins-sec-title { font-size: 12.5px; font-weight: 800; color: var(--txt); }
+    .ins-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 2px;
+      border-bottom: 1px solid var(--bd);
+      font-size: 12.5px;
+    }
+    .ins-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .ins-row-main { min-width: 0; flex: 1; }
+    .ins-row-w { font-weight: 800; color: var(--txt); }
+    .ins-row-m { font-size: 11px; color: var(--sub); overflow-wrap: anywhere; }
+    .ins-empty { padding: 10px 4px; text-align: center; font-size: 12px; color: var(--mut); }
+
     .fb-box { text-align: left; }
     .fb-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
     .fb-tag {
@@ -1916,7 +2020,10 @@
         <div class="h1-progress">
           <div class="h1-prog-top">
             <div class="h1-prog-main num">오늘 <strong id="todayDoneTxt">0</strong> / <span id="todayGoalTxt">100</span> <span id="todayAttemptsTxt" style="font-size:11px; color:var(--mut);"></span></div>
-            <div class="h1-streak num"><strong id="streakTxt">0</strong>일 연속</div>
+            <div class="h1-prog-right">
+              <div class="h1-streak num"><strong id="streakTxt">0</strong>일 연속</div>
+              <button id="btnOpenInsight" class="btn-insight-pill" type="button">📊 리포트</button>
+            </div>
           </div>
           <div class="p-track"><div id="dailyBar" class="p-fill"></div></div>
           <div class="h1-micro-stats num">
@@ -2279,6 +2386,7 @@
                     </div>
 
                     <div id="fbConfuseBox" class="layer-confuse cascade-2 hidden"></div>
+                    <div id="fbSoundAlikeBox" class="layer-soundalike cascade-2 hidden"></div>
                     <div id="fbColloc" class="layer-colloc cascade-2 hidden"></div>
                     <div id="fbExample" class="layer-ex cascade-3 hidden"></div>
                     <div id="fbFamilyBox" class="layer-family cascade-4 hidden"></div>
@@ -2618,6 +2726,7 @@
                 <button id="btnSaveCloud" class="chip eme" style="min-height:40px;" type="button">저장 & 동기화</button>
                 <button id="btnCopyLink" class="chip cya" style="min-height:40px;" type="button">1초 폰 연결 링크</button>
               </div>
+              <button id="btnCopyLightSyncCode" class="chip" style="width:100%; min-height:36px;" type="button">⚡ 경량 동기화 Apps Script 코드 복사 (선택)</button>
               <div id="cloudStatusTxt" style="font-size:12px; color:var(--sub); font-weight:600;">미연결 상태</div>
             </div>
           </div>
@@ -2644,6 +2753,7 @@
               <span id="idbStatusTxt">🗄️ IndexedDB 단어장 분리 저장 확인 중...</span>
               <span id="audioCacheTxt">🔊 오프라인 원어민 오디오 캐시: 계산 중...</span>
             </div>
+            <button id="btnPrefetchDayAudio" class="chip cya" style="width:100%; min-height:38px; margin-bottom:7px;" type="button">⬇️ 오늘 Day 원어민 오디오 미리 받기</button>
             <div class="seg-row cols-2">
               <button id="btnPruneStorage" class="chip" style="min-height:36px;" type="button">🧹 기록 정리</button>
               <button id="btnClearAudioCache" class="chip" style="min-height:36px;" type="button">🗑️ 오디오 캐시 비우기</button>
@@ -2659,6 +2769,21 @@
 
 
       </div>
+    </div>
+  </div>
+
+  <!-- ================= OVERLAY 2.5: M4 1화면 취약점 인사이트 리포트 ================= -->
+  <div id="insightSheet" class="modal-bg sheet-bg hidden">
+    <div class="sheet-box" style="height:86dvh;">
+      <div class="sheet-handle"></div>
+      <div class="sec-head" style="margin-bottom:8px; flex-shrink:0;">
+        <div>
+          <div class="sec-title">📊 취약점 · 완주 인사이트 리포트</div>
+          <div id="insHeaderSub" class="sec-sub num">학습 데이터 분석 중...</div>
+        </div>
+        <button id="btnCloseInsight" class="mini-pill" type="button">닫기</button>
+      </div>
+      <div id="insightBody" class="sheet-scroll"></div>
     </div>
   </div>
 
@@ -3436,41 +3561,72 @@
               try { safeStore.remove(DECKS_KEY); } catch (e) {}
             }
           }
+          // 구버전 v5 통합 키 및 레거시 단일 이어풀기 잔여 키 자동 정리 (용량 누수 원천 차단)
+          if (safeStore.get(PROG_KEY)) {
+            safeStore.remove(LEGACY_KEY);
+            safeStore.remove(RESUME_KEY);
+            safeStore.remove(SCAN_RESUME_KEY);
+          }
         } catch (e) {}
         renderStorageMeter(false);
         updateAudioCacheMeterUI();
       }
 
+      function compactScanStates() {
+        if (!state.scanStates || typeof state.scanStates !== 'object') return;
+        const now = Date.now();
+        const keys = Object.keys(state.scanStates);
+        const activeKeys = [];
+        keys.forEach((k) => {
+          const st = state.scanStates[k];
+          if (!st || !Array.isArray(st.queueIds) || st.queueIds.length === 0) {
+            if (!st || (now - (Number(st.savedAt) || 0)) > 7 * 24 * 3600 * 1000) delete state.scanStates[k];
+          } else {
+            activeKeys.push(k);
+          }
+        });
+        if (activeKeys.length > 6) {
+          activeKeys.sort((a, b) => (Number(state.scanStates[b].savedAt) || 0) - (Number(state.scanStates[a].savedAt) || 0));
+          activeKeys.slice(6).forEach((k) => delete state.scanStates[k]);
+        }
+      }
+
+      function buildLightProgPayload() {
+        pruneEmptyProgress();
+        pruneOldDailyUnique();
+        compactScanStates();
+        const safeSettings = Object.assign({}, state.settings);
+        delete safeSettings.geminiApiKey;
+        delete safeSettings.aiGradingEnabled;
+        return {
+          deckMeta: state.deckMeta,
+          progress: state.progress,
+          overrides: state.overrides,
+          aliases: state.aliases,
+          dailyStats: state.dailyStats,
+          dailyUnique: state.dailyUnique,
+          dailyAttempts: state.dailyAttempts,
+          deckTimeSec: state.deckTimeSec,
+          deckMilestones: state.deckMilestones,
+          confusionPairs: state.confusionPairs,
+          planDay: state.planDay,
+          planDayUpdatedAt: state.planDayUpdatedAt,
+          planChecks: state.planChecks,
+          scanCursor: state.scanCursor,
+          scanStates: state.scanStates,
+          selectedDeck: state.selectedDeck,
+          scope: state.scope,
+          filter: state.filter,
+          batchSize: state.batchSize,
+          blindMode: state.blindMode,
+          reviewMix: state.reviewMix,
+          settings: safeSettings
+        };
+      }
+
       function persistProgLocal() {
         try {
-          pruneOldDailyUnique();
-          const safeSettings = Object.assign({}, state.settings);
-          delete safeSettings.geminiApiKey;
-          delete safeSettings.aiGradingEnabled;
-          const light = {
-            deckMeta: state.deckMeta,
-            progress: state.progress,
-            overrides: state.overrides,
-            aliases: state.aliases,
-            dailyStats: state.dailyStats,
-            dailyUnique: state.dailyUnique,
-            dailyAttempts: state.dailyAttempts,
-            deckTimeSec: state.deckTimeSec,
-            deckMilestones: state.deckMilestones,
-            confusionPairs: state.confusionPairs,
-            planDay: state.planDay,
-            planDayUpdatedAt: state.planDayUpdatedAt,
-            planChecks: state.planChecks,
-            scanCursor: state.scanCursor,
-            scanStates: state.scanStates,
-            selectedDeck: state.selectedDeck,
-            scope: state.scope,
-            filter: state.filter,
-            batchSize: state.batchSize,
-            blindMode: state.blindMode,
-            reviewMix: state.reviewMix,
-            settings: safeSettings
-          };
+          const light = buildLightProgPayload();
           safeStore.set(PROG_KEY, JSON.stringify(light));
         } catch (e) {}
       }
@@ -3552,7 +3708,7 @@
           } catch (e) {}
         }
 
-        // 기존 v5 통합 저장 키에서 자동 이관
+        // 기존 v5 통합 저장 키에서 자동 이관 후 잔여 키 삭제
         const legRaw = safeStore.get(LEGACY_KEY);
         if (legRaw) {
           try {
@@ -3560,6 +3716,7 @@
             applyLoadedState(leg && leg.decks, leg);
             persistDecksLocal();
             persistProgLocal();
+            safeStore.remove(LEGACY_KEY);
             return;
           } catch (e) {}
         }
@@ -3567,8 +3724,14 @@
         applyLoadedState(null, null);
       }
 
+      let decksDirty = false;
+      let cloudPatchUrl = '';
+
       function saveLocal(dirtyCloud, deferCloud, decksChanged) {
-        if (decksChanged) persistDecksLocal();
+        if (decksChanged) {
+          decksDirty = true;
+          persistDecksLocal();
+        }
         persistProgLocal();
 
         if (dirtyCloud && cloudCfg.url && cloudCfg.key) {
@@ -4213,6 +4376,7 @@
       let cardIdMap = null;
       let reverseMeaningCache = null;
       let crossDayAliasCache = null;
+      let soundAlikeIndexCache = null;
 
       function invalidateCardCache() {
         cardCache = null;
@@ -4220,6 +4384,7 @@
         cardIdMap = null;
         reverseMeaningCache = null;
         crossDayAliasCache = null;
+        soundAlikeIndexCache = null;
         if (typeof invalidateGradeCache === 'function') invalidateGradeCache();
       }
 
@@ -4457,15 +4622,81 @@
       function cacheAudioUrlInBackground(url) {
         if (!url || typeof caches === 'undefined' || blobUrlCache.has(url) || cachingInFlight.has(url)) return;
         cachingInFlight.add(url);
+        const isRelOrSameOrigin = url.startsWith('./') || url.startsWith('/') || (window.location.origin && url.startsWith(window.location.origin));
+        const fetchOpts = isRelOrSameOrigin ? { cache: 'default' } : { mode: 'cors', credentials: 'omit' };
         caches.open(AUDIO_CACHE_NAME)
           .then((cache) => cache.match(url).then((hit) => {
             if (hit) return;
-            return fetch(url, { mode: 'cors', credentials: 'omit' }).then((res) => {
-              if (res && res.ok) return cache.put(url, res.clone());
+            return fetch(url, fetchOpts).then((res) => {
+              if (res && res.ok) return cache.put(url, res.clone()).then(() => updateAudioCacheMeterUI());
             });
           }))
           .catch(() => {})
           .finally(() => { cachingInFlight.delete(url); });
+      }
+
+      let isPrefetchingDayAudio = false;
+      async function prefetchCurrentDayAudioToCache() {
+        if (isPrefetchingDayAudio) return;
+        if (typeof caches === 'undefined') {
+          showToast('이 브라우저는 오프라인 오디오 캐시를 지원하지 않습니다.', 'err');
+          return;
+        }
+        const planDay = Math.max(1, Math.min(29, Number(state.planDay) || 1));
+        const todayNums = getPlanNewDayNums(planDay);
+        const decksToFetch = [];
+        todayNums.forEach((dn) => { const d = findDeckByDayNum(dn); if (d) decksToFetch.push(d); });
+        if (!decksToFetch.length && state.selectedDeck && state.selectedDeck !== 'all') {
+          const d = (state.decks || []).find((x) => x.deckId === state.selectedDeck);
+          if (d) decksToFetch.push(d);
+        }
+        if (!decksToFetch.length && state.decks && state.decks[0]) decksToFetch.push(state.decks[0]);
+        const words = [];
+        const seenSlug = new Set();
+        decksToFetch.forEach((d) => {
+          getDeckCards(d.deckId).forEach((c) => {
+            const slug = slugifyWordForAudio(c.word);
+            if (!slug || seenSlug.has(slug)) return;
+            seenSlug.add(slug);
+            words.push({ word: c.word, slug });
+          });
+        });
+        if (!words.length) { showToast('미리 받을 단어가 없습니다.', 'err'); return; }
+
+        isPrefetchingDayAudio = true;
+        const btn = $('btnPrefetchDayAudio');
+        const cache = await caches.open(AUDIO_CACHE_NAME);
+        let saved = 0, skipped = 0;
+        try {
+          for (let i = 0; i < words.length; i++) {
+            const { word, slug } = words[i];
+            if (btn && i % 5 === 0) btn.textContent = '⏳ 오디오 받는 중... (' + (i + 1) + ' / ' + words.length + ')';
+            const urlsToCache = [];
+            if (localAudioCount > 0 && localAudioMap.has(slug)) {
+              const avail = localAudioMap.get(slug) || [];
+              const picks = state.settings.accentMix ? avail.slice(0, 4) : [avail.includes('us') ? 'us' : avail[0]];
+              picks.filter(Boolean).forEach((acc) => urlsToCache.push(localAudioBase + '/' + acc + '/' + slug + localAudioExt));
+            } else {
+              const uObj = await fetchNativeAudioUrls(word);
+              if (uObj && (uObj.us || uObj.any)) urlsToCache.push(uObj.us || uObj.any);
+            }
+            for (let j = 0; j < urlsToCache.length; j++) {
+              const u = urlsToCache[j];
+              try {
+                const hit = await cache.match(u);
+                if (hit) { skipped++; continue; }
+                const isSame = u.startsWith('./') || u.startsWith('/') || (window.location.origin && u.startsWith(window.location.origin));
+                const res = await fetch(u, isSame ? { cache: 'default' } : { mode: 'cors', credentials: 'omit' });
+                if (res && res.ok) { await cache.put(u, res.clone()); saved++; }
+              } catch (e) {}
+            }
+          }
+          await updateAudioCacheMeterUI();
+          showToast('✅ 오프라인 오디오 완료! (신규 ' + saved + '곡 · 기존 ' + skipped + '곡)', 'ok', 3200);
+        } finally {
+          isPrefetchingDayAudio = false;
+          if (btn) btn.textContent = '⬇️ 오늘 Day 원어민 오디오 미리 받기';
+        }
       }
 
       async function updateAudioCacheMeterUI() {
@@ -5916,6 +6147,180 @@
         }
         out.sort((a, b) => b.priority - a.priority);
         return out;
+      }
+
+      // ===== Proposal #2: LC 전용 '유사 발음(Sound-alike)' 혼동 경고 엔진 =====
+      const LC_SOUND_GROUPS = [
+        ['affect', 'effect'], ['adapt', 'adopt', 'adept'], ['staff', 'stuff'],
+        ['compliment', 'complement'], ['dessert', 'desert'], ['stationary', 'stationery'],
+        ['principal', 'principle'], ['access', 'assess', 'excess'], ['personnel', 'personal'],
+        ['council', 'counsel'], ['proceed', 'precede'], ['ensure', 'insure', 'assure'],
+        ['quiet', 'quite', 'quit'], ['wander', 'wonder'], ['loose', 'lose', 'loss'],
+        ['advice', 'advise'], ['device', 'devise'], ['extend', 'expand', 'expend'],
+        ['confirm', 'conform'], ['commute', 'compute'], ['reserve', 'reverse'],
+        ['conserve', 'observe', 'preserve', 'deserve'], ['prescribe', 'subscribe', 'describe'],
+        ['respect', 'suspect', 'inspect', 'expect', 'aspect'], ['accept', 'except', 'expect'],
+        ['acquire', 'inquire', 'require'], ['allude', 'elude'], ['altar', 'alter'],
+        ['appraise', 'apprise'], ['bare', 'bear'], ['board', 'broad', 'bored'],
+        ['brake', 'break'], ['canvas', 'canvass'], ['capital', 'capitol'],
+        ['cease', 'seize'], ['cite', 'site', 'sight'], ['coarse', 'course'],
+        ['collaborate', 'corroborate'], ['commence', 'commerce', 'comment'],
+        ['comply', 'imply', 'apply', 'supply', 'reply'], ['comprehensive', 'comprehensible'],
+        ['considerate', 'considerable'], ['contact', 'contract', 'contrast'],
+        ['costume', 'custom', 'customer'], ['dairy', 'diary'], ['decent', 'descent', 'dissent'],
+        ['defer', 'differ', 'refer', 'prefer', 'confer'], ['defuse', 'diffuse'],
+        ['emigrate', 'immigrate'], ['eminent', 'imminent'], ['envelop', 'envelope'],
+        ['fare', 'fair'], ['formally', 'formerly'], ['forth', 'fourth'],
+        ['industrial', 'industrious'], ['ingenious', 'ingenuous'],
+        ['later', 'latter', 'letter'], ['leased', 'least'], ['loyal', 'royal'],
+        ['marital', 'martial'], ['medal', 'metal'], ['moral', 'morale'],
+        ['passed', 'past'], ['patience', 'patients'], ['peace', 'piece'],
+        ['peak', 'peek'], ['plain', 'plane'], ['presence', 'presents'],
+        ['profit', 'prophet'], ['raise', 'rise'], ['recent', 'resent'],
+        ['role', 'roll'], ['route', 'root'], ['sale', 'sail', 'sell'],
+        ['scene', 'seen'], ['sense', 'since'], ['sole', 'soul'],
+        ['steal', 'steel'], ['suite', 'sweet', 'suit'], ['thorough', 'through', 'though'],
+        ['track', 'truck'], ['vacation', 'vocation'], ['vary', 'very'],
+        ['waive', 'wave'], ['ware', 'wear', 'where'], ['weather', 'whether'],
+        ['week', 'weak'], ['weight', 'wait'], ['whole', 'hole'],
+        ['oversee', 'overlook', 'overcome', 'overtake'], ['approve', 'improve', 'prove'],
+        ['assign', 'resign', 'design', 'sign'], ['attach', 'attack', 'attract'],
+        ['attend', 'intend', 'extend', 'contend'], ['attract', 'extract', 'distract'],
+        ['award', 'reward'], ['charge', 'change'], ['collect', 'correct', 'connect'],
+        ['commit', 'submit', 'permit', 'admit', 'omit', 'emit'], ['compete', 'complete'],
+        ['compose', 'impose', 'propose', 'oppose', 'dispose', 'expose'],
+        ['conclude', 'include', 'exclude'], ['conduct', 'deduct', 'induct'],
+        ['contain', 'retain', 'obtain', 'maintain', 'sustain', 'attain'],
+        ['contribute', 'distribute', 'attribute'], ['convention', 'conversion', 'conversation'],
+        ['convert', 'divert', 'revert'], ['dedicate', 'indicate', 'delicate'],
+        ['defect', 'detect', 'defeat', 'defend'], ['depart', 'deposit'],
+        ['dismiss', 'discuss'], ['economical', 'economic'], ['eligible', 'illegible'],
+        ['employ', 'deploy'], ['enable', 'unable'], ['enclose', 'disclose'],
+        ['encourage', 'discourage'], ['endorse', 'enforce'], ['engage', 'enlarge'],
+        ['entitle', 'entire'], ['estimate', 'evaluate'], ['exceed', 'succeed', 'proceed'],
+        ['exclusive', 'inclusive'], ['exhibit', 'prohibit', 'inhibit'],
+        ['expire', 'inspire', 'aspire'], ['export', 'import', 'report', 'support', 'transport'],
+        ['feature', 'future'], ['favorable', 'favorite'], ['fund', 'found', 'refund'],
+        ['grant', 'grand'], ['hire', 'higher'], ['host', 'cost', 'post'],
+        ['incident', 'accident'], ['inform', 'reform', 'perform', 'conform', 'transform'],
+        ['initial', 'initiative'], ['install', 'instill'], ['intense', 'intensive', 'intent'],
+        ['launch', 'lunch'], ['lease', 'release'], ['locate', 'allocate', 'relocate'],
+        ['manual', 'annual'], ['merge', 'emerge'], ['notice', 'notify', 'notable'],
+        ['object', 'subject', 'reject', 'project'], ['offer', 'order'],
+        ['operate', 'cooperate'], ['outcome', 'income', 'overcome'],
+        ['package', 'passage'], ['payable', 'capable'], ['phase', 'phrase'],
+        ['policy', 'politics', 'police'], ['poll', 'pool', 'pull'],
+        ['portion', 'position'], ['postpone', 'propose'], ['precise', 'concise'],
+        ['predict', 'prevent', 'present'], ['price', 'prize', 'praise'],
+        ['priority', 'privacy'], ['produce', 'reduce', 'introduce', 'induce'],
+        ['promote', 'remote'], ['prompt', 'promote'], ['publicity', 'publication'],
+        ['purchase', 'purpose'], ['qualify', 'quantify'], ['quote', 'quota'],
+        ['rate', 'late', 'date'], ['receipt', 'recipe', 'reception'],
+        ['refund', 'refuse', 'refute'], ['regard', 'reward', 'record'],
+        ['register', 'regular', 'regulate'], ['reject', 'regret', 'reflect'],
+        ['remain', 'remind'], ['remit', 'permit', 'submit'], ['renew', 'review'],
+        ['rent', 'lend', 'send'], ['repair', 'prepare', 'replace'],
+        ['reside', 'preside', 'decide'], ['resolve', 'dissolve', 'involve', 'evolve'],
+        ['resort', 'report', 'result'], ['resume', 'assume', 'consume', 'presume'],
+        ['retail', 'detail', 'retain'], ['revise', 'review', 'reverse'],
+        ['sample', 'simple'], ['schedule', 'scheme'], ['section', 'session', 'selection'],
+        ['secure', 'severe'], ['select', 'collect', 'elect'], ['shift', 'ship'],
+        ['shortage', 'storage'], ['signature', 'significant'], ['skilled', 'scaled'],
+        ['source', 'resource', 'course'], ['special', 'spatial'], ['stable', 'staple'],
+        ['state', 'status', 'statue', 'statute'], ['stock', 'store', 'stop'],
+        ['subsidiary', 'subsidy'], ['substantial', 'substitute'], ['summary', 'summit'],
+        ['supervise', 'surprise'], ['survey', 'survive', 'service'], ['switch', 'swift'],
+        ['target', 'ticket'], ['tax', 'task'], ['temporary', 'contemporary'],
+        ['term', 'team'], ['tight', 'light', 'right'], ['title', 'total'],
+        ['tour', 'tower'], ['trade', 'train', 'trail'], ['transfer', 'transform', 'transport', 'transit'],
+        ['treat', 'threat'], ['trial', 'trail'], ['unit', 'unite'],
+        ['update', 'upgrade', 'upload'], ['urban', 'urgent'], ['vacant', 'vacation'],
+        ['valid', 'valued'], ['value', 'venue'], ['variety', 'various'],
+        ['vendor', 'render'], ['venue', 'avenue', 'revenue'], ['verify', 'clarify', 'certify'],
+        ['version', 'vision'], ['vital', 'virtual'], ['warn', 'warm', 'wear'],
+        ['waste', 'waist'], ['withdraw', 'withhold', 'withstand'], ['worth', 'worse', 'work']
+      ];
+
+      let lcCuratedMap = null;
+      function getLcCuratedMap() {
+        if (lcCuratedMap) return lcCuratedMap;
+        lcCuratedMap = new Map();
+        LC_SOUND_GROUPS.forEach((grp) => {
+          grp.forEach((w) => {
+            const s = lcCuratedMap.get(w) || new Set();
+            grp.forEach((o) => { if (o !== w) s.add(o); });
+            lcCuratedMap.set(w, s);
+          });
+        });
+        return lcCuratedMap;
+      }
+
+      function enPhoneticKey(rawWord) {
+        let s = String(rawWord || '').trim().toLowerCase();
+        if (!s || s.includes(' ') || !/^[a-z]{3,}$/.test(s)) return '';
+        s = s.replace(/^(kn|gn|wr|ps)/, (m) => m[1]);
+        s = s.replace(/ph/g, 'f').replace(/tion|sion/g, 'shn').replace(/igh/g, 'i')
+          .replace(/ck/g, 'k').replace(/qu/g, 'kw').replace(/c(?=[eiy])/g, 's')
+          .replace(/c/g, 'k').replace(/x/g, 'ks').replace(/wh/g, 'w').replace(/gh/g, '');
+        s = s.replace(/([a-z])\1+/g, '$1');
+        if (s.length > 3 && s.endsWith('e')) s = s.slice(0, -1);
+        return s[0] + s.slice(1).replace(/[aeiouy]+/g, 'a');
+      }
+
+      function getSoundAlikeIndex() {
+        if (soundAlikeIndexCache) return soundAlikeIndexCache;
+        const byWord = new Map();
+        const byPhon = new Map();
+        const all = getAllCards();
+        for (let i = 0; i < all.length; i++) {
+          const c = all[i];
+          if (!c || c.deckId === 'myvocab' || !c.wordLower || c.wordLower.includes(' ')) continue;
+          if (!byWord.has(c.wordLower)) byWord.set(c.wordLower, c);
+          const pk = enPhoneticKey(c.wordLower);
+          if (pk) {
+            let arr = byPhon.get(pk);
+            if (!arr) { arr = []; byPhon.set(pk, arr); }
+            if (!arr.some((x) => x.wordLower === c.wordLower)) arr.push(c);
+          }
+        }
+        soundAlikeIndexCache = { byWord, byPhon };
+        return soundAlikeIndexCache;
+      }
+
+      function findSoundAlikeCards(card, excludeWordLower, blindOnly) {
+        if (!card || !card.wordLower || card.wordLower.includes(' ')) return [];
+        const idx = getSoundAlikeIndex();
+        const curated = getLcCuratedMap().get(card.wordLower);
+        const myRoot = getMorphRoot(card.wordLower);
+        const seen = new Set([card.wordLower, String(excludeWordLower || '').toLowerCase()]);
+        const scored = [];
+
+        const pushCand = (c, isCurated) => {
+          if (!c || seen.has(c.wordLower)) return;
+          const oRoot = getMorphRoot(c.wordLower);
+          // 같은 파생어 패밀리(예: adjust ↔ adjustment)는 어근 패밀리 박스에 맡기고 발음 함정에서는 제외
+          if (!isCurated && myRoot && oRoot && myRoot === oRoot) return;
+          seen.add(c.wordLower);
+          const p = readProg(c.id);
+          const studiedBonus = (p.updatedAt > 0 || p.lv > 0 || p.grad) ? 0.25 : 0;
+          const sim = wordVisualSim(card.wordLower, c.wordLower);
+          scored.push({ card: c, isCurated, score: (isCurated ? 2.0 : 1.0) + sim + studiedBonus });
+        };
+
+        if (curated) {
+          curated.forEach((w) => {
+            const hit = idx.byWord.get(w);
+            if (hit) pushCand(hit, true);
+          });
+        }
+        if (blindOnly) {
+          const pk = enPhoneticKey(card.wordLower);
+          if (pk) {
+            (idx.byPhon.get(pk) || []).forEach((hc) => pushCand(hc, false));
+          }
+        }
+        scored.sort((a, b) => b.score - a.score);
+        return scored.slice(0, 2);
       }
 
       // Phase 1D: 파생어·어근 패밀리 연결
@@ -7617,6 +8022,26 @@
       let isCloudPushing = false;
       let queuedCloudPush = false;
 
+      const APPS_SCRIPT_LIGHT_SYNC_SNIPPET = [
+        '// 기존 Google Apps Script에 아래 2곳만 추가하면 진도만 고속 경량 전송(5배 빠름 + 탭 종료 안전 저장)됩니다!',
+        '// 1) doGet(e)의 최종 JSON 반환 객체에 patchSupported: true 를 추가하세요:',
+        '//    return ContentService.createTextOutput(JSON.stringify({ ok: true, patchSupported: true, data: data })).setMimeType(ContentService.MimeType.JSON);',
+        '// 2) doPost(e) 상단 (JSON.parse 직후, 비밀키 검증 다음)에 아래 블록을 붙여넣으세요:',
+        'if (payload.action === "patchProg" && payload.prog) {',
+        '  var fIter = DriveApp.getFilesByName("toeic_trainer_sync.json");',
+        '  if (!fIter.hasNext()) return ContentService.createTextOutput(JSON.stringify({ ok: true, needFull: true })).setMimeType(ContentService.MimeType.JSON);',
+        '  var f = fIter.next();',
+        '  var cur = {};',
+        '  try { cur = JSON.parse(f.getBlob().getDataAsString("UTF-8") || "{}"); } catch (err) { cur = {}; }',
+        '  if (!Array.isArray(cur.decks) || !cur.decks.length) return ContentService.createTextOutput(JSON.stringify({ ok: true, needFull: true })).setMimeType(ContentService.MimeType.JSON);',
+        '  var merged = Object.assign({}, cur, payload.prog, { decks: cur.decks });',
+        '  f.setContent(JSON.stringify(merged));',
+        '  return ContentService.createTextOutput(JSON.stringify({ ok: true, patched: true })).setMimeType(ContentService.MimeType.JSON);',
+        '}'
+      ].join('\n');
+
+      let lastPushMode = '';
+
       function updateCloudBtnUI(status) {
         const txt = $('cloudStatusTxt');
         if (!cloudCfg.url || !cloudCfg.key) {
@@ -7633,7 +8058,8 @@
         } else if (status === 'err') {
           if (txt) txt.textContent = '동기화 실패 — 네트워크·URL·비밀번호를 확인 후 다시 시도하세요.';
         } else {
-          if (txt) txt.textContent = '✅ 구글 드라이브 연결됨 (' + new Date().toLocaleTimeString('ko-KR') + ' 동기화)';
+          const modeTag = lastPushMode === 'light' ? ' · ⚡ 경량' : '';
+          if (txt) txt.textContent = '✅ 구글 드라이브 연결됨 (' + new Date().toLocaleTimeString('ko-KR') + modeTag + ' 동기화)';
         }
         if (typeof syncHeaderChrome === 'function') syncHeaderChrome();
       }
@@ -7653,36 +8079,42 @@
           const json = await res.json();
           if (!json || !json.ok) throw new Error((json && json.error) || '불러오기 실패');
 
+          if (json.patchSupported) cloudPatchUrl = cloudCfg.url;
+          const hadRemoteDecks = !!(json.data && Array.isArray(json.data.decks) && json.data.decks.length);
+          const prevDeckCount = (state.decks || []).length;
           if (json.data && typeof json.data === 'object' && Object.keys(json.data).length > 0) {
             state = mergeStates(state, json.data);
             pruneEmptyProgress();
             invalidateCardCache();
           }
+          if (!hadRemoteDecks || (state.decks || []).length !== prevDeckCount) decksDirty = true;
           persistDecksLocal();
           persistProgLocal();
           await pushCloud(false);
           renderCurrentTab();
-          if (manual) showToast('☁️ 구글 드라이브 동기화 완료!', 'ok');
+          if (manual) showToast('☁️ 구글 드라이브 동기화 완료!' + (lastPushMode === 'light' ? ' (⚡경량)' : ''), 'ok');
         } catch (err) {
           updateCloudBtnUI('err');
           if (manual) showToast('❌ 동기화 실패: ' + (err.message || '연결 오류'), 'err');
         }
       }
 
-      async function pushCloud(isPageLeave) {
+      async function pushCloud(isPageLeave, forceFull) {
         if (!cloudCfg.url || !cloudCfg.key) return;
         if (isCloudPushing && !isPageLeave) {
           queuedCloudPush = true;
           return;
         }
         isCloudPushing = true;
-        pruneEmptyProgress();
-        pruneOldDailyUnique();
-        const safeSettings = Object.assign({}, state.settings);
-        delete safeSettings.geminiApiKey;
-        delete safeSettings.aiGradingEnabled;
-        const safeData = Object.assign({}, state, { settings: safeSettings });
-        const bodyStr = JSON.stringify({ key: cloudCfg.key, data: safeData });
+        const lightProg = buildLightProgPayload();
+        const useLight = !forceFull && !decksDirty && (cloudPatchUrl === cloudCfg.url);
+        let bodyStr = '';
+        if (useLight) {
+          bodyStr = JSON.stringify({ action: 'patchProg', key: cloudCfg.key, prog: lightProg });
+        } else {
+          const safeData = Object.assign({ decks: state.decks }, lightProg);
+          bodyStr = JSON.stringify({ key: cloudCfg.key, data: safeData });
+        }
         const canKeepalive = isPageLeave && (bodyStr.length < 60000);
         try {
           const res = await fetch(cloudCfg.url, {
@@ -7694,7 +8126,14 @@
           if (!isPageLeave) {
             const json = await res.json();
             if (!json || !json.ok) throw new Error((json && json.error) || '저장 실패');
+            if (useLight && json.needFull) {
+              isCloudPushing = false;
+              decksDirty = true;
+              return pushCloud(false, true);
+            }
           }
+          lastPushMode = useLight ? 'light' : 'full';
+          if (!useLight) decksDirty = false;
           hasUnsyncedChanges = false;
           updateCloudBtnUI('ok');
         } catch (err) {
@@ -7976,7 +8415,7 @@
               history.pushState({ __toeicGuard: true }, '');
               return;
             }
-            const modals = ['confirmModal', 'exWordModal', 'editModal', 'resultModal', 'slotsSheet', 'settingsSheet'];
+            const modals = ['confirmModal', 'exWordModal', 'editModal', 'resultModal', 'insightSheet', 'slotsSheet', 'settingsSheet'];
             for (let i = 0; i < modals.length; i++) {
               const m = $(modals[i]);
               if (m && !m.classList.contains('hidden')) {
@@ -10143,6 +10582,7 @@ function formatHudProgress() {
         $('fbBox').classList.add('hidden');
         $('fbAutoBar').classList.add('hidden');
         if ($('fbConfuseBox')) { $('fbConfuseBox').classList.add('hidden'); $('fbConfuseBox').innerHTML = ''; }
+        if ($('fbSoundAlikeBox')) { $('fbSoundAlikeBox').classList.add('hidden'); $('fbSoundAlikeBox').innerHTML = ''; }
         if ($('fbFamilyBox')) { $('fbFamilyBox').classList.add('hidden'); $('fbFamilyBox').innerHTML = ''; }
         if (typeof syncCollocSlot === 'function') syncCollocSlot();
         markStudyActivity();
@@ -10938,7 +11378,7 @@ function formatHudProgress() {
           ? (elapsedSec.toFixed(1) + 's · 평균 ' + (avgNowMs / 1000).toFixed(1) + 's')
           : (elapsedSec.toFixed(1) + 's');
         $('fbBox').classList.remove('hidden');
-        if (typeof renderConfuseAndFamilySlots === 'function') renderConfuseAndFamilySlots(c, confusedInfo);
+        if (typeof renderConfuseAndFamilySlots === 'function') renderConfuseAndFamilySlots(c, confusedInfo, res.ok);
         if (typeof syncCollocSlot === 'function') syncCollocSlot();
         const arenaCurOpen = $('arenaAnswerCurtain');
         if (arenaCurOpen) {
@@ -11631,6 +12071,14 @@ function formatHudProgress() {
           openConfirm('오디오 캐시 비우기', '기기에 저장된 오프라인 원어민 MP3 캐시를 모두 삭제할까요? (단어장·진도는 유지)', () => {
             clearOfflineAudioCache();
           });
+        });
+        if ($('btnPrefetchDayAudio')) $('btnPrefetchDayAudio').addEventListener('click', prefetchCurrentDayAudioToCache);
+        if ($('btnCopyLightSyncCode')) $('btnCopyLightSyncCode').addEventListener('click', () => {
+          if (copyTextSafe(APPS_SCRIPT_LIGHT_SYNC_SNIPPET)) {
+            showToast('📋 경량 동기화 Apps Script 코드가 복사되었습니다!', 'ok', 2800);
+          } else {
+            showToast('복사 실패 — 브라우저 권한을 확인하세요.', 'err');
+          }
         });
         if ($('selVoiceTimeout')) $('selVoiceTimeout').addEventListener('change', (e) => {
           const val = parseInt(e.target.value, 10);
@@ -12444,7 +12892,7 @@ function formatHudProgress() {
         $('btnConfirmCancel').addEventListener('click', () => { $('confirmModal').classList.add('hidden'); confirmCallback = null; });
         $('btnConfirmOk').addEventListener('click', () => { $('confirmModal').classList.add('hidden'); if (confirmCallback) confirmCallback(); confirmCallback = null; });
 
-        const hasOpenOverlay = () => ['confirmModal', 'exWordModal', 'editModal', 'resultModal', 'slotsSheet', 'settingsSheet']
+        const hasOpenOverlay = () => ['confirmModal', 'exWordModal', 'editModal', 'resultModal', 'insightSheet', 'slotsSheet', 'settingsSheet']
           .some((id) => { const el = $(id); return el && !el.classList.contains('hidden'); });
 
         if ($('btnDeleteMyVocabCard')) $('btnDeleteMyVocabCard').addEventListener('click', () => {
@@ -13094,7 +13542,7 @@ function formatHudProgress() {
         }
       }
 
-      function renderConfuseAndFamilySlots(card, confusedInfo) {
+      function renderConfuseAndFamilySlots(card, confusedInfo, isCorrect) {
         const cBox = $('fbConfuseBox');
         if (cBox) {
           if (confusedInfo && confusedInfo.card) {
@@ -13123,6 +13571,65 @@ function formatHudProgress() {
           } else {
             cBox.innerHTML = '';
             cBox.classList.add('hidden');
+          }
+        }
+
+        const sBox = $('fbSoundAlikeBox');
+        if (sBox) {
+          const exclW = (confusedInfo && confusedInfo.card) ? confusedInfo.card.wordLower : '';
+          const saList = !isCorrect ? findSoundAlikeCards(card, exclW, !!state.blindMode) : [];
+          if (saList.length) {
+            const topSa = saList[0].card;
+            const secondSa = saList[1] ? saList[1].card : null;
+            const pairTitle = secondSa
+              ? (escapeHtml(topSa.word) + ' · ' + escapeHtml(secondSa.word))
+              : escapeHtml(topSa.word);
+            sBox.innerHTML =
+              '<div class="soundalike-head">' +
+                '<span>🎧 LC 발음 주의 · <strong>' + escapeHtml(card.word) + '</strong> ↔ <strong>' + pairTitle + '</strong></span>' +
+                '<div class="btn-row" style="gap:4px;">' +
+                  '<button id="btnCompareSoundAlike" class="mini-pill on" type="button" style="height:24px;padding:0 7px;">🔊 비교 듣기</button>' +
+                  '<button id="btnAddSoundAlikePair" class="mini-pill" type="button" style="height:24px;padding:0 7px;">⚔️ 혼동쌍</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="confuse-grid">' +
+                '<div class="confuse-row cur"><span class="confuse-w">' + escapeHtml(card.word) + '</span><span class="confuse-m">' + escapeHtml(card.meaning) + '</span></div>' +
+                '<div class="confuse-row"><span class="confuse-w">' + escapeHtml(topSa.word) + '</span><span class="confuse-m">' + escapeHtml(topSa.meaning) + '</span></div>' +
+                (secondSa ? ('<div class="confuse-row"><span class="confuse-w">' + escapeHtml(secondSa.word) + '</span><span class="confuse-m">' + escapeHtml(secondSa.meaning) + '</span></div>') : '') +
+              '</div>';
+            sBox.classList.remove('hidden');
+
+            const cmpBtn = $('btnCompareSoundAlike');
+            if (cmpBtn) {
+              cmpBtn.addEventListener('click', async (ev) => {
+                ev.stopPropagation();
+                cancelAutoNext(false);
+                unlockAudio();
+                const rate = state.settings.rate || 1.0;
+                await speakText(cleanEnglishForTts(card.word), 'en-US', rate);
+                await sleep(340);
+                await speakText(cleanEnglishForTts(topSa.word), 'en-US', rate);
+                if (secondSa) {
+                  await sleep(340);
+                  await speakText(cleanEnglishForTts(secondSa.word), 'en-US', rate);
+                }
+              });
+            }
+            const addBtn = $('btnAddSoundAlikePair');
+            if (addBtn) {
+              addBtn.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                cancelAutoNext(false);
+                recordConfusionPair(card, topSa);
+                saveLocal(true, false);
+                addBtn.textContent = '✓ 등록됨';
+                addBtn.disabled = true;
+                showToast('⚔️ "' + card.word + ' ↔ ' + topSa.word + '" 혼동 쌍 대결에 등록됨!', 'ok', 2200);
+              });
+            }
+          } else {
+            sBox.innerHTML = '';
+            sBox.classList.add('hidden');
           }
         }
 
@@ -13158,6 +13665,219 @@ function formatHudProgress() {
             fBox.classList.add('hidden');
           }
         }
+      }
+
+      // ===== M4: 1화면 취약점 · 완주 인사이트 리포트 =====
+      function openInsightReport() {
+        const body = $('insightBody');
+        const sub = $('insHeaderSub');
+        if (!body) return;
+
+        const all = getAllCards().filter((c) => state.scope === 'all' || c.section === state.scope);
+        const total = all.length;
+        const easyMs = state.settings.easyMs || 2000;
+        let seen = 0, grad = 0, leechCnt = 0, wrongCnt = 0;
+        let rtSum = 0, rtCards = 0, fastRtCards = 0;
+        const weakCards = [];
+
+        for (let i = 0; i < all.length; i++) {
+          const c = all[i];
+          const p = readProg(c.id);
+          if (p.grad) grad++;
+          if (p.updatedAt > 0 || p.lv > 0 || p.grad) seen++;
+          if (!p.grad && p.leech) leechCnt++;
+          if (!p.grad && isAnyWrong(p)) wrongCnt++;
+          const avg = Number(p.avgMs) || 0;
+          if (avg > 0) {
+            rtSum += avg;
+            rtCards++;
+            if (avg <= easyMs) fastRtCards++;
+          }
+          if (!p.grad && ((p.lapses || 0) > 0 || p.leech)) {
+            weakCards.push({ card: c, p, score: (p.leech ? 100 : 0) + (p.lapses || 0) * 10 + (avg > easyMs ? 3 : 0) });
+          }
+        }
+        weakCards.sort((a, b) => b.score - a.score || (b.p.lapses || 0) - (a.p.lapses || 0));
+
+        // 최근 7일 일평균 학습량 & 30Day 완주 예상일 계산
+        let sum7 = 0, activeDays7 = 0;
+        for (let d = 0; d < 7; d++) {
+          const k = todayKey(-d);
+          const v = (state.dailyUnique && Array.isArray(state.dailyUnique[k]))
+            ? state.dailyUnique[k].length
+            : (Number(state.dailyStats[k]) || 0);
+          if (v > 0) { sum7 += v; activeDays7++; }
+        }
+        const dailyPace = activeDays7 > 0 ? Math.round(sum7 / activeDays7) : 0;
+        const unseen = Math.max(0, total - seen);
+        const gradPct = total ? Math.round((grad / total) * 100) : 0;
+        const seenPct = total ? Math.round((seen / total) * 100) : 0;
+
+        let etaText = '오늘 학습을 시작하면 완주 예상일이 계산됩니다';
+        if (unseen === 0 && total > 0) {
+          etaText = '🎉 전 범위 1회독 완료! 현재 졸업률 ' + gradPct + '%';
+        } else if (dailyPace > 0) {
+          const daysLeft = Math.ceil(unseen / dailyPace);
+          const etaDate = new Date(Date.now() + daysLeft * 86400000);
+          const etaStr = (etaDate.getMonth() + 1) + '월 ' + etaDate.getDate() + '일';
+          etaText = '일평균 ' + dailyPace + '단어 페이스 · 약 ' + daysLeft + '일 뒤 (' + etaStr + ') 1회독 완료 예상';
+        }
+
+        const avgRtSec = rtCards > 0 ? (rtSum / rtCards / 1000).toFixed(2) + 's' : '-';
+        const fastPct = rtCards > 0 ? Math.round((fastRtCards / rtCards) * 100) + '%' : '-';
+        const hesList = getHesitationCards();
+        const confPairs = getActiveConfusionPairs();
+
+        // Day별 투입 시간 & 취약/집중 Day 통계
+        const totalSec = Object.values(state.deckTimeSec || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+        const deckStats = [];
+        (state.decks || []).forEach((d) => {
+          if (String(d.deckId).startsWith('sample')) return;
+          const dc = getDeckCards(d.deckId).filter((c) => state.scope === 'all' || c.section === state.scope);
+          if (!dc.length) return;
+          let dg = 0, dw = 0, ds = 0;
+          dc.forEach((c) => {
+            const p = readProg(c.id);
+            if (p.grad) dg++;
+            if (p.updatedAt > 0 || p.lv > 0 || p.grad) ds++;
+            if (!p.grad && isAnyWrong(p)) dw++;
+          });
+          const sec = Number((state.deckTimeSec || {})[d.deckId]) || 0;
+          if (ds > 0 || sec > 0) {
+            deckStats.push({ deck: d, total: dc.length, grad: dg, wrong: dw, sec, gradPct: Math.round((dg / dc.length) * 100) });
+          }
+        });
+        deckStats.sort((a, b) => (b.wrong - a.wrong) || (b.sec - a.sec));
+
+        if (sub) {
+          sub.textContent = '총 ' + total.toLocaleString() + '단어 · 학습 ' + seenPct + '% · 졸업 ' + gradPct + '%' + (totalSec > 0 ? (' · 누적 ' + formatDeckDuration(totalSec)) : '');
+        }
+
+        body.innerHTML = '';
+
+        // 1) 완주 페이스 카드
+        const paceCard = document.createElement('div');
+        paceCard.className = 'ins-pace-card';
+        paceCard.innerHTML =
+          '<div class="ins-pace-top">' +
+            '<span class="ins-pace-main">🎯 15일 스프린트 완주 페이스</span>' +
+            '<span class="m-chip" style="color:var(--eme);">졸업 ' + grad + ' / ' + total + '</span>' +
+          '</div>' +
+          '<div class="p-track" style="height:6px;"><div class="p-fill" style="width:' + gradPct + '%;background:linear-gradient(90deg,var(--pri),var(--eme));"></div></div>' +
+          '<div class="ins-pace-sub">' + escapeHtml(etaText) + '</div>';
+        body.appendChild(paceCard);
+
+        // 2) 반사신경(RT) 3열 KPI
+        const kpi = document.createElement('div');
+        kpi.className = 'ins-kpi-grid';
+        kpi.innerHTML =
+          '<div class="ins-kpi">' +
+            '<div class="ins-kpi-lbl">평균 인출 속도</div>' +
+            '<div class="ins-kpi-val" style="color:var(--cya);">' + avgRtSec + '</div>' +
+            '<div class="ins-kpi-sub">측정 ' + rtCards + '단어</div>' +
+          '</div>' +
+          '<div class="ins-kpi">' +
+            '<div class="ins-kpi-lbl">' + (easyMs / 1000).toFixed(1) + '초 즉답률</div>' +
+            '<div class="ins-kpi-val" style="color:var(--eme);">' + fastPct + '</div>' +
+            '<div class="ins-kpi-sub">반사신경 비율</div>' +
+          '</div>' +
+          '<button id="btnInsGoHesit" type="button" class="ins-kpi" style="cursor:pointer;">' +
+            '<div class="ins-kpi-lbl">머뭇거림 (>2s)</div>' +
+            '<div class="ins-kpi-val" style="color:var(--amb);">' + hesList.length + '</div>' +
+            '<div class="ins-kpi-sub" style="color:var(--pri-ink);">탭해 드릴 →</div>' +
+          '</button>';
+        body.appendChild(kpi);
+
+        // 3) 최다 혼동 쌍 Top 5
+        const confSec = document.createElement('div');
+        confSec.className = 'ins-sec';
+        confSec.innerHTML =
+          '<div class="ins-sec-head">' +
+            '<span class="ins-sec-title">⚔️ 최다 혼동 쌍 Top 5 (' + confPairs.length + '쌍)</span>' +
+            (confPairs.length ? '<button id="btnInsGoConf" class="mini-pill on" type="button">1:1 대결 →</button>' : '') +
+          '</div>';
+        if (!confPairs.length) {
+          confSec.innerHTML += '<div class="ins-empty">아직 누적된 혼동 쌍이 없습니다. 학습 중 헷갈리면 자동 기록됩니다.</div>';
+        } else {
+          confPairs.slice(0, 5).forEach((pr) => {
+            const row = document.createElement('div');
+            row.className = 'ins-row';
+            row.innerHTML =
+              '<div class="ins-row-main">' +
+                '<div class="ins-row-w">' + escapeHtml(pr.cardA.word) + ' ↔ ' + escapeHtml(pr.cardB.word) + '</div>' +
+                '<div class="ins-row-m">' + escapeHtml(pr.cardA.meaning.split(',')[0]) + ' / ' + escapeHtml(pr.cardB.meaning.split(',')[0]) + '</div>' +
+              '</div>' +
+              '<span class="res-badge half">' + pr.count + '회 혼동</span>';
+            confSec.appendChild(row);
+          });
+        }
+        body.appendChild(confSec);
+
+        // 4) 취약 거머리 · 최다 오답 Top 5
+        const weakSec = document.createElement('div');
+        weakSec.className = 'ins-sec';
+        weakSec.innerHTML =
+          '<div class="ins-sec-head">' +
+            '<span class="ins-sec-title">🩸 취약 거머리 · 최다 오답 Top 5</span>' +
+            (leechCnt > 0 ? '<button id="btnInsGoLeech" class="mini-pill on-amb" type="button">거머리 격리 →</button>' : '') +
+          '</div>';
+        if (!weakCards.length) {
+          weakSec.innerHTML += '<div class="ins-empty">미해결 취약 단어가 없습니다! 깔끔합니다 🎉</div>';
+        } else {
+          weakCards.slice(0, 5).forEach(({ card, p }) => {
+            const row = document.createElement('div');
+            row.className = 'ins-row';
+            const rtStr = p.avgMs > 0 ? (' · ' + (p.avgMs / 1000).toFixed(1) + 's') : '';
+            row.innerHTML =
+              '<div class="ins-row-main">' +
+                '<div class="ins-row-w">' + escapeHtml(card.word) + ' <span style="font-size:10.5px;color:var(--sub);">' + escapeHtml(card.pos) + '</span></div>' +
+                '<div class="ins-row-m">' + escapeHtml(card.meaning) + '</div>' +
+              '</div>' +
+              '<span class="res-badge ' + (p.leech ? 'leech' : 'pending') + '">' + (p.leech ? '🩸 ' : '') + '오답 ' + (p.lapses || 1) + '회' + rtStr + '</span>';
+            weakSec.appendChild(row);
+          });
+        }
+        body.appendChild(weakSec);
+
+        // 5) Day별 집중 · 취약 현황 Top 4
+        if (deckStats.length) {
+          const daySec = document.createElement('div');
+          daySec.className = 'ins-sec';
+          daySec.innerHTML =
+            '<div class="ins-sec-head">' +
+              '<span class="ins-sec-title">📅 Day별 오답 · 투입 시간 TOP</span>' +
+              (totalSec > 0 ? '<span class="sec-sub num">총 ' + formatDeckDuration(totalSec) + '</span>' : '') +
+            '</div>';
+          deckStats.slice(0, 4).forEach((ds) => {
+            const row = document.createElement('div');
+            row.className = 'ins-row';
+            const tLbl = ds.sec > 0 ? formatDeckDuration(ds.sec) : '기록 중';
+            row.innerHTML =
+              '<div class="ins-row-main">' +
+                '<div class="ins-row-w">' + escapeHtml(ds.deck.title) + '</div>' +
+                '<div class="ins-row-m">졸업 ' + ds.grad + '/' + ds.total + ' (' + ds.gradPct + '%) · 투입 ' + tLbl + '</div>' +
+              '</div>' +
+              '<span class="res-badge ' + (ds.wrong > 0 ? 'pending' : 'done') + '">' + (ds.wrong > 0 ? ('오답 ' + ds.wrong) : '클린') + '</span>';
+            daySec.appendChild(row);
+          });
+          body.appendChild(daySec);
+        }
+
+        // 리포트 내부 원탭 드릴 연결
+        if ($('btnInsGoHesit')) $('btnInsGoHesit').addEventListener('click', () => {
+          $('insightSheet').classList.add('hidden');
+          startRecallSession('hesitation');
+        });
+        if ($('btnInsGoConf')) $('btnInsGoConf').addEventListener('click', () => {
+          $('insightSheet').classList.add('hidden');
+          startRecallSession('confusion');
+        });
+        if ($('btnInsGoLeech')) $('btnInsGoLeech').addEventListener('click', () => {
+          $('insightSheet').classList.add('hidden');
+          startRecallSession('leech');
+        });
+
+        $('insightSheet').classList.remove('hidden');
       }
 
       function syncCollocSlot() {
@@ -14408,6 +15128,9 @@ function formatHudProgress() {
           runPodcastCard();
         });
         $('btnCloseSlots').addEventListener('click', () => $('slotsSheet').classList.add('hidden'));
+        if ($('btnOpenInsight')) $('btnOpenInsight').addEventListener('click', openInsightReport);
+        if ($('btnCloseInsight')) $('btnCloseInsight').addEventListener('click', () => $('insightSheet').classList.add('hidden'));
+        if ($('insightSheet')) $('insightSheet').addEventListener('click', (e) => { if (e.target.id === 'insightSheet') $('insightSheet').classList.add('hidden'); });
         $('slotsSheet').addEventListener('click', (e) => { if (e.target.id === 'slotsSheet') $('slotsSheet').classList.add('hidden'); });
 
         // 단어장 필터 알약 + 자동 스캔 + 2줄 아코디언
@@ -14506,6 +15229,7 @@ function formatHudProgress() {
         document.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
             closeSettingsSheet();
+            if ($('insightSheet')) $('insightSheet').classList.add('hidden');
             if ($('slotsSheet')) $('slotsSheet').classList.add('hidden');
             if ($('exWordModal')) $('exWordModal').classList.add('hidden');
           }
