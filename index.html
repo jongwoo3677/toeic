@@ -2176,6 +2176,7 @@
                     <span id="scanAccentTag" class="acc-tag hidden"></span>
                   </div>
                   <div class="btn-row">
+                    <button id="btnScanAccentMode" class="mini-pill" type="button" title="영어 발음 억양 전환">🇺🇸 US</button>
                     <button id="btnScanAutoMode" class="mini-pill" type="button">자동</button>
                     <button id="btnScanDelay" class="mini-pill on" type="button">1초 지연 ON</button>
                   </div>
@@ -2620,9 +2621,13 @@
               </div>
               <button id="btnToggleNativeAudio" class="chip eme" style="min-width:56px;" type="button">ON</button>
             </div>
-            <div class="set-row">
-              <span>LC 미·영·호·캐 4개국 발음 랜덤</span>
-              <button id="btnToggleAccentMix" class="chip" style="min-width:56px;" type="button">OFF</button>
+            <div class="set-row col-stack">
+              <span>영어 발음 억양 모드</span>
+              <select id="selAccentMode" class="txt-in">
+                <option value="us">🇺🇸 미국식(US) 고정 — 스캔·즉답·단어장 전부 미국식만</option>
+                <option value="recall_mix">🎯 스캔은 미국식(US) · 즉답만 4개국 랜덤 (권장)</option>
+                <option value="all_mix">🌍 전체 4개국 랜덤 — 미·영·호·캐 (스캔+즉답+팟캐스트)</option>
+              </select>
             </div>
             <div class="set-row col-stack">
               <span>영어 음성 선택</span>
@@ -3370,6 +3375,7 @@
             podGapMs: 1500,
             micRingEnabled: true,
             koTtsOnWrong: true,
+            accentMode: 'us',
             accentMix: false,
             enVoice: '',
             rate: 1.0,
@@ -4674,7 +4680,7 @@
             const urlsToCache = [];
             if (localAudioCount > 0 && localAudioMap.has(slug)) {
               const avail = localAudioMap.get(slug) || [];
-              const picks = state.settings.accentMix ? avail.slice(0, 4) : [avail.includes('us') ? 'us' : avail[0]];
+              const picks = getAccentMode() !== 'us' ? avail.slice(0, 4) : (avail.includes('us') ? ['us'] : []);
               picks.filter(Boolean).forEach((acc) => urlsToCache.push(localAudioBase + '/' + acc + '/' + slug + localAudioExt));
             } else {
               const uObj = await fetchNativeAudioUrls(word);
@@ -4971,13 +4977,26 @@
         }
       }
 
-      function pickAccentLang() {
-        if (!state.settings.accentMix) return 'en-US';
+      function getAccentMode() {
+        const m = state.settings && state.settings.accentMode;
+        if (m === 'us' || m === 'recall_mix' || m === 'all_mix') return m;
+        return (state.settings && state.settings.accentMix) ? 'all_mix' : 'us';
+      }
+
+      function shouldMixAccentFor(ctx) {
+        const m = getAccentMode();
+        if (ctx === 'recall') return m === 'recall_mix' || m === 'all_mix';
+        if (ctx === 'scan' || ctx === 'podcast') return m === 'all_mix';
+        return false;
+      }
+
+      function pickAccentLang(forceMix) {
+        if (!forceMix && getAccentMode() !== 'all_mix') return 'en-US';
         const pool = ['en-US', 'en-GB', 'en-AU', 'en-CA'];
         return pool[Math.floor(Math.random() * pool.length)];
       }
 
-      function pickLocalAudioEntry(rawWord, targetLang) {
+      function pickLocalAudioEntry(rawWord, targetLang, strictUs) {
         if (!localAudioCount) return null;
         const slug = slugifyWordForAudio(rawWord);
         if (!slug || !localAudioMap.has(slug)) return null;
@@ -4987,7 +5006,10 @@
         let picked = '';
         if (avail.includes(reqCode)) {
           picked = reqCode;
-        } else if (state.settings.accentMix) {
+        } else if (strictUs) {
+          // 미국식(US) 고정 시 영/호/캐 로컬 MP3로 멋대로 대체하지 않고 미국식 TTS로 안전 폴백
+          return null;
+        } else if (getAccentMode() !== 'us') {
           picked = avail[Math.floor(Math.random() * avail.length)];
         } else {
           picked = avail.includes('us') ? 'us' : avail[0];
@@ -5073,25 +5095,25 @@
         return p;
       }
 
-      function prefetchNativeAudio(word) {
+      function prefetchNativeAudio(word, ctx) {
         if (state.settings.nativeAudio === false) return;
+        const mixHere = ctx ? shouldMixAccentFor(ctx) : (getAccentMode() !== 'us');
         const slug = slugifyWordForAudio(word);
         if (slug && localAudioMap.has(slug)) {
           const avail = localAudioMap.get(slug);
-          if (state.settings.accentMix) {
+          if (mixHere) {
             avail.slice(0, 2).forEach((acc) => warmAudioUrl(localAudioBase + '/' + acc + '/' + slug + localAudioExt));
-          } else {
-            const pick = avail.includes('us') ? 'us' : avail[0];
-            warmAudioUrl(localAudioBase + '/' + pick + '/' + slug + localAudioExt);
+          } else if (avail.includes('us')) {
+            warmAudioUrl(localAudioBase + '/us/' + slug + localAudioExt);
           }
           return;
         }
         fetchNativeAudioUrls(word).then((urls) => {
           if (!urls) return;
-          if (state.settings.accentMix) {
+          if (mixHere) {
             [urls.us, urls.uk, urls.au, urls.ca, urls.any].forEach((u) => { if (u) warmAudioUrl(u); });
-          } else {
-            warmAudioUrl(urls.us || urls.any);
+          } else if (urls.us) {
+            warmAudioUrl(urls.us);
           }
         });
       }
@@ -5193,14 +5215,16 @@
         if (!cachedVoices.length && 'speechSynthesis' in window) {
           cachedVoices = speechSynthesis.getVoices() || [];
         }
+        const reqCode = langToAccentCode(targetLang);
         const pref = state.settings.enVoice;
-        if (!state.settings.accentMix && pref) {
+        if (reqCode === 'us' && pref) {
           const exact = cachedVoices.find((x) => x.name === pref);
-          if (exact) return exact;
+          if (exact && langToAccentCode(exact.lang) === 'us') return exact;
         }
         return findRegionEnVoice(targetLang) ||
-          cachedVoices.find((x) => /^en/i.test(x.lang) && /Natural|Neural/i.test(x.name)) ||
+          cachedVoices.find((x) => /^en[-_]us/i.test(x.lang)) ||
           cachedVoices.find((x) => /Google US English/i.test(x.name)) ||
+          cachedVoices.find((x) => /^en/i.test(x.lang) && /Natural|Neural/i.test(x.name)) ||
           cachedVoices.find((x) => /^en/i.test(x.lang)) || null;
       }
 
@@ -5262,16 +5286,17 @@
         const isEn = !lang || String(lang).startsWith('en');
         const onMeta = opts && typeof opts.onMeta === 'function' ? opts.onMeta : null;
         const targetLang = isEn
-          ? ((opts && opts.fixedLang) || (state.settings.accentMix ? pickAccentLang() : (lang || 'en-US')))
+          ? ((opts && opts.fixedLang) || (lang || 'en-US'))
           : (lang || 'ko-KR');
         const reqCode = isEn ? langToAccentCode(targetLang) : '';
+        const strictUs = isEn && reqCode === 'us' && !(opts && opts.allowNonUsFallback);
         const earlyMs = (opts && Number(opts.earlyResolveMs)) || 0;
 
         if (isEn && state.settings.nativeAudio !== false) {
           // 1순위: 로컬 edge-tts MP3 팩 (./audio/index.json)
-          const localHit = pickLocalAudioEntry(str, targetLang);
+          const localHit = pickLocalAudioEntry(str, targetLang, strictUs);
           if (localHit) {
-            if (onMeta) onMeta({ code: localHit.code, source: '로컬', fallback: !localHit.exact && !state.settings.accentMix });
+            if (onMeta) onMeta({ code: localHit.code, source: '로컬', fallback: !localHit.exact });
             const played = await playMp3Url(localHit.url, rate, earlyMs);
             if (played || mySeq !== ttsSeq) return;
           }
@@ -5292,14 +5317,14 @@
             if (played || mySeq !== ttsSeq) return;
           }
 
-          // 3순위: LC 4개국 랜덤 ON + 기기에 해당 지역(예: en-CA, en-AU) TTS 음성이 있으면 정확 억양 TTS 우선
-          if (state.settings.accentMix && findRegionEnVoice(targetLang)) {
+          // 3순위: 비미국 억양 요청 시 기기에 해당 지역(en-GB/AU/CA) TTS 음성이 있으면 정확 억양 TTS 우선
+          if (!strictUs && reqCode !== 'us' && findRegionEnVoice(targetLang)) {
             await speakBrowserTts(str, targetLang, rate, onMeta);
             return;
           }
 
-          // 4순위: 사전 MP3 대체 억양 폴백 (실제 재생 억양을 정직하게 배지 표시)
-          if (urls) {
+          // 4순위: 사전 MP3 대체 억양 폴백 (단, 미국식 고정일 땐 영국/호주식 MP3로 새지 않고 미국식 TTS로 직행!)
+          if (urls && !strictUs) {
             const altUrl = reqCode === 'au' ? (urls.uk || urls.any) : (urls.us || urls.any);
             if (altUrl) {
               const actualCode = detectUrlAccentCode(altUrl);
@@ -9187,9 +9212,7 @@
         }
 
         updateLocalAudioPackUI();
-        const accOn = !!state.settings.accentMix;
-        $('btnToggleAccentMix').textContent = accOn ? 'ON' : 'OFF';
-        $('btnToggleAccentMix').className = 'chip ' + (accOn ? 'cya' : '');
+        if ($('selAccentMode')) $('selAccentMode').value = getAccentMode();
 
         if ($('btnToggleAiJudge')) {
           $('btnToggleAiJudge').textContent = aiCfg.enabled ? 'ON' : 'OFF';
@@ -9424,6 +9447,22 @@
         b.classList.toggle('on', scan.delayReveal);
       }
 
+      function updateScanAccentUI() {
+        const ab = $('btnScanAccentMode');
+        if (!ab) return;
+        const m = getAccentMode();
+        if (m === 'all_mix') {
+          ab.textContent = '🌍 4개국';
+          ab.classList.add('on');
+        } else if (m === 'recall_mix') {
+          ab.textContent = '🇺🇸 스캔US';
+          ab.classList.remove('on');
+        } else {
+          ab.textContent = '🇺🇸 US';
+          ab.classList.remove('on');
+        }
+      }
+
       function updateScanModeUI() {
         const isManual = !!scan.manual;
         const isWrong = scan.mode === 'wrong';
@@ -9432,6 +9471,7 @@
           mb.textContent = isManual ? '수동' : '자동';
           mb.classList.toggle('on', isManual);
         }
+        updateScanAccentUI();
         if ($('btnScanDelay')) $('btnScanDelay').classList.toggle('hidden', isManual);
         if ($('btnScanPause')) $('btnScanPause').classList.toggle('hidden', isManual);
         if ($('scanSpeedBadge')) $('scanSpeedBadge').classList.toggle('hidden', isManual);
@@ -9579,10 +9619,11 @@
         const c = scan.queue[scan.idx];
         scan.finished = false;
         saveScanResumeState(false);
-        if (scan.queue[scan.idx + 1]) prefetchNativeAudio(scan.queue[scan.idx + 1].word);
-        if (scan.queue[scan.idx + 2]) prefetchNativeAudio(scan.queue[scan.idx + 2].word);
+        if (scan.queue[scan.idx + 1]) prefetchNativeAudio(scan.queue[scan.idx + 1].word, 'scan');
+        if (scan.queue[scan.idx + 2]) prefetchNativeAudio(scan.queue[scan.idx + 2].word, 'scan');
 
-        scan.cardAccent = state.settings.accentMix ? pickAccentLang() : 'en-US';
+        scan.cardAccent = shouldMixAccentFor('scan') ? pickAccentLang(true) : 'en-US';
+        updateScanAccentUI();
         setAccentBadge('scanAccentTag', null);
         $('scanProg').textContent = (scan.idx + 1) + ' / ' + scan.queue.length;
         if (!scan.manual) startMediaSessionAnchor({ title: c.word + ' (' + c.pos + ')', artist: '⚡ 스캔 ' + (scan.idx + 1) + '/' + scan.queue.length });
@@ -9904,10 +9945,10 @@
         const p = readProg(c.id);
         markStudyActivity();
 
-        if (pod.queue[(pod.idx + 1) % pod.queue.length]) prefetchNativeAudio(pod.queue[(pod.idx + 1) % pod.queue.length].word);
-        if (pod.queue[(pod.idx + 2) % pod.queue.length]) prefetchNativeAudio(pod.queue[(pod.idx + 2) % pod.queue.length].word);
+        if (pod.queue[(pod.idx + 1) % pod.queue.length]) prefetchNativeAudio(pod.queue[(pod.idx + 1) % pod.queue.length].word, 'podcast');
+        if (pod.queue[(pod.idx + 2) % pod.queue.length]) prefetchNativeAudio(pod.queue[(pod.idx + 2) % pod.queue.length].word, 'podcast');
 
-        pod.cardAccent = state.settings.accentMix ? pickAccentLang() : 'en-US';
+        pod.cardAccent = shouldMixAccentFor('podcast') ? pickAccentLang(true) : 'en-US';
         setAccentBadge('podAccentTag', null);
         $('podProg').textContent = (pod.idx + 1) + ' / ' + pod.queue.length;
         $('podLoopBadge').textContent = '🔁 ' + pod.loopCnt + '회전';
@@ -10565,7 +10606,7 @@ function formatHudProgress() {
         $('hudAcc').textContent = (sess.answered ? Math.round((sess.correct / sess.answered) * 100) : 0) + '%';
         $('hudCombo').textContent = '🔥 ' + sess.combo;
 
-        sess.cardAccent = state.settings.accentMix ? pickAccentLang() : 'en-US';
+        sess.cardAccent = shouldMixAccentFor('recall') ? pickAccentLang(true) : 'en-US';
         setAccentBadge('cardAccentTag', null);
         if (pocketLocked) updatePocketStatusText();
 
@@ -12308,7 +12349,36 @@ function formatHudProgress() {
         });
         $('btnToggleKoTts').addEventListener('click', () => { state.settings.koTtsOnWrong = !state.settings.koTtsOnWrong; saveLocal(true, false); renderSettingsTab(); showToast('✅ 오답 시 한국어 뜻 읽기: ' + (state.settings.koTtsOnWrong ? 'ON' : 'OFF'), 'ok'); });
         if ($('btnToggleNativeAudio')) $('btnToggleNativeAudio').addEventListener('click', () => { state.settings.nativeAudio = state.settings.nativeAudio === false; saveLocal(true, false); renderSettingsTab(); showToast('✅ 원어민 사전 발음 MP3: ' + (state.settings.nativeAudio ? 'ON (무료)' : 'OFF (TTS)'), 'ok'); });
-        $('btnToggleAccentMix').addEventListener('click', () => { state.settings.accentMix = !state.settings.accentMix; saveLocal(true, false); renderSettingsTab(); showToast('✅ 미·영·호·캐 4개국 발음 랜덤: ' + (state.settings.accentMix ? 'ON' : 'OFF'), 'ok'); });
+        if ($('selAccentMode')) $('selAccentMode').addEventListener('change', (e) => {
+          const val = ['us', 'recall_mix', 'all_mix'].includes(e.target.value) ? e.target.value : 'us';
+          state.settings.accentMode = val;
+          state.settings.accentMix = val !== 'us';
+          saveLocal(true, false);
+          renderSettingsTab();
+          updateScanAccentUI();
+          const msg = val === 'us'
+            ? '🇺🇸 미국식(US) 고정 — 모든 화면에서 미국식 발음만 재생합니다'
+            : (val === 'recall_mix'
+              ? '🎯 스캔은 미국식(US) 고정 · 즉답만 4개국 랜덤!'
+              : '🌍 전체 4개국 발음 랜덤 (미·영·호·캐)');
+          showToast(msg, 'ok', 2600);
+        });
+        if ($('btnScanAccentMode')) $('btnScanAccentMode').addEventListener('click', (e) => {
+          e.currentTarget.blur();
+          const order = ['us', 'recall_mix', 'all_mix'];
+          const next = order[(order.indexOf(getAccentMode()) + 1) % order.length];
+          state.settings.accentMode = next;
+          state.settings.accentMix = next !== 'us';
+          saveLocal(true, false);
+          updateScanAccentUI();
+          scan.cardAccent = shouldMixAccentFor('scan') ? pickAccentLang(true) : 'en-US';
+          const msg = next === 'us'
+            ? '🇺🇸 전체 미국식(US) 고정'
+            : (next === 'recall_mix'
+              ? '🇺🇸 스캔은 미국식 고정 · 즉답만 4개국 랜덤'
+              : '🌍 스캔도 4개국 발음 랜덤');
+          showToast(msg, 'ok', 2200);
+        });
         if ($('btnToggleAiJudge')) $('btnToggleAiJudge').addEventListener('click', () => {
           aiCfg.enabled = !aiCfg.enabled;
           saveAiCfgLocal();
