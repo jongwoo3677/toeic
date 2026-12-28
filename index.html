@@ -1267,6 +1267,167 @@
     .ins-row-m { font-size: 11px; color: var(--sub); overflow-wrap: anywhere; }
     .ins-empty { padding: 10px 4px; text-align: center; font-size: 12px; color: var(--mut); }
 
+    /* v6.9: Nuance & Conversation Comparison Sheet */
+    .layer-diff.clickable,
+    .wb-diff-line.clickable,
+    .fb-diff-tap {
+      cursor: pointer;
+      transition: transform 0.08s, filter 0.14s, background 0.14s;
+    }
+    .layer-diff.clickable:active,
+    .wb-diff-line.clickable:active,
+    .fb-diff-tap:active { transform: scale(0.985); }
+    .diff-tap-hint {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--amb);
+      opacity: 0.92;
+      white-space: nowrap;
+    }
+    .nua-axis {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.13), rgba(99, 102, 241, 0.10));
+      border: 1px solid rgba(245, 158, 11, 0.34);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--txt);
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+    .nua-sec-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--sub);
+      margin: 12px 2px 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .nua-sec-title:first-child { margin-top: 2px; }
+    .nua-card {
+      padding: 11px 12px;
+      border-radius: 13px;
+      background: var(--inp);
+      border: 1px solid var(--bd);
+      margin-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .nua-card.current {
+      border-color: var(--pri);
+      background: var(--pri-soft);
+    }
+    .nua-card.spoken {
+      border-color: rgba(6, 182, 212, 0.36);
+      border-left: 3px solid var(--cya);
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.08), rgba(99, 102, 241, 0.05));
+    }
+    .nua-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nua-word-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .nua-word {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--txt);
+      letter-spacing: -0.015em;
+    }
+    .nua-tag {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .nua-tag.in-deck { background: var(--eme-soft); color: var(--eme); }
+    .nua-tag.out-deck { background: var(--amb-soft); color: var(--amb); }
+    .nua-tag.cur-card { background: var(--pri); color: var(--pri-txt); }
+    .nua-tag.spoken-tag { background: var(--cya-soft); color: var(--cya); }
+    .nua-mean { font-size: 12.5px; font-weight: 700; color: var(--txt); }
+    .nua-note { font-size: 12px; font-weight: 600; color: var(--sub); line-height: 1.48; }
+    .nua-ex {
+      margin-top: 2px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: rgba(0, 0, 0, 0.14);
+      font-size: 12px;
+      line-height: 1.48;
+    }
+    html[data-theme="light"] .nua-ex { background: rgba(255, 255, 255, 0.85); }
+    .nua-ex-en { font-weight: 700; color: var(--txt); }
+    .nua-ex-ko { font-size: 11.5px; color: var(--sub); margin-top: 2px; }
+    .nua-ai-box {
+      padding: 12px;
+      border-radius: 13px;
+      background: var(--inp);
+      border: 1px dashed rgba(6, 182, 212, 0.42);
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .layer-why {
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.13), rgba(99, 102, 241, 0.08));
+      border: 1px solid rgba(139, 92, 246, 0.30);
+      border-left: 3px solid var(--vio);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--txt);
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+    html[data-theme="light"] .layer-why {
+      background: linear-gradient(135deg, #F5F3FF, #EEF2FF);
+      border-color: #C4B5FD;
+      border-left-color: #7C3AED;
+      color: #3B0764;
+    }
+    .wb-why-line {
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: rgba(139, 92, 246, 0.11);
+      border-left: 3px solid var(--vio);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--txt);
+      line-height: 1.46;
+      overflow-wrap: anywhere;
+    }
+    html[data-theme="light"] .wb-why-line {
+      background: #F5F3FF;
+      color: #4C1D95;
+    }
+    .nua-why-inline {
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: rgba(139, 92, 246, 0.12);
+      border-left: 2.5px solid var(--vio);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--txt);
+      line-height: 1.45;
+    }
+    html[data-theme="light"] .nua-why-inline {
+      background: #F5F3FF;
+      color: #4C1D95;
+    }
+
     .fb-box { text-align: left; }
     .fb-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
     .fb-tag {
@@ -2197,6 +2358,7 @@
                       <div id="scanMemoTxt" class="fb-memo hidden"></div>
                     </div>
 
+                    <div id="scanWhyBox" class="layer-why cascade-2 hidden"></div>
                     <div id="scanCollocBox" class="layer-colloc cascade-2 hidden"></div>
                     <div id="scanDiffBox" class="layer-diff cascade-3 hidden"></div>
                     <div id="scanExBox" class="layer-ex cascade-4 hidden">
@@ -2218,6 +2380,7 @@
             </div>
             <div class="btn-row" style="justify-content:center;">
               <button id="btnScanReplay" class="chip" style="flex:1; min-height:36px;" type="button">🔊 듣기</button>
+              <button id="btnScanNuance" class="chip amb" style="flex:1; min-height:36px;" type="button">⚖️ 뉘앙스</button>
               <button id="btnScanSpeed" class="chip" style="flex:1; min-height:36px;" type="button">속도 1.0x</button>
             </div>
             <button id="btnScanToRecall" class="fb-next-btn" type="button">바로 즉답 시작 →</button>
@@ -2280,6 +2443,7 @@
                       <div id="podMeanKo" class="scan-mean">뜻</div>
                       <div id="podMemoTxt" class="fb-memo hidden"></div>
                     </div>
+                    <div id="podWhyBox" class="layer-why cascade-2 hidden"></div>
                     <div id="podCollocBox" class="layer-colloc cascade-2 hidden"></div>
                     <div id="podDiffBox" class="layer-diff cascade-3 hidden"></div>
                     <div id="podExBox" class="layer-ex cascade-4 hidden">
@@ -2408,6 +2572,7 @@
                       <button id="btnMarkWrong" class="chip ros hidden" type="button">사실 틀림(X)</button>
                       <button id="btnRetryAiJudge" class="chip cya hidden" type="button">🧠 AI 재확인</button>
                       <button id="btnLearnAlias" class="chip cya hidden" type="button">내 발음 등록(A)</button>
+                      <button id="btnFbNuance" class="chip amb" type="button">⚖️ 뉘앙스·회화</button>
                       <button id="btnEditCardInFb" class="chip" type="button">메모·뜻 수정</button>
                     </div>
 
@@ -2774,6 +2939,22 @@
 
 
       </div>
+    </div>
+  </div>
+
+  <!-- ================= OVERLAY 2.4: ⚖️ 유의어 뉘앙스 · 미국 회화 비교 시트 ================= -->
+  <div id="nuanceSheet" class="modal-bg sheet-bg hidden">
+    <div class="sheet-box" style="height:86dvh;">
+      <div class="sheet-handle"></div>
+      <div class="sec-head" style="margin-bottom:8px; flex-shrink:0;">
+        <div style="min-width:0; flex:1; display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+          <div id="nuaTitle" class="sec-title" style="font-size:15.5px;">⚖️ 뉘앙스 비교</div>
+          <button id="btnNuaSpeakMain" class="mini-pill" type="button">🔊</button>
+        </div>
+        <button id="btnCloseNuance" class="mini-pill" type="button">닫기</button>
+      </div>
+      <div id="nuaSub" class="sec-sub" style="margin:-4px 0 8px; flex-shrink:0;"></div>
+      <div id="nuaBody" class="sheet-scroll"></div>
     </div>
   </div>
 
@@ -3449,9 +3630,12 @@
       const IDB_STORE = 'kv';
       const IDB_DECKS_KEY = 'decks_v6';
       const IDB_AUDIO_URLS_KEY = 'audio_url_map_v1';
+      const IDB_NUANCE_AI_KEY = 'nuance_ai_cache_v1';
       let idbPromise = null;
       let idbDecksActive = false;
       let idbAudioSaveTimer = null;
+      let idbNuanceSaveTimer = null;
+      const nuanceAiCache = new Map();
 
       function openAppIdb() {
         if (idbPromise) return idbPromise;
@@ -3537,15 +3721,23 @@
 
       async function hydratePhase3Storage() {
         try {
-          const [idbDecks, savedAudioMap] = await Promise.all([
+          const [idbDecks, savedAudioMap, savedNuanceMap] = await Promise.all([
             idbGet(IDB_DECKS_KEY),
-            idbGet(IDB_AUDIO_URLS_KEY)
+            idbGet(IDB_AUDIO_URLS_KEY),
+            idbGet(IDB_NUANCE_AI_KEY)
           ]);
 
           if (savedAudioMap && typeof savedAudioMap === 'object') {
             Object.keys(savedAudioMap).forEach((k) => {
               if (!nativeAudioCache.has(k) && savedAudioMap[k] && savedAudioMap[k].any) {
                 nativeAudioCache.set(k, savedAudioMap[k]);
+              }
+            });
+          }
+          if (savedNuanceMap && typeof savedNuanceMap === 'object') {
+            Object.keys(savedNuanceMap).forEach((k) => {
+              if (savedNuanceMap[k] && typeof savedNuanceMap[k] === 'object') {
+                nuanceAiCache.set(k, savedNuanceMap[k]);
               }
             });
           }
@@ -4320,7 +4512,7 @@
           const items = [];
           const seen = new Set();
 
-          const pushItem = (w, posStr, m, sec, ex, exKo, memo, extraPos, collocs, diff, tip) => {
+          const pushItem = (w, posStr, m, sec, ex, exKo, memo, extraPos, collocs, diff, tip, why) => {
             const word = String(w || '').trim();
             const meaning = String(m || '').trim();
             if (!word || !meaning) { report.skippedInvalid++; return; }
@@ -4342,6 +4534,7 @@
             if (Array.isArray(collocs) && collocs.length) item.collocations = collocs;
             if (diff && String(diff).trim()) item.diff = String(diff).trim();
             if (tip && String(tip).trim()) item.tip = String(tip).trim();
+            if (why && String(why).trim()) item.why = String(why).trim();
             items.push(item);
             report.words++;
           };
@@ -4349,7 +4542,7 @@
           if (Array.isArray(raw.items)) {
             raw.items.forEach((it) => {
               if (!it || typeof it !== 'object') { report.skippedInvalid++; return; }
-              pushItem(it.word, it.pos, it.meaning, it.section, it.example, it.exampleKo, it.memo, it.extraPos, normalizeCollocations(it), it.diff || it.confused || it.difference, it.tip);
+              pushItem(it.word, it.pos, it.meaning, it.section, it.example, it.exampleKo, it.memo, it.extraPos, normalizeCollocations(it), it.diff || it.confused || it.difference, it.tip, it.why);
             });
           } else if (Array.isArray(raw.sections)) {
             raw.sections.forEach((sec) => {
@@ -4363,7 +4556,7 @@
                   else report.skippedInvalid++;
                 });
               } else if (sec && Array.isArray(sec.items)) {
-                sec.items.forEach((it) => pushItem(it.word, it.pos, it.meaning, secName, it.example, it.exampleKo, it.memo, it.extraPos, normalizeCollocations(it), it.diff || it.confused || it.difference, it.tip));
+                sec.items.forEach((it) => pushItem(it.word, it.pos, it.meaning, secName, it.example, it.exampleKo, it.memo, it.extraPos, normalizeCollocations(it), it.diff || it.confused || it.difference, it.tip, it.why));
               }
             });
           }
@@ -4443,6 +4636,7 @@
                 collocations: normalizeCollocations(it),
                 collocLower: normalizeCollocations(it).map((x) => (x.en + ' ' + x.ko).toLowerCase()).join(' '),
                 diff: String(it.diff || it.tip || it.confused || it.difference || '').trim(),
+                why: String(it.why || '').trim(),
                 section: it.section || '필수 어휘',
                 otherPosMeanings: []
               };
@@ -5993,6 +6187,7 @@
       function extractDiffPartnerWords(card) {
         if (!card || !card.diff) return [];
         const raw = String(card.diff);
+        if (raw.startsWith('유사 뜻:')) return [];
         const matches = raw.match(/[A-Za-z][A-Za-z'\- ]{1,24}/g) || [];
         const out = [];
         const seen = new Set([card.wordLower, 'vs']);
@@ -7392,6 +7587,20 @@
         '  var t2 = p2s.filter(function(x){ return x && !x.thought && x.text; }).map(function(x){ return x.text; }).join("\n");',
         '  var d = JSON.parse(t2.match(/\{[\s\S]*\}/)[0]);',
         '  return ContentService.createTextOutput(JSON.stringify({ ok: true, defined: true, lemma: d.lemma || payload.word, pos: d.pos || "n.", meaning: d.meaning || "", note: d.note || "", others: Array.isArray(d.others) ? d.others : [] })).setMimeType(ContentService.MimeType.JSON);',
+        '}',
+        'if (payload.action === "nuance") {',
+        '  var apiKey3 = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");',
+        '  if (!apiKey3) return ContentService.createTextOutput(JSON.stringify({ ok: false, nuanced: false })).setMimeType(ContentService.MimeType.JSON);',
+        '  var nPrompt = "미국 원어민 영어 코치. 아래 영단어가 왜 이 뜻이 되는지(why), 원어민 핵심 이미지, 헷갈리는 유의어 2~3개 뉘앙스 비교, 미국 일상/직장 회화 치환 표현 1~2개를 JSON으로 반환.\\n단어: " + payload.word + " (" + (payload.pos || "") + ", 뜻: " + (payload.meaning || "") + ")\\nJSON: {\\"why\\":\\"왜 이 뜻인지 문자·어근·공간 직관 1줄\\",\\"axis\\":\\"핵심 구분 기준 1줄\\",\\"image\\":\\"원어민 핵심 이미지 1줄\\",\\"items\\":[{\\"w\\":\\"word\\",\\"pos\\":\\"v.\\",\\"mean\\":\\"뜻\\",\\"note\\":\\"뉘앙스 차이 1줄\\",\\"ex\\":\\"영어예문\\",\\"exKo\\":\\"한국어해석\\"}],\\"spoken\\":[{\\"w\\":\\"회화표현\\",\\"pos\\":\\"phr.\\",\\"mean\\":\\"뜻\\",\\"note\\":\\"언제 쓰는지 1줄\\",\\"ex\\":\\"회화예문\\",\\"exKo\\":\\"한국어해석\\"}]}";',
+        '  var r3 = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent", {',
+        '    method: "post", contentType: "application/json", headers: { "x-goog-api-key": apiKey3 }, muteHttpExceptions: true,',
+        '    payload: JSON.stringify({ contents: [{ parts: [{ text: nPrompt }] }], generationConfig: { temperature: 0.2, maxOutputTokens: 700, responseMimeType: "application/json" } })',
+        '  });',
+        '  var j3 = JSON.parse(r3.getContentText());',
+        '  var p3s = (j3.candidates && j3.candidates[0] && j3.candidates[0].content && j3.candidates[0].content.parts) || [];',
+        '  var t3 = p3s.filter(function(x){ return x && !x.thought && x.text; }).map(function(x){ return x.text; }).join("\n");',
+        '  var nObj = JSON.parse(t3.match(/\{[\s\S]*\}/)[0]);',
+        '  return ContentService.createTextOutput(JSON.stringify({ ok: true, nuanced: true, data: nObj })).setMimeType(ContentService.MimeType.JSON);',
         '}'
       ].join('\n');
 
@@ -8440,7 +8649,7 @@
               history.pushState({ __toeicGuard: true }, '');
               return;
             }
-            const modals = ['confirmModal', 'exWordModal', 'editModal', 'resultModal', 'insightSheet', 'slotsSheet', 'settingsSheet'];
+            const modals = ['confirmModal', 'exWordModal', 'nuanceSheet', 'editModal', 'resultModal', 'insightSheet', 'slotsSheet', 'settingsSheet'];
             for (let i = 0; i < modals.length; i++) {
               const m = $(modals[i]);
               if (m && !m.classList.contains('hidden')) {
@@ -9024,7 +9233,8 @@
           const info = document.createElement('div');
           info.style.minWidth = '0';
           const hasColloc = Array.isArray(c.collocations) && c.collocations.length > 0;
-          const hasDetail = !!(c.memo || hasColloc || c.diff || c.example);
+          const whyTxt = getWhyInsight(c);
+          const hasDetail = !!(c.memo || whyTxt || hasColloc || c.diff || c.example);
 
           const enEl = document.createElement('div');
           enEl.className = 'w-row-en';
@@ -9048,6 +9258,12 @@
             wrap.className = 'wb-detail-wrap';
             const det = document.createElement('div');
             det.className = 'wb-detail-block';
+            if (whyTxt) {
+              const wEl = document.createElement('div');
+              wEl.className = 'wb-why-line';
+              wEl.textContent = '💡 왜 이 뜻? · ' + whyTxt;
+              det.appendChild(wEl);
+            }
             if (hasColloc) {
               const colList = document.createElement('div');
               colList.className = 'wb-colloc-list';
@@ -9059,8 +9275,9 @@
             }
             if (c.diff) {
               const dEl = document.createElement('div');
-              dEl.className = 'wb-diff-line';
-              dEl.textContent = '차이 · ' + c.diff;
+              dEl.className = 'wb-diff-line clickable';
+              dEl.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;"><span>차이 · ' + escapeHtml(c.diff) + '</span><span class="diff-tap-hint">⚖️ ›</span></div>';
+              dEl.addEventListener('click', (ev) => { ev.stopPropagation(); openNuanceSheet(c); });
               det.appendChild(dEl);
             }
             if (c.memo) {
@@ -9086,6 +9303,16 @@
               }
               det.appendChild(eBox);
             }
+            const wbNuaRow = document.createElement('div');
+            wbNuaRow.style.cssText = 'display:flex;justify-content:flex-end;padding-top:2px;';
+            const wbNuaBtn = document.createElement('button');
+            wbNuaBtn.type = 'button';
+            wbNuaBtn.className = 'mini-pill on-amb';
+            wbNuaBtn.style.height = '26px';
+            wbNuaBtn.textContent = '⚖️ 뉘앙스 · 회화 비교';
+            wbNuaBtn.addEventListener('click', (ev) => { ev.stopPropagation(); openNuanceSheet(c); });
+            wbNuaRow.appendChild(wbNuaBtn);
+            det.appendChild(wbNuaRow);
             wrap.appendChild(det);
             info.appendChild(wrap);
           }
@@ -9654,13 +9881,25 @@
           meanEl.textContent = c.meaning;
           if (memoEl) { memoEl.textContent = c.memo ? c.memo : ''; memoEl.classList.toggle('hidden', !c.memo); }
 
+          const wBox = $('scanWhyBox');
           const cBox = $('scanCollocBox');
           const dBox = $('scanDiffBox');
           const eBox = $('scanExBox');
+          const whyTxt = getWhyInsight(c);
           const collocs = Array.isArray(c.collocations) ? c.collocations : [];
           const diffTxt = c.diff || '';
           const exEn = c.example || '';
           const exKo = c.exampleKo || '';
+
+          if (wBox) {
+            if (whyTxt) {
+              wBox.innerHTML = '<span class="ed-kicker" style="color:var(--vio);">💡 왜 이 뜻? · 원어민 직관</span>' + escapeHtml(whyTxt);
+              wBox.classList.remove('hidden');
+            } else {
+              wBox.innerHTML = '';
+              wBox.classList.add('hidden');
+            }
+          }
 
           if (cBox) {
             if (collocs.length) {
@@ -9676,10 +9915,12 @@
           }
           if (dBox) {
             if (diffTxt) {
-              dBox.innerHTML = '<span class="ed-kicker" style="color:var(--amb);">USAGE NOTE</span>' + escapeHtml(diffTxt);
+              dBox.innerHTML = '<span class="ed-kicker" style="color:var(--amb);"><span>USAGE NOTE</span><span class="diff-tap-hint">⚖️ 뉘앙스 비교 ›</span></span>' + escapeHtml(diffTxt);
+              dBox.classList.add('clickable');
               dBox.classList.remove('hidden');
             } else {
               dBox.innerHTML = '';
+              dBox.classList.remove('clickable');
               dBox.classList.add('hidden');
             }
           }
@@ -9979,10 +10220,21 @@
         const openDrawerSmooth = () => {
           $('podMeanKo').textContent = c.meaning;
           if ($('podMemoTxt')) { $('podMemoTxt').textContent = c.memo || ''; $('podMemoTxt').classList.toggle('hidden', !c.memo); }
+          const wBox = $('podWhyBox');
           const cBox = $('podCollocBox');
           const dBox = $('podDiffBox');
           const eBox = $('podExBox');
+          const whyTxt = getWhyInsight(c);
           const collocs = Array.isArray(c.collocations) ? c.collocations : [];
+          if (wBox) {
+            if (whyTxt) {
+              wBox.innerHTML = '<span class="ed-kicker" style="color:var(--vio);">💡 왜 이 뜻? · 원어민 직관</span>' + escapeHtml(whyTxt);
+              wBox.classList.remove('hidden');
+            } else {
+              wBox.innerHTML = '';
+              wBox.classList.add('hidden');
+            }
+          }
           if (cBox) {
             if (collocs.length) {
               cBox.innerHTML = '<span class="ed-kicker" style="color:var(--pri-ink);">COLLOCATIONS</span><div class="scan-colloc-list">' + collocs.map((it) =>
@@ -9992,8 +10244,15 @@
             } else { cBox.innerHTML = ''; cBox.classList.add('hidden'); }
           }
           if (dBox) {
-            if (c.diff) { dBox.innerHTML = '<span class="ed-kicker" style="color:var(--amb);">USAGE NOTE</span>' + escapeHtml(c.diff); dBox.classList.remove('hidden'); }
-            else { dBox.innerHTML = ''; dBox.classList.add('hidden'); }
+            if (c.diff) {
+              dBox.innerHTML = '<span class="ed-kicker" style="color:var(--amb);"><span>USAGE NOTE</span><span class="diff-tap-hint">⚖️ 뉘앙스 비교 ›</span></span>' + escapeHtml(c.diff);
+              dBox.classList.add('clickable');
+              dBox.classList.remove('hidden');
+            } else {
+              dBox.innerHTML = '';
+              dBox.classList.remove('clickable');
+              dBox.classList.add('hidden');
+            }
           }
           if (eBox) {
             if (c.example) {
@@ -12962,7 +13221,7 @@ function formatHudProgress() {
         $('btnConfirmCancel').addEventListener('click', () => { $('confirmModal').classList.add('hidden'); confirmCallback = null; });
         $('btnConfirmOk').addEventListener('click', () => { $('confirmModal').classList.add('hidden'); if (confirmCallback) confirmCallback(); confirmCallback = null; });
 
-        const hasOpenOverlay = () => ['confirmModal', 'exWordModal', 'editModal', 'resultModal', 'insightSheet', 'slotsSheet', 'settingsSheet']
+        const hasOpenOverlay = () => ['confirmModal', 'exWordModal', 'nuanceSheet', 'editModal', 'resultModal', 'insightSheet', 'slotsSheet', 'settingsSheet']
           .some((id) => { const el = $(id); return el && !el.classList.contains('hidden'); });
 
         if ($('btnDeleteMyVocabCard')) $('btnDeleteMyVocabCard').addEventListener('click', () => {
@@ -13738,6 +13997,491 @@ function formatHudProgress() {
       }
 
       // ===== M4: 1화면 취약점 · 완주 인사이트 리포트 =====
+      // =========================================================================
+      // 13.5. v6.9: 3-Layer 유의어 뉘앙스 · 미국 회화 비교 시트 (3,546단어 전량 커버)
+      // =========================================================================
+      const NUANCE_GROUPS = [{"id":"promote_publicize","title":"홍보하다 · 알리다","axis":"목적: 판매·장려로 밀어올리기 vs 대중 인지도 확산 vs 유료 광고","summary":"promote(판매·장려 밀어올림) vs publicize(대중·언론에 노출) · advertise(유료 광고) · 회화 get the word out","items":[{"w":"promote","pos":"v.","mean":"홍보하다, 촉진하다, 승진시키다","note":"좋은 방향으로 앞으로 밀어 올림 (판촉·건강 증진·승진)","ex":"We're promoting our new app with a free trial.","exKo":"무료 체험으로 새 앱을 판촉 중이다."},{"w":"publicize","pos":"v.","mean":"알리다, 널리 홍보하다","note":"좋든 나쁘든 대중·언론에 존재를 알림 (스캔들도 가능)","ex":"They didn't publicize the event enough.","exKo":"행사를 충분히 알리지 않았다."},{"w":"advertise","pos":"v.","mean":"광고하다","note":"돈을 내고 매체·배너·구인란에 공식 광고를 냄","ex":"They advertised the opening on job boards.","exKo":"채용 사이트에 공석을 광고했다."},{"w":"endorse","pos":"v.","mean":"지지하다, 보증 홍보하다","note":"유명인·기관이 자기 이름 걸고 공식 보증 추천함","ex":"A famous athlete endorsed the new sneakers.","exKo":"유명 선수가 신제품 운동화를 보증 홍보했다."},{"w":"publish","pos":"v.","mean":"출판하다, 발행하다","note":"책·보고서·기사 등 인쇄물/콘텐츠를 세상에 내놓음","ex":"The institute published its annual report.","exKo":"연구소가 연례 보고서를 발행했다."}],"spoken":[{"w":"get the word out","pos":"phr.","mean":"널리 알리다, 입소문을 내다","note":"회화 최다 빈출: publicize 대신 가장 자연스럽게 쓰임","ex":"We need to get the word out before Friday.","exKo":"금요일 전에 소문을 좀 널리 내야 해."},{"w":"spread the word","pos":"phr.","mean":"소문을 퍼뜨리다, 전파하다","note":"주변 사람들에게 전해 달라고 부탁할 때","ex":"Please spread the word about the meetup.","exKo":"모임 얘기 주변에 좀 퍼뜨려 줘."}]},{"id":"deter_discourage","title":"단념시키다 · 막다","axis":"수단: 리스크·비용으로 겁주기 vs 의욕 꺾기 vs 말로 설득 vs 원천 차단","summary":"deter(비용·처벌로 단념) vs discourage(의욕 꺾음·비권장) · dissuade(말로 말림) · 회화 talk out of / put off","items":[{"w":"deter","pos":"v.","mean":"단념시키다, 억제하다","note":"비용·벌금·위험·CCTV로 지레 포기하게 만듦 (사물 주어 빈출)","ex":"High parking fees deter commuters from driving.","exKo":"비싼 주차비가 통근객의 운전을 단념시킨다."},{"w":"discourage","pos":"v.","mean":"의욕을 꺾다, 지양하게 하다","note":"기운을 빼거나 비권장 분위기로 막음 (회화·비즈니스 최다)","ex":"Don't let one setback discourage you.","exKo":"한 번의 좌절로 기죽지 마."},{"w":"dissuade","pos":"v.","mean":"설득해서 단념시키다","note":"사람이 말로 차분히 설득해 계획을 돌림 (persuade의 반대)","ex":"I tried to dissuade him from quitting.","exKo":"그가 퇴사하지 않도록 말로 설득하려 했다."},{"w":"prevent","pos":"v.","mean":"방지하다, 막다","note":"물리적·시스템적으로 아예 못 일어나게 원천 봉쇄","ex":"Filters prevent spam from reaching your inbox.","exKo":"필터가 스팸이 받은편지함에 오는 걸 막는다."}],"spoken":[{"w":"talk someone out of","pos":"phr.","mean":"말로 설득해 포기시키다","note":"회화에서 dissuade 대신 압도적으로 많이 쓰는 표현","ex":"I talked him out of buying that car.","exKo":"그 차 안 사게 말로 설득해서 말렸어."},{"w":"put someone off","pos":"phr.","mean":"정 떨어지게 하다, 흥미를 잃게 하다","note":"불쾌한 요소 때문에 할 마음이 싹 사라지게 함","ex":"The long wait really put me off.","exKo":"대기가 너무 길어서 갈 마음이 싹 사라졌어."}]},{"id":"interfere_disrupt","title":"방해하다 · 지장을 주다","axis":"방식: 끼어들어 훼방 vs 흐름 마비 vs 조용함 깨기 vs 말·진행 끊기","summary":"interfere(끼어들어 방해) vs disrupt(흐름 마비) vs hinder(진행 지연) vs interrupt(말·작업 끊기)","items":[{"w":"interfere","pos":"v.","mean":"간섭하다, 방해하다","note":"남의 일·정상 작동에 끼어들어 지장을 줌 (interfere with)","ex":"Construction won't interfere with daily operations.","exKo":"공사가 일상 업무에 지장을 주지 않을 것이다."},{"w":"disrupt","pos":"v.","mean":"중단시키다, 마비시키다","note":"정상적인 흐름·교통·일정을 확 깨뜨려 혼란시킴","ex":"Heavy snow disrupted morning train schedules.","exKo":"폭설이 아침 열차 일정을 마비시켰다."},{"w":"hinder","pos":"v.","mean":"저해하다, 발목을 잡다","note":"진행 속도나 성장을 느리게 만드는 걸림돌 (impede와 유사)","ex":"Lack of funding hindered the research project.","exKo":"자금 부족이 연구 프로젝트 진행을 늦췄다."},{"w":"interrupt","pos":"v.","mean":"중단시키다, 말을 끊다","note":"말하는 도중이나 진행 중인 활동을 중간에 뚝 끊음","ex":"Sorry to interrupt, but you have a call.","exKo":"말씀 끊어 죄송하지만 전화가 왔습니다."},{"w":"disturb","pos":"v.","mean":"방해하다, 성가시게 하다","note":"평온함·집중·수면을 깨뜨림 (Do not disturb)","ex":"Please don't disturb me while I'm on a call.","exKo":"통화 중에는 방해하지 말아 주세요."},{"w":"obstruct","pos":"v.","mean":"가로막다, 차단하다","note":"물리적으로 시야·통로·도로를 꽉 막아 섬","ex":"Parked vans obstructed the emergency exit.","exKo":"주차된 밴들이 비상구를 가로막았다."}],"spoken":[{"w":"get in the way","pos":"phr.","mean":"방해가 되다, 걸리적거리다","note":"물리적·추상적 방해 모두 커버하는 미국 회화 1순위","ex":"Don't let minor setbacks get in the way.","exKo":"사소한 문제가 방해가 되게 두지 마."},{"w":"mess up","pos":"phr.","mean":"망치다, 엉망으로 만들다","note":"일정이나 계획을 흐트러뜨렸을 때 편하게 쓰임","ex":"The flight delay messed up my whole schedule.","exKo":"비행기 연착 때문에 일정이 다 꼬였어."}]},{"id":"comply_adhere","title":"준수하다 · 따르다","axis":"강도·대상: 법·규정 이행 vs 원칙에 딱 붙어 고수 vs 기준에 형태 맞추기","summary":"comply with(법·규정 준수) vs adhere to(원칙 고수) vs abide by(약속·법 따름) vs conform to(기준·규격 맞춤)","items":[{"w":"comply","pos":"v.","mean":"준수하다, 따르다","note":"공식 규정·법·요청에 순응해 이행함 (자동사 comply with)","ex":"All factories must comply with safety rules.","exKo":"모든 공장은 안전 규정을 준수해야 한다."},{"w":"adhere","pos":"v.","mean":"고수하다, 철저히 따르다","note":"원래 '딱 달라붙다(adhesive)' → 원칙·일정에서 벗어나지 않음","ex":"We strictly adhere to the original timeline.","exKo":"우리는 원래 일정을 철저히 고수한다."},{"w":"abide by","pos":"phr.","mean":"~을 준수하다, 감수하고 따르다","note":"합의·규칙·결정을 존중하고 끝까지 지킴 (격식)","ex":"Both sides agreed to abide by the decision.","exKo":"양측은 그 결정을 따르기로 합의했다."},{"w":"conform to","pos":"phr.","mean":"~에 부합하다, 맞추다","note":"form(형태) → 정해진 규격·표준·관습의 틀에 맞춤","ex":"Exported goods must conform to EU standards.","exKo":"수출품은 EU 기준에 부합해야 한다."},{"w":"observe","pos":"v.","mean":"준수하다, 관찰하다","note":"규칙·관습·기념일을 깨지 않고 정중히 지킴 (타동사)","ex":"Visitors must observe quiet hours after ten.","exKo":"방문객은 10시 이후 정숙 시간을 지켜야 한다."},{"w":"obey","pos":"v.","mean":"복종하다, 따르다","note":"명령·법·권위에 거역하지 않고 따름 (가장 직설적)","ex":"Drivers must obey all posted speed limits.","exKo":"운전자는 표시된 모든 제한 속도를 지켜야 한다."}],"spoken":[{"w":"stick to","pos":"phr.","mean":"~을 고수하다, 계속 지키다","note":"회화에서 adhere to 대신 가장 많이 씀 (계획·예산·식단)","ex":"Let's stick to the original plan.","exKo":"그냥 원래 계획대로 밀고 가자."},{"w":"go by the book","pos":"phr.","mean":"원칙·매뉴얼대로 하다","note":"융통성 없이 규정 그대로 따를 때 쓰는 관용구","ex":"Our new manager always goes by the book.","exKo":"새 팀장님은 무조건 매뉴얼대로만 해."}]},{"id":"postpone_delay","title":"연기하다 · 미루다 · 중단하다","axis":"의도성: 계획적 날짜 변경 vs 불가피한 지체 vs 공식 유예 vs 일시 정지","summary":"postpone(의도적 연기) vs delay(예기치 못한 지연) vs defer(공식 유예) vs suspend(일시 중단)","items":[{"w":"postpone","pos":"v.","mean":"연기하다, 미루다","note":"회의·행사 날짜를 의도적으로 나중으로 옮김","ex":"We decided to postpone the launch until May.","exKo":"출시를 5월로 연기하기로 결정했다."},{"w":"delay","pos":"v.","mean":"지연시키다, 늦추다","note":"날씨·교통·고장 때문에 예정보다 늦어지게 만듦","ex":"Fog delayed the flight by two hours.","exKo":"안개로 항공편이 2시간 지연되었다."},{"w":"defer","pos":"v.","mean":"유예하다, 미루다","note":"결제·결정·입대 등을 공식적으로 나중으로 미룸 (격식)","ex":"Borrowers may defer loan payments for six months.","exKo":"대출자는 6개월간 상환을 유예할 수 있다."},{"w":"suspend","pos":"v.","mean":"일시 중단하다, 정지하다","note":"진행 중인 서비스·운행·자격을 당분간 멈춰 세움","ex":"Ferry service was suspended due to high winds.","exKo":"강풍으로 여객선 운항이 일시 중단되었다."},{"w":"reschedule","pos":"v.","mean":"일정을 다시 잡다","note":"단순 미루기보다 구체적인 새 날짜/시간으로 재조정","ex":"Can we reschedule our meeting to Thursday?","exKo":"회의를 목요일로 다시 잡을 수 있을까요?"},{"w":"adjourn","pos":"v.","mean":"휴회하다, 산회하다","note":"회의·재판을 잠시 멈추고 끝냄 (격식)","ex":"The board adjourned the meeting at five.","exKo":"이사회는 5시에 회의를 마쳤다."}],"spoken":[{"w":"put off","pos":"phr.","mean":"미루다, 연기하다","note":"회화에서 postpone 대신 1순위로 씀 (귀찮아서 미룰 때도)","ex":"Stop putting off that dental appointment.","exKo":"치과 예약 그만 미뤄."},{"w":"push back","pos":"phr.","mean":"(일정·마감을) 뒤로 미루다","note":"직장 영어 회화에서 마감일·회의 시간 연기할 때 최다 빈출","ex":"Let's push the deadline back by two days.","exKo":"마감일을 이틀만 뒤로 미루자."},{"w":"hold off on","pos":"phr.","mean":"~을 잠시 보류하다","note":"상황을 좀 지켜보며 결정을 미룰 때","ex":"Let's hold off on hiring until Q3.","exKo":"채용은 3분기까지 좀 보류하자."}]},{"id":"revise_modify","title":"수정하다 · 조정하다 · 바꾸다","axis":"대상: 문서·계획 재검토 수정 vs 부분 개조 vs 미세 조절 vs 법·규정 개정","summary":"revise(문서·계획 수정) vs modify(부분 변경·개조) vs adjust(미세 조절) vs amend(법·계약 개정)","items":[{"w":"revise","pos":"v.","mean":"수정하다, 개정하다","note":"re(다시)+vise(보다) → 초안·보고서·일정을 다시 보고 다듬음","ex":"Please revise the draft before Friday.","exKo":"금요일 전까지 초안을 수정해 주세요."},{"w":"modify","pos":"v.","mean":"수정하다, 부분 변경하다","note":"전체 틀은 두고 더 잘 맞게 일부 설계·조건을 고침","ex":"We modified the design to cut costs.","exKo":"비용을 줄이려고 설계를 일부 수정했다."},{"w":"adjust","pos":"v.","mean":"조정하다, 적응하다","note":"높이·온도·수치 등을 알맞게 미세 조절함","ex":"Adjust the seat height before driving.","exKo":"운전 전에 의자 높이를 조정하세요."},{"w":"amend","pos":"v.","mean":"개정하다, 수정하다","note":"법률·헌법·공식 계약서 조항을 정식으로 고침","ex":"Both parties agreed to amend the contract.","exKo":"양측은 계약서를 개정하기로 합의했다."},{"w":"alter","pos":"v.","mean":"바꾸다, 수선하다","note":"모습·성격·옷 치수를 눈에 띄게 변경함","ex":"The tailor altered my jacket sleeves.","exKo":"재단사가 내 재킷 소매를 수선했다."},{"w":"correct","pos":"v.","mean":"바로잡다, 고치다","note":"틀린 오류·오타·청구 실수를 맞게 고침","ex":"Accounting corrected the billing error.","exKo":"회계팀이 청구 오류를 바로잡았다."}],"spoken":[{"w":"tweak","pos":"v.","mean":"살짝 손보다, 미세 조정하다","note":"미국 직장 회화 필수: 슬라이드·코드·문구 살짝 다듬을 때","ex":"I just need to tweak a few numbers on slide 4.","exKo":"4번 슬라이드 숫자 몇 개만 살짝 손보면 돼."},{"w":"fix","pos":"v.","mean":"고치다, 해결하다","note":"고장·오류·문제 전반을 아우르는 가장 자연스러운 회화 동사","ex":"IT fixed the login bug right away.","exKo":"IT팀이 로그인 버그를 바로 고쳤어."}]},{"id":"acquire_obtain","title":"얻다 · 획득하다 · 확보하다","axis":"방식: 노력·매수로 손에 넣음 vs 절차 거쳐 취득 vs 이득·증가 vs 노력의 대가","summary":"acquire(기업 인수·기술 습득) vs obtain(절차로 취득) vs gain(경험·이득 증가) vs earn(노력 대가)","items":[{"w":"acquire","pos":"v.","mean":"인수하다, 습득하다, 얻다","note":"기업·부동산을 매수하거나 기술·지식을 자기 것으로 만듦","ex":"The firm acquired a regional tech startup.","exKo":"그 회사는 지역 기술 스타트업을 인수했다."},{"w":"obtain","pos":"v.","mean":"취득하다, 얻다","note":"신청·승인 등 공식 절차를 거쳐 허가증·정보를 받아냄","ex":"You must obtain a permit before building.","exKo":"공사 전에 허가증을 취득해야 한다."},{"w":"gain","pos":"v.","mean":"얻다, 늘어나다","note":"경험·신뢰·점유율·체중 등이 점점 쌓여 이득이 됨","ex":"Interns gain practical experience on site.","exKo":"인턴들은 현장에서 실무 경험을 얻는다."},{"w":"earn","pos":"v.","mean":"벌다, (노력으로) 얻다","note":"일한 대가로 돈·신뢰·존경·학위를 당당히 따냄","ex":"She earned a promotion through hard work.","exKo":"그녀는 노력으로 승진을 따냈다."},{"w":"secure","pos":"v.","mean":"확보하다, 따내다","note":"경쟁 속에서 자금·계약·일자리를 확실히 손에 넣음","ex":"We secured funding from two investors.","exKo":"투자자 두 곳으로부터 자금을 확보했다."},{"w":"attain","pos":"v.","mean":"달성하다, 도달하다","note":"오랜 노력 끝에 높은 목표·수준·지위에 도달함 (격식)","ex":"The brand attained global market leadership.","exKo":"그 브랜드는 세계 시장 선두에 도달했다."}],"spoken":[{"w":"land","pos":"v.","mean":"(좋은 직장·계약을) 따내다","note":"회화에서 secure/obtain a job 대신 쓰는 생생한 표현","ex":"He just landed a job at Seoul Metro!","exKo":"걔 방금 서울교통공사 합격했대!"},{"w":"pick up","pos":"phr.","mean":"(기술·언어를) 자연스레 익히다, 사다","note":"딱딱한 acquire 대신 회화에서 배울 때·물건 챙길 때","ex":"I picked up some Japanese while traveling.","exKo":"여행하면서 일본어를 좀 자연스레 익혔어."}]},{"id":"notify_inform","title":"알리다 · 통보하다 · 발표하다","axis":"격식·방향: 공식 통지 vs 정보 전달 vs 대중 공표 vs 위험 경고","summary":"notify(공식 통보) vs inform(사실·정보 전달) vs announce(대중 공식 발표) vs alert(위험·긴급 알림)","items":[{"w":"notify","pos":"v.","mean":"통보하다, 알리다","note":"일정 변경·합격·마감 등을 공식 절차로 알림 (notify A of B)","ex":"Please notify HR of any address change.","exKo":"주소 변경 시 인사부에 통보해 주세요."},{"w":"inform","pos":"v.","mean":"알리다, 정보를 주다","note":"상대가 알아야 할 사실·내용을 알려줌 (inform A of B / that)","ex":"We regret to inform you that the flight is full.","exKo":"항공편이 만석임을 알려 드리게 되어 유감입니다."},{"w":"announce","pos":"v.","mean":"발표하다, 공표하다","note":"대중·전 직원 앞에서 새 소식·결정을 공식 선언","ex":"The CEO announced our expansion into Asia.","exKo":"CEO가 아시아 진출을 발표했다."},{"w":"alert","pos":"v.","mean":"경고하다, 긴급히 알리다","note":"위험·오류·긴급 상황에 즉각 대비하도록 주의를 환기","ex":"Sensors alerted staff to the water leak.","exKo":"센서가 직원들에게 누수를 긴급히 알렸다."},{"w":"disclose","pos":"v.","mean":"공개하다, 밝히다","note":"숨겨져 있거나 기밀이던 정보·수치를 밖으로 공개함","ex":"The firm refused to disclose the sale price.","exKo":"회사는 매각 금액 공개를 거부했다."}],"spoken":[{"w":"let someone know","pos":"phr.","mean":"~에게 알려주다","note":"회화 1순위: notify/inform 대신 90% 이 표현을 씀","ex":"Let me know if you need anything.","exKo":"필요한 거 있으면 나한테 알려줘."},{"w":"give a heads-up","pos":"phr.","mean":"미리 귀띔해 주다, 사전 언질 주다","note":"미국 직장 회화 최애 표현: 본격 통보 전 미리 알려줄 때","ex":"Thanks for giving me a heads-up about the meeting.","exKo":"회의 미리 귀띔해 줘서 고마워."}]},{"id":"inspect_examine","title":"점검하다 · 조사하다 · 검토하다","axis":"목적: 안전·결함 현장 점검 vs 꼼꼼한 분석 vs 회계 감사 vs 승인 전 재검토","summary":"inspect(현장·안전 점검) vs examine(정밀 조사) vs review(서류 재검토) vs audit(회계·규정 감사) vs investigate(원인 수사)","items":[{"w":"inspect","pos":"v.","mean":"점검하다, 검사하다","note":"건물·기계·제품에 결함이 없는지 기준대로 현장 확인","ex":"Officers inspect all machinery before shifts.","exKo":"담당관들은 근무 전 모든 기계를 점검한다."},{"w":"examine","pos":"v.","mean":"조사하다, 진찰하다","note":"원인·세부 내용을 찬찬히 들여다보며 정밀 분석","ex":"Analysts examined the quarterly sales data.","exKo":"분석가들이 분기 매출 데이터를 정밀 조사했다."},{"w":"review","pos":"v.","mean":"검토하다, 재검토하다","note":"제안서·이력서·성과를 승인·평가하기 위해 다시 살펴봄","ex":"Please review the contract before signing.","exKo":"서명 전에 계약서를 검토해 주세요."},{"w":"investigate","pos":"v.","mean":"조사하다, 수사하다","note":"사고·불만·범죄의 숨은 원인과 사실을 파헤침","ex":"Engineers are investigating the power outage.","exKo":"엔지니어들이 정전 원인을 조사 중이다."},{"w":"audit","pos":"v.","mean":"회계 감사하다","note":"외부·내부 감사관이 장부·세무·규정 준수 여부를 공식 검사","ex":"An outside firm audits our accounts annually.","exKo":"외부 법인이 매년 우리 회계를 감사한다."},{"w":"monitor","pos":"v.","mean":"감시하다, 추적 관찰하다","note":"온도·트래픽·진행 상황을 시간에 따라 지속적으로 지켜봄","ex":"Sensors monitor warehouse temperature 24/7.","exKo":"센서가 창고 온도를 24시간 감시한다."}],"spoken":[{"w":"look into","pos":"phr.","mean":"알아보다, 조사하다","note":"investigate보다 훨씬 자연스러운 직장 회화 표현","ex":"I'll look into the billing issue right away.","exKo":"청구 문제는 제가 바로 알아볼게요."},{"w":"go over","pos":"phr.","mean":"쭉 훑어보다, 검토하다","note":"review 대신 회의·서류를 함께 점검할 때 최다 빈출","ex":"Let's go over the main points together.","exKo":"핵심 내용 같이 한번 쭉 훑어보죠."}]},{"id":"oversee_supervise","title":"감독하다 · 관리하다","axis":"범위: 큰 그림 총괄 vs 현장에서 사람 직접 지도 vs 일상 운영 관리","summary":"oversee(전체 프로젝트 총괄) vs supervise(현장 직원 직접 감독) vs manage(운영·예산 관리) vs direct(지휘)","items":[{"w":"oversee","pos":"v.","mean":"감독하다, 총괄하다","note":"위에서 전체 사업·운영이 제대로 돌아가는지 넓게 총괄","ex":"She oversees logistics across four regions.","exKo":"그녀는 4개 지역 물류를 총괄한다."},{"w":"supervise","pos":"v.","mean":"감독하다, 지도하다","note":"직속 상사가 팀원·인턴의 업무를 가까이서 직접 지도·확인","ex":"Mr. Kim supervises twelve warehouse clerks.","exKo":"김 씨는 창고 직원 12명을 감독한다."},{"w":"manage","pos":"v.","mean":"관리하다, 경영하다","note":"예산·시간·지점·인력을 책임지고 일상적으로 꾸려 나감","ex":"He manages our downtown retail branch.","exKo":"그는 도심 소매 지점을 관리한다."},{"w":"direct","pos":"v.","mean":"지휘하다, 안내하다","note":"방향을 정해주고 지시하며 이끔 (영화 감독·교통 정리·부서 지휘)","ex":"She directs the global marketing division.","exKo":"그녀는 글로벌 마케팅 부서를 지휘한다."}],"spoken":[{"w":"keep tabs on","pos":"phr.","mean":"~을 계속 주시하다, 챙기다","note":"진행 상황이나 비용을 놓치지 않고 꼼꼼히 지켜볼 때","ex":"We need to keep tabs on our monthly spending.","exKo":"월별 지출을 계속 눈여겨 챙겨야 해."},{"w":"run the show","pos":"phr.","mean":"전체를 진두지휘하다","note":"실질적으로 행사나 팀을 총괄하는 사람을 가리킬 때","ex":"Sarah is basically running the show here.","exKo":"여기선 사실상 사라가 다 총괄하고 있어."}]},{"id":"handle_resolve","title":"처리하다 · 해결하다 · 다루다","axis":"뉘앙스: 능숙하게 맡아 처리 vs 절차적 기계 처리 vs 문제의 완전 해결 vs 고난 버티기","summary":"handle(상황·문의 처리) vs process(주문·서류 절차 처리) vs resolve(문제·갈등 완전 해결) vs cope with(어려움 감당)","items":[{"w":"handle","pos":"v.","mean":"다루다, 처리하다","note":"손잡이(handle) → 문의·불만·상황을 직접 맡아 능숙히 처리","ex":"Our team handles urgent client requests.","exKo":"우리 팀이 긴급 고객 요청을 처리한다."},{"w":"process","pos":"v.","mean":"처리하다, 가공하다","note":"주문·환불·비자·데이터를 정해진 단계/시스템으로 처리","ex":"It takes three days to process a refund.","exKo":"환불 처리에 3일이 걸린다."},{"w":"resolve","pos":"v.","mean":"해결하다, 결심하다","note":"오류·분쟁·문제를 깔끔하게 끝맺음 (solve보다 격식·갈등에 강함)","ex":"IT resolved the server outage quickly.","exKo":"IT팀이 서버 장애를 신속히 해결했다."},{"w":"address","pos":"v.","mean":"(문제를) 다루다, 해결에 착수하다","note":"우려·이슈를 회피하지 않고 정면으로 짚고 대응함","ex":"Management promptly addressed safety concerns.","exKo":"경영진은 안전 우려에 신속히 대응했다."},{"w":"settle","pos":"v.","mean":"해결하다, 정산하다","note":"분쟁을 합의로 끝내거나 청구서·대금을 완납해 매듭지음","ex":"All corporate bills must be settled monthly.","exKo":"모든 법인 청구서는 매달 정산되어야 한다."},{"w":"cope with","pos":"phr.","mean":"~에 대처하다, 감당하다","note":"스트레스·폭주하는 물량 등 힘든 상황을 버텨내며 처리","ex":"Extra servers helped cope with peak traffic.","exKo":"추가 서버가 폭주하는 트래픽 대처를 도왔다."}],"spoken":[{"w":"take care of","pos":"phr.","mean":"알아서 처리하다, 맡다","note":"회화 최다 빈출: handle 대신 '제가 처리할게요'","ex":"Don't worry, I'll take care of it.","exKo":"걱정 마, 내가 알아서 처리할게."},{"w":"sort out","pos":"phr.","mean":"정리하다, 해결하다","note":"꼬인 문제나 착오를 깔끔하게 바로잡을 때","ex":"We'll sort out the shipping mix-up today.","exKo":"배송 착오는 오늘 중으로 정리할게요."}]},{"id":"provide_offer","title":"제공하다 · 공급하다 · 주다","axis":"뉘앙스: 필요한 것 마련 vs 선택지 제안 vs 물량 지속 공급 vs 공식 수여","summary":"provide(필요한 것 제공) vs offer(선택지 제안·제공) vs supply(물자 지속 공급) vs grant(공식 허가·수여)","items":[{"w":"provide","pos":"v.","mean":"제공하다","note":"상대에게 필요한 서비스·정보·장비를 갖추어 줌 (provide A with B)","ex":"The hotel provides complimentary breakfast.","exKo":"호텔은 무료 조식을 제공한다."},{"w":"offer","pos":"v.","mean":"제안하다, 제공하다","note":"상대가 받거나 거절할 수 있는 할인·도움·일자리 등을 내밈","ex":"They offered her a senior engineering role.","exKo":"그들은 그녀에게 수석 엔지니어직을 제안했다."},{"w":"supply","pos":"v.","mean":"공급하다","note":"원자재·전력·물품처럼 계속 필요한 물량을 대줌","ex":"Local farms supply fresh milk to our cafes.","exKo":"지역 농장이 카페에 신선한 우유를 공급한다."},{"w":"grant","pos":"v.","mean":"승인하다, 수여하다","note":"권한 가진 쪽이 허가·휴가·보조금·접근권을 공식적으로 내려줌","ex":"Management granted his request for leave.","exKo":"경영진이 그의 휴가 요청을 승인했다."},{"w":"render","pos":"v.","mean":"(서비스·판결을) 제공하다, ~하게 만들다","note":"격식체: 서비스 제공(render services) 또는 상태 변화","ex":"Thank you for the assistance you rendered.","exKo":"제공해 주신 도움에 감사드립니다."}],"spoken":[{"w":"hook someone up with","pos":"phr.","mean":"~을 구해주다, 연결해 주다","note":"친근한 미국 회화: 티켓·할인·인맥 등을 챙겨줄 때","ex":"I can hook you up with a great mechanic.","exKo":"내가 실력 좋은 정비공 한 분 소개해 줄게."}]},{"id":"reduce_curb","title":"줄이다 · 삭감하다 · 감소하다","axis":"방식: 일반적 수치 축소 vs 최소한으로 낮춤 vs 억제·통제 vs 규모·인원 감축","summary":"reduce(수치·비용 줄임) vs minimize(최소화) vs curb(증가세 억제) vs downsize(규모·인원 축소) · 회화 cut down on","items":[{"w":"reduce","pos":"v.","mean":"줄이다, 감소시키다","note":"비용·소음·오류 등 양이나 크기를 낮추는 가장 범용적인 동사","ex":"LED lighting reduced electricity costs by 30%.","exKo":"LED 조명이 전기 요금을 30% 줄였다."},{"w":"minimize","pos":"v.","mean":"최소화하다","note":"위험·손실·불편을 가능한 가장 작은 수준까지 낮춤","ex":"Night upgrades minimize disruption for users.","exKo":"야간 업그레이드는 이용자 불편을 최소화한다."},{"w":"curb","pos":"v.","mean":"억제하다, 제한하다","note":"도로 연석(curb) → 넘치려는 지출·물가·오염에 제동을 검","ex":"The firm took steps to curb travel spending.","exKo":"회사는 출장 지출을 억제하기 위한 조치를 취했다."},{"w":"downsize","pos":"v.","mean":"규모를 축소하다, 감원하다","note":"회사 인력·사무실 크기·사업 몸집을 줄임","ex":"The retailer downsized its downtown branch.","exKo":"그 소매업체는 도심 지점 규모를 축소했다."},{"w":"decline","pos":"v.","mean":"감소하다, 거절하다","note":"자동사로 매출·수요가 점차 꺾여 내려감 (또는 정중한 거절)","ex":"Print newspaper subscriptions declined sharply.","exKo":"종이 신문 구독이 급격히 감소했다."},{"w":"diminish","pos":"v.","mean":"줄어들다, 약화시키다","note":"가치·영향력·중요성이 서서히 옅어지고 작아짐","ex":"Nothing can diminish the team's achievement.","exKo":"무엇도 팀의 성과를 퇴색시킬 수 없다."}],"spoken":[{"w":"cut down on","pos":"phr.","mean":"~을 줄이다 (소비·습관)","note":"회화 최다 빈출: 커피·지출·야근 등을 줄일 때","ex":"I'm trying to cut down on caffeine lately.","exKo":"요즘 카페인을 좀 줄이려고 노력 중이야."},{"w":"scale back","pos":"phr.","mean":"계획·규모를 축소하다","note":"예산이나 프로젝트 범위를 한 단계 줄일 때","ex":"We had to scale back our expansion plans.","exKo":"확장 계획을 좀 축소해야 했어."}]},{"id":"expand_extend","title":"확장하다 · 연장하다 · 높이다","axis":"방향: 면적·사업 넓히기 vs 시간·길이 늘리기 vs 품질·가치 끌어올리기","summary":"expand(사업·면적 확장) vs extend(기간·마감 연장) vs enhance(품질·가치 향상) vs boost(매출·사기 급상승)","items":[{"w":"expand","pos":"v.","mean":"확장하다, 확대하다","note":"풍선처럼 부피·시장·사업 영역·매장 면적을 넓힘","ex":"The brand plans to expand into Europe.","exKo":"그 브랜드는 유럽으로 진출(확장)할 계획이다."},{"w":"extend","pos":"v.","mean":"연장하다, 뻗다","note":"마감일·계약 기간·영업시간을 뒤로 길게 늘림","ex":"We extended the application deadline by a week.","exKo":"지원 마감일을 일주일 연장했다."},{"w":"enhance","pos":"v.","mean":"향상시키다, 높이다","note":"이미 좋은 것의 품질·이미지·효율·매력을 한층 업그레이드","ex":"The new UI enhances overall user experience.","exKo":"새 UI가 전반적인 사용자 경험을 높여 준다."},{"w":"boost","pos":"v.","mean":"끌어올리다, 증대시키다","note":"밑에서 확 밀어 올려 매출·사기·에너지를 단숨에 띄움","ex":"Holiday ads boosted quarterly sales by 18%.","exKo":"연휴 광고가 분기 매출을 18% 끌어올렸다."},{"w":"broaden","pos":"v.","mean":"넓히다 (범위·시야·고객층)","note":"폭(broad)을 넓혀 선택지·고객층·지식 범위를 확장","ex":"Remote roles broadened our applicant pool.","exKo":"원격 직무가 지원자 인력풀을 넓혀 주었다."}],"spoken":[{"w":"ramp up","pos":"phr.","mean":"(생산·노력을) 대폭 끌어올리다","note":"미국 비즈니스 회화 단골: 성수기 앞두고 생산·채용을 확 늘릴 때","ex":"We're ramping up production for the holidays.","exKo":"연휴 대비해서 생산량을 대폭 끌어올리고 있어."},{"w":"step up","pos":"phr.","mean":"한 단계 강화하다, 나서다","note":"보안·노력 수준을 높이거나 책임지고 나설 때","ex":"We need to step up our security checks.","exKo":"보안 점검을 한 단계 강화해야 해."}]},{"id":"assign_allocate","title":"배정하다 · 할당하다 · 위임하다","axis":"대상: 업무·자리 배정 vs 예산·자원 배분 vs 권한 위임 vs 다수에게 배포","summary":"assign(업무·담당 배정) vs allocate(예산·시간 할당) vs delegate(권한·일 위임) vs distribute(물품·자료 배포)","items":[{"w":"assign","pos":"v.","mean":"배정하다, 맡기다","note":"특정 사람에게 특정 업무·좌석·멘토를 지정해 맡김","ex":"Each intern is assigned an experienced mentor.","exKo":"각 인턴에게 숙련된 멘토가 배정된다."},{"w":"allocate","pos":"v.","mean":"할당하다, 배분하다","note":"한정된 예산·자금·시간·공간을 목적별로 쪼개어 배정","ex":"The city allocated funds for bridge repairs.","exKo":"시는 교량 수리를 위해 자금을 할당했다."},{"w":"delegate","pos":"v.","mean":"위임하다, 맡기다","note":"상사가 자기 업무나 권한의 일부를 부하에게 넘겨 맡김","ex":"Good leaders delegate routine tasks effectively.","exKo":"좋은 리더는 일상 업무를 효과적으로 위임한다."},{"w":"distribute","pos":"v.","mean":"배포하다, 유통하다","note":"전단지·샘플·물건을 여러 사람·매장에 골고루 나누어 줌","ex":"Volunteers distributed brochures at the gate.","exKo":"자원봉사자들이 입구에서 브로슈어를 배포했다."},{"w":"appoint","pos":"v.","mean":"임명하다","note":"공식 직책·위원회 자리에 특정 인물을 정식으로 앉힘","ex":"The board appointed Ms. Lee as vice president.","exKo":"이사회는 이 씨를 부사장으로 임명했다."}],"spoken":[{"w":"hand out","pos":"phr.","mean":"나누어 주다","note":"회화에서 distribute 대신 유인물·전단지 나눠줄 때","ex":"Could you hand out these sheets to the team?","exKo":"이 유인물 팀원들한테 좀 나눠줄래?"},{"w":"pass off","pos":"phr.","mean":"(일을) 떠넘기다","note":"delegate와 달리 부정적으로 귀찮은 일을 남에게 미룰 때","ex":"He always passes off his chores to interns.","exKo":"걘 항상 잡무를 인턴들한테 떠넘겨."}]},{"id":"reimburse_refund","title":"환급하다 · 환불하다 · 보상하다","axis":"상황: 회사가 출장비 정산 vs 매장이 물건값 돌려줌 vs 피해·불편 배상","summary":"reimburse(회사가 경비 환급) vs refund(매장이 구매 대금 환불) vs compensate(피해·손실 보상)","items":[{"w":"reimburse","pos":"v.","mean":"환급하다, 실비 상환하다","note":"직원 등이 먼저 낸 출장비·학비를 회사가 영수증 보고 돌려줌","ex":"The company reimburses approved travel costs.","exKo":"회사는 승인된 출장 경비를 환급해 준다."},{"w":"refund","pos":"v.","mean":"환불하다","note":"반품·취소 시 판매자가 구매자에게 결제 금액을 돌려줌","ex":"We will refund your ticket within five days.","exKo":"5일 이내에 티켓 대금을 환불해 드리겠습니다."},{"w":"compensate","pos":"v.","mean":"보상하다, 만회하다","note":"지연·파손·노동에 대해 돈이나 혜택으로 손해를 메워줌","ex":"The airline compensated passengers for the delay.","exKo":"항공사는 지연에 대해 승객들에게 보상했다."},{"w":"cover","pos":"v.","mean":"비용을 부담하다, 충당하다","note":"식비·숙박비·보험료 등을 대신 내주거나 감당함","ex":"The firm covers lodging for all speakers.","exKo":"회사가 모든 연사의 숙박비를 부담한다."}],"spoken":[{"w":"pay someone back","pos":"phr.","mean":"돈을 갚다, 돌려주다","note":"개인 간에 빌린 돈이나 대신 낸 돈을 갚을 때 1순위","ex":"I'll pay you back for lunch tomorrow.","exKo":"점심값 내일 바로 보내줄게."},{"w":"make up for","pos":"phr.","mean":"만회하다, 보상하다","note":"실수·지연·부족한 부분을 다른 걸로 메울 때","ex":"Let me buy dinner to make up for being late.","exKo":"늦은 거 만회하게 저녁은 내가 살게."}]},{"id":"mandatory_essential","title":"의무적인 · 필수적인 · 중요한","axis":"근거: 규정·법으로 강제 vs 본질적으로 꼭 필요 vs 성패 가르는 결정적 중요성","summary":"mandatory(규정상 의무) vs essential(본질적 필수) vs crucial/vital(성패를 가르는 핵심) · compulsory(법적 강제)","items":[{"w":"mandatory","pos":"a.","mean":"의무적인, 필수의","note":"회사 규정·안전 수칙상 안 하면 안 되는 강제 사항","ex":"Safety helmets are mandatory inside the plant.","exKo":"공장 내에서는 안전모 착용이 의무이다."},{"w":"compulsory","pos":"a.","mean":"강제적인, 의무적인","note":"법률·국가 제도로 강제됨 (의무교육·병역 등, 영국식 빈출)","ex":"Basic safety training is compulsory by law.","exKo":"기초 안전 교육은 법적으로 의무이다."},{"w":"essential","pos":"a.","mean":"필수적인, 본질적인","note":"규정 때문이 아니라, 없으면 기능 자체가 안 되는 본질적 필수","ex":"Clear communication is essential for teamwork.","exKo":"명확한 소통은 팀워크에 필수적이다."},{"w":"vital","pos":"a.","mean":"매우 중요한, 생명줄 같은","note":"vita(생명) → 생존·성공에 없어서는 안 될 핵심 역할","ex":"Clean water is vital for public health.","exKo":"깨끗한 물은 공중 보건에 매우 중요하다."},{"w":"crucial","pos":"a.","mean":"결정적인, 중대한","note":"성공과 실패의 갈림길(crux)을 결정짓는 중대 요소","ex":"Timing is crucial for a product launch.","exKo":"제품 출시에는 타이밍이 결정적이다."},{"w":"imperative","pos":"a.","mean":"반드시 해야 하는, 긴급한","note":"It is imperative that... (매우 격식 있고 강한 당위성)","ex":"It is imperative that we back up the server.","exKo":"서버를 백업하는 것은 반드시 필요하다."}],"spoken":[{"w":"a must","pos":"n.","mean":"필수 항목, 꼭 해야 할 것","note":"회화에서 mandatory/essential 대신 가장 깔끔하게 씀","ex":"Bringing an umbrella is a must today.","exKo":"오늘은 우산 챙기는 게 필수야."}]},{"id":"adequate_abundant","title":"충분한 · 넉넉한 · 풍부한","axis":"수준: 최소 기준 충족(겨우 OK) vs 목적에 충분 vs 여유롭게 넉넉 vs 넘칠 만큼 풍부","summary":"adequate(기준 충족·적당) < sufficient(충분) < ample(여유·넉넉) < abundant(풍부·넘침)","items":[{"w":"adequate","pos":"a.","mean":"적절한, 충분한 (기준 충족)","note":"딱 요구 수준을 채우는 정도 (칭찬보단 '부족하진 않다' 뉘앙스)","ex":"The room has adequate lighting for reading.","exKo":"그 방은 독서하기에 적절한 조명을 갖췄다."},{"w":"sufficient","pos":"a.","mean":"충분한","note":"특정 목적을 달성하기에 양·증거·시간이 모자람 없음 (격식)","ex":"Please allow sufficient time for security checks.","exKo":"보안 검색을 위해 충분한 시간을 두세요."},{"w":"ample","pos":"a.","mean":"넉넉한, 충분한","note":"필요한 것보다 여유 공간·시간이 넉넉하게 남아 있음 (긍정적)","ex":"The hotel offers ample free parking.","exKo":"호텔은 넉넉한 무료 주차 공간을 제공한다."},{"w":"abundant","pos":"a.","mean":"풍부한, 넘쳐나는","note":"자연광·자원·기회 등이 아주 풍족하게 많음","ex":"Large windows provide abundant natural light.","exKo":"큰 창문이 풍부한 자연광을 들여온다."},{"w":"substantial","pos":"a.","mean":"상당한, 실질적인","note":"체감될 만큼 규모·금액·변화가 묵직하고 큼","ex":"We saw a substantial rise in online orders.","exKo":"온라인 주문이 상당히 증가했다."}],"spoken":[{"w":"plenty of","pos":"phr.","mean":"아주 많은, 넉넉한","note":"회화 1순위: ample/sufficient 대신 시간·음식·공간에 두루 씀","ex":"Take your time, we have plenty of it.","exKo":"천천히 해, 시간 아주 넉넉해."}]},{"id":"appropriate_eligible","title":"적절한 · 자격이 있는 · 유능한","axis":"초점: 상황에 어울림 vs 규정상 자격 충족 vs 능력·경험이 뛰어남","summary":"appropriate(상황에 적절) vs suitable(용도에 적합) vs eligible(규정상 자격) vs qualified(스펙·자격 갖춤) vs competent(실무 유능)","items":[{"w":"appropriate","pos":"a.","mean":"적절한, 알맞은","note":"사회적 예절·상황·복장·표현이 때와 장소에 알맞음","ex":"Business attire is appropriate for the gala.","exKo":"만찬에는 비즈니스 정장이 적절하다."},{"w":"suitable","pos":"a.","mean":"적합한, 알맞은","note":"특정 용도·조건·사람에게 딱 맞아떨어짐 (suitable for)","ex":"This venue is suitable for 200 guests.","exKo":"이 행사장은 200명 수용에 적합하다."},{"w":"eligible","pos":"a.","mean":"자격이 있는, 적격의","note":"나이·근속·회원 등급 등 규정 조건을 만족해 혜택을 받을 자격","ex":"Full-time staff are eligible for health benefits.","exKo":"정규직은 건강 보험 혜택을 받을 자격이 있다."},{"w":"qualified","pos":"a.","mean":"자격을 갖춘, 유능한","note":"학위·면허·경력 등 직무를 수행할 전문 요건을 갖춤","ex":"We hired a highly qualified network engineer.","exKo":"매우 유능한 네트워크 엔지니어를 채용했다."},{"w":"competent","pos":"a.","mean":"유능한, 능숙한","note":"맡은 일을 실수 없이 능숙하게 해내는 실무 역량","ex":"She is a calm and competent project manager.","exKo":"그녀는 침착하고 유능한 프로젝트 관리자다."},{"w":"capable","pos":"a.","mean":"할 수 있는, 역량이 있는","note":"특정 작업·부하를 감당할 잠재 능력 (capable of ~ing)","ex":"The plant is capable of producing 5,000 units.","exKo":"그 공장은 5,000대를 생산할 능력이 있다."}],"spoken":[{"w":"a good fit","pos":"phr.","mean":"딱 맞는 사람/선택","note":"면접·회화에서 suitable/qualified 대신 가장 자연스럽게 씀","ex":"I think you'd be a great fit for this team.","exKo":"우리 팀에 딱 맞는 분 같아요."}]},{"id":"temporary_permanent","title":"임시의 · 잠정적인 vs 영구적인 · 지속적인","axis":"시간 성격: 짧은 기간 임시 vs 확정 전 가안 vs 영구 고정 vs 끊이지 않는 지속","summary":"temporary(일시적) vs tentative(잠정·미확정) vs interim(과도기 임시) vs permanent(영구적) vs consistent(일관된)","items":[{"w":"temporary","pos":"a.","mean":"일시적인, 임시의","note":"정해진 짧은 기간만 쓰고 끝남 (임시 직원·임시 폐쇄)","ex":"The bridge is closed for temporary repairs.","exKo":"교량이 임시 수리로 폐쇄되었다."},{"w":"tentative","pos":"a.","mean":"잠정적인, 미확정의","note":"아직 최종 확정되지 않아 바뀔 수 있는 가안·일정","ex":"Here is our tentative schedule for Friday.","exKo":"금요일 잠정 일정표입니다."},{"w":"interim","pos":"a.","mean":"중간의, 임시(과도기)의","note":"후임자·최종안이 나올 때까지 빈자리를 메우는 중간 단계","ex":"Mr. Park will serve as interim director.","exKo":"박 씨가 임시(직무대행) 이사를 맡을 것이다."},{"w":"permanent","pos":"a.","mean":"영구적인, 정규의","note":"임시가 아니라 오래 지속·고정됨 (정규직·상설 전시)","ex":"Her internship led to a permanent position.","exKo":"그녀의 인턴십이 정규직으로 이어졌다."},{"w":"consistent","pos":"a.","mean":"일관된, 변함없는","note":"기복 없이 매번 똑같은 수준·품질을 유지함","ex":"Consistent quality builds customer loyalty.","exKo":"일관된 품질이 고객 충성도를 쌓는다."},{"w":"steady","pos":"a.","mean":"꾸준한, 안정적인","note":"급등락 없이 차근차근 안정적으로 이어짐","ex":"The branch showed steady growth all year.","exKo":"그 지점은 연중 꾸준한 성장세를 보였다."}],"spoken":[{"w":"for the time being","pos":"phr.","mean":"당분간은, 일단은","note":"회화에서 temporarily 대신 가장 자연스러운 표현","ex":"Let's keep the old layout for the time being.","exKo":"당분간은 기존 배치 그대로 두자."},{"w":"not set in stone","pos":"phr.","mean":"아직 확정된 건 아니다","note":"tentative를 회화체로 말할 때 최고의 관용구","ex":"The launch date isn't set in stone yet.","exKo":"출시일이 아직 완전히 확정된 건 아니야."}]},{"id":"promptly_immediately","title":"즉시 · 신속하게 · 곧","axis":"뉘앙스: 지체 없이 제때 vs 0초 즉각 vs 빠른 속도 vs 머지않아 곧","summary":"promptly(지체 없이·정시에) vs immediately(즉각) vs swiftly(매우 빠르게) vs shortly(곧·잠시 후)","items":[{"w":"promptly","pos":"ad.","mean":"즉시, 정각에, 지체 없이","note":"토익 단골: ① 지체 없이 신속히 ② 정확히 정시에(promptly at 9)","ex":"The seminar will begin promptly at ten.","exKo":"세미나는 10시 정각에 시작될 것이다."},{"w":"immediately","pos":"ad.","mean":"즉시, 곧바로","note":"시간 간격 없이 바로 지금/직후에","ex":"Please report lost badges immediately.","exKo":"분실한 출입증은 즉시 신고해 주세요."},{"w":"swiftly","pos":"ad.","mean":"신속하게, 빠르게","note":"움직임이나 대응 속도가 매끄럽고 매우 빠름","ex":"Support engineers resolved the bug swiftly.","exKo":"지원 엔지니어들이 버그를 신속히 해결했다."},{"w":"shortly","pos":"ad.","mean":"곧, 잠시 후에","note":"지금 당장은 아니지만 몇 분~며칠 안에 곧 (soon의 격식체)","ex":"The keynote speaker will arrive shortly.","exKo":"기조 연사가 잠시 후에 도착할 것이다."}],"spoken":[{"w":"right away","pos":"phr.","mean":"당장, 바로 지금","note":"회화에서 immediately 대신 압도적 1순위","ex":"I'll send over the file right away.","exKo":"파일 지금 바로 보내드릴게요."},{"w":"in no time","pos":"phr.","mean":"금방, 순식간에","note":"일이 아주 빠르게 끝날 때","ex":"You'll get used to the app in no time.","exKo":"앱 금방 익숙해질 거야."}]},{"id":"fee_fare_charge","title":"요금 · 수수료 · 비용","axis":"지불 대상: 전문 서비스·등록비 vs 교통 운임 vs 청구 요금 vs 단위당 요율 vs 물건 원가","summary":"fee(수수료·등록비) vs fare(교통 요금) vs charge(서비스 청구액) vs rate(단위 요율) vs expense(지출·경비)","items":[{"w":"fee","pos":"n.","mean":"요금, 수수료, 입장료","note":"전문 서비스·등록·은행·취소·입장 등에 내는 고정 수수료","ex":"The bank waived our annual card fee.","exKo":"은행이 연회비 수수료를 면제해 주었다."},{"w":"fare","pos":"n.","mean":"교통 요금, 운임","note":"버스·지하철·기차·택시·비행기 등 이동 수단 요금 전용","ex":"Booking early saves 20% on rail fares.","exKo":"미리 예매하면 기차 요금을 20% 아낀다."},{"w":"charge","pos":"n.","mean":"요금, 청구 금액","note":"서비스·배송·추가 옵션에 대해 청구되는 금액 (free of charge)","ex":"Standard delivery is free of charge.","exKo":"일반 배송은 무료이다."},{"w":"rate","pos":"n.","mean":"요율, 숙박료, 환율","note":"시간당·1박당·이자율처럼 단위 기준이 붙은 요금","ex":"Guests received a discounted nightly rate.","exKo":"손님들은 할인된 1박 요금을 적용받았다."},{"w":"cost","pos":"n.","mean":"비용, 원가","note":"무언가를 만들거나 운영하는 데 드는 전체 비용","ex":"Bulk orders cut our manufacturing costs.","exKo":"대량 주문이 제조 원가를 낮췄다."},{"w":"expense","pos":"n.","mean":"경비, 지출","note":"출장·식대 등 실제 주머니에서 나가는 지출 항목 (at one's expense)","ex":"Submit all travel expenses by Friday.","exKo":"금요일까지 모든 출장 경비를 제출하세요."}],"spoken":[{"w":"on the house","pos":"phr.","mean":"가게 부담으로(공짜 서비스)","note":"식당·카페에서 무료로 줄 때 (free of charge의 회화 버전)","ex":"Dessert is on the house tonight.","exKo":"오늘 밤 디저트는 서비스입니다."}]},{"id":"revenue_profit","title":"매출 · 수익 · 소득 · 자금","axis":"회계 구분: 비용 빼기 전 총매출 vs 비용 뺀 순이익 vs 개인 소득 vs 행사 수익금","summary":"revenue(기업 총매출) vs profit(비용 뺀 순이익) vs income(개인·기업 소득) vs proceeds(행사·판매 수익금)","items":[{"w":"revenue","pos":"n.","mean":"매출, 세입","note":"비용을 빼기 전 기업·정부가 벌어들인 총수입 (매출액)","ex":"Quarterly revenue rose 15% year over year.","exKo":"분기 매출이 전년 대비 15% 상승했다."},{"w":"profit","pos":"n.","mean":"이익, 순이익","note":"매출(revenue)에서 원가·비용(cost)을 뺀 진짜 남는 돈","ex":"Lower shipping costs boosted net profit.","exKo":"배송비 절감이 순이익을 끌어올렸다."},{"w":"income","pos":"n.","mean":"소득, 수입","note":"주로 개인의 급여·투자 소득이나 재무제표상 순이익(net income)","ex":"Rent shouldn't exceed a third of monthly income.","exKo":"월세는 월 소득의 3분의 1을 넘지 말아야 한다."},{"w":"proceeds","pos":"n.","mean":"(행사·경매·매각) 수익금","note":"자선 행사·콘서트·자산 매각으로 모인 돈 (항상 복수형)","ex":"All auction proceeds go to local schools.","exKo":"경매 수익금 전액이 지역 학교에 기부된다."},{"w":"earnings","pos":"n.","mean":"수익, 실적, 근로소득","note":"기업 분기 실적(earnings report)이나 일해서 번 돈","ex":"The firm beat third-quarter earnings forecasts.","exKo":"그 회사는 3분기 실적 전망치를 웃돌았다."}],"spoken":[{"w":"bottom line","pos":"n.","mean":"최종 순이익, 핵심 결론","note":"재무제표 맨 아랫줄(순이익)에서 유래한 미국 비즈니스 핵심 표현","ex":"How will this change affect our bottom line?","exKo":"이 변화가 우리 최종 순이익에 어떤 영향을 줄까?"}]},{"id":"client_customer","title":"고객 · 손님 · 방문객 · 참석자","axis":"관계 성격: 전문 서비스 장기 고객 vs 일반 매장 구매자 vs 단골·문화시설 고객 vs 행사 참석자","summary":"client(전문직·B2B 고객) vs customer(매장 구매자) vs patron(식당·공연장 단골) vs attendee(회의 참석자)","items":[{"w":"client","pos":"n.","mean":"고객, 의뢰인","note":"변호사·컨설팅·IT·B2B 등 지속적 전문 서비스를 받는 거래처/의뢰인","ex":"Ms. Park manages our key corporate clients.","exKo":"박 씨는 주요 기업 고객사를 관리한다."},{"w":"customer","pos":"n.","mean":"고객, 손님","note":"상점·식당·온라인몰에서 물건이나 일반 서비스를 구매하는 사람","ex":"Customers can return items within 30 days.","exKo":"고객은 30일 이내에 상품을 반품할 수 있다."},{"w":"patron","pos":"n.","mean":"단골 고객, 후원자","note":"극장·박물관·도서관·고급 식당을 이용하거나 예술을 후원하는 손님","ex":"The theater welcomed hundreds of loyal patrons.","exKo":"극장은 수백 명의 단골 고객을 맞이했다."},{"w":"consumer","pos":"n.","mean":"소비자","note":"시장 전체에서 상품·서비스를 소비하는 거시적 주체 (소비자 동향)","ex":"Consumer demand for EVs grew rapidly.","exKo":"전기차에 대한 소비자 수요가 빠르게 늘었다."},{"w":"attendee","pos":"n.","mean":"참석자","note":"회의·세미나·박람회에 등록해 자리에 앉아 듣는 사람","ex":"All attendees received digital slide decks.","exKo":"모든 참석자가 디지털 슬라이드 자료를 받았다."},{"w":"participant","pos":"n.","mean":"참가자","note":"워크숍·설문·대회에 직접 참여해 활동하는 사람","ex":"Survey participants received a coffee voucher.","exKo":"설문 참가자들에게 커피 쿠폰이 지급되었다."}],"spoken":[{"w":"regular","pos":"n.","mean":"단골 손님","note":"카페·식당 단골을 말할 때 patron보다 훨씬 자주 쓰는 회화어","ex":"He's a regular at the coffee shop downstairs.","exKo":"걔 아래층 카페 단골이야."}]},{"id":"reject_decline","title":"거절하다 · 거부하다 · 반대하다","axis":"강도: 공식 불합격·기각 vs 정중한 사양 vs 단호한 거부 vs 안건에 이의 제기","summary":"reject(제안·지원서 기각) vs decline(정중한 거절) vs refuse(단호한 거부) vs object to(반대) · 회화 turn down","items":[{"w":"reject","pos":"v.","mean":"거부하다, 기각하다, 불합격시키다","note":"기준 미달로 제안서·지원서·청구 건을 공식적으로 물리침","ex":"The board rejected the initial proposal.","exKo":"위원회는 초기 제안서를 기각했다."},{"w":"decline","pos":"v.","mean":"정중히 거절하다","note":"초대·제안·인터뷰 요청을 예의 바르게 사양함 (비즈니스 정석)","ex":"She politely declined the dinner invitation.","exKo":"그녀는 저녁 초대를 정중히 거절했다."},{"w":"refuse","pos":"v.","mean":"단호히 거절하다, 거부하다","note":"할 수 있는데도 의지적으로 '안 하겠다'고 강하게 거부 (refuse to)","ex":"The vendor refused to lower the price.","exKo":"납품업체는 가격 인하를 단호히 거부했다."},{"w":"object","pos":"v.","mean":"반대하다","note":"안건·계획에 찬성하지 않고 이의를 제기함 (object to + 명사/~ing)","ex":"Local residents objected to the new toll.","exKo":"지역 주민들은 새 통행료에 반대했다."},{"w":"dismiss","pos":"v.","mean":"일축하다, 해고하다","note":"의견·소문을 가치 없다며 묵살하거나 직원을 해고함","ex":"Executives dismissed rumors of a merger.","exKo":"임원들은 합병 소문을 일축했다."}],"spoken":[{"w":"turn down","pos":"phr.","mean":"거절하다","note":"회화 최다 빈출: 일자리 제안·초대·요청을 거절할 때","ex":"Why did you turn down their job offer?","exKo":"왜 거기 채용 제안을 거절했어?"},{"w":"pass on","pos":"phr.","mean":"(기회·음식을) 이번엔 사양하다","note":"부담 없이 '난 이번엔 패스할게'라고 말할 때","ex":"I'll pass on dessert tonight, thanks.","exKo":"오늘 디저트는 패스할게요, 고마워요."}]},{"id":"request_demand","title":"요청하다 · 요구하다 · 문의하다","axis":"강도: 정중한 부탁 vs 규정상 필요 vs 강경한 요구 vs 정보 질문","summary":"request(정중한 요청) vs require(규정·조건상 필요) vs demand(강력 요구) vs inquire(공식 문의) · urge(강력 촉구)","items":[{"w":"request","pos":"v.","mean":"요청하다","note":"휴가·자료·환불 등을 정중하고 공식적으로 부탁함","ex":"Guests may request late checkout at reception.","exKo":"투숙객은 접수처에서 늦은 체크아웃을 요청할 수 있다."},{"w":"require","pos":"v.","mean":"필요로 하다, 요구하다","note":"규정·자격·시스템상 반드시 있어야 하는 필수 조건","ex":"This role requires five years of experience.","exKo":"이 직무는 5년의 경력을 요구한다."},{"w":"demand","pos":"v.","mean":"강력히 요구하다","note":"권리나 분노를 담아 단호하고 강하게 요구함","ex":"Customers demanded a full refund for delays.","exKo":"고객들은 지연에 대해 전액 환불을 요구했다."},{"w":"inquire","pos":"v.","mean":"문의하다","note":"가격·재고·일정 등 정보를 정중하게 물어봄 (inquire about)","ex":"I am writing to inquire about group rates.","exKo":"단체 요금에 대해 문의드리고자 메일 보냅니다."},{"w":"urge","pos":"v.","mean":"촉구하다, 강하게 권하다","note":"중요·긴급하니 꼭 하라고 강하게 독려함 (urge A to do)","ex":"We urge commuters to use public transit.","exKo":"통근객들에게 대중교통 이용을 강력히 권한다."}],"spoken":[{"w":"ask for","pos":"phr.","mean":"~을 부탁하다, 요청하다","note":"회화에서 request 대신 1순위로 씀","ex":"Don't hesitate to ask for help.","exKo":"도움 필요하면 망설이지 말고 말해."},{"w":"reach out","pos":"phr.","mean":"연락하다, 문의하다","note":"미국 직장 이메일·회화에서 contact/inquire 대신 최다 빈출","ex":"Feel free to reach out if you have questions.","exKo":"질문 있으면 언제든 편하게 연락 주세요."}]},{"id":"expect_anticipate","title":"예상하다 · 예측하다 · 추정하다","axis":"근거: 당연한 기대 vs 미리 대비하며 예상 vs 데이터 기반 전망 vs 대략 계산","summary":"expect(당연한 예상·기대) vs anticipate(미리 대비하며 예상) vs forecast/predict(데이터 예측) vs estimate(비용·수치 추정)","items":[{"w":"expect","pos":"v.","mean":"예상하다, 기대하다","note":"그럴 거라고 당연히 여기거나 기대함 (가장 범용적)","ex":"We expect sales to rise this winter.","exKo":"올겨울 매출이 오를 것으로 예상한다."},{"w":"anticipate","pos":"v.","mean":"예상하다, 미리 대비하다","note":"앞일을 내다보고 미리 준비하거나 설레며 기다림 (격식)","ex":"We anticipate heavy traffic during the holiday.","exKo":"연휴 동안 심한 교통 체증이 예상된다."},{"w":"forecast","pos":"v.","mean":"예보하다, 전망하다","note":"날씨·매출·경제 지표를 통계·데이터로 공식 전망","ex":"Analysts forecast 5% growth next year.","exKo":"분석가들은 내년 5% 성장을 전망한다."},{"w":"foresee","pos":"v.","mean":"예견하다, 내다보다","note":"앞으로 생길 문제·변화를 미리 꿰뚫어 봄 (부정문 빈출)","ex":"No one could foresee the sudden shortage.","exKo":"갑작스러운 품귀를 아무도 예견하지 못했다."},{"w":"estimate","pos":"v.","mean":"추정하다, 견적을 내다","note":"정확한 계산 전 대략적인 비용·시간·인원을 어림잡음","ex":"Contractors estimated the repair at $5,000.","exKo":"업자들은 수리비를 5,000달러로 추정했다."},{"w":"assume","pos":"v.","mean":"추정하다, 당연히 여기다","note":"확인 없이 일단 그렇다고 짐작해 전제함 (주의: 틀릴 수도)","ex":"I assumed everyone received the memo.","exKo":"모두가 메모를 받았을 거라 지레짐작했다."}],"spoken":[{"w":"figure","pos":"v.","mean":"~일 거라 생각하다, 짐작하다","note":"미국 일상 회화에서 assume/expect 대신 매우 자주 씀","ex":"I figured you'd be busy this morning.","exKo":"오늘 아침엔 바쁠 거라고 생각했어."}]},{"id":"confirm_verify","title":"확인하다 · 검증하다 · 입증하다","axis":"목적: 예약·일정 확정 vs 사실·진위 검증 vs 서류·결함 체크 vs 틀림없게 단속","summary":"confirm(예약·사실 확정) vs verify(진위·신원 검증) vs double-check(재확인) vs make sure(틀림없게 확인)","items":[{"w":"confirm","pos":"v.","mean":"확인하다, 확정하다","note":"예약·참석·일정을 최종적으로 '확정' 짓는 느낌","ex":"Please reply to confirm your attendance.","exKo":"참석 여부를 확정하려면 회신해 주세요."},{"w":"verify","pos":"v.","mean":"검증하다, 진위를 확인하다","note":"신분·자격·수치·이메일이 진짜인지/정확한지 대조 검증","ex":"HR verifies the credentials of every finalist.","exKo":"인사부는 모든 최종 후보의 자격을 검증한다."},{"w":"double-check","pos":"v.","mean":"재확인하다","note":"실수 없도록 한 번 더 꼼꼼히 확인","ex":"Double-check the shipping address before paying.","exKo":"결제 전에 배송 주소를 한 번 더 확인하세요."},{"w":"make sure","pos":"phr.","mean":"반드시 ~인지 확인하다","note":"빠뜨리거나 실수하지 않도록 확실히 챙김 (회화·실무 최다)","ex":"Make sure all lights are off before leaving.","exKo":"나가기 전에 모든 불이 꺼졌는지 꼭 확인하세요."},{"w":"validate","pos":"v.","mean":"유효함을 입증하다, 주차권 인증하다","note":"데이터·가설의 타당성 입증 또는 주차권·티켓 도장 인증","ex":"Reception can validate your parking ticket.","exKo":"접수처에서 주차권 인증을 해 드립니다."}],"spoken":[{"w":"check on","pos":"phr.","mean":"상황을 확인하다, 챙겨보다","note":"진행 상태나 사람 안부를 가볍게 확인할 때","ex":"Let me check on your order status.","exKo":"주문 상태가 어떤지 확인해 볼게요."}]},{"id":"replace_substitute","title":"교체하다 · 대체하다 · 전환하다","axis":"방향: 새것으로 갈아끼움 vs 임시 대타·대용품 사용 vs 모드·방향 전환 vs 맞교환","summary":"replace(새것으로 교체) vs substitute(대신 대용품 씀) vs switch(전환·바꿈) vs exchange(서로 맞교환)","items":[{"w":"replace","pos":"v.","mean":"교체하다, 대신하다","note":"낡거나 고장 난 A를 새것 B로 갈아끼움 (replace A with B)","ex":"We replaced old bulbs with LED panels.","exKo":"낡은 전구를 LED 패널로 교체했다."},{"w":"substitute","pos":"v.","mean":"대신하다, 대용하다","note":"원래 것 대신 대용품/대타를 넣음 (전치사 주의: substitute B for A)","ex":"You can substitute oat milk for regular milk.","exKo":"일반 우유 대신 귀리 우유를 쓸 수 있다."},{"w":"switch","pos":"v.","mean":"전환하다, 바꾸다","note":"스위치처럼 시스템·통신사·자리·방식을 다른 쪽으로 휙 바꿈","ex":"Our office switched to paperless billing.","exKo":"우리 사무실은 전자 청구서로 전환했다."},{"w":"exchange","pos":"v.","mean":"교환하다","note":"명함·물건·의견을 서로 주고받거나 매장에서 사이즈 교환","ex":"Two executives exchanged business cards.","exKo":"임원 두 명이 명함을 교환했다."},{"w":"convert","pos":"v.","mean":"변환하다, 개조하다","note":"파일 형식·화폐·건물 용도를 완전히 다른 형태로 바꿈","ex":"They converted the old warehouse into offices.","exKo":"낡은 창고를 사무실로 개조했다."}],"spoken":[{"w":"swap","pos":"v.","mean":"맞바꾸다","note":"근무 교대(swap shifts)·자리 바꾸기 등 회화 최다 빈출","ex":"Can we swap shifts this Saturday?","exKo":"이번 토요일 근무 서로 바꿀 수 있을까?"},{"w":"fill in for","pos":"phr.","mean":"~의 대타를 서다","note":"동료 부재 시 임시로 자리를 대신해 줄 때","ex":"I'm filling in for Mina while she's away.","exKo":"미나 휴가 동안 내가 대신 일하고 있어."}]},{"id":"discard_eliminate","title":"버리다 · 제거하다 · 생략하다 · 면제하다","axis":"뉘앙스: 쓸모없어 버림 vs 문제·오류 완전 제거 vs 일부러/실수로 빼먹음 vs 의무·요금 면제","summary":"discard(불필요한 것 버림) vs dispose of(안전 처리·처분) vs eliminate(문제 완전 제거) vs omit(누락) vs waive(요금·권리 면제)","items":[{"w":"discard","pos":"v.","mean":"버리다, 폐기하다","note":"낡거나 쓸모없는 카탈로그·아이디어를 치워 버림","ex":"Please discard any outdated pricing sheets.","exKo":"구식 가격표는 모두 폐기해 주세요."},{"w":"dispose of","pos":"phr.","mean":"처분하다, 처리하다","note":"폐기물·배터리·자산을 규정대로 깔끔히 처리함","ex":"Dispose of used batteries in the red bin.","exKo":"다 쓴 배터리는 빨간 통에 처리하세요."},{"w":"eliminate","pos":"v.","mean":"제거하다, 없애다","note":"오류·낭비·경쟁자·후보를 아예 0으로 없애 버림","ex":"Automation eliminated manual entry errors.","exKo":"자동화가 수동 입력 오류를 완전히 없앴다."},{"w":"omit","pos":"v.","mean":"생략하다, 누락하다","note":"목록·서류·발표에서 특정 항목을 빼고 안 넣음","ex":"Do not omit your employee ID on the form.","exKo":"양식에 사원 번호를 누락하지 마세요."},{"w":"waive","pos":"v.","mean":"면제하다, 포기하다","note":"수수료·요구 조건·권리를 적용하지 않고 면제해 줌","ex":"The bank agreed to waive the late fee.","exKo":"은행이 연체 수수료를 면제해 주기로 했다."}],"spoken":[{"w":"get rid of","pos":"phr.","mean":"없애다, 처분하다","note":"회화 1순위: 물건 버리기·습관/문제 없애기 전부 커버","ex":"We should get rid of these broken chairs.","exKo":"고장 난 의자들 이제 좀 치워 버리자."},{"w":"leave out","pos":"phr.","mean":"빼먹다, 제외하다","note":"omit 대신 회화에서 가장 자연스럽게 쓰임","ex":"Oops, I left out the attachment!","exKo":"어, 첨부 파일을 빼먹었네!"}]},{"id":"defect_flaw_error","title":"결함 · 오류 · 부족","axis":"원인: 제조 물리적 결함 vs 근본적 흠결 vs SW 일시 오류 vs 숫자 불일치 vs 수량 부족","summary":"defect(제조 결함) vs flaw(설계·성격의 흠) vs glitch(기계·SW 잔오류) vs discrepancy(수치 불일치) vs shortage(물량 부족)","items":[{"w":"defect","pos":"n.","mean":"결함, 불량","note":"제품·기계의 제조 과정에서 생긴 물리적 불량 (리콜 사유)","ex":"Items with a factory defect are replaced free.","exKo":"제조 결함이 있는 제품은 무료 교체된다."},{"w":"flaw","pos":"n.","mean":"결점, 흠","note":"설계·계획·논리·외관에 있는 아쉬운 흠결 (치명적일 수도)","ex":"Auditors found a major flaw in the security plan.","exKo":"감사관들이 보안 계획에서 큰 결점을 발견했다."},{"w":"glitch","pos":"n.","mean":"작은 기술적 오류, 버그","note":"소프트웨어·결제 시스템·장비의 일시적이고 사소한 오작동","ex":"A minor glitch briefly froze the checkout page.","exKo":"사소한 오류로 결제 화면이 잠시 멈췄다."},{"w":"discrepancy","pos":"n.","mean":"불일치, 차이","note":"청구서 vs 영수증, 재고 장부 vs 실제 수량이 서로 안 맞을 때","ex":"Accounting spotted a discrepancy in the invoice.","exKo":"회계팀이 청구서에서 금액 불일치를 발견했다."},{"w":"shortage","pos":"n.","mean":"부족, 품귀","note":"인력·부품·주택 등 필요한 공급량이 모자라는 현상","ex":"A chip shortage slowed production last year.","exKo":"반도체 부족으로 작년 생산이 느려졌다."},{"w":"lack","pos":"n.","mean":"부족, 결여","note":"경험·시간·소통 등 추상적/구체적 요소가 아예 없거나 모자람","ex":"Lack of preparation led to delays.","exKo":"준비 부족이 지연으로 이어졌다."}],"spoken":[{"w":"hiccup","pos":"n.","mean":"작은 차질, 일시적 문제","note":"미국 직장 회화에서 minor glitch/problem을 부드럽게 말할 때","ex":"We had a tiny hiccup, but we're back on track.","exKo":"작은 차질이 좀 있었는데 다시 순조롭게 가고 있어."}]},{"id":"support_advocate","title":"지지하다 · 돕다 · 촉진하다","axis":"방식: 전반적 지원 vs 공개적 정책 지지 vs 공식 보증 vs 진행을 쉽게 도와줌 vs 성장 육성","summary":"support(지원·지지) vs advocate(공개 옹호) vs assist(실무 보조) vs facilitate(진행 원활화) vs foster(분위기·관계 육성)","items":[{"w":"support","pos":"v.","mean":"지원하다, 지지하다","note":"재정·기술·정서적으로 폭넓게 돕고 뒷받침함","ex":"Our firm supports local youth scholarships.","exKo":"회사는 지역 청소년 장학 사업을 지원한다."},{"w":"advocate","pos":"v.","mean":"공개적으로 지지·옹호하다","note":"특정 정책·개혁·아이디어가 옳다고 목소리를 내어 주장","ex":"Planners advocate expanding dedicated bus lanes.","exKo":"계획가들은 버스 전용차선 확대를 지지한다."},{"w":"assist","pos":"v.","mean":"돕다, 보조하다","note":"help의 비즈니스 격식체: 고객 응대·업무 보조 (assist A with B)","ex":"A clerk assisted the customer with sizing.","exKo":"직원이 고객의 사이즈 선택을 도왔다."},{"w":"facilitate","pos":"v.","mean":"촉진하다, 용이하게 하다","note":"facile(쉬운) → 과정·소통·거래가 매끄럽게 되도록 판을 깔아줌","ex":"Cloud tools facilitate real-time collaboration.","exKo":"클라우드 도구가 실시간 협업을 용이하게 한다."},{"w":"foster","pos":"v.","mean":"조성하다, 육성하다","note":"혁신·신뢰·협력 같은 좋은 문화나 관계를 길러냄","ex":"Open feedback fosters a culture of trust.","exKo":"열린 피드백은 신뢰 문화를 조성한다."}],"spoken":[{"w":"back someone up","pos":"phr.","mean":"뒤를 받쳐주다, 지지하다","note":"회의나 곤란한 상황에서 내 편을 들어줄 때","ex":"Thanks for backing me up in the meeting.","exKo":"회의에서 내 편 들어줘서 고마워."},{"w":"pitch in","pos":"phr.","mean":"함께 거들다, 힘을 보태다","note":"바쁜 일이나 비용에 다 같이 조금씩 보탤 때","ex":"Everyone pitched in to finish before five.","exKo":"5시 전에 끝내려고 다 같이 힘을 보탰어."}]},{"id":"explain_clarify","title":"설명하다 · 명확히 하다 · 요약하다","axis":"목적: 이해시키기 vs 오해 풀기 vs 예시·그림으로 보여주기 vs 큰 틀 요약 vs 구체적 명시","summary":"explain(이해시킴) vs clarify(모호함 해소) vs illustrate(예시·도표 설명) vs specify(구체 명시) vs outline(개요 정리)","items":[{"w":"explain","pos":"v.","mean":"설명하다","note":"원리·이유·방법을 상대가 이해하도록 풀어 말함","ex":"The guide explained how to use the audio kit.","exKo":"가이드가 오디오 기기 사용법을 설명했다."},{"w":"clarify","pos":"v.","mean":"명확히 하다, 분명히 밝히다","note":"clear(맑은) → 헷갈리거나 오해 소지가 있는 부분을 투명하게 정리","ex":"Could you clarify the overtime policy?","exKo":"초과 근무 규정을 좀 명확히 해 주실 수 있나요?"},{"w":"illustrate","pos":"v.","mean":"예시로 설명하다, 도해하다","note":"사례·차트·그림을 들어 눈앞에 그려지듯 보여줌","ex":"The chart illustrates our steady sales growth.","exKo":"그 도표는 우리의 꾸준한 매출 성장을 보여 준다."},{"w":"specify","pos":"v.","mean":"구체적으로 명시하다","note":"날짜·수량·조건을 대충 말고 딱 집어 구체적으로 적음","ex":"Please specify your preferred delivery time.","exKo":"원하시는 배송 시간을 구체적으로 명시해 주세요."},{"w":"outline","pos":"v.","mean":"개요를 서술하다","note":"세부 사항 전 전체 뼈대·핵심 일정만 간략히 짚어줌","ex":"The memo outlines next quarter's goals.","exKo":"그 메모는 다음 분기 목표의 개요를 담고 있다."},{"w":"elaborate","pos":"v.","mean":"상세히 설명하다","note":"방금 한 말을 더 자세히 풀어 설명함 (elaborate on)","ex":"Could you elaborate on your budget proposal?","exKo":"예산 제안서에 대해 좀 더 자세히 설명해 주시겠어요?"}],"spoken":[{"w":"break it down","pos":"phr.","mean":"알기 쉽게 쪼개서 설명하다","note":"복잡한 데이터·개념을 쉽게 풀어줄 때 미국 회화 최애 표현","ex":"Let me break down the numbers for you.","exKo":"숫자들을 알기 쉽게 풀어서 설명해 줄게."},{"w":"clear up","pos":"phr.","mean":"(오해·혼동을) 풀다","note":"clarify의 회화 버전: 오해를 깔끔히 해소할 때","ex":"I wanted to clear up a quick misunderstanding.","exKo":"작은 오해를 좀 풀고 싶었어."}]},{"id":"damage_impair","title":"손상시키다 · 훼손하다 · 다치게 하다","axis":"대상: 물건·건물 파손 vs 사람 신체 부상 vs 기능·능력 약화 vs 신뢰·보안 위태롭게 함","summary":"damage(물건·재산 손상) vs injure(사람 부상) vs impair(기능·시력 저하) vs compromise(안전·신뢰 훼손)","items":[{"w":"damage","pos":"v.","mean":"손상시키다, 파손하다","note":"물건·건물·차량·명성에 피해를 입힘 (사람 신체에 X)","ex":"Storm winds damaged the warehouse roof.","exKo":"폭풍 바람이 창고 지붕을 손상시켰다."},{"w":"injure","pos":"v.","mean":"부상을 입히다","note":"사고·작업 중 사람의 신체(허리·손목 등)를 다치게 함","ex":"Proper lifting prevents workers from injuring backs.","exKo":"올바른 운반법이 직원의 허리 부상을 막는다."},{"w":"impair","pos":"v.","mean":"손상시키다, 저하시키다","note":"판단력·시력·청력·장비 성능 등 정상 기능을 떨어뜨림","ex":"Fatigue can seriously impair driving judgment.","exKo":"피로는 운전 판단력을 심각하게 저하시킬 수 있다."},{"w":"compromise","pos":"v.","mean":"훼손하다, 위태롭게 하다, 타협하다","note":"무리한 비용 절감 등이 안전·품질·보안을 위태롭게 만듦","ex":"We never compromise product safety for speed.","exKo":"우리는 속도 때문에 제품 안전을 절대 훼손하지 않는다."}],"spoken":[{"w":"mess up","pos":"phr.","mean":"망쳐놓다, 손상시키다","note":"일상에서 물건·계획·관계를 망쳤을 때 폭넓게 씀","ex":"Water messed up the laptop keyboard.","exKo":"물 때문에 노트북 키보드가 망가졌어."}]},{"id":"convince_persuade","title":"설득하다 · 납득시키다 · 격려하다","axis":"결과: 머리로 믿게 만듦 vs 행동을 하도록 설득 vs 자신감 북돋움 vs 행동을 유발","summary":"convince(생각을 납득시킴) vs persuade(행동하게 설득) vs encourage(용기·장려) vs prompt(즉각 행동 유발)","items":[{"w":"convince","pos":"v.","mean":"납득시키다, 확신시키다","note":"근거·데이터로 상대의 '생각'을 바뀌게 해 믿도록 만듦","ex":"Strong data convinced the board to invest.","exKo":"탄탄한 데이터가 이사회를 납득시켜 투자하게 했다."},{"w":"persuade","pos":"v.","mean":"설득하다","note":"말로 잘 타일러 상대가 실제로 어떤 '행동'을 하게 만듦","ex":"We persuaded the vendor to extend the warranty.","exKo":"납품업체를 설득해 보증을 연장했다."},{"w":"encourage","pos":"v.","mean":"격려하다, 장려하다","note":"courage(용기)를 불어넣어 하도록 권하고 응원함","ex":"Managers encourage staff to share new ideas.","exKo":"관리자들은 직원들이 새 아이디어를 내도록 장려한다."},{"w":"prompt","pos":"v.","mean":"유발하다, 촉구하다","note":"어떤 사건·소식이 계기가 되어 즉각적인 행동/결정을 이끌어냄","ex":"Rising fuel costs prompted a shift to EVs.","exKo":"연료비 상승이 전기차 전환을 촉발했다."}],"spoken":[{"w":"talk someone into","pos":"phr.","mean":"말로 설득해 ~하게 만들다","note":"persuade의 가장 미국적인 회화 표현 (반대: talk out of)","ex":"She talked me into joining the swim club.","exKo":"걔가 나 설득해서 수영 동호회에 들게 했어."}]},{"id":"outstanding_prestigious","title":"뛰어난 · 유명한 · 권위 있는","axis":"초점: 실력이 압도적 vs 남들과 다르게 특출 vs 전통·권위 명성 vs 널리 유명","summary":"outstanding(실력 탁월) vs exceptional(이례적 우수) vs prestigious(권위·명성) vs renowned(널리 유명한)","items":[{"w":"outstanding","pos":"a.","mean":"뛰어난, 탁월한, 미결제의","note":"무리에 서(stand) 밖(out)으로 확 띌 만큼 실력이 뛰어남 (주의: 미지급 채무 뜻도 있음)","ex":"She received a bonus for outstanding work.","exKo":"그녀는 탁월한 업무 성과로 보너스를 받았다."},{"w":"exceptional","pos":"a.","mean":"이례적인, 특출한","note":"보통 수준을 예외적(exception)으로 뛰어넘는 품질·서비스","ex":"The hotel is known for exceptional service.","exKo":"그 호텔은 특출한 서비스로 알려져 있다."},{"w":"prestigious","pos":"a.","mean":"권위 있는, 명망 높은","note":"상·대학·기업·행사가 높은 품격과 사회적 명성을 지님","ex":"Our team won a prestigious design award.","exKo":"우리 팀은 권위 있는 디자인 상을 받았다."},{"w":"renowned","pos":"a.","mean":"유명한, 명성 있는","note":"특정 분야의 전문성·실력으로 널리 명성이 자자함 (renowned for)","ex":"A renowned chef opened a bistro downtown.","exKo":"유명한 셰프가 도심에 비스트로를 열었다."},{"w":"prominent","pos":"a.","mean":"저명한, 두드러진","note":"앞으로 튀어나와 눈에 확 띄거나 업계에서 비중이 큰 인물","ex":"Prominent economists spoke at the forum.","exKo":"저명한 경제학자들이 포럼에서 강연했다."}],"spoken":[{"w":"top-notch","pos":"a.","mean":"최고 수준의, 일류의","note":"미국 회화에서 exceptional/outstanding 대신 가장 많이 씀","ex":"The customer support there is top-notch.","exKo":"거기 고객 지원 진짜 최고 수준이야."},{"w":"stand out","pos":"phr.","mean":"확 눈에 띄다, 돋보이다","note":"이력서나 제품이 경쟁자보다 도드라질 때","ex":"Her portfolio really stood out to us.","exKo":"그녀의 포트폴리오가 우리 눈에 확 띄었어."}]},{"id":"reliable_authentic","title":"신뢰할 수 있는 · 진짜의 · 정확한","axis":"초점: 고장·배신 없이 믿음직 vs 출처·말이 신빙성 있음 vs 위조 아닌 진짜 vs 오차 없는 정확함","summary":"reliable(꾸준히 믿음직) vs credible(신빙성 있는) vs authentic/genuine(위조 아닌 진짜) vs accurate(오차 없이 정확)","items":[{"w":"reliable","pos":"a.","mean":"신뢰할 수 있는, 믿을 만한","note":"기계·교통·사람이 들쭉날쭉하지 않고 매번 기대대로 작동함","ex":"We partnered with a reliable freight carrier.","exKo":"우리는 믿을 만한 화물 운송업체와 제휴했다."},{"w":"credible","pos":"a.","mean":"신빙성 있는, 믿을 만한","note":"출처·증거·발언이 사실로 믿을 만한 설득력을 갖춤","ex":"Always cite credible industry data sources.","exKo":"항상 신빙성 있는 업계 데이터 출처를 인용하세요."},{"w":"authentic","pos":"a.","mean":"진품의, 진짜의, 정통의","note":"가짜가 아닌 원본이거나 본토 정통 방식 (정통 요리·진품 서명)","ex":"The cafe serves authentic Italian espresso.","exKo":"그 카페는 정통 이탈리아 에스프레소를 제공한다."},{"w":"genuine","pos":"a.","mean":"진짜의, 진심 어린","note":"인조가 아닌 천연 소재(genuine leather) 또는 진정성 있는 관심","ex":"They showed genuine interest in our feedback.","exKo":"그들은 우리 피드백에 진심 어린 관심을 보였다."},{"w":"accurate","pos":"a.","mean":"정확한","note":"데이터·주소·번역에 틀린 오류나 오차가 없음 (precise는 정밀/세밀)","ex":"Please check that all figures are accurate.","exKo":"모든 수치가 정확한지 확인해 주세요."}],"spoken":[{"w":"legit","pos":"a.","mean":"진짜의, 제대로 된 (구어)","note":"legitimate의 미국 구어체: 진짜 괜찮고 믿을 만할 때","ex":"That burger place is totally legit.","exKo":"그 버거집 진짜 제대로야."}]},{"id":"notify_transfer_deliver","title":"전달하다 · 보내다 · 발송하다","axis":"매체: 실물 배달 vs 화물 운송 vs 이메일 전달 vs 메시지·감정 전달","summary":"deliver(실물·연설 전달) vs ship(화물·택배 발송) vs forward(이메일·우편 전달) vs convey(의사·감정 전달)","items":[{"w":"deliver","pos":"v.","mean":"배달하다, (연설을) 하다","note":"소포를 목적지 손에 건네거나 연설·결과물을 완수해 전달","ex":"The courier delivered the parcel before noon.","exKo":"택배 기사가 정오 전에 소포를 배달했다."},{"w":"ship","pos":"v.","mean":"발송하다, 선적하다","note":"창고·온라인몰에서 고객에게 택배·화물을 내보냄","ex":"Orders placed by noon ship the same day.","exKo":"정오 전 주문 건은 당일 발송된다."},{"w":"forward","pos":"v.","mean":"전달하다, 전송하다","note":"받은 이메일·우편을 다른 사람에게 그대로 넘겨 보냄","ex":"Could you forward me the client's invoice?","exKo":"고객 청구서를 저한테 전달해 주시겠어요?"},{"w":"convey","pos":"v.","mean":"전달하다 (뜻·메시지·감정)","note":"말·글·디자인을 통해 의미·감사·분위기를 상대에게 전함","ex":"Please convey my thanks to your entire team.","exKo":"팀 전체에 제 감사를 전해 주세요."},{"w":"transmit","pos":"v.","mean":"전송하다, 송신하다","note":"신호·데이터·방송·열 등을 통신망/매질로 보냄 (공학·IT)","ex":"The system transmits data securely in real time.","exKo":"시스템은 데이터를 실시간으로 안전하게 전송한다."}],"spoken":[{"w":"pass along","pos":"phr.","mean":"(소식·자료를) 전해 주다","note":"회화에서 convey/forward 대신 아주 편하게 쓰는 표현","ex":"I'll pass along your feedback to the team.","exKo":"피드백은 팀에 잘 전해 드릴게요."},{"w":"send over","pos":"phr.","mean":"(파일·문서를) 보내주다","note":"미국 직장 이메일/슬랙에서 send보다 훨씬 부드럽고 자연스러움","ex":"Can you send over the updated PDF?","exKo":"수정된 PDF 좀 보내주실 수 있나요?"}]},{"id":"arrange_organize","title":"정리하다 · 준비하다 · 조율하다","axis":"초점: 보기 좋게 배치·일정 잡기 vs 체계적 기획·분류 vs 여러 사람·부서 박자 맞추기","summary":"arrange(배열·일정 잡기) vs organize(체계적 기획·정리) vs coordinate(여러 팀·일정 조율) vs sort(기준별 분류)","items":[{"w":"arrange","pos":"v.","mean":"정리하다, 배열하다, 마련하다","note":"물건을 가지런히 놓거나 회의·교통편·숙소를 미리 잡아둠","ex":"We arranged a shuttle for visiting guests.","exKo":"방문객을 위해 셔틀버스를 마련했다."},{"w":"organize","pos":"v.","mean":"정리하다, 조직하다, 기획하다","note":"어질러진 파일에 체계를 잡거나 행사·팀을 전체적으로 기획","ex":"Marketing is organizing the annual trade show.","exKo":"마케팅 팀이 연례 무역 박람회를 기획 중이다."},{"w":"coordinate","pos":"v.","mean":"조율하다, 조정하다","note":"co(함께)+ordinate(정렬) → 여러 부서·인원의 일정과 역할을 맞춤","ex":"She coordinates schedules across three branches.","exKo":"그녀는 세 지점의 일정을 조율한다."},{"w":"sort","pos":"v.","mean":"분류하다","note":"우편물·데이터를 종류·부서·날짜 기준에 따라 갈라놓음","ex":"Clerks sort incoming mail by department.","exKo":"직원들이 도착한 우편물을 부서별로 분류한다."}],"spoken":[{"w":"set up","pos":"phr.","mean":"잡다, 세팅하다 (회의·장비)","note":"회화에서 arrange a meeting 대신 1순위로 쓰는 표현","ex":"Let's set up a quick call for tomorrow.","exKo":"내일 짧은 통화 하나 잡죠."}]},{"id":"enroll_register","title":"등록하다 · 가입하다 · 참여하다","axis":"대상: 강좌·학교 등록 vs 공식 명부·행사 등록 vs 단체 합류 vs 활동 직접 참여","summary":"enroll in(강좌·프로그램 등록) vs register for(행사·공식 등록) vs attend(타동사·자리 참석) vs participate in(적극 참여)","items":[{"w":"enroll","pos":"v.","mean":"등록하다 (강좌·교육·학교)","note":"수업·워크숍·보험 프로그램에 정식 수강생/회원으로 등록","ex":"Employees can enroll in evening language classes.","exKo":"직원들은 야간 어학 강좌에 등록할 수 있다."},{"w":"register","pos":"v.","mean":"등록하다, 접수하다","note":"컨퍼런스·웹사이트·제품 보증·특허 등 공식 명부에 이름 올림","ex":"Register online before Friday for early pricing.","exKo":"조기 할인 가격을 받으려면 금요일 전에 온라인 등록하세요."},{"w":"attend","pos":"v.","mean":"참석하다","note":"타동사(전치사 X): 회의·행사 자리에 물리적으로 가서 출석","ex":"Over 200 managers attended the summit.","exKo":"200명 넘는 관리자가 정상회의에 참석했다."},{"w":"participate","pos":"v.","mean":"참여하다, 참가하다","note":"자동사(participate in): 단순 출석 넘어 설문·토론·행사에 직접 참여","ex":"Staff participated in the charity run.","exKo":"직원들이 자선 달리기 행사에 참여했다."},{"w":"join","pos":"v.","mean":"합류하다, 가입하다","note":"기존 팀·회사·모임·식사 자리에 일원으로 들어감 (타동사)","ex":"Three engineers joined our division this month.","exKo":"엔지니어 세 명이 이달 우리 부서에 합류했다."}],"spoken":[{"w":"sign up","pos":"phr.","mean":"신청하다, 가입하다","note":"회화 1순위: enroll/register 대신 강좌·행사·앱 가입 모두 커버","ex":"Did you sign up for the workshop yet?","exKo":"워크숍 신청 벌써 했어?"}]},{"id":"responsibility_liability","title":"책임 · 의무 · 업무","axis":"성격: 맡은 역할·책임 vs 법적·금전적 배상 책임 vs 반드시 해야 할 의무 vs 구체적 할당 일감","summary":"responsibility(맡은 책임) vs liability(법적·금전적 책임) vs obligation(계약·도덕적 의무) vs duty(직무 의무)","items":[{"w":"responsibility","pos":"n.","mean":"책임, 담당 업무","note":"직책상 맡아서 잘 해내야 할 역할과 책임 (가장 범용적)","ex":"Client onboarding is my primary responsibility.","exKo":"고객 온보딩이 제 주된 책임 업무입니다."},{"w":"liability","pos":"n.","mean":"법적 책임, 부채","note":"사고·파손 시 법적으로 손해를 배상해야 하는 책임 (회계: 부채)","ex":"The hotel accepts no liability for lost valuables.","exKo":"호텔은 분실된 귀중품에 대해 법적 책임을 지지 않는다."},{"w":"obligation","pos":"n.","mean":"의무 (계약·법·도덕)","note":"약속·계약·법 때문에 반드시 이행해야 하는 구속력 있는 의무","ex":"Tenants must fulfill all lease obligations.","exKo":"세입자는 모든 임대 계약 의무를 이행해야 한다."},{"w":"duty","pos":"n.","mean":"직무, 의무, 관세","note":"특정 직업·위치에 따라 일상적으로 수행하는 본분 (on duty)","ex":"Her duties include auditing monthly invoices.","exKo":"그녀의 직무에는 월간 청구서 감사가 포함된다."},{"w":"task","pos":"n.","mean":"업무, 과업","note":"끝내야 할 구체적이고 개별적인 일거리 하나하나","ex":"Automation sped up routine office tasks.","exKo":"자동화가 일상적인 사무 업무를 빠르게 만들었다."}],"spoken":[{"w":"on one's plate","pos":"phr.","mean":"맡고 있는 일감","note":"업무가 많거나 새 일을 맡을 때 쓰는 미국 직장 회화 표현","ex":"I have a lot on my plate this week.","exKo":"이번 주에 맡은 일이 너무 많아."}]},{"id":"agency_institute","title":"기관 · 조직 · 시설 · 업체","axis":"성격: 대행·정부 기관 vs 연구·교육 기관 vs 비영리/큰 조직 vs 물리적 건물·설비","summary":"agency(대행사·정부 기관) vs institute(연구소·전문 기관) vs organization(단체·조직) vs facility(물리적 시설)","items":[{"w":"agency","pos":"n.","mean":"대행사, 기관","note":"광고·여행·채용 대행사나 정부 산하 행정 기관","ex":"We hired a design agency for rebranding.","exKo":"리브랜딩을 위해 디자인 대행사를 고용했다."},{"w":"institute","pos":"n.","mean":"연구소, 협회, 교육원","note":"과학 연구·전문 교육·학술 목적의 전문 기관","ex":"The institute conducts clean energy research.","exKo":"그 연구소는 청정에너지 연구를 수행한다."},{"w":"organization","pos":"n.","mean":"조직, 단체, 기관","note":"공동 목표를 가진 기업·비영리 단체·국제 기구 전반","ex":"Our nonprofit organization supports local schools.","exKo":"우리 비영리 단체는 지역 학교를 지원한다."},{"w":"facility","pos":"n.","mean":"시설 (물리적 공간·건물)","note":"제조 공장·창고·체육관 등 특정 기능을 수행하는 물리적 건물/설비","ex":"Our new storage facility opens next month.","exKo":"새 보관 시설이 다음 달 문을 연다."},{"w":"firm","pos":"n.","mean":"회사, 법인","note":"특히 법률·회계·컨설팅·건축 등 전문 서비스 회사에 빈출","ex":"An accounting firm audited our tax returns.","exKo":"회계 법인이 우리 세금 신고서를 감사했다."}],"spoken":[{"w":"outfit","pos":"n.","mean":"(소규모) 업체, 조직","note":"구어체로 소규모 회사나 팀을 가볍게 부를 때","ex":"They're a small outfit, but super reliable.","exKo":"작은 업체인데 진짜 믿을 만해."}]},{"id":"venue_location","title":"장소 · 행사장 · 위치 · 현장","axis":"뉘앙스: 행사·공연장 vs 지도상 위치 vs 공사·사건 현장 vs 소소한 자리","summary":"venue(행사·회의장) vs location(지도상 위치·지점) vs site(공사·웹·역사 현장) vs spot(딱 집은 자리)","items":[{"w":"venue","pos":"n.","mean":"행사장, 개최지","note":"콘서트·회의·결혼식·경기 등 공식 이벤트가 열리는 장소","ex":"The hotel ballroom is an ideal wedding venue.","exKo":"호텔 연회장은 이상적인 결혼식장이다."},{"w":"location","pos":"n.","mean":"위치, 장소, 지점","note":"지도상의 입지 조건이나 체인점의 각 지점","ex":"Our cafe has five locations downtown.","exKo":"우리 카페는 도심에 지점이 다섯 곳 있다."},{"w":"site","pos":"n.","mean":"부지, 현장, 웹사이트","note":"공사 현장(construction site), 유적지, 작업 현장(on-site)","ex":"Hard hats are required on the construction site.","exKo":"공사 현장에서는 안전모가 필수다."},{"w":"spot","pos":"n.","mean":"자리, 특정 지점, 명소","note":"주차 자리(parking spot)나 아담한 단골 장소","ex":"Finding a parking spot downtown is tough.","exKo":"도심에서 주차 자리 찾기가 어렵다."},{"w":"setting","pos":"n.","mean":"배경, 주변 환경","note":"장소가 주는 분위기·풍경·배경 조건 (scenic setting)","ex":"The lakeside inn offers a peaceful setting.","exKo":"호숫가 호텔은 평화로운 주변 환경을 제공한다."}],"spoken":[{"w":"go-to spot","pos":"phr.","mean":"믿고 가는 단골 장소","note":"맛집·카페·휴식처를 추천할 때 미국 회화 최애 표현","ex":"This bakery is my go-to spot for lunch.","exKo":"이 빵집이 내 점심 단골집이야."}]},{"id":"additional_extra","title":"추가의 · 여분의 · 보충의","axis":"뉘앙스: 기존에 더 붙는 공식 추가 vs 혹시 몰라 챙긴 여분 vs 빈곳 메우는 보충 vs 한 걸음 더 나아간","summary":"additional(공식 추가) vs extra(여분·덤) vs supplementary(보충용) vs further(한 단계 더 심화된)","items":[{"w":"additional","pos":"a.","mean":"추가의","note":"비즈니스 정석: 기존 금액·인원·자료에 더해지는 공식 추가분","ex":"Additional fees apply for express shipping.","exKo":"특급 배송에는 추가 요금이 적용된다."},{"w":"extra","pos":"a.","mean":"여분의, 추가의","note":"일상·회화 친화적: 여유분·보너스·남는 것 느낌","ex":"We brought extra chairs just in case.","exKo":"혹시 몰라서 여분의 의자를 가져왔다."},{"w":"supplementary","pos":"a.","mean":"보충의, 추가적인","note":"기본 자료·보험의 빈틈을 보완해 주는 보조 역할","ex":"Trainees received supplementary study guides.","exKo":"훈련생들은 보충 학습 안내서를 받았다."},{"w":"further","pos":"a.","mean":"더 이상의, 추가적인","note":"정보·조사·지연 등이 현재보다 한 걸음 더 나아감 (further details)","ex":"Contact us if you need further details.","exKo":"추가 세부 사항이 필요하면 연락 주세요."}],"spoken":[{"w":"on top of that","pos":"phr.","mean":"게다가, 거기에 더해","note":"추가 장점이나 추가 문제를 덧붙일 때 회화 최다 빈출","ex":"It's fast, and on top of that, it's free.","exKo":"빠른 데다가 심지어 무료야."}]},{"id":"compose_draft","title":"작성하다 · 기입하다 · 편집하다","axis":"방식: 빈칸 채워 넣기 vs 계약서 공식 초안 작성 vs 글·이메일 구성 vs 자료 모아 편집","summary":"fill out(양식 빈칸 작성) vs draw up(계약서·계획 작성) vs compose(글·이메일 작성) vs compile(자료 취합)","items":[{"w":"fill out","pos":"phr.","mean":"(양식을) 작성하다, 기입하다","note":"정해진 신청서·설문지 빈칸을 채워 넣음 (fill in과 유사)","ex":"New visitors must fill out a registration form.","exKo":"신규 방문객은 등록 양식을 작성해야 한다."},{"w":"draw up","pos":"phr.","mean":"(계약서·목록을) 작성하다","note":"법률 문서·계약서·공식 계획서를 조목조목 짜서 만듦","ex":"Legal will draw up the partnership agreement.","exKo":"법무팀이 제휴 계약서를 작성할 것이다."},{"w":"compose","pos":"v.","mean":"작성하다, 구성하다","note":"이메일·편지·연설문·음악을 단어/요소를 엮어 차분히 씀","ex":"She carefully composed a reply to the client.","exKo":"그녀는 고객에게 보낼 답장을 신중히 작성했다."},{"w":"compile","pos":"v.","mean":"취합하다, 편집하다","note":"여러 곳의 데이터·보고서·목록을 한데 모아 정리함","ex":"Analysts compiled sales figures from ten stores.","exKo":"분석가들이 10개 매장의 매출 수치를 취합했다."},{"w":"draft","pos":"v.","mean":"초안을 작성하다","note":"최종본 전 첫 버전(초고)을 먼저 씀","ex":"I'll draft the press release this afternoon.","exKo":"오늘 오후에 보도 자료 초안을 쓰겠습니다."}],"spoken":[{"w":"put together","pos":"phr.","mean":"(자료·발표를) 뚝딱 준비하다","note":"직장 회화 최애: compile/compose 대신 발표·보고서 만들 때","ex":"I put together a quick summary for the meeting.","exKo":"회의용으로 간단한 요약본 하나 만들어 뒀어."},{"w":"jot down","pos":"phr.","mean":"간단히 메모하다","note":"잊기 전에 핵심만 빠르게 적어 둘 때","ex":"Let me jot down your phone number.","exKo":"전화번호 잠깐만 적어 둘게."}]},{"id":"significant_gradual","title":"상당히 · 급격히 vs 점진적으로","axis":"변화 속도·크기: 확연한 큰 폭 vs 극적 급변 vs 서서히 단계적 vs 완전히","summary":"significantly(유의미·상당히) vs dramatically(극적·급격히) vs gradually(서서히) vs thoroughly(철저히 구석구석)","items":[{"w":"significantly","pos":"ad.","mean":"상당히, 크게","note":"통계적·실질적으로 눈에 띄게 의미 있는 변화 (비즈니스 최다)","ex":"Online orders rose significantly this quarter.","exKo":"이번 분기 온라인 주문이 상당히 증가했다."},{"w":"dramatically","pos":"ad.","mean":"극적으로, 급격히","note":"드라마처럼 갑자기, 아주 큰 폭으로 확 변함","ex":"Remote work changed commuting habits dramatically.","exKo":"원격 근무가 통근 습관을 극적으로 바꾸었다."},{"w":"substantially","pos":"ad.","mean":"상당히, 대폭","note":"양·금액·비중이 묵직하게 큰 폭으로 (considerably와 유사)","ex":"Repair costs were substantially lower than expected.","exKo":"수리비가 예상보다 대폭 낮았다."},{"w":"gradually","pos":"ad.","mean":"점진적으로, 서서히","note":"단계(grade)를 밟듯 급하지 않고 천천히 변함","ex":"Demand gradually recovered over the spring.","exKo":"봄을 지나며 수요가 점진적으로 회복되었다."},{"w":"thoroughly","pos":"ad.","mean":"철저하게, 꼼꼼히","note":"빠진 구석 하나 없이 처음부터 끝까지 샅샅이","ex":"The mechanic inspected every wheel thoroughly.","exKo":"정비공이 모든 바퀴를 철저히 점검했다."}],"spoken":[{"w":"way more","pos":"phr.","mean":"훨씬 더 (구어)","note":"회화에서 significantly/much more 대신 압도적으로 자주 씀","ex":"This new version is way faster.","exKo":"새 버전이 훨씬 더 빠르네."},{"w":"little by little","pos":"phr.","mean":"조금씩, 서서히","note":"gradually의 가장 자연스러운 회화 표현","ex":"My listening improved little by little.","exKo":"리스닝이 조금씩 늘었어."}]},{"id":"staff_colleague","title":"직원 · 인력 · 동료 · 임원","axis":"시점: 전체 집합 인력 vs 인사·보안상 직원들 vs 함께 일하는 동료 vs 의사결정 임원","summary":"staff(집합명사·직원 전체) vs personnel(공식 인력·보안) vs colleague(직장 동료) vs executive(임원·중역)","items":[{"w":"staff","pos":"n.","mean":"직원 전체 (집합명사)","note":"한 조직의 직원 전체를 한 덩어리로 (한 명은 staff member)","ex":"All staff must attend Monday's safety drill.","exKo":"전 직원은 월요일 안전 훈련에 참석해야 한다."},{"w":"personnel","pos":"n.","mean":"직원들, 인력, 인사과","note":"보안·규정·군/기업 공문에서 쓰이는 격식체 복수 개념 (personal ❌)","ex":"Authorized personnel only beyond this door.","exKo":"이 문 너머는 인가된 직원만 출입 가능."},{"w":"colleague","pos":"n.","mean":"동료 (직장·전문직)","note":"같은 직장·업계에서 함께 일하는 동료 (coworker보다 약간 격식)","ex":"I shared the slides with my colleagues.","exKo":"동료들과 슬라이드를 공유했다."},{"w":"associate","pos":"n.","mean":"동료, 사원 (매장·법인)","note":"매장 판매 직원(sales associate)이나 로펌/회사의 파트너·동료","ex":"A sales associate helped me find the size.","exKo":"매장 직원이 사이즈 찾는 걸 도와주었다."},{"w":"executive","pos":"n.","mean":"임원, 중역, 경영진","note":"회사의 중요한 정책을 결정·집행(execute)하는 고위급","ex":"Senior executives met in the boardroom.","exKo":"고위 임원들이 이사회실에 모였다."}],"spoken":[{"w":"coworker","pos":"n.","mean":"직장 동료","note":"미국 일상 회화에서는 colleague보다 coworker를 훨씬 자주 씀","ex":"I'm grabbing lunch with a coworker.","exKo":"직장 동료랑 점심 먹으러 가는 중이야."}]},{"id":"candidate_applicant","title":"지원자 · 후보자 · 인턴 · 훈련생","axis":"단계: 서류를 낸 모든 지원자 vs 선발·면접 대상 후보자 vs 대학생 실무 인턴 vs 교육 중인 신입","summary":"applicant(서류 지원자) vs candidate(선발·면접 후보자) vs trainee(교육 중인 신입) vs recruiter(채용 담당자)","items":[{"w":"applicant","pos":"n.","mean":"지원자, 신청자","note":"지원서(application)를 제출한 모든 사람 (대출·비자 신청자 포함)","ex":"We received over 100 job applicants.","exKo":"100명이 넘는 구직 지원자가 몰렸다."},{"w":"candidate","pos":"n.","mean":"후보자, 면접 대상자","note":"선발·면접·선거·승진 대상으로 검토되는 유력 후보","ex":"HR invited three top candidates for interviews.","exKo":"인사부가 우수 후보 3명을 면접에 초대했다."},{"w":"trainee","pos":"n.","mean":"훈련생, 연수생","note":"실무 투입 전 정식 교육(training)을 받고 있는 신입","ex":"Each trainee gets three months of mentoring.","exKo":"각 훈련생은 3개월간 멘토링을 받는다."},{"w":"recruiter","pos":"n.","mean":"채용 담당자","note":"인재를 발굴하고 채용 절차를 이끄는 담당자","ex":"Our recruiter visited three university fairs.","exKo":"채용 담당자가 대학 박람회 세 곳을 방문했다."}],"spoken":[{"w":"new hire","pos":"n.","mean":"신입 사원","note":"미국 회사에서 새로 입사한 직원을 부르는 가장 흔한 표현","ex":"We have orientation for new hires on Monday.","exKo":"월요일에 신입 사원 오리엔테이션이 있어."}]},{"id":"because_due_to","title":"이유 연결 (~때문에)","axis":"문법·강조: 절(S+V) vs 명사구 / 새 이유 강조 vs 이미 아는 배경","summary":"because(새 이유+절) vs since/as(배경 이유+절) vs due to/because of(+명사) · 회화 thanks to","items":[{"w":"because","pos":"conj.","mean":"~때문에 (+ 주어 동사)","note":"상대가 몰랐던 핵심 이유를 직접 밝힘 (뒤에 반드시 주어+동사)","ex":"The flight was delayed because it snowed.","exKo":"눈이 와서 항공편이 지연되었다."},{"w":"since","pos":"conj.","mean":"~이므로 (+ 주어 동사)","note":"서로 이미 아는 배경 사실을 깔고 결론으로 넘어갈 때 (문두 빈출)","ex":"Since it's Friday, let's wrap up early.","exKo":"금요일이니까 일찍 마무리합시다."},{"w":"due to","pos":"prep.","mean":"~때문에 (+ 명사)","note":"공식 안내·비즈니스 1순위 이유 전치사 (뒤에 명사만, 절 ❌)","ex":"The road is closed due to construction.","exKo":"공사 때문에 도로가 폐쇄되었다."},{"w":"owing to","pos":"prep.","mean":"~때문에 (+ 명사)","note":"due to와 같은 뜻의 격식 전치사구 (문두에 자주 쓰임)","ex":"Owing to heavy fog, ferries are suspended.","exKo":"짙은 안개 때문에 여객선 운항이 중단되었다."},{"w":"in light of","pos":"phr.","mean":"~에 비추어, ~을 고려하여 (+ 명사)","note":"최근 사실·변화를 근거로 새 결정을 내릴 때","ex":"In light of rising fuel costs, we bought EVs.","exKo":"연료비 상승을 고려해 전기차를 도입했다."}],"spoken":[{"w":"thanks to","pos":"phr.","mean":"~덕분에 (+ 명사)","note":"긍정적 원인에 가장 자연스럽게 쓰임 (반어법으로도 가끔)","ex":"Thanks to your help, we finished on time.","exKo":"네 도움 덕분에 제시간에 끝냈어."}]},{"id":"despite_although","title":"양보 · 대조 (~에도 불구하고 / ~지만)","axis":"문법: 전치사(+명사) vs 접속사(+주어 동사) vs 부사(문장 전환)","summary":"despite/in spite of(+명사) vs although/even though(+절) vs whereas(A와 반대로 B) vs regardless of(상관없이)","items":[{"w":"despite","pos":"prep.","mean":"~에도 불구하고 (+ 명사)","note":"토익 Part 5 최다 출제! 전치사이므로 뒤에 명사/~ing만 (of 붙이면 ❌)","ex":"Despite heavy rain, turnout hit a record.","exKo":"폭우에도 불구하고 참석자가 역대 최다였다."},{"w":"although","pos":"conj.","mean":"비록 ~이지만 (+ 주어 동사)","note":"접속사이므로 뒤에 주어+동사 절이 옴 (even though는 강조)","ex":"Although it rained, turnout hit a record.","exKo":"비가 왔지만 참석자가 역대 최다였다."},{"w":"regardless of","pos":"phr.","mean":"~와 상관없이 (+ 명사)","note":"조건·등급·날씨에 구애받지 않고 똑같이 적용됨","ex":"Training is free regardless of department.","exKo":"교육은 부서와 상관없이 무료이다."},{"w":"whereas","pos":"conj.","mean":"~인 반면에 (+ 주어 동사)","note":"두 대상의 뚜렷한 대조를 한 문장에 나란히 비교","ex":"Online sales jumped, whereas store traffic fell.","exKo":"온라인 매출은 급등한 반면 매장 방문은 줄었다."},{"w":"as opposed to","pos":"phr.","mean":"~와 달리, ~이 아니라 (+ 명사)","note":"A를 선택하고 B가 아님을 명확히 대조","ex":"Staff prefer short check-ins as opposed to long meetings.","exKo":"직원들은 긴 회의가 아니라 짧은 점검을 선호한다."}],"spoken":[{"w":"even so","pos":"phr.","mean":"그렇긴 해도, 그래도","note":"회화에서 nevertheless 대신 아주 자연스럽게 씀","ex":"It's pricey. Even so, it's totally worth it.","exKo":"비싸긴 해. 그래도 돈값은 확실히 해."}]},{"id":"prior_to_following","title":"시간 전후 (~전에 / ~후에 / ~동안)","axis":"격식·문법: 공식 ~에 앞서 vs ~직후에 vs ~기한까지 vs ~내내","summary":"prior to(공식 ~전에+명사) vs in advance of(~보다 미리) vs following(~직후에) vs throughout(~기간 내내)","items":[{"w":"prior to","pos":"phr.","mean":"~에 앞서, ~전에 (+ 명사)","note":"before의 비즈니스 격식 전치사 (뒤에 명사/~ing만, 절 ❌)","ex":"Watch the briefing prior to entering the plant.","exKo":"공장 출입 전에 브리핑을 시청하세요."},{"w":"in advance of","pos":"phr.","mean":"~보다 미리, ~에 앞서 (+ 명사)","note":"행사·마감보다 시간 여유를 두고 미리 준비함 (in advance는 부사)","ex":"Handouts arrive a week in advance of the event.","exKo":"유인물은 행사 일주일 전에 미리 도착한다."},{"w":"following","pos":"prep.","mean":"~후에, ~에 뒤이어 (+ 명사)","note":"after의 격식 전치사: 어떤 사건 바로 뒤에 이어질 때","ex":"Refreshments will be served following the panel.","exKo":"패널 토론 직후에 다과가 제공될 것이다."},{"w":"throughout","pos":"prep.","mean":"~내내, ~전역에 (+ 명사)","note":"기간의 처음부터 끝까지 쭉, 또는 공간 구석구석 전체에","ex":"Guided tours run throughout the summer.","exKo":"가이드 투어는 여름 내내 운영된다."},{"w":"within","pos":"prep.","mean":"~이내에 (+ 기간/거리)","note":"정해진 시간·거리 한계를 넘기지 않고 그 안에서","ex":"Refunds are processed within five business days.","exKo":"환불은 영업일 기준 5일 이내에 처리된다."}],"spoken":[{"w":"ahead of","pos":"phr.","mean":"~에 앞서, ~보다 먼저","note":"회화·뉴스에서 prior to 대신 가장 자연스럽게 쓰임","ex":"Let's test the mic ahead of the call.","exKo":"통화 전에 마이크부터 미리 테스트하자."}]},{"id":"regarding_concerning","title":"~에 관하여 (주제 도입)","axis":"격식도: 비즈니스 표준 vs 공식 문어 vs ~의 측면에서 vs ~을 기준으로","summary":"regarding(비즈니스 표준 ~관하여) vs concerning(공식 ~관한) vs as for(화제 전환) · 회화 about","items":[{"w":"regarding","pos":"prep.","mean":"~에 관하여","note":"이메일·공문서에서 about을 대체하는 토익 최다 빈출 전치사","ex":"We appreciate your feedback regarding the app.","exKo":"앱에 관한 피드백에 감사드립니다."},{"w":"concerning","pos":"prep.","mean":"~에 관한, ~에 대하여","note":"regarding과 거의 같으며, 논의·우려 대상인 주제에 자주 쓰임","ex":"The city held a debate concerning the rail line.","exKo":"시는 철도 노선에 관한 토론을 열었다."},{"w":"relevant","pos":"a.","mean":"관련 있는, 적절한","note":"현재 논의·직무와 직접 맞닿아 의미가 있는 (relevant to)","ex":"Include only experience relevant to the role.","exKo":"직무와 관련 있는 경력만 기재하세요."},{"w":"pertinent","pos":"a.","mean":"적절한, 직접 관련된","note":"relevant의 격식체: 핵심 쟁점에 딱 맞는 정보·질문","ex":"Please attach all pertinent financial records.","exKo":"관련된 모든 재무 기록을 첨부해 주세요."}],"spoken":[{"w":"as for","pos":"phr.","mean":"~에 대해 말하자면","note":"대화에서 다른 주제로 자연스럽게 넘길 때","ex":"As for parking, there's a garage right behind us.","exKo":"주차 얘기하자면 바로 뒤에 주차장이 있어."},{"w":"when it comes to","pos":"phr.","mean":"~에 관한 한, ~라면","note":"회화에서 특정 주제를 딱 짚어 말할 때 최고 빈출","ex":"When it comes to audio quality, local MP3s win.","exKo":"음질에 관한 한 로컬 MP3가 최고지."}]},{"id":"mention_cite_refer","title":"언급하다 · 인용하다 · 참고하다","axis":"무게감: 가볍게 스쳐 말함 vs 근거로 공식 인용 vs 자세히 가리킴 vs 문서 참고","summary":"mention(가볍게 언급) vs cite(근거로 공식 인용) vs refer to(언급·참고) vs note(주목해 짚음) · 회화 bring up","items":[{"w":"mention","pos":"v.","mean":"언급하다","note":"대화·보고 중 길게 파지 않고 가볍게 한마디 짚고 넘어감","ex":"She briefly mentioned the new parking policy.","exKo":"그녀는 새 주차 규정을 짧게 언급했다."},{"w":"cite","pos":"v.","mean":"인용하다, 근거로 들다","note":"주장을 뒷받침하기 위해 통계·법규·이유를 공식 근거로 제시","ex":"The firm cited rising costs for the price hike.","exKo":"회사는 가격 인상 근거로 비용 상승을 들었다."},{"w":"refer","pos":"v.","mean":"언급하다, 참고하다, 위탁하다","note":"특정 자료·규정·사람을 가리키거나 찾아보라고 연결 (refer to)","ex":"Please refer to page four of the manual.","exKo":"매뉴얼 4페이지를 참고해 주세요."},{"w":"note","pos":"v.","mean":"주목하다, 짚어 언급하다","note":"상대가 놓치지 말아야 할 중요 포인트를 강조해 밝힘","ex":"Please note that the lot closes at ten.","exKo":"주차장이 10시에 닫힌다는 점에 유의하세요."},{"w":"comment","pos":"v.","mean":"논평하다, 의견을 말하다","note":"어떤 사건·제안에 대해 자기 평가나 입장을 밝힘 (comment on)","ex":"He declined to comment on the rumor.","exKo":"그는 그 소문에 대해 언급하기를 거절했다."}],"spoken":[{"w":"bring up","pos":"phr.","mean":"(화제를) 꺼내다, 언급하다","note":"회의나 대화 중 새 이슈를 자연스럽게 꺼낼 때 회화 1순위","ex":"I'm glad you brought up the budget issue.","exKo":"예산 문제를 꺼내 줘서 다행이야."}]},{"id":"fulfill_meet_satisfy","title":"충족하다 · 달성하다 · 완수하다","axis":"대상: 주문·의무 이행 vs 기준·마감 맞추기 vs 욕구 만족 vs 큰 목표 성취","summary":"fulfill(주문·의무 이행) vs meet(마감·기준 충족) vs satisfy(고객·조건 만족) vs achieve(목표 달성)","items":[{"w":"fulfill","pos":"v.","mean":"충족하다, 이행하다","note":"주문(fulfill an order)·약속·의무·자격 요건을 빠짐없이 채워 이행","ex":"Staff worked late to fulfill holiday orders.","exKo":"직원들은 연휴 주문을 이행하려고 늦게까지 일했다."},{"w":"meet","pos":"v.","mean":"충족시키다, (마감을) 맞추다","note":"마감일(deadline)·요건(requirement)·기대치(expectation) 선에 딱 맞춤","ex":"We finished early to meet Friday's deadline.","exKo":"금요일 마감일을 맞추려고 일찍 끝냈다."},{"w":"satisfy","pos":"v.","mean":"만족시키다, 충족하다","note":"고객의 기대·마음을 기쁘게 채우거나 기준 조건을 통과함","ex":"The redesign satisfied our most demanding clients.","exKo":"개편안은 가장 까다로운 고객들도 만족시켰다."},{"w":"achieve","pos":"v.","mean":"달성하다, 성취하다","note":"노력을 들여 매출 목표·기록·성과를 이루어 냄","ex":"The branch achieved record quarterly sales.","exKo":"그 지점은 역대 최고 분기 매출을 달성했다."},{"w":"accomplish","pos":"v.","mean":"완수하다, 해내다","note":"어려운 과업이나 미션을 끝까지 성공적으로 마침","ex":"We accomplished a lot in just two weeks.","exKo":"불과 2주 만에 많은 것을 해냈다."}],"spoken":[{"w":"follow through","pos":"phr.","mean":"끝까지 해내다, 약속을 이행하다","note":"말만 하지 않고 실제로 끝까지 실행해 낼 때 쓰는 직장 회화 핵심","ex":"She always follows through on her commitments.","exKo":"그녀는 자기가 맡은 약속은 늘 끝까지 지켜."}]},{"id":"implement_conduct","title":"시행하다 · 실시하다 · 수행하다","axis":"대상: 새 정책·시스템 도입 실행 vs 조사·회의·감사 진행 vs 계획·업무 수행","summary":"implement(정책·시스템 시행) vs conduct(조사·감사·면접 실시) vs execute(계획 정밀 실행) · 회화 carry out","items":[{"w":"implement","pos":"v.","mean":"시행하다, 실행하다","note":"종이 위 새 정책·규정·소프트웨어를 현장에 실제 적용·가동함","ex":"We implemented a flexible work policy.","exKo":"우리는 탄력 근무 정책을 시행했다."},{"w":"conduct","pos":"v.","mean":"실시하다, 수행하다","note":"설문조사·면접·감사·안전 훈련·연구를 체계적으로 진행함","ex":"HR will conduct a workplace survey next week.","exKo":"인사부가 다음 주 직장 만족도 조사를 실시한다."},{"w":"execute","pos":"v.","mean":"실행하다, 집행하다","note":"전략·계획·계약을 정밀하고 완벽하게 끝까지 실행함","ex":"The team executed the launch plan flawlessly.","exKo":"팀은 출시 계획을 흠잡을 데 없이 실행했다."},{"w":"perform","pos":"v.","mean":"수행하다, 공연하다","note":"정비·임무·수술처럼 기술이 필요한 작업을 수행 (또는 무대 공연)","ex":"Mechanics perform routine safety checks monthly.","exKo":"정비공들은 매달 정기 안전 점검을 수행한다."}],"spoken":[{"w":"carry out","pos":"phr.","mean":"수행하다, 실행하다","note":"계획·지시·조사를 실제로 행동에 옮길 때","ex":"They carried out a full inspection overnight.","exKo":"밤사이 전체 점검을 실시했어."},{"w":"roll out","pos":"phr.","mean":"(신제품·제도를) 단계적으로 출시·도입하다","note":"IT·기업 회화에서 implement/launch 대신 압도적 빈출","ex":"We're rolling out the new app update tonight.","exKo":"오늘 밤 새 앱 업데이트를 배포할 거야."}]},{"id":"cancel_withdraw","title":"취소하다 · 철회하다 · 종료하다","axis":"대상: 예약·행사 취소 vs 지원·제안·돈 철회/인출 vs 계약·고용 공식 종료 vs 제품 단종","summary":"cancel(예약·행사 취소) vs withdraw(지원 철회·예금 인출) vs terminate(계약 종료) vs discontinue(제품 단종)","items":[{"w":"cancel","pos":"v.","mean":"취소하다","note":"예약·항공편·주문·구독·행사를 없던 일로 함","ex":"Flights canceled early qualify for full credit.","exKo":"일찍 취소된 항공편은 전액 크레딧 대상이다."},{"w":"withdraw","pos":"v.","mean":"철회하다, 인출하다, 물러나다","note":"이미 냈던 지원서·제안서를 거두어들이거나 은행에서 돈을 빼냄","ex":"One finalist withdrew her job application.","exKo":"최종 후보 한 명이 지원서를 철회했다."},{"w":"terminate","pos":"v.","mean":"종료하다, 해지하다","note":"계약·임대·고용 관계를 법적·공식적으로 완전히 끝냄","ex":"Either party may terminate the lease with notice.","exKo":"어느 측이든 통지 후 임대 계약을 해지할 수 있다."},{"w":"discontinue","pos":"v.","mean":"중단하다, 단종하다","note":"계속 팔던 제품·서비스 제공을 영구적으로 멈춤","ex":"The brand discontinued its older printer line.","exKo":"그 브랜드는 구형 프린터 라인을 단종했다."},{"w":"revoke","pos":"v.","mean":"취소하다, 박탈하다 (면허·권한)","note":"기관이 이미 준 면허·출입 권한·자격을 공식 회수함","ex":"Security revoked the expired contractor badge.","exKo":"보안팀이 만료된 외부 업자 출입증을 회수했다."}],"spoken":[{"w":"call off","pos":"phr.","mean":"(행사·회의를) 취소하다","note":"회화에서 cancel an event/meeting 대신 매우 자주 씀","ex":"They called off the outdoor picnic due to rain.","exKo":"비 때문에 야외 피크닉을 취소했대."},{"w":"back out","pos":"phr.","mean":"(약속·거래에서) 막판에 발을 빼다","note":"withdraw보다 구어적: 하기로 했다가 슬쩍 빠질 때","ex":"The sponsor backed out at the last minute.","exKo":"후원사가 막판에 발을 뺐어."}]},{"id":"install_mount_erect","title":"설치하다 · 장착하다 · 세우다","axis":"방식: 장비·SW 작동되게 설치 vs 벽·기둥에 단단히 고정 vs 구조물 수직으로 세움","summary":"install(SW·설비 설치) vs mount(벽·거치대에 장착) vs erect(천막·건물 수직 건립) · 회화 set up","items":[{"w":"install","pos":"v.","mean":"설치하다","note":"에어컨·조명·소프트웨어 등을 바로 쓸 수 있게 설치함","ex":"IT installed security updates on all laptops.","exKo":"IT팀이 모든 노트북에 보안 업데이트를 설치했다."},{"w":"mount","pos":"v.","mean":"장착하다, 벽에 고정하다","note":"모니터·카메라·간판을 벽이나 받침대에 단단히 매달아 고정","ex":"A large monitor is mounted on the wall.","exKo":"대형 모니터가 벽에 장착되어 있다."},{"w":"erect","pos":"v.","mean":"세우다, 건립하다","note":"천막·비계·기념비·건물을 땅 위에 수직으로 높이 세움","ex":"Crews erected temporary tents across the plaza.","exKo":"작업반이 광장에 임시 천막을 세웠다."},{"w":"assemble","pos":"v.","mean":"조립하다, 모이다","note":"분리된 부품을 맞춰 가구·기계를 완성함 (또는 사람들이 모임)","ex":"Workers assembled modular desks on floor three.","exKo":"직원들이 3층에서 모듈식 책상을 조립했다."}],"spoken":[{"w":"put up","pos":"phr.","mean":"(표지판·천막·벽보를) 세우다, 붙이다","note":"회화·LC 사진묘사에서 erect/post 대신 가장 자주 들림","ex":"Staff put up directional signs near the gate.","exKo":"직원들이 입구 근처에 안내 표지판을 세웠어."}]},{"id":"retain_maintain","title":"유지하다 · 보유하다 · 보존하다","axis":"초점: 계속 손에 쥐고 안 잃음 vs 좋은 상태 관리·정비 vs 원래 모습 훼손 방지","summary":"retain(인재·영수증 계속 보유) vs maintain(장비·관계 유지·관리) vs preserve(원형·환경 보존) vs conserve(에너지 절약)","items":[{"w":"retain","pos":"v.","mean":"보유하다, 계속 유지하다","note":"떠나가거나 사라질 수 있는 우수 인재·고객·영수증을 놓치지 않고 쥐고 있음","ex":"Please retain your receipt for warranty claims.","exKo":"보증 청구를 위해 영수증을 보관해 주세요."},{"w":"maintain","pos":"v.","mean":"유지하다, 정비하다","note":"장비가 고장 안 나게 정비하거나 품질·관계를 일정 수준으로 계속 관리","ex":"We maintain strong relationships with vendors.","exKo":"우리는 납품업체와 탄탄한 관계를 유지한다."},{"w":"preserve","pos":"v.","mean":"보존하다, 보호하다","note":"역사 건물·자연·음식 신선도가 훼손·부패되지 않게 원형 그대로 지킴","ex":"The city works to preserve historic buildings.","exKo":"시는 역사적 건물을 보존하기 위해 힘쓴다."},{"w":"conserve","pos":"v.","mean":"절약하다, 아껴 보존하다","note":"물·전기·에너지처럼 한정된 자원을 아껴 써서 보호함","ex":"Motion sensors help conserve office electricity.","exKo":"동작 감지 센서가 사무실 전기를 아껴 준다."}],"spoken":[{"w":"hang on to","pos":"phr.","mean":"(버리지 않고) 꼭 가지고 있다","note":"회화에서 retain your receipt 대신 가장 자연스러움","ex":"Hang on to your ticket until you exit.","exKo":"나갈 때까지 티켓 버리지 말고 꼭 갖고 있어."}]},{"id":"happen_take_place","title":"발생하다 · 열리다 · 일어나다","axis":"계획성: 우연·일반적 발생 vs 격식체 돌발 발생 vs 미리 계획된 행사 개최","summary":"take place(예정된 행사 열림·능동만) vs occur(예기치 못한 사건 발생·격식) vs happen(일상 발생) vs arise(문제 대두)","items":[{"w":"take place","pos":"phr.","mean":"열리다, 개최되다, 일어나다","note":"미리 계획·예정된 회의·축제·변화가 시공간 자리를 차지함 (수동태 ❌)","ex":"Evaluations will take place next week.","exKo":"업무 평가가 다음 주에 열릴 예정이다."},{"w":"occur","pos":"v.","mean":"발생하다, 일어나다","note":"happen의 격식체: 오류·사고·정전 등 예기치 않은 일 발생 (수동태 ❌)","ex":"A brief power outage occurred at midnight.","exKo":"자정에 짧은 정전이 발생했다."},{"w":"arise","pos":"v.","mean":"발생하다, (문제·기회가) 생기다","note":"갈등·오류·상황·기회가 수면 위로 새롭게 떠오름 (수동태 ❌)","ex":"Call us if any billing questions arise.","exKo":"청구 관련 문의가 생기면 연락 주세요."},{"w":"happen","pos":"v.","mean":"일어나다, 우연히 ~하다","note":"가장 일상적이고 범용적인 발생 동사 (수동태 ❌)","ex":"What happened to the morning shuttle?","exKo":"아침 셔틀버스에 무슨 일 생겼어?"}],"spoken":[{"w":"come up","pos":"phr.","mean":"(예상 못 한 일·문제가) 갑자기 생기다","note":"회화 1순위: arise 대신 '갑자기 급한 일이 생겼어'","ex":"Sorry, something urgent came up at work.","exKo":"미안, 회사에 갑자기 급한 일이 생겼어."}]},{"id":"invoice_receipt","title":"청구서 · 영수증 · 명세서 · 견적서","axis":"결제 시점: 결제 전 금액 예측 → 결제 요청 청구서 → 결제 후 지불 증명 영수증","summary":"estimate/quote(결제 전 견적) → invoice/bill(결제 요청 청구서) → receipt(결제 완료 영수증)","items":[{"w":"invoice","pos":"n.","mean":"송장, 청구서 (B2B 결제 전)","note":"공급업체가 거래처에 품목·금액을 적어 결제해 달라고 보내는 공식 청구서","ex":"Please pay the invoice within 30 days.","exKo":"30일 이내에 청구서 대금을 결제해 주세요."},{"w":"bill","pos":"n.","mean":"고지서, 계산서 (결제 전)","note":"공과금(utility bill)·식당 계산서·카드 명세서 등 일상·일반 청구서","ex":"Monthly utility bills are included in rent.","exKo":"월 공과금은 임대료에 포함되어 있다."},{"w":"receipt","pos":"n.","mean":"영수증 (결제 완료 후)","note":"돈을 이미 지불했다는 증명서 (환불·경비 환급에 필수)","ex":"Attach your receipt for expense reimbursement.","exKo":"경비 환급을 위해 영수증을 첨부하세요."},{"w":"quote","pos":"n.","mean":"견적액, 견적서 (거래 전)","note":"업체가 작업·납품 전에 확정적으로 제시하는 가격 견적 (estimate는 대략 추정)","ex":"We compared quotes from three print shops.","exKo":"인쇄소 세 곳의 견적을 비교했다."}],"spoken":[{"w":"check","pos":"n.","mean":"식당 계산서 (미국 회화)","note":"미국 식당에서 bill 대신 '계산서 주세요' 할 때 1순위","ex":"Excuse me, could we get the check please?","exKo":"저기요, 계산서 좀 주시겠어요?"}]},{"id":"praise_compliment","title":"칭찬하다 · 표창하다 · 감사하다","axis":"상황: 성과·능력 공개 칭찬 vs 외모·센스 기분 좋은 덕담 vs 공식 표창 vs 호의 가치 인정","summary":"praise(성과 공개 칭찬) vs compliment(가벼운 덕담) vs recognize/commend(공식 표창) vs appreciate(호의 깊이 감사)","items":[{"w":"praise","pos":"v.","mean":"칭찬하다, 극찬하다","note":"뛰어난 업무 성과·서비스 품질에 대해 진지하고 공개적으로 높이 평가","ex":"Clients praised the team's fast response.","exKo":"고객들은 팀의 빠른 대응을 칭찬했다."},{"w":"compliment","pos":"v.","mean":"칭찬하다, 덕담하다","note":"상대의 발표·옷차림·음식에 기분 좋게 건네는 칭찬 (complement 보완 ❌)","ex":"She complimented him on his clear slides.","exKo":"그녀는 그의 깔끔한 슬라이드를 칭찬했다."},{"w":"recognize","pos":"v.","mean":"표창하다, 공로를 인정하다","note":"회사가 장기 근속·뛰어난 실적을 공식 시상/인정함 (recognize A for B)","ex":"The firm recognized Ms. Bae for 20 years of service.","exKo":"회사는 배 씨의 20년 근속 공로를 표창했다."},{"w":"appreciate","pos":"v.","mean":"감사하다, 진가를 인정하다","note":"thank you보다 상대의 수고·배려·가치를 깊이 알아준다는 느낌 (사람 목적어 ❌)","ex":"We truly appreciate your patience today.","exKo":"오늘 기다려 주셔서 진심으로 감사드립니다."}],"spoken":[{"w":"appreciate it","pos":"phr.","mean":"진짜 고마워요 (수고 인정)","note":"미국 회화에서 thank you보다 더 따뜻하고 진심 어린 감사 표현","ex":"Thanks for covering my shift, I really appreciate it.","exKo":"내 근무 대신 서 줘서 진짜 고마워."},{"w":"kudos to","pos":"phr.","mean":"~에게 박수를, 정말 수고했어","note":"미국 직장 슬랙·회의에서 동료 성과를 칭찬할 때 최다 빈출","ex":"Huge kudos to the IT team for the smooth launch!","exKo":"매끄럽게 출시해 준 IT팀 정말 대단해!"}]},{"id":"scarce_exclusive","title":"드문 · 부족한 · 독점적인 · 독특한","axis":"초점: 수요 대비 물량 부족 vs 흔치 않아 귀함 vs 특정인 전용·독점 vs 세상에 하나뿐인 독특함","summary":"scarce(물량·자원 부족) vs rare(빈도 드문·희귀) vs exclusive(회원 전용·독점) vs unique(유일무이·독특)","items":[{"w":"scarce","pos":"a.","mean":"부족한, 드문 (공급 부족)","note":"필요한 양에 비해 주차 공간·자원·인력이 턱없이 모자람","ex":"Downtown parking is scarce during peak hours.","exKo":"피크 시간대에는 도심 주차 공간이 부족하다."},{"w":"rare","pos":"a.","mean":"드문, 희귀한","note":"자주 일어나지 않거나 흔히 보기 어려워 귀함 (rare opportunity)","ex":"This is a rare opportunity to tour the lab.","exKo":"연구실을 견학할 흔치 않은 기회다."},{"w":"exclusive","pos":"a.","mean":"독점적인, 회원 전용의","note":"다른 사람은 제외(exclude)하고 특정 VIP·계약사에게만 허용","ex":"Members get exclusive early access to sales.","exKo":"회원은 세일에 독점 조기 접속 혜택을 받는다."},{"w":"unique","pos":"a.","mean":"독특한, 유일무이한","note":"다른 것과 구별되는 개성 있고 하나뿐인 특징","ex":"Each ceramic mug has a unique hand-painted pattern.","exKo":"각 도자기 머그잔은 독특한 수작업 무늬가 있다."}],"spoken":[{"w":"hard to come by","pos":"phr.","mean":"구하기 힘든, 드문","note":"회화에서 scarce/rare 대신 아주 자연스럽게 쓰는 표현","ex":"Good mechanics are hard to come by these days.","exKo":"요즘 실력 좋은 정비공 구하기가 쉽지 않아."}]},{"id":"adjacent_remote","title":"인접한 · 지역의 · 국내의 vs 해외의 · 외진","axis":"거리: 벽 맞댄 바로 옆 vs 지역 내 vs 국내 vs 바다 건너 해외 vs 동떨어진 외진 곳","summary":"adjacent to(바로 옆 인접) vs local(동네·현지) vs regional(광역 지역) vs domestic(국내) vs overseas(해외) vs remote(외진·원격)","items":[{"w":"adjacent","pos":"a.","mean":"인접한, 바로 옆의","note":"건물·주차장·방이 바로 맞붙어 있음 (adjacent to)","ex":"The hotel is adjacent to the subway station.","exKo":"호텔은 지하철역 바로 옆에 인접해 있다."},{"w":"local","pos":"a.","mean":"지역의, 현지의","note":"내가 속한 동네·도시 단위의 현지 주민·농장·업체","ex":"The cafe buys milk from local organic farms.","exKo":"카페는 현지 유기농 농장에서 우유를 산다."},{"w":"regional","pos":"a.","mean":"지역의 (광역권·권역)","note":"local보다 넓은 도·권역·아시아 지역 본부 단위","ex":"Our regional branch oversees southern provinces.","exKo":"지역 지사가 남부 지방 전체를 총괄한다."},{"w":"domestic","pos":"a.","mean":"국내의, 내수의","note":"한 나라 안 (반대: international / overseas)","ex":"Domestic sales offset slower overseas demand.","exKo":"내수 판매가 해외 수요 둔화를 상쇄했다."},{"w":"remote","pos":"a.","mean":"외진, 원격의, 희박한","note":"물리적으로 멀리 떨어진 시골/오지, 또는 사무실 밖 원격 근무(remote work)","ex":"Most staff work remote twice a week.","exKo":"대부분의 직원은 주 2회 원격 근무한다."}],"spoken":[{"w":"right next door","pos":"phr.","mean":"바로 옆집/옆 건물에","note":"회화에서 adjacent to 대신 가장 생생하게 쓰는 표현","ex":"A great noodle shop opened right next door.","exKo":"바로 옆 건물에 맛있는 국숫집이 열렸어."}]},{"id":"strict_thorough","title":"엄격한 · 까다로운 · 철저한","axis":"초점: 규칙 예외 없음 vs 검사·기준 매우 까다로움 vs 빠짐없이 꼼꼼함","summary":"strict(규칙 예외 없음) vs stringent/rigorous(기준·시험 매우 까다로움) vs comprehensive(포괄적) vs thorough(구석구석 철저)","items":[{"w":"strict","pos":"a.","mean":"엄격한","note":"마감일·보안·안전 규정에 예외를 두지 않음 (strict deadline)","ex":"All plants enforce strict safety protocols.","exKo":"모든 공장은 엄격한 안전 수칙을 시행한다."},{"w":"rigorous","pos":"a.","mean":"엄격한, 혹독하고 철저한","note":"테스트·품질 검사·훈련 강도가 매우 높고 깐깐함","ex":"Every device undergoes rigorous quality testing.","exKo":"모든 기기는 철저한 품질 검사를 거친다."},{"w":"stringent","pos":"a.","mean":"엄격한, 까다로운 (규제·기준)","note":"환경 규제·금융 심사·안전 기준이 빡빡하게 조여져 있음","ex":"New vehicles meet stringent emission rules.","exKo":"신차들은 까다로운 배출 규제를 충족한다."},{"w":"comprehensive","pos":"a.","mean":"포괄적인, 종합적인","note":"관련된 모든 분야·항목을 빠짐없이 넓게 다 아우름","ex":"The report offers a comprehensive market review.","exKo":"그 보고서는 포괄적인 시장 분석을 제공한다."}],"spoken":[{"w":"by-the-book","pos":"a.","mean":"원칙대로 깐깐한","note":"융통성 없이 규정을 철저히 따르는 스타일을 말할 때","ex":"She's a very by-the-book inspector.","exKo":"그녀는 원칙대로 아주 깐깐하게 점검하는 분이야."}]},{"id":"diverse_various","title":"다양한 · 여러 가지의 · 모둠의","axis":"초점: 배경·성격이 서로 다름 vs 종류가 여러 개 vs 골고루 섞인 모둠 vs 폭넓은 범위","summary":"diverse(서로 다른 배경·다양성) vs various(여러 종류의) vs assorted(모둠으로 섞인) vs extensive(광범위한)","items":[{"w":"diverse","pos":"a.","mean":"다양한 (서로 다름 강조)","note":"문화·배경·전공·고객층이 서로 다채롭게 섞여 있음","ex":"Our team brings together diverse backgrounds.","exKo":"우리 팀은 다양한 배경의 인재들이 모여 있다."},{"w":"various","pos":"a.","mean":"여러 가지의, 다양한","note":"단순히 여러 종류·옵션이 많음을 나타낼 때 (가장 범용)","ex":"The store offers various payment options.","exKo":"매장은 여러 가지 결제 수단을 제공한다."},{"w":"assorted","pos":"a.","mean":"모둠의, 갖가지의","note":"다과·쿠키·색상 등을 여러 종류 골고루 한 상자에 섞어 놓음","ex":"Coffee and assorted pastries will be served.","exKo":"커피와 모둠 페이스트리가 제공될 것이다."},{"w":"extensive","pos":"a.","mean":"광범위한, 폭넓은","note":"경력·조사·리모델링 범위가 넓고 깊이 있음","ex":"She has extensive experience in logistics.","exKo":"그녀는 물류 분야에서 폭넓은 경력을 갖고 있다."}],"spoken":[{"w":"a wide range of","pos":"phr.","mean":"폭넓은, 아주 다양한","note":"토익·회화 모두에서 various보다 세련되게 자주 씀","ex":"We carry a wide range of ergonomic chairs.","exKo":"인체공학적 의자를 아주 다양하게 취급합니다."}]},{"id":"collaborate_cooperate","title":"협력하다 · 협조하다 · 협상하다","axis":"방식: 공동 결과물 함께 제작 vs 서로 돕고 협조 vs 조건 주고받으며 타결","summary":"collaborate(공동 프로젝트 협업) vs cooperate(서로 협조·규정 협력) vs negotiate(조건 협상·타결)","items":[{"w":"collaborate","pos":"v.","mean":"협업하다, 공동 작업하다","note":"co(함께)+labor(일하다) → 두 팀·기업이 하나의 신제품·연구를 같이 만듦","ex":"Designers collaborated with engineers on the app.","exKo":"디자이너와 엔지니어들이 앱을 공동 작업했다."},{"w":"cooperate","pos":"v.","mean":"협조하다, 협력하다","note":"상대의 요청·수사·지침에 순응하고 서로 돕는 태도 (Thank you for cooperating)","ex":"We thank all tenants for cooperating during repairs.","exKo":"수리 중 협조해 주신 모든 세입자분께 감사드립니다."},{"w":"negotiate","pos":"v.","mean":"협상하다, 타결하다","note":"가격·계약 조건·연봉을 서로 주고받으며 합의점을 찾음","ex":"Purchasing negotiated a 15% bulk discount.","exKo":"구매팀이 15% 대량 구매 할인을 협상해 냈다."}],"spoken":[{"w":"team up with","pos":"phr.","mean":"~와 손잡다, 한 팀이 되다","note":"회화에서 collaborate with 대신 가장 활기차게 씀","ex":"We teamed up with a local bakery for the event.","exKo":"이번 행사에서 동네 빵집이랑 손잡았어."}]},{"id":"exceed_surpass","title":"초과하다 · 능가하다 · 앞서다","axis":"뉘앙스: 한도·예산·기준선 넘김 vs 기록·기대치를 훌쩍 뛰어넘음 vs 경쟁자보다 성과 우수","summary":"exceed(한도·기준 초과) vs surpass(기대·기록 훌쩍 능가) vs outperform(경쟁자보다 실적 우수)","items":[{"w":"exceed","pos":"v.","mean":"초과하다, 넘다","note":"무게 한도·예산·목표치 등 정해진 숫자 선을 넘김 (긍정·부정 모두)","ex":"Carry-on bags must not exceed 10 kilograms.","exKo":"기내 수하물은 10kg을 초과해서는 안 된다."},{"w":"surpass","pos":"v.","mean":"능가하다, 뛰어넘다","note":"이전 기록·경쟁자·기대치를 멋지게 훌쩍 뛰어넘음 (주로 긍정)","ex":"Attendance surpassed our highest expectations.","exKo":"참석자 수가 우리의 최고 기대치를 뛰어넘었다."},{"w":"outperform","pos":"v.","mean":"실적이 ~을 능가하다","note":"같은 조건에서 경쟁 제품·시장 평균보다 더 나은 성능을 냄","ex":"Our new battery outperformed rival models.","exKo":"신형 배터리는 경쟁 모델보다 성능이 뛰어났다."}],"spoken":[{"w":"go above and beyond","pos":"phr.","mean":"기대 이상으로 최선을 다하다","note":"고객 응대·동료 칭찬에서 exceed expectations의 회화 끝판왕","ex":"The concierge went above and beyond to help us.","exKo":"컨시어지 직원이 기대 이상으로 정성껏 도와줬어."}]},{"id":"approve_authorize","title":"승인하다 · 허가하다 · 동의하다","axis":"초점: 요청·예산 OK 결재 vs 법적·보안 권한 부여 vs 공식 허락 vs 상호 의견 일치","summary":"approve(요청·예산 승인) vs authorize(공식 권한 부여) vs permit(행동 허용) vs consent(동의)","items":[{"w":"approve","pos":"v.","mean":"승인하다, 찬성하다","note":"상사·위원회가 예산·휴가·제안서를 검토 후 OK 결재 (타동사)","ex":"The committee approved the research budget.","exKo":"위원회는 연구 예산을 승인했다."},{"w":"authorize","pos":"v.","mean":"권한을 부여하다, 인가하다","note":"출입·결제·서명할 수 있는 공식 권리/자격을 부여함 (authorized personnel)","ex":"Only managers can authorize refunds over $500.","exKo":"관리자만 500달러 초과 환불을 승인(인가)할 수 있다."},{"w":"permit","pos":"v.","mean":"허용하다, 허락하다","note":"규정상 특정 장소·행동을 할 수 있게 허용함 (allow의 격식체)","ex":"Photography is not permitted inside the gallery.","exKo":"갤러리 내부에서는 사진 촬영이 허용되지 않는다."},{"w":"consent","pos":"v.","mean":"동의하다, 승낙하다","note":"개인정보 사용·약관·제안에 자발적으로 동의함 (consent to)","ex":"Participants consented to anonymous data use.","exKo":"참가자들은 익명 데이터 활용에 동의했다."}],"spoken":[{"w":"sign off on","pos":"phr.","mean":"최종 결재·승인하다","note":"미국 회사에서 approve 대신 결재 도장 찍을 때 최다 빈출","ex":"The director hasn't signed off on the draft yet.","exKo":"이사님이 아직 초안에 최종 승인 안 하셨어."},{"w":"give the green light","pos":"phr.","mean":"진행 허가를 내리다 (초록불 켜주다)","note":"프로젝트 착수 승인을 받았을 때","ex":"Management finally gave us the green light!","exKo":"경영진이 드디어 진행 허가를 내렸어!"}]},{"id":"relocate_transfer","title":"이전하다 · 전근 가다 · 운송하다 · 통근하다","axis":"이동 대상: 회사·주거지 통째로 이사 vs 직원 전근·자금 이체 vs 화물 수송 vs 매일 출퇴근","summary":"relocate(사옥·주거지 이전) vs transfer(지점 전근·계좌 이체) vs transport(화물·승객 수송) vs commute(출퇴근)","items":[{"w":"relocate","pos":"v.","mean":"이전하다, 이주하다","note":"회사 본사·공장·거주지를 다른 도시·건물로 통째로 옮김","ex":"Our headquarters will relocate downtown in May.","exKo":"본사가 5월에 도심으로 이전할 예정이다."},{"w":"transfer","pos":"v.","mean":"전근 가다, 이체하다, 환승하다","note":"같은 회사 내 다른 지점으로 이동하거나, 돈·파일·교통편을 갈아탐","ex":"Ms. Lee transferred to the Singapore branch.","exKo":"이 씨는 싱가포르 지점으로 전근 갔다."},{"w":"transport","pos":"v.","mean":"운송하다, 수송하다","note":"트럭·기차·배로 화물·물자·승객을 물리적으로 실어 나름","ex":"Rail lines transport freight across the country.","exKo":"철도 노선이 전국으로 화물을 수송한다."},{"w":"commute","pos":"v.","mean":"통근하다, 출퇴근하다","note":"집과 직장/학교 사이를 매일 규칙적으로 왕복 이동함","ex":"He commutes to work by subway every day.","exKo":"그는 매일 지하철로 출퇴근한다."}],"spoken":[{"w":"head over","pos":"phr.","mean":"~쪽으로 이동하다, 넘어가다","note":"회의실·식당·다른 장소로 가볍게 이동할 때","ex":"Let's head over to Room B now.","exKo":"이제 B 회의실로 넘어가자."}]},{"id":"merely_solely","title":"단지 · 오직 · 전적으로","axis":"초점: 대수롭지 않게 '그저 ~일 뿐' vs 딱 하나만 '오직 단독으로' vs 강조·완화 '그냥'","summary":"solely(오직 단독으로·only 격식) vs merely(그저 ~일 뿐·작음 강조) vs simply(단순히·그냥) vs exclusively(독점·전용으로)","items":[{"w":"solely","pos":"ad.","mean":"오직, 단독으로","note":"다른 요인/사람 없이 딱 그것 하나만으로 (sole=유일한)","ex":"Admissions are not based solely on test scores.","exKo":"합격 여부는 시험 점수만으로 결정되지 않는다."},{"w":"merely","pos":"ad.","mean":"단지, 그저 ~에 불과한","note":"크기·중요성·의도가 대단치 않고 작음을 강조할 때 (just의 격식체)","ex":"I was merely asking for a quick update.","exKo":"그저 간단한 현황만 여쭤본 것뿐이에요."},{"w":"simply","pos":"ad.","mean":"단순히, 그저, 간단히","note":"복잡하지 않고 명쾌하게(간단히 버튼만 누르세요) 또는 강조","ex":"Simply scan your badge at the turnstile.","exKo":"개찰구에서 간단히 출입증만 태그하세요."},{"w":"exclusively","pos":"ad.","mean":"독점적으로, 전용으로","note":"다른 대상을 배제하고 오직 특정 그룹·목적에만 국한됨","ex":"These spots are reserved exclusively for clients.","exKo":"이 주차 자리는 고객 전용으로 지정되어 있다."}],"spoken":[{"w":"just","pos":"ad.","mean":"그냥, 단지 (회화 만능)","note":"미국 회화에서는 merely/simply 대신 90% just로 부드럽게 말함","ex":"I'm just using it to look up vocabulary.","exKo":"그냥 단어 찾아보는 용도로만 쓰고 있어."}]}];
+
+      const OPAQUE_WHY_MAP = {"fill in for":"fill(빈칸을 채우다) + in(안으로) + for(~대신) → 결근한 사람의 빈자리에 대신 들어가 채워 주는 그림 → ~을 대신하다/대타 서다","fill in":"fill(채우다) + in(안으로) → 빈칸 안쪽에 내용을 채워 넣는 그림 → 기입하다/작성하다","fill out":"fill(채우다) + out(끝까지 전부) → 양식 전체를 빈칸 없이 끝까지 다 채우는 그림 → (양식을) 작성하다","fill up":"fill(채우다) + up(꼭대기까지 꽉) → 컵·좌석·탱크가 끝까지 꽉 차는 그림 → 가득 차다","fill up quickly":"fill up(끝까지 꽉 차다) + quickly(빠르게) → 좌석·정원이 금세 꽉 차버리는 그림 → 자리가 빨리 차다","put on":"put(놓다) + on(몸 표면에 접촉) → 옷·모자·장갑을 몸 위에 올리는 동작 → 입다/착용하다","put away":"put(놓다) + away(시야 밖 제자리로) → 꺼내 놓은 물건을 원래 자리로 치우는 그림 → 치우다/정리하다","put up":"put(놓다) + up(위로/눈에 띄게) → 천막·표지판·공고문을 위로 세우거나 벽에 붙이는 그림 → 세우다/설치하다/게시하다","put together":"put(놓다) + together(함께) → 흩어진 부품·자료를 한데 모아 조립하는 그림 → 준비하다/조립하다/작성하다","put on hold":"put(놓다) + on hold(정지/대기 상태 위에) → 프로젝트·주문을 대기 선반에 올려 멈춰 둔 그림 → 보류하다","put an ad":"put(올려놓다) + an ad(광고) → 지면·화면에 광고를 올리는 그림 → 광고를 내다","put off":"put(밀어 놓다) + off(떼어 멀리) → 당장 할 일을 지금 시점에서 떼어내 나중으로 밀어버리는 그림 → 미루다/연기하다","put someone off":"put(밀어 놓다) + off(스위치 끄듯 멀리) → 상대의 마음·관심을 딱 떼어내 멀리 밀어버리는 그림 → 정 떨어지게 하다/김 빼다","turn on":"turn(돌리다) + on(회로 연결) → 스위치·손잡이를 돌려 전기가 붙은 상태(on)로 만드는 그림 → 켜다","turn out":"turn(뒤집다/돌다) + out(밖으로 드러남) → 감춰진 게 밖으로 뒤집혀 최종 정체가 드러나는 그림 → ~으로 판명되다","turn around":"turn(돌리다) + around(정반대 방향으로) → 나쁘던 실적·흐름이 180도 돌아 좋은 쪽으로 바뀌는 그림 → 호전되다/반전시키다","turn to":"turn(몸을 돌리다) + to(~쪽으로) → 도움·정보가 필요해 그 사람·자료 쪽으로 고개를 돌리는 그림 → 의지하다/참조하다","turn down":"turn(돌리다/접다) + down(아래로) → 명단·볼륨에서 아래로 꺾어 제치는 그림 → 거절하다/소리 줄이다","take off":"take(가져가다) + off(몸·바닥에서 떼어냄) → 옷을 몸에서 떼어내고(벗다), 비행기가 땅에서 떨어지는(이륙하다) 그림","take over":"take(잡다) + over(상대 자리로 넘겨받아) → 넘겨받은 업무·직책 위에 올라타 맡는 그림 → 인계받다/인수하다","take turns":"take(차지하다) + turns(차례) → 각자 돌아오는 순서를 하나씩 잡는 그림 → 교대로 하다","take apart":"take(가져가다) + apart(따로따로 떨어지게) → 붙어 있는 부품을 하나씩 떼어내는 그림 → 분해하다","take place":"take(차지하다) + place(자리) → 예정된 행사가 실제 시공간 한자리를 차지하고 열리는 그림 → 열리다/개최되다","take time":"take(가져가다/소모하다) + time(시간) → 어떤 일이 시간을 가져가는 그림 → 시간이 걸리다/시간을 내다","take on":"take(잡다) + on(어깨 위에 올림) → 새 업무·책임·직원을 자기 어깨 위로 짊어지는 그림 → 떠맡다/채용하다","take effect":"take(취하다) + effect(효력) → 법·약·규정이 실제 작동하는 효력을 갖게 되는 그림 → 시행되다/효과 나타나다","take charge of":"take(잡다) + charge(짐/책임) → 책임이라는 짐을 직접 손에 쥐는 그림 → ~을 담당하다","take into account":"take(들여오다) + into account(계산·장부 안으로) → 판단 장부 안에 요소를 포함시키는 그림 → 고려하다","take into consideration":"take(들여오다) + into consideration(검토 범위 안으로) → 검토 테이블 위에 그 조건을 올려놓는 그림 → 고려하다","take care of":"take(취하다) + care(돌봄/주의) → 신경과 책임을 내가 직접 맡는 그림 → 처리하다/돌보다","take measures":"take(취하다) + measures(조치/방안) → 측정된 구체적 대책을 꺼내 실행하는 그림 → 조치를 취하다","pick up":"pick(콕 집다) + up(위로 들어 올림) → 물건을 집어 들고, 사람을 차에 태우고, 언어를 자연스레 습득하는 그림","work on":"work(일하다) + on(대상 위에 계속 붙어서) → 특정 프로젝트·과제 위에 계속 매달려 손보는 그림 → ~을 작업하다","work out":"work(노력/가동) + out(밖으로 결과 도출) → 몸을 써서 땀 빼거나(운동하다), 문제가 풀려 결과로 나오는(해결되다/잘 풀리다) 그림","set up":"set(놓다) + up(똑바로 세워 완성) → 부스·장비·회의를 제자리에 세워 쓸 준비를 끝내는 그림 → 설치하다/(회의를) 잡다","set aside":"set(놓다) + aside(한쪽 옆에) → 쓰지 않고 따로 옆에 챙겨 두는 그림 → 따로 떼어 두다/저축하다","set apart":"set(놓다) + apart(따로 떨어뜨려) → 무리에서 한 걸음 떼어 놓아 돋보이게 하는 그림 → 구별하다/차별화하다","set forth":"set(놓다) + forth(앞으로 내어) → 계획·조건을 눈앞에 쭉 펼쳐 보이거나(제시하다), 앞으로 나아가는(출발하다) 그림","run out":"run(흘러가다) + out(바깥으로 다 빠져나감) → 모래·기름·토너가 밖으로 다 흘러 바닥나는 그림 → 다 쓰다/떨어지다","run out of":"run out(다 빠져 바닥나다) + of(~로부터) → 재고·시간이 완전히 바닥난 그림 → ~이 다 떨어지다","run into a problem":"run(달리다) + into(부딪쳐 안으로) → 가다가 벽처럼 문제에 정면 충돌하는 그림 → 문제에 부딪히다","run the show":"run(굴리다/운영하다) + the show(공연·행사 전체) → 무대 전체를 실제로 돌리는 그림 → 전체를 총괄하다","bring up":"bring(가져오다) + up(수면 위로) → 물속에 있던 화제·창을 위로 끌어올리는 그림 → 화제를 꺼내다/화면에 띄우다","bring about":"bring(데려오다) + about(사방·주변에) → 어떤 일이 주변에 실제로 벌어지게 끌고 오는 그림 → 야기하다/초래하다","make it":"make(만들어 내다) + it(그 목표/자리) → 원하는 시간·장소·성과를 기어코 만들어 내는 그림 → 참석하다/해내다/성공하다","make sure":"make(만들다) + sure(확실한 상태) → 빈틈없이 확실한 상태로 고정해 두는 그림 → 반드시 확인하다","make clear":"make(만들다) + clear(투명한 상태) → 모호한 부분을 투명하게 밝혀 놓는 그림 → 명료하게 하다","make up for":"make(만들다) + up(위로 끝까지 채워) + for(~의 대가로) → 손실·결함으로 패인 구멍을 위로 끝까지 메우는 그림 → 만회하다/보상하다","look into":"look(보다) + into(속 안으로 깊이) → 겉만 안 보고 문제 속을 깊이 들여다보는 그림 → 조사하다/알아보다","look forward to":"look(보다) + forward(앞을 향해) + to(~까지, 전치사) → 앞날을 설레며 바라보는 그림 (to 뒤 명사/~ing)","go ahead":"go(가다) + ahead(앞쪽 방향으로) → 망설임 없이 그대로 앞으로 밀고 나가는 그림 → 계속 진행하다/어서 하세요","go with":"go(가다) + with(~와 함께 짝지어) → 여러 선택지 중 하나를 들고 함께 가는 그림 → 고르다/선택하다/어울리다","go through":"go(가다) + through(터널 관통해 끝까지) → 어려운 과정을 관통해 겪거나, 서류를 처음부터 끝까지 훑는 그림 → 겪다/살펴보다","go over":"go(가다) + over(위에서 쭉 훑으며) → 문서·핵심 항목 위를 처음부터 끝까지 훑는 그림 → 검토하다","go by the book":"go by(기준 따라 가다) + the book(규정집) → 규정집 한 페이지도 안 빼고 그대로 따르는 그림 → 원칙·매뉴얼대로 하다","go above and beyond":"go(가다) + above(위로) + beyond(기대 선 너머) → 요구 기준선 훨씬 위 너머까지 가는 그림 → 기대 이상으로 해내다","come across":"come(오다) + across(가로질러 마주침) → 걷다가 반대편에서 툭 가로질러 만나는 그림 → 우연히 발견하다/만나다","come into effect":"come(오다) + into effect(효력 영역 안으로) → 새 규정이 종이를 벗어나 실제 효력 구간에 진입하는 그림 → 시행되다","come up":"come(오다) + up(수면 위로 툭) → 예상 못 한 일이나 아이디어가 갑자기 떠오르는 그림 → 갑자기 생기다/제기되다","come up with":"come up(떠오르다) + with(~을 들고서) → 머릿속에서 아이디어·대책을 건져 들고 나오는 그림 → (해결책을) 떠올리다","call off":"call(선언/부르다) + off(진행에서 떼어냄) → 예정된 행사·경기를 취소선 그어 떼어내는 그림 → 취소하다","call back":"call(전화하다) + back(되돌려) → 받은 연락을 도로 되돌려 거는 그림 → 회신 전화하다","check out":"check(확인/정산) + out(바깥으로 나감) → ① 정산하고 밖으로 나감(퇴실·대출·결제) ② 궁금해서 쓱 확인해 봄","check on":"check(살피다) + on(대상 위에 붙어) → 상태나 안부가 괜찮은지 짚어 확인하는 그림 → 상황을 확인하다","drop off":"drop(툭 떨어뜨리다) + off(내려서 분리) → 사람·소포를 목적지에 내려두고 떠나는 그림 → 내려주다/갖다 놓다","end up":"end(끝나다) + up(결국 그 지점에 도달) → 돌아돌아 최종적으로 어떤 결과에 닿는 그림 → 결국 ~하게 되다","show up":"show(보이다) + up(눈앞에 등장) → 빈자리에 모습이 불쑥 드러나는 그림 → 나타나다/출석하다","stand out":"stand(서다) + out(무리 바깥으로 튀어나와) → 남들 사이에서 밖으로 툭 튀어 보이는 그림 → 눈에 띄다/두드러지다","stand up for":"stand up(일어서다) + for(~을 위해 편들어) → 누군가를 지키려 자리를 박차고 일어서는 그림 → 지지하다/옹호하다","pay off":"pay(지불) + off(남은 빚·대가를 다 털어냄) → 빚을 끝까지 다 갚아 0으로 만들거나, 투입한 노력이 보상으로 돌아오는 그림 → 성과 나다/완납하다","fall short of":"fall(떨어지다) + short(짧게 모자라게) + of(~기준에) → 목표선까지 닿지 못하고 짧게 못 미치는 그림 → ~에 미달하다","fall behind":"fall(떨어지다) + behind(뒤쪽으로 처짐) → 경쟁·일정 대열에서 뒤로 밀려나는 그림 → 뒤처지다/연체되다","cut back":"cut(자르다) + back(뒤로 줄여 당김) → 뻗어 나간 지출·규모를 잘라 뒤로 줄이는 그림 → 삭감하다/줄이다","cut back on":"cut back(줄여 자르다) + on(~항목 위에서) → 특정 비용·소비를 잘라 줄이는 그림 → ~을 절감·삭감하다","cut down on":"cut(자르다) + down(아래로 낮춰) + on(~항목) → 소비·습관 양을 아래로 뚝 낮추는 그림 → ~을 줄이다","scale back":"scale(눈금/규모) + back(뒤로 한 칸) → 프로젝트·인력 규모 눈금을 한 단계 줄이는 그림 → 규모를 축소하다","ramp up":"ramp(경사로) + up(위로 쭉 올림) → 경사로를 따라 속도·생산량을 확 끌어올리는 그림 → 대폭 늘리다","step up":"step(발을 내딛다) + up(한 계단 위로) → 보안·노력 수준을 한 단계 올리거나 책임지고 앞으로 나서는 그림","step down":"step(발을 떼다) + down(한 계단 아래로) → 높은 직책·단상에서 스스로 내려오는 그림 → 물러나다/사임하다","level off":"level(평평하게) + off(흐름이 안정됨) → 치솟거나 떨어지던 그래프가 평평하게 누워 안정되는 그림 → 안정되다/보합세","close down":"close(닫다) + down(완전히 바닥까지) → 문 닫는 걸 넘어 영업·시설을 완전히 내리는 그림 → 폐쇄/폐업하다","shut down":"shut(걸어 잠그다) + down(밑으로 뚝 꺼뜨림) → 스위치 내리듯 서버·공장을 완전히 정지시키는 그림 → 중단/폐쇄하다","lay off":"lay(내려놓다) + off(일자리에서 떼어냄) → 경영난으로 직원을 업무에서 잠시/영구히 떼어 놓는 그림 → 해고하다","hang on to":"hang(매달리다) + on(떨어지지 않게) + to(~에) → 버리지 않고 꼭 붙잡고 있는 그림 → 계속 보관하다","hand out":"hand(손으로) + out(밖으로 여러 사람에게) → 손에서 사방으로 나눠 주는 그림 → 배포하다","pass on":"pass(넘기다) + on(다음 사람 위로 이어) → 바통 넘기듯 메시지·정보를 이어 넘기는 그림 → 전달하다 / (제안을) 사양하다","pass along":"pass(넘기다) + along(쭉 따라) → 줄 따라 옆 사람에게 소식을 자연스레 흘려보내는 그림 → 전해 주다","pass off":"pass(넘기다) + off(내 손에서 떼어냄) → 귀찮은 일이나 가짜를 떼어내 남에게 슬쩍 넘기는 그림 → 떠넘기다","get back to":"get back(되돌아가다) + to(~에게) → 확인을 마친 뒤 다시 그 사람에게 답을 들고 돌아오는 그림 → 다시 연락하다","get rid of":"get(되다) + rid(치워져 자유로운) + of(~로부터) → 골칫거리나 낡은 물건을 떼어내 홀가분해지는 그림 → 없애다/처분하다","get to":"get(도달하다) + to(~지점까지) → 애써 이동해서 목적지까지 닿는 그림 → 도착하다 / ~할 기회를 얻다","get in the way":"get(들어가다) + in the way(가는 길 한가운데) → 내가 가는 길목에 턱 걸려 막는 그림 → 방해가 되다","get the word out":"get(만들다) + the word(소식) + out(세상 밖으로) → 소식이 밖으로 쫙 퍼지게 만드는 그림 → 널리 알리다","get the money back":"get(받다) + the money(돈) + back(내 쪽으로 도로) → 냈던 돈을 다시 받아 오는 그림 → 환불받다","get a better sense of":"get(얻다) + better sense(더 정확한 감각) + of(~에 대해) → 흐릿하던 상황을 손에 잡히듯 이해하는 그림 → 더 잘 파악하다","follow up with":"follow(따라가다) + up(끝까지 채워) + with(~에게) → 첫 연락 후 안 끊기게 다시 챙겨 연락하는 그림 → 후속 조치하다","follow up on":"follow up(끝까지 따라가 챙김) + on(~사안 위에서) → 특정 요청·이슈 진행 상황을 다시 챙기는 그림 → 후속 조치하다","follow through":"follow(따라가다) + through(끝 지점까지 관통) → 동작을 끝까지 빼듯 말한 약속을 완수하는 그림 → 끝까지 이행하다","keep up with":"keep up(속도를 안 떨어뜨리고 유지) + with(~와 나란히) → 빨라지는 수요·변화에 뒤처지지 않고 나란히 가는 그림 → 따라잡다","keep in mind":"keep(유지해 두다) + in mind(머릿속 안에) → 지우지 않고 머릿속 한켠에 계속 걸어 두는 그림 → 명심하다","keep tabs on":"keep(유지하다) + tabs(꼬리표/계산표) + on(~에) → 항목마다 꼬리표를 달아 계속 추적하는 그림 → 계속 주시하다","stick to":"stick(딱 달라붙다) + to(~표면에) → 계획·규칙에서 떨어지지 않고 붙어 있는 그림 → 고수하다/지키다","stick with":"stick(딱 달라붙다) + with(~와 함께) → 어려워도 포기 안 하고 사람·방법 곁에 계속 남는 그림 → 끝까지 함께하다","draw up":"draw(선을 그어 그리다) + up(완성본으로 올림) → 계약서·계획서의 틀을 조목조목 그려 완성하는 그림 → 작성하다","carry out":"carry(나르다/옮기다) + out(바깥 현장에 실현되게) → 계획이 머릿속에서 밖의 행동으로 옮겨지는 그림 → 수행하다","roll out":"roll(말린 걸 굴려 펼치다) + out(밖으로) → 설계도를 쭉 굴려 세상에 펼치는 그림 → 출시·도입하다","sign up":"sign(서명) + up(명단 위로 올림) → 명부 위쪽에 이름을 올려 합류하는 그림 → 등록·가입하다","sign off on":"sign(서명) + off(검토 끝, 통과 처리) + on(~에) → 문서에 결재 사인해 완료 도장 찍는 그림 → 최종 승인하다","sort out":"sort(종류별 정리) + out(어지러움에서 꺼내) → 엉킨 문제·오류를 하나씩 갈라 깔끔하게 푸는 그림 → 분류/해결하다","clear up":"clear(맑게 치움) + up(완전히) → 안개·오해가 말끔히 걷히는 그림 → 오해를 풀다/맑아지다","single out":"single(하나로) + out(무리 밖으로 콕 집어냄) → 여럿 중에서 딱 하나만 밖으로 뽑아 세우는 그림 → 선발/지목하다","point out":"point(손가락 가리킴) + out(드러나게 밖으로) → 남들이 못 본 오류·사실을 딱 집어 꺼내 보이는 그림 → 지적하다","break ground":"break(깨다) + ground(땅) → 첫 삽을 떠서 땅을 깨고 공사를 시작하는 그림 → 착공하다","break it down":"break(깨다) + down(작은 조각으로) → 큰 덩어리 개념을 작은 조각으로 쪼개기 쉽게 푸는 그림 → 쉽게 설명하다","wrap up":"wrap(포장해 싸다) + up(완전히 끝냄) → 발표·회의·업무를 깔끔히 포장해 매듭짓는 그림 → 마무리하다","tear down":"tear(찢어 부수다) + down(바닥으로 무너뜨림) → 낡은 건물을 뜯어 아래로 허무는 그림 → 철거하다","find out":"find(찾다) + out(숨어있던 걸 밖으로) → 몰랐던 사실이 수면 밖으로 밝혀져 알아내는 그림 → 알아내다/파악하다","try out":"try(시도) + out(꺼내 써봄) → 정식 채택 전에 실제로 꺼내 시험해 보는 그림 → 시험 사용하다","send over":"send(보내다) + over(건너편 상대에게) → 파일·자료를 건너편 동료 화면으로 넘겨 보내는 그림 → 보내주다","give a hand":"give(주다) + a hand(손 하나) → 내 일손 하나를 상대에게 보태 주는 그림 → 돕다","give a heads-up":"give(주다) + heads-up(고개 들어 앞을 보라는 신호) → 본격 공지 전 미리 고개 들어 대비하라고 귀띔해 주는 그림","give the green light":"give(주다) + green light(초록 신호등) → 멈춰 있던 계획에 출발 초록불을 켜 주는 그림 → 진행 허가 내리다","head over":"head(머리/방향을 향함) + over(건너편으로) → 몸을 돌려 옆 장소로 가볍게 이동하는 그림 → 넘어가다/가다","stumble on":"stumble(발이 걸려 툭) + on(~위에) → 의도 없이 가다가 발에 툭 걸리듯 만나는 그림 → 우연히 발견하다","stop by":"stop(잠시 멈추다) + by(옆/근처에) → 가는 길에 잠깐 옆에 들러 멈추는 그림 → 들르다","step out":"step(발걸음) + out(방/사무실 밖으로) → 잠깐 밖에 다녀오러 나가는 그림 → 잠시 자리 비우다","speak highly of":"speak(말하다) + highly(높은 수준으로) + of(~에 대해) → 평가를 위쪽 높은 위치에 두고 말하는 그림 → 높이 평가하다","deal with":"deal(카드 나눠 처리) + with(~와 맞서) → 문제·고객을 정면으로 받아 처리하는 그림 → 다루다/대처하다","cope with":"cope(버티며 감당) + with(~에 맞서) → 벅찬 상황·폭주하는 물량을 무너지지 않고 감당해 내는 그림 → 대처하다","depend on":"de(아래로) + pend(매달리다) + on(~위에) → 결과가 그 조건 위에 매달려 있는 그림 → ~에 달려 있다/의존하다","rely on":"re(다시/단단히) + ly(묶다) + on(~위에) → 단단히 기대어 묶어 둔 그림 → 의존하다/신뢰하다","attend to":"ad(~쪽으로) + tend(뻗어 기울임) + to(~에) → 주의와 손을 그 일 쪽으로 뻗어 챙기는 그림 → 처리하다/주목하다","wait on":"wait(기다리다) + on(손님 곁에 붙어서) → 주문 나올 때까지 테이블 곁에서 대기하며 챙기는 그림 → 시중들다/응대하다","leave for the day":"leave(떠나다) + for the day(오늘 하루치 일을 마치고) → 오늘 일과를 닫고 나서는 그림 → 퇴근하다","back out":"back(뒷걸음질) + out(약속·판 밖으로) → 들어가기로 했다가 뒤로 슬쩍 빠져나오는 그림 → 막판에 발을 빼다","back someone up":"back(등 뒤를) + up(위로 받쳐 줌) → 무너지지 않게 등 뒤를 든든히 받쳐 주는 그림 → 지지하다/편들다","pitch in":"pitch(던져 넣다) + in(공동 바구니 안으로) → 각자 힘·돈을 공동 통에 함께 던져 보태는 그림 → 함께 거들다","hold off on":"hold(붙잡아 멈춤) + off(떼어 멀리) + on(~항목) → 결정을 손으로 잠깐 막아 두고 미루는 그림 → 잠시 보류하다","push back":"push(밀다) + back(뒤쪽 날짜로) → 달력 위의 마감일·회의를 뒤 칸으로 밀어버리는 그림 → (일정) 연기하다","let someone know":"let(허용하다) + know(알게 되게) → 정보가 상대에게 닿아 알게 해 두는 그림 → 알려 주다","spread the word":"spread(넓게 펴다) + the word(소식/말) → 한 사람의 말을 사방에 쫙 펼치는 그림 → 소문을 퍼뜨리다","reach out":"reach(팔을 뻗다) + out(상대 쪽 바깥으로) → 먼저 상대에게 손(연락)을 뻗는 그림 → 연락하다/문의하다","mess up":"mess(엉망) + up(완전히) → 깔끔하던 일정·물건·시험을 완전히 헝클어뜨리는 그림 → 망치다/꼬이게 하다","hook someone up with":"hook(고리로 연결) + up(딱 이어줌) + with(~와) → 필요한 물건·기회·인맥을 고리로 연결해 챙겨 주는 그림","team up with":"team up(팀으로 묶음) + with(~와) → 손잡고 한 팀을 꾸리는 그림 → 협력하다/손잡다","call for assistance":"call(부르다) + for(~을 얻으려) + assistance(도움) → 도움을 요청해 부르는 그림","log on to":"log(기록 남기다) + on(연결 켜짐) + to(~에) → 출입 기록 남기고 시스템에 접속하는 그림 → 로그인하다","pride oneself on":"pride(자부심 두다) + oneself(자기 자신을) + on(~위에) → 자기 자존심을 그 강점 위에 올려놓는 그림 → ~을 자부하다","exercise one's right":"exercise(몸처럼 실제로 움직여 씀) + right(권리) → 권리를 서랍에 안 두고 실제로 행사하는 그림","have yet to do":"have(가지고 있다) + yet(아직) + to do(할 일) → 해야 할 일이 아직 남은 상태로 있는 그림 → 아직 ~하지 않았다","have nothing to do with":"have nothing(가진 게 0) + to do with(~와 엮여 할 일) → 서로 얽힌 접점이 전혀 없는 그림 → 무관하다","have something to do with":"have something(뭔가 있음) + to do with(~와 엮일 일) → 서로 얽힌 접점이 있는 그림 → 관련이 있다","do one's best":"do(해내다) + one's best(자신의 최고치) → 낼 수 있는 최대치만큼 행동하는 그림 → 최선을 다하다","regard A as B":"regard(주의 깊게 바라봄) + A as B(B의 자격으로) → A를 B라는 기준으로 보는 그림 → A를 B로 여기다","attribute A to B":"at(~쪽으로) + tribute(공·몫을 바침) → 결과 A의 공/탓을 원인 B 쪽으로 돌려놓는 그림 → A를 B 덕/탓으로 돌리다","attribute one's success to":"attribute(원인을 돌리다) + success(성공) + to(~쪽으로) → 성공의 출처를 특정 요인에 귀속시키는 그림","account for":"account(셈/장부/설명) + for(~에 대해) → 전체 숫자에서 자기 몫을 설명해 채우는 그림 → 비율 차지하다/설명하다","socialize with":"social(사회적) + -ize(~화) + with(~와) → 사람들과 섞여 친목을 나누는 그림 → 어울리다","partner with":"partner(동반자가 됨) + with(~와) → 사업상 한 짝이 되어 협력하는 그림","talk someone out of":"talk(말로) + out of(계획 바깥으로) → 하려는 일의 바깥으로 말로 끌어내 빼내는 그림 → 말로 설득해 포기시키다","talk someone into":"talk(말로) + into(계획 안쪽으로) → 안 하려던 일 안쪽으로 말로 밀어 넣는 그림 → 말로 설득해 하게 만들다","pay someone back":"pay(돈 주다) + back(반대 방향으로 되돌림) → 받았던 돈·신세를 되돌려 갚는 그림 → 돈을 갚다","be supposed to":"be supposed(그렇게 가정·기대됨) + to(~하기로) → 주변이나 규칙이 당연히 그렇게 할 거라 전제하는 그림 → ~하기로 되어 있다","be about to":"be about(경계선 바로 근처) + to(~할) → 출발선 바로 직전에 서 있는 그림 → 막 ~하려고 하다","be bound to":"be bound(끈으로 꽁꽁 묶여 정해짐) + to(~하게) → 피할 수 없이 그쪽으로 묶여 있는 그림 → 반드시 ~하기 마련이다","be rained out":"rained(비가 와서) + out(일정 바깥으로 밀림) → 비 때문에 야외 행사가 취소돼 빠진 그림 → 우천 취소되다","be subject to":"sub(아래에) + ject(던져진) + to(~에) → 변경·수수료·승인 권한의 영향력 아래 놓인 그림 → ~의 대상이다/받기 쉽다","be entitled to":"en(넣음) + title(권리 명분/자격) + to(~에) → 공식 명분(자격)을 지녀 누릴 수 있는 그림 → 권리·자격이 있다","be eligible for":"e(밖으로) + lig(뽑다) + -ible(~가능) → 후보에서 뽑힐 조건이 되는 그림 → 자격이 있다","be exempt from":"ex(밖으로) + empt(꺼내어 뺌) + from(~에서) → 세금·의무 명단에서 밖으로 빼주는 그림 → 면제되다","be accustomed to":"ac(~에) + custom(습관) + to(~까지, 전치사) → 관습에 완전히 물들어 있는 그림 → 익숙하다 (to+~ing)","be susceptible to":"sus(아래서) + cept(받아들임) → 외부 영향·오류·병을 쉽게 흡수하는 그림 → ~에 취약하다/민감하다","be indicative of":"in(~안으로) + dic(가리킴) → 속의 추세를 손가락으로 콕 가리키는 그림 → ~을 나타내다/암시하다","be equivalent to":"equi(동등한) + val(가치) → 저울 양쪽에 올려도 가치가 똑같은 그림 → ~와 동등하다","be contrary to":"contra(정반대로 마주 섬) + to(~에) → 예상·규정과 정반대 방향을 바라보는 그림 → ~에 반하다","be credited with":"credit(공로로 기록) + with(~에 대해) → 장부에 그 성과를 이 사람 공로로 올려놓은 그림 → 공로를 인정받다","be outfitted with":"outfit(바깥 장비 한 벌 갖춤) + with(~로) → 필요한 장비 한 세트를 완벽히 입혀 놓은 그림 → ~을 갖추고 있다","be equipped with":"equip(배·군대 장비 채움) + with(~로) → 기능에 필요한 설비를 장착한 그림 → ~을 갖추고 있다","be dissatisfied with":"dis(반대) + satisfied(충분히 채워짐) → 기대가 채워지지 않은 그림 → 불만족하다","be of service to":"of service(봉사·도움의 성질) → 도움을 주는 상태에 놓여 있는 그림 → ~에게 도움이 되다","be aware of":"aware(눈뜨고 깨어 있음) + of(~에 대해) → 상황을 흐릿하지 않게 또렷이 인식하고 있는 그림 → 알고 있다","be dedicated to":"dedicate(바치다) + to(~쪽으로, 전치사) → 시간과 정성을 한곳에 온전히 바쳐 붙인 그림 → 헌신·전념하다","be committed to":"com(함께) + mit(내맡김) + to(~에, 전치사) → 발을 완전히 담가 약속으로 묶은 그림 → 전념·헌신하다","be capable of":"cap(담다/잡다) + -able → 능력을 충분히 담고 있는 그림 → ~할 능력이 있다 (of+~ing)","be comparable to":"com(함께) + par(동등한 수준) → 나란히 놓고 견줄 만한 그림 → ~에 필적하다","be reluctant to":"re(뒤로) + luct(몸부림치며 버팀) → 앞으로 안 가려 뒤로 버티는 그림 → 꺼리다","be responsible for":"respond(대답하다) + -ible → 문제 생겼을 때 \"제가 답할게요\" 할 수 있는 그림 → 책임이 있다","be qualified for":"qualify(자질 갖추다) + for(~에 대해) → 요구 스펙 도장을 찍은 그림 → 자격이 있다","be adjacent to":"ad(~쪽으로) + jac(누워 있음) + to(~에) → 벽을 맞대고 바로 옆에 누워 있는 그림 → 인접하다","be relevant to":"re(다시) + lev(들어 올림) → 지금 쟁점에 들어 올려 연결되는 그림 → 관련 있다","comply with":"com(함께) + ply(채워 맞춤) + with(~에) → 규정 틀에 딱 맞춰 채워 넣는 그림 → 준수하다","adhere to":"ad(~에) + here(딱 달라붙다, adhesive) → 원칙·일정에서 안 떨어지고 딱 붙어 있는 그림 → 고수·준수하다","abide by":"abide(머무르다) + by(규칙 곁에) → 합의·법 곁을 떠나지 않고 지키는 그림 → 준수하다","conform to":"con(함께) + form(형태/틀) + to(~에) → 정해진 표준 틀에 모양을 똑같이 맞추는 그림 → 부합하다/따르다","refrain from":"re(뒤로) + frain(고삐 당김) + from(~로부터) → 말 고삐를 뒤로 확 당겨 멈추는 그림 → 삼가다/자제하다","abstain from":"abs(멀리) + tain(쥐고 버팀) + from(~로부터) → 손이 안 가게 거리를 두고 버티는 그림 → 삼가다/기권하다","consist of":"con(함께) + sist(서다) + of(~로) → 여러 재료가 함께 서서 한 덩어리를 이루는 그림 → 구성되다 (수동태 ❌)","object to":"ob(맞서) + ject(던지다) + to(~에, 전치사) → 안건 쪽으로 반대 돌을 던지는 그림 → 반대하다 (to+~ing)","contribute to":"con(함께) + tribute(몫을 바치다) + to(~쪽으로) → 공동 결과에 내 몫을 보태는 그림 → 기여하다","interfere with":"inter(사이에) + fere(부딪침) + with(~와) → 잘 도는 일 한가운데 끼어들어 부딪치는 그림 → 방해하다","preside over":"pre(앞자리에) + side(앉다) + over(~위를) → 회의 상석에 앉아 전체를 이끄는 그림 → 주재하다","dispose of":"dis(떼어) + pose(배치) + of(~을) → 필요 없는 걸 치워 밖으로 배치하는 그림 → 처분하다/처리하다","embark on":"em(안으로) + bark(배, 배에 오르다) → 큰 배에 올라타 새 항해를 시작하는 그림 → 착수하다","culminate in":"culmin(정점/꼭대기) + in(~로) → 오랜 과정이 꼭대기 정점에 닿아 마무리되는 그림 → 결국 ~로 결실 맺다","correspond with":"co(함께) + respond(응답) + with(~와) → 둘이 주거니 받거니 딱 맞아떨어지는 그림 → 일치하다/서신 왕래하다","subscribe to":"sub(아래에) + scribe(서명하다) → 계약서 아래에 이름 적어 매달 받거나 동의하는 그림 → 구독하다","revert to":"re(되돌아) + vert(돌리다) + to(~로) → 원래 있던 상태·요금으로 방향을 되돌리는 그림 → 복귀하다","succumb to":"suc(아래로) + cumb(눕다/쓰러지다) → 압박 밑에 무너져 누워버리는 그림 → 굴복하다","compensate for":"com(함께) + pens(저울에 달다) + for(~에 대해) → 기울어진 저울 균형을 다시 맞추는 그림 → 보상·만회하다","result in":"result(결과) + in(결과 안으로 닿음) → 원인이 → 결과로 이어지는 그림 (반대: result from 원인)","apply for":"apply(붙여 내다) + for(~을 얻으려) → 지원서를 특정 자리·대출을 향해 내미는 그림 → 지원하다","respond to":"re(다시) + spond(약속/답함) + to(~에) → 문의·신호에 되돌려 답하는 그림 → 응답·대응하다","specialize in":"special(특수한) + in(~분야 안에서) → 한 분야 안에 깊게 파고드는 그림 → 전문으로 하다","inquire about":"in(안으로) + quire(질문해 찾음) + about(~에 대해) → 정보를 얻으려 정중히 캐묻는 그림 → 문의하다","proceed with":"pro(앞으로) + ceed(가다) + with(~을 가지고) → 멈추지 않고 계속 밀고 나가는 그림 → 진행하다","report to":"re(되돌려) + port(나르다) + to(~에게/~로) → ① 상사에게 결과 보고 ② 출근·출두하여 몸을 알림","coincide with":"co(함께) + in(안으로) + cide(떨어져 겹침) → 두 사건·날짜가 한 지점에 딱 겹쳐 떨어지는 그림 → 동시에 일어나다/일치하다","place an order":"place(올려놓다) + order(주문서) → 접수 창구에 주문서를 올리는 그림 (put ❌) → 주문하다","meet the deadline":"meet(만나다/맞닿다) + deadline(마감선) → 마감선 지점에 딱 맞춰 닿는 그림 → 마감일을 맞추다","cast a ballot":"cast(던지다) + ballot(투표용지) → 투표함 속에 용지를 던져 넣는 그림 → 투표하다","file for bankruptcy":"file(법원 서류철에 접수) + bankruptcy(파산) → 법원에 파산 서류를 접수하는 그림","as of":"as of(~시점 기준으로 딱 맞춰) → 과거·미래를 끊어 그 날짜부터 효력이 생기는 기준점 → ~부로, ~부터","as to":"as(향해 비추어) + to(~쪽으로) → 시선을 그 항목 쪽으로 돌리는 그림 → ~에 관하여","as for":"as(관점에서) + for(~에 대해 말하면) → 앞 얘기는 두고 다음 주제로 전환하는 그림 → ~로 말하자면","as part of":"part(일부) + of(~의) → 더 큰 프로젝트의 한 조각으로 들어가 있는 그림 → ~의 일환으로","as a result of":"result(결과) + of(~에서 나온) → 뒤 명사가 원인, 앞 내용이 그 결과 → ~의 결과로","as a courtesy":"courtesy(예의/호의) → 규정상 의무는 아니지만 배려로 해 주는 그림 → 호의로/예의상","as opposed to":"oppose(정반대로 마주 섬) + to(~에) → A와 정반대 자리에 B를 세워 대조 → ~와 달리","as long as":"long(시간·조건이 유지되는 길이만큼) → 그 조건이 이어지는 동안만 가능 → ~하는 한","as a token of appreciation":"token(증표) + appreciation(감사) → 고마운 마음을 눈에 보이는 작은 증표로 건네는 그림 → 감사의 표시로","in terms of":"terms(용어·기준 항목) → 어떤 기준·잣대 틀 안에서 재어 볼 때 → ~의 관점에서/~면에서","in light of":"light(빛) + of(~의) → 그 사실이라는 빛을 비춰 상황을 새로 보는 그림 → ~을 고려하면/~에 비추어","in keeping with":"keep(유지·일치) + with(~와) → 정책·전통과 나란히 보조를 맞추는 그림 → ~에 맞추어/따라","in compliance with":"compliance(준수) + with(~에) → 법·규정 틀에 꼭 맞추어 → ~을 준수하여","in the event of":"event(발생한 사건) + of(~의) → 비상사태 같은 일이 실제 벌어질 상황 안에서 → 만약 ~할 경우","in the process of":"process(진행 과정) + of(~하는) → 한창 작업이 진행되는 통로 한가운데 있는 그림 → ~하는 중인","in the heart of":"heart(심장/정중앙) + of(~의) → 도시·상권의 한복판 중심부에 → ~의 중심부에","in the meantime":"mean(사이) + time(시간) → 다음 일이 올 때까지 그 사이 빈 시간에 → 그동안에","in advance":"advance(앞쪽으로 미리) → 사건 시점보다 앞 칸에 당겨 두는 그림 → 미리/사전에","in advance of":"in advance(앞에) + of(~보다) → 기준 행사보다 앞서 미리 → ~에 앞서 (+명사)","in exchange for":"exchange(맞교환) + for(~와 바꾸는 대가로) → 주고받는 맞바꿈의 그림 → ~와 교환으로","in contrast to":"contrast(대비) + to(~와) → 두 대상을 나란히 세워 차이를 도드라지게 → ~와 대조적으로","in honor of":"honor(경의) + of(~에 대한) → 공로나 인물을 기리는 무대 위에 올리는 그림 → ~을 기려/축하하여","in favor of":"favor(호의/찬성 쪽) + of(~을 향한) → 저울이 그쪽 편으로 기운 그림 → ~에 찬성하여","in recognition of":"recognition(인정/표창) + of(~에 대한) → 그 공로를 공식으로 인정해 주는 그림 → ~을 기려","in phases":"phase(단계/국면) → 한 번에 안 하고 1·2·3단계 칸으로 나누어 → 단계적으로","in effect":"in(상태 안) + effect(효력) → 규정·할인이 실제로 작동 중인 상태 안에 있는 그림 → 시행 중인","in case":"case(상황/경우) → 혹시 그런 상황이 생기는 상자를 미리 대비 → ~할 경우를 대비하여","in common":"common(함께 공유하는) → 둘이 겹치는 교집합 안에 함께 든 그림 → 공통으로","in writing":"in(형식 안에) + writing(글/문서) → 말(구두)이 아닌 문서 형태 안에 담아 → 서면으로","in stock":"in(안) + stock(재고) → 창고 재고 목록 안에 들어 있는 그림 → 재고가 있는","in time":"in(허용 시간 안쪽) + time → 마감선 안쪽에 세이프로 들어온 그림 (on time=정각) → 늦지 않게","in time for":"in time(늦지 않게) + for(~목표에 맞춰) → 행사·마감 전에 세이프 도착 → ~에 맞춰","in no time":"no time(걸리는 시간 0) → 시간이 거의 안 든 것처럼 순식간에 → 금방","in a moment":"moment(아주 짧은 순간) → 눈 깜짝할 한 순간 안에 → 잠시 후에","in installments":"install(나누어 배치) + -ment → 전체 금액을 여러 달로 쪼개 넣는 그림 → 할부로","in alphabetical order":"alphabetical(알파벳) + order(순서) → A→Z 줄 세운 그림 → 알파벳순으로","by means of":"means(수단/방법) → 그 수단이라는 통로를 통해 도달하는 그림 → ~을 통해/~함으로써","by way of":"way(길) + of(~의) → 물리적·비유적으로 그 길을 거쳐 가는 그림 → ~을 경유하여/~을 통해","by any chance":"chance(우연/가능성) → 혹시라도 그런 가능성이 있는지 조심스레 떠보는 그림 → 혹시라도","by the end of the day":"by(기한 마감까지) + end of day(업무 종료) → 오늘 퇴근 전까지 완료선 → 퇴근 전까지","on behalf of":"behalf(편/입장) → 그 사람/회사 자리에 대신 서서 → ~을 대표하여/대신하여","on board":"on(표면 위) + board(갑판/판자) → 배·비행기 갑판 위, 또는 팀에 합류한 상태 → 탑승한/합류한","on duty":"on(작동 중) + duty(직무) → 근무 스위치가 켜진 상태 → 근무 중인 (반대: off duty)","on track":"on(위) + track(기차 선로) → 열차가 탈선 안 하고 선로 위를 제대로 가는 그림 → 계획대로 진행 중인","on-call":"on(대기 연결) + call(호출) → 전화 오면 바로 출동하게 대기줄에 걸린 상태 → 대기 중인","on the house":"on(비용 부담) + the house(가게) → 손님 지갑이 아닌 가게(house) 장부에 올린 그림 → 가게 서비스(무료)","on one's plate":"on(위) + one's plate(내 접시) → 내 밥그릇 위에 올라와 먹어야 할 일감 → 맡고 있는 업무량","on top of that":"on top(꼭대기 위에) + of that(방금 말한 것) → 쌓인 것 위에 하나 더 얹는 그림 → 게다가/설상가상","out of order":"out of(정상 범위 밖) + order(질서/작동) → 정상 작동 질서 밖으로 벗어난 그림 → 고장 난","out of place":"out of(밖) + place(제자리) → 있어야 할 제자리에서 벗어나 어색한 그림 → 잘못 놓인/부적절한","out of town":"out of(밖) + town(자기 동네) → 평소 있는 지역을 벗어나 멀리 나가 있는 그림 → 출장 중인/타지역에","out-of-date":"out of(밖) + date(현재 날짜) → 지금 시점 날짜에서 뒤떨어져 밀려난 그림 → 구식의/낡은","prior to":"prior(앞선, priority) + to(~보다) → before의 격식체, 뒤에 명사/~ing만 → ~에 앞서","ahead of":"ahead(앞쪽 머리 위치) + of(~보다) → 기준점보다 앞쪽에 먼저 와 있는 그림 → ~보다 미리/앞선","apart from":"apart(따로 떨어진) + from(~로부터) → 그 항목을 따로 떼어 놓고 보는 그림 → ~을 제외하고/~이외에","regardless of":"regard(관심/신경) + -less(없음) + of → 그 조건을 아예 신경 안 쓰고 → ~와 상관없이","with regard to":"regard(시선/주목) + to(~쪽으로) → 시선을 그 주제에 맞추어 → ~에 관하여","owing to":"owe(빚지다/기인하다) + to(~에) → 그 결과가 앞 원인에 빚지고(기인하고) 있다는 그림 → ~때문에","due to":"due(마땅히 귀속됨) + to(~에) → 원인이 명사 B에 귀속됨 (be due=예정된/만기인) → ~때문에","thanks to":"thanks(고마움) + to(~에게) → 좋은 결과가 나온 공을 그쪽으로 돌리는 그림 → ~덕분에","contrary to":"contra(맞선 반대편) + to(~에) → 예상·소문과 정반대 방향 → ~에 반하여/달리","to that end":"to(향해) + that end(그 끝/목표) → 앞서 말한 목표를 이루는 방향으로 → 그런 목적을 위해","to this end":"to(향해) + this end(이 목표) → 이 목적 지점에 닿기 위해 → 이 목적을 위해","up front":"up(바짝) + front(맨 앞줄) → 시간·돈을 시작하기도 전 맨 앞에 내놓는 그림 → 사전에/미리/솔직하게","up and running":"up(일어나 세워짐) + running(잘 돌아감) → 시스템·사업이 부팅돼 매끄럽게 돌아가는 그림 → 정상 가동 중인","up-to-date":"up to(끝까지 닿아) + date(오늘 날짜) → 오늘 날짜까지 밀리지 않고 업데이트된 그림 → 최신의","around the clock":"around(한 바퀴 빙 둘러) + the clock(시계) → 시곗바늘이 멈추지 않고 한 바퀴 내내 → 24시간 내내","feel free to":"feel(느끼다) + free(제약·눈치 없이 자유로운) → 눈치 보지 말고 편하게 하라는 정중 표현 → 언제든 ~하다","be sure to":"sure(확실한) → 빠뜨리지 않고 확실히 행동하게 당부하는 그림 → 반드시 ~하다","no longer":"no(0/아님) + longer(더 길게) → 예전엔 그랬지만 더 길게 이어지지 않는 그림 → 더 이상 ~않는","not until":"not(안 됨) + until(~까지) → 그 시점이 돼서야 비로소 열린다는 그림 → ~가 되어야 가능하다","upon request":"upon(~하자마자 바로) + request(요청) → 요청 버튼 누르는 즉시 응답되는 그림 → 요청 시에","rain or shine":"rain(비가 오나) + or + shine(해가 뜨나) → 날씨 상관없이 무조건 → 우천 시에도/무조건","for the time being":"for(~동안) + the time being(지금 흘러가는 현재 시점) → 일단 지금 당장은 → 당분간은","not set in stone":"set in stone(돌에 새겨 못 바꿈) → 부정(not): 아직 돌에 새긴 게 아니라 수정 가능 → 미확정이다","right away":"right(곧바로/정확히) + away(출발) → 망설이는 간격 0초로 바로 출발 → 당장/즉시","even so":"even(심지어) + so(그렇다 해도) → 앞의 단점·사실을 인정하고서도 뒤집는 그림 → 그렇긴 해도","when it comes to":"when it comes(이야기가 도달하면) + to(~쪽으로) → 화제가 그 주제에 딱 닿았을 때 → ~에 관한 한","what it takes to":"what it takes(필요로 하는 것) → 어떤 일을 이루기 위해 투입돼야 하는 조건/자질","that way":"that(그) + way(방식/길) → 방금 말한 그 경로로 가면 → 그렇게 하면","just so you know":"just(단지) + so you know(네가 알게) → 미리 참고로만 살짝 전해 두는 그림 → 참고로 말하자면","halfway through":"halfway(절반 길) + through(관통해) → 전체 작업 터널의 딱 절반 지점을 지나는 그림 → 절반쯤 진행한","side by side":"side(옆면) + by(바짝 붙어) + side(옆면) → 옆면을 나란히 맞대어 선 그림 → 나란히","well attended":"well(잘/많이) + attended(출석된) → 자리에 사람이 꽤 많이 출석해 채워진 그림 → 참석률이 좋은","hands-on":"hands(손을) + on(현장 대상 위에 직접 올림) → 눈으로만 안 보고 직접 손대 해 보는 → 실습의/실무의","top-notch":"top(맨 위) + notch(점수 눈금) → 평가 눈금 중 맨 꼭대기 칸에 걸린 그림 → 최고 수준의","cutting-edge":"cutting(자르는) + edge(칼날 맨 앞) → 기술 발전의 맨 앞선 날 끝자락 → 최첨단의","state-of-the-art":"state(상태) + of the art(기술·예술의) → 현시대 기술 수준이 닿은 최고봉 상태 → 최신식의/최첨단의","high-profile":"high(높은) + profile(옆모습/윤곽선) → 대중 시야에 윤곽이 높이 드러난 그림 → 주목받는/유명한","entry-level":"entry(진입/입구) + level(수준) → 직무나 난이도의 입구 첫 칸에 해당하는 → 입문용의/초급의","word-of-mouth":"word(말) + of mouth(입에서 나온) → 광고 말고 사람 입에서 입으로 퍼지는 → 입소문의","on-premises":"on(안/위) + premises(회사 부지·건물) → 외부 클라우드가 아닌 물리적 구내 공간 안에 있는 → 구내의","bottom line":"재무제표 맨 아랫줄(bottom line)에 적히는 최종 순이익에서 유래 → 최종 순이익 / 핵심 결론","a must":"must(반드시 해야 함)를 명사로 굳힌 표현 → 꼭 챙겨야 할 필수 항목","a good fit":"fit(퍼즐 조각처럼 딱 맞음) → 팀·직무 모양에 딱 들어맞는 사람/선택","go-to spot":"go-to(필요할 때 자동으로 찾는) + spot(장소) → 고민 없이 믿고 가는 단골 장소","hard to come by":"come by(지나가다 우연히 손에 닿다) → 쉽게 손에 안 들어오는 그림 → 구하기 힘든/드문","plenty of":"plenty(풍족하게 가득, full) → 필요한 양보다 여유롭게 넘치는 → 아주 많은/넉넉한","an array of":"array(가지런히 줄지어 펼쳐 놓은 진열) → 다양한 종류가 쫙 펼쳐진 그림 → 다양한/다수의","a bunch of":"bunch(한 다발/묶음) → 포도송이처럼 한데 묶여 많은 수 → 다수의/많은","kudos to":"kudos(그리스어 명예/찬사) → 동료의 성과에 박수와 공을 돌릴 때 → ~에게 박수를","hiccup":"딸꾹질(hiccup) → 잠깐 컥 걸렸다가 금방 풀리는 사소한 차질/일시적 오류","outfit":"out(바깥) + fit(맞춰 갖춘 한 벌) → 장비·옷 한 벌 → 구어체로는 소규모 업체/팀","regular":"regular(규칙적으로 오는) → 일정 주기마다 꼬박꼬박 들르는 사람 → 단골 손님","coworker":"co(함께) + worker(일하는 사람) → 같은 직장에서 나란히 일하는 동료 (colleague의 일상 회화체)","new hire":"hire(고용된 사람) → 갓 채용돼 들어온 신입 사원","legit":"legitimate(합법적·정통인)의 줄임 구어 → 가짜가 아니고 제대로 된/진짜 괜찮은","tweak":"살짝 비틀어 미세하게 당기다 → 큰 공사가 아닌 숫자·디자인 몇 군데만 살짝 손보다","swap":"두 개 자리를 휙 맞바꾸다 → 근무 교대(swap shifts)·좌석 맞바꾸기","land":"비행기·낚시가 목표 지점에 딱 안착하다 → 좋은 직장·계약을 기어코 따내다","by-the-book":"the book(규정집)을 곁에 끼고 그대로만 움직이는 → 원칙대로 깐깐한","play a pivotal role in":"pivot(회전축 중심 핀) → 문이 돌아가는 핵심 축 같은 역할을 하다 → 중추적인 역할을 하다","short-staffed":"short(모자란) + staffed(직원 배치된) → 필요한 인원수보다 비어 있는 → 직원이 부족한","well suited":"suit(몸에 꼭 맞게 재단됨) → 역할·조건에 꼭 맞게 어울리는 → 적합한","just":"경계선 바로 안쪽/딱 그만큼만 → ① 방금 ② 딱 ③ 그저 ~일 뿐","way more":"way(거리·정도가 한참 더, 구어 강조) + more → 훨씬 더","little by little":"조금(little) 옆에 또 조금(little)이 쌓이는 그림 → 조금씩/서서히","right next door":"right(바로) + next door(옆 문) → 문 하나 건너 바로 옆집/옆 건물","a wide range of":"range(뻗은 폭/범위)가 넓게(wide) 펼쳐진 그림 → 폭넓은/아주 다양한","appreciate it":"appreciate(가치를 알아주다) + it(방금 네 호의) → 네 수고를 진짜 알아줘서 고마워","check":"계산 항목에 체크(✓) 표시해서 총액을 확인하는 종이 → 미국 식당 계산서 / 수표 / 점검","figure":"figure(윤곽·모양·숫자) → ① 수치 ② 인물 ③ 윤곽을 잡아 머리로 생각하다/짐작하다","ask for":"ask(말로 청하다) + for(~을 얻으려) → 상대에게 원하는 걸 정면으로 구하는 그림 → 요청하다","fix":"fix(고정해 제자리에 딱 붙임) → 헐거워지거나 고장 난 걸 다시 정상으로 고정 → 고치다/해결하다","jot down":"jot(작은 점처럼 짧게 긋다) + down(종이 아래로 적어 내려감) → 핵심만 빠르게 메모하다","leave out":"leave(남겨 두다) + out(포함 범위 바깥에) → 목록·첨부에 안 넣고 밖에 뺀 그림 → 빼먹다/누락하다","plug in":"plug(마개/전원 단자) + in(콘센트 안으로) → 단자를 구멍 안에 꽂아 전기를 잇는 그림 → 플러그를 꽂다","be seated":"seat(자리에 앉히다)의 수동·상태형 → 동작(sit down)이 아닌 이미 앉아 있는 상태 → 앉아 있다","throw away":"throw(던지다) + away(내 시야 밖 멀리) → 쓰레기통으로 멀리 던져 버리는 그림 → 버리다","belong to":"be(있다) + long(어울려 닿다) + to(~에게) → 특정 사람·단체의 소유 영역에 묶여 있는 그림 → ~에 속하다","no later than":"no(절대 아님) + later(더 늦게) + than(~보다) → 그 시간보다 뒤로 절대 안 넘어가게 → 늦어도 ~까지","stuck in traffic":"stick(꼼짝 못 하게 붙음)의 과거분사 + in traffic(차량 물결 속) → 차에 끼어 못 움직이는 그림 → 교통 체증에 갇힌","dozens of":"dozen(12개 한 묶음)의 복수 + of → 수십 개(24~수백)를 어림잡아 가리키는 표현 → 수십 개의","pay the difference":"difference(두 가격의 차이/차액) → 교환 시 더 비싼 만큼의 빈틈을 메우는 그림 → 차액을 지불하다","sold out":"sell(팔다) + out(재고가 바닥나 밖으로 0) → 전부 다 팔려 나간 그림 → 매진된/품절된","waive a fee":"waive(손 흔들어 면제) + fee(수수료) → 부과할 수수료를 적용 않고 넘겨 주는 그림 → 수수료를 면제하다","secure funds":"secure(단단히 잠가 확보) + funds(자금) → 예산·보조금을 확실히 손에 쥐는 그림 → 자금을 확보하다","stay on the line":"stay(머물다) + on the line(전화 회선 위) → 연결된 선에서 끊지 않고 계속 붙어 있는 그림 → 끊지 말고 대기하다","transfer a call":"transfer(다른 쪽으로 건너 넘김) + call(통화) → 전화를 다른 내선·담당자에게 넘기는 그림 → 전화를 돌려 주다","relay a message":"relay(이어달리기 바통처럼 넘김) + message → 받은 말을 다른 사람에게 건네주는 그림 → 메시지를 전달하다","fail to":"fail(실패하다) + to(~하는 데) → 의도 여부와 상관없이 결국 못 해내는 그림 → ~하지 못하다","suit the needs":"suit(몸에 꼭 맞게 맞추다) + needs(요구) → 요구 조건에 딱 맞아떨어지는 그림 → 요구를 만족시키다","within budget":"within(테두리 안쪽) + budget(예산) → 예산 상한선을 안 넘고 그 안에 있는 그림 → 예산 내에서","within walking distance":"within(반경 안) + walking distance(걸어갈 거리) → 걸어서 닿을 수 있는 거리 안에","relinquish the position":"re(뒤로) + linqu(남겨 두고 떠남) → 쥐고 있던 직위·권리를 내려놓고 떠나는 그림 → 사임하다/포기하다","grow exponentially":"exponent(수학의 거듭제곱 지수) → 직선이 아닌 제곱 곡선으로 폭증하는 그림 → 기하급수적으로 늘다","mark a change":"mark(이정표 표시를 찍다) + change(변화) → 전환점에 뚜렷한 선을 긋는 그림 → 변화의 획을 긋다","conform to the guideline":"con(함께)+form(틀) + guideline(지침) → 정해진 지침 틀에 모양을 맞추는 그림 → 지침을 따르다","sequel to":"sequ(뒤따르다, sequence) + to(~에) → 전작 바로 뒤에 이어 나오는 속편 (to 필수)","participate in":"part(부분) + cip(취하다) + in(~안에서) → 전체 행사 중 내 몫을 맡아 안에 들어가는 그림 → 참여하다","engage in":"en(안으로) + gage(서약해 묶임) + in → 특정 활동·사업 안에 발을 담그고 몰두하는 그림 → 관여·참여하다","inform A of B":"in(안으로) + form(모양/내용을 넣음) + of(~에 관해) → A의 머릿속에 B라는 정보를 넣어주는 그림 → 알리다","provide A with B":"provide(미리 준비해 줌) + A with B(B를 들려 보냄) → 사람에게 물건을 쥐여 주는 그림 (사물 먼저면 for/to)","prevent A from B":"pre(미리) + vent(오다/막아섬) + from(~에서 떼어놓음) → A가 B쪽으로 가지 못하게 앞길을 막는 그림","launch a campaign":"launch(배를 물에 띄우거나 로켓 발사) → 새 캠페인·제품을 힘차게 쏘아 올리는 그림 → 캠페인을 시작하다","reach an agreement":"reach(팔이 끝내 닿음) + agreement(합의) → 협상 끝에 합의 지점에 도달하는 그림 → 합의하다","submit a proposal":"sub(아래로) + mit(보냄) → 결정권자 책상 밑으로 올려 제출하는 그림 → 제안서를 제출하다","conduct a survey":"conduct(전체 지휘·이끔) + survey(설문조사) → 조사를 처음부터 끝까지 이끌어 실행하다","implement a policy":"implement(틀에 실제 행동 채움) + policy(정책) → 문서의 정책을 현장에 가동하다","make a reservation":"make(만들어 잡아둠) + reservation(따로 떼어 둔 자리) → 자리를 미리 찜해 두는 그림 → 예약하다","renew a contract":"re(다시) + new(새롭게 만듦) + contract(계약) → 만료될 계약을 새 기간으로 다시 살리는 그림","far more":"far(거리가 한참 멀리, 비교급 강조) + more → 훨씬 더 (much/even과 동급 강조)","pack up":"pack(짐을 싸서 꾸림) + up(끝까지 완전히) → 흩어진 물건을 가방·상자에 싹 싸는 그림 → 챙겨 싸다","address":"ad(~쪽으로) + dress(똑바로 세우다) → 청중·문제 정면으로 몸을 돌려 마주 서는 그림 → 연설하다 / 문제를 다루다 / 주소","cover":"cover(담요·뚜껑으로 덮다) → ① 비용 구멍을 덮어줌(부담하다) ② 빈 근무를 덮어줌(대타 서다) ③ 주제를 덮음(다루다)","run":"막힘없이 쭉 흘러가는 그림 → 도로·길은 이어지다, 사업·기계는 운영/가동하다, 전시·공연은 상영되다","file":"실/줄(file)로 서류를 꿰어 보관함에 넣는 그림 → 서류철에 넣다 / 불만·파산을 공식 접수하다 / 파일","yield":"안에서 밖으로 내어 주다 → ① 땅·투자가 결과를 내어줌(산출하다/수익률) ② 상대에게 자리를 내어줌(양보하다)","honor":"존중(honor)을 실제 행동으로 지켜 대접하는 그림 → 표창하다 / 약속·쿠폰·계약을 유효하게 받아 주다","meet":"두 선이 딱 맞닿는(meet) 그림 → 사람과 만남 / 마감일·기대치·조건 선에 딱 맞춤(충족하다)","charge":"수레·사람에게 무게(짐)를 얹는 그림 → ① 돈 짐을 얹음(청구하다/요금) ② 업무 짐을 얹음(책임/담당) ③ 전기 채움(충전)","mind":"마음(mind)에 걸려 신경 쓰는 그림 → \"Would you mind ~ing?\" = ~하면 마음에 걸리시나요?(꺼리다)","pitch":"목표 지점을 향해 확 던져 올리는 그림 → ① 고객에게 제안을 던짐(홍보/피치) ② 음높이 ③ 투구","pool":"여러 물줄기가 한 연못(pool)에 모인 그림 → 공동으로 모아 둔 자금/인력풀 (carpool=차 함께 타기)","spot":"하얀 종이 위 점(spot) 하나가 톡 튀는 그림 → ① 얼룩·특정 자리 ② 점처럼 작은 걸 딱 찾아냄(발견하다)","issue":"ex(밖으로) + go(나오다) → 밖으로 내보내는 그림 → ① 출입증·수표 발급 ② 잡지 최신호 ③ 불거져 나온 문제","board":"넓은 나무 판자(board) → ① 배에 오르는 판자(탑승하다) ② 게시판 ③ 긴 탁자에 둘러앉은 이사회","term":"경계선·끝(term, terminal) → ① 기간·임기 ② 용어(의미를 딱 선 그은 말) ③ 계약 조건(terms)","screen":"체로 걸러내는 망(screen) → ① 지원자·보안을 체로 걸러냄(심사/검색하다) ② 빛을 거르는 화면(상영하다)","table":"안건을 회의 탁자(table) 위에 그대로 올려 두고 덮는 그림 → 미국식: (논의를) 보류하다","chair":"상석의 의자(chair)를 맡는 그림 → 회의 의장 / 의장을 맡다","compound":"com(함께) + pound(두드려 섞음) → 여러 문제가 섞여 불어나는 그림 → 악화시키다 / 복합 단지","clear":"장애물·안개를 걷어 투명하게 만드는 그림 → ① 테이블 치우다 ② 세관·승인 통과시키다 ③ 재고 정리","draw":"내 쪽으로 쭉 끌어당기는 그림 → ① 선을 끄는(그리다) ② 관객을 끄는(유치하다) ③ 서류 작성(draw up)","strike":"손·도장을 탁 쳐서 확정하는 그림 → ① 파업(일손을 탁 멈춤) ② 계약을 성사시킴(strike a deal)","bridge":"끊어진 두 쪽 사이에 다리(bridge)를 놓는 그림 → 격차·차이를 메우다","stem":"식물 줄기(stem)에서 뻗어 나오는 그림 → ① (~에서) 비롯되다(stem from) ② 흐름을 막아 멈추다","line":"일렬로 줄(line)을 이룬 그림 → ① 도로 양옆에 늘어서다 ② 제품 라인/군 ③ 전화 회선","feature":"얼굴의 가장 도드라진 이목구비(feature) → 제품의 핵심 기능·특징 / 특별히 내세우다","house":"집(house) 안에 품어 넣어 두는 그림 → 건물·별관이 어떤 시설·부서를 안에 수용하다","sound":"속이 단단해 두드렸을 때 맑은 소리(sound)가 나는 그림 → 건전한/타당한 (sound judgment)","sharp":"칼끝처럼 모호함 없이 딱 꺾여 정확한 그림 → ① 날카로운 ② 정각에 딱 (9 o'clock sharp)","fair":"치우침 없이 반듯하고 보기 좋은 그림 → ① 공정한 ② 꽤 괜찮은 ③ 사람들이 모이는 박람회","fine":"끝(fin)까지 깎아 정밀하고 완결된 그림 → ① 질이 훌륭한/미세한 ② 법적 매듭 돈(벌금)","party":"part(한쪽 몫으로 나뉜 편) → ① 모임 파티 ② 계약·소송의 한쪽 당사자 (third party=제3자)","book":"예약 장부(book)에 이름을 미리 적는 그림 → 동사: 예약하다 / 명사: 책","scale":"사다리 계단·저울 눈금(scale) → ① 저울 ② 등급·규모 ③ 눈금에 맞춰 늘리거나 줄이다","claim":"큰 소리로 내 몫이라고 부르는(claim) 그림 → ① 사실이라 주장 ② 보험금·보상·수하물을 내 것이라 청구","draft":"초안을 끌어 그린(draw의 파생) 그림 → ① 초안·초고 ② 찬바람 기류 ③ 초안을 작성하다","credit":"신용(cred=믿다) 장부에 플러스(+)로 적어 넣는 그림 → ① 신용·외상 ② 공로를 인정하다 ③ 적립금/학점","note":"알아볼 수 있게 표시(note)를 찍는 그림 → ① 유의 사항/메모 ② 주목해 짚어 언급하다","post":"세워둔 말뚝·기둥(post) → ① 기둥 ② 우편 중계 기둥(우편) ③ 기둥에 붙임(게시하다) ④ 배정 근무지","drop":"물방울이 툭 떨어지듯 → ① 가격·수치 하락 ② 잠깐 들르다(drop by) ③ 사람·짐 내려주다(drop off)","raise":"아래에서 위로 직접 들어 올리는 타동사 → ① 가격·임금 올리다 ② 자금 모으다 ③ 의문 제기하다","mark":"표식·도장(mark)을 찍는 그림 → ① 표시·점수 ② 기념일을 콕 찍어 기념하다 ③ 눈에 띄게 남기다","subject":"sub(아래에) + ject(던져짐) → ① 주제(논의 아래 깔린 것) ② 대상/피실험자 ③ (~의 영향을) 받기 쉬운","object":"ob(맞서 정면에) + ject(던져짐) → ① 물체/대상 ② 목적 ③ 맞서 던지며 반대하다(object to)","observe":"ob(향해) + serve(계속 지키며 봄) → ① 꼼꼼히 관찰하다 ② 규칙·기념일을 안 어기고 지키다(준수하다)","drive":"뒤에서 앞으로 강하게 몰아붙이는 그림 → ① 운전하다 ② 매출·수요·혁신을 견인하다","press":"위에서 꾹 누르는 그림 → ① 누르다/다림질하다 ② 인쇄기(언론/출판) ③ 촉구하다","stage":"연극 무대(stage)처럼 단계를 세운 그림 → ① 단계/국면 ② 행사·시위를 연출해 개최하다","seasoned":"오랜 계절(season)을 겪어 맛이 깊어진 그림 → 경험 많고 노련한","outstanding":"무리 밖(out)에 서서(stand) 확 띄는 그림 → ① 실력이 탁월한 ② 장부 밖에 남아 아직 안 갚은(미결제의)","prominent":"pro(앞으로) + min(솟아나옴) → 평면에서 앞으로 툭 튀어나온 그림 → 저명한/눈에 두드러지는","curb":"도로 경계 연석(curb) → 차나 물이 넘치지 않게 막는 턱 → 지출·물가 증가를 억제하다","accommodate":"ac(~에) + commod(편의/규격) → 상대 필요에 공간·일정을 맞춰 주는 그림 → 수용하다/반영하다","tailor":"재단사(tailor)가 몸 치수에 맞춰 옷을 자르는 그림 → 특정 요구·고객에 딱 맞게 조정하다","package":"흩어진 물건·혜택을 한 상자에 묶어 싸는 그림 → 포장하다 / 급여·복지 패키지","article":"마디로 나뉜 한 조각(art=관절/마디) → ① 신문·잡지 기사 ② 물품 한 점 ③ 법 조항","lot":"원래 제비뽑기로 나눈 한 구획(lot) → ① 주차장·부지(parking lot) ② 한 묶음/다수(a lot of)","plant":"땅에 깊게 심어 고정해 놓는 그림 → ① 식물/심다 ② 한자리에 크게 지어 둔 제조 공장","minute":"아주 작게(minute, mini) 쪼개 놓은 것 → ① 1시간을 60등분한 분 ② 미세한(형용사) ③ 회의록(minutes)","appeal":"ad(~쪽으로) + peal(소리쳐 부름) → 상대의 마음이나 법원을 향해 간절히 부르는 그림 → 매력/호소하다/항소","execute":"ex(끝까지) + sec(따라감) → 계획을 중도 포기 없이 끝까지 밀어 집행하는 그림 → 실행하다","conduct":"con(함께) + duct(이끌다) → 오케스트라 지휘자처럼 전체를 이끄는 그림 → 실시하다/지휘하다/행동 강령","commission":"com(함께) + mit(맡김) → 권한·작업을 공식 위임해 맡기는 그림 → 위원회/수수료/제작을 의뢰하다","delegate":"de(떼어) + leg(파견·법률 권한 부여) → 대표로 보내거나 업무 권한을 넘겨주는 그림 → 위임하다/대표자","substitute":"sub(아래/빈자리에) + stitute(세움) → 원래 빠진 자리 밑에 대신 세우는 그림 → 대체품/대타","compromise":"com(함께) + promise(약속) → 서로 조금씩 양보해 약속을 맞춤 → 타협하다 / 반대로 안전·보안을 깎아 훼손하다","assume":"ad(~쪽으로) + sume(취해 가져옴) → ① 확인 전 생각을 먼저 가져옴(추정하다) ② 직책·책임을 떠맡다","secure":"se(없이) + cure(걱정) → 걱정 없이 단단히 잠가 확보해 두는 그림 → 확보하다/안전한","implement":"im(안으로) + ple(가득 채움) → 계획이라는 빈 틀 안에 실제 행동을 채워 넣는 그림 → 시행하다/도구","deter":"de(멀리) + ter(공포, terror) → 벌금·리스크로 겁먹어 지레 멀리 도망가게 막는 그림 → 단념시키다/억제하다","discourage":"dis(빼앗다) + courage(용기) → 용기·의욕을 빼내 하기 싫게 만드는 그림 → 의욕 꺾다/지양하다","dissuade":"dis(멀리) + suade(설득, persuade 반대) → 말로 설득해 하려던 길에서 멀리 돌리는 그림 → 만류하다","promote":"pro(앞으로) + mote(움직이다) → 판매·건강·직위를 앞으로 쭉 밀어 올리는 그림 → 홍보/촉진/승진시키다","publicize":"public(대중) + -ize(~화) → 좋든 나쁘든 대중 눈앞에 드러내는 그림 → 널리 알리다/보도되다","endorse":"en(위에) + dorse(등/뒷면) → 수표 뒷면에 보증 서명하듯 이름 걸고 미는 그림 → 지지·보증 홍보하다","facilitate":"facil(쉬운, facility) + -ate → 과정이 술술 쉽게 흘러가게 판을 깔아 주는 그림 → 용이하게 하다/촉진하다","foster":"먹여 돌보아 키우는(foster) 그림 → 좋은 문화·관계·혁신을 길러내는 그림 → 조성·육성하다","impede":"im(안에) + pede(발, pedal) → 발목에 족쇄가 걸려 앞으로 못 걷는 그림 → 진행을 방해·지연시키다","hinder":"behind(뒤쪽)에서 잡아끄는 그림 → 성장·업무 속도의 발목을 잡는 그림 → 저해하다","waive":"손을 흔들어(wave 계열) 미련 없이 내려놓는 그림 → 수수료·권리·규정을 적용 않고 면제하다","lapse":"슬그머니 미끄러져(lapse) 떨어지는 그림 → ① 시간 경과 ② 실수·과실 ③ 효력·회원권이 소멸하다","discrepancy":"dis(어긋남) + crep(소리/갈라짐) → 두 장부·수치가 맞물리지 않고 삐걱 갈라지는 그림 → 불일치/차이","leverage":"지렛대(lever) 원리로 작은 힘으로 큰 효과를 얻는 그림 → 자원을 활용하다/지렛대 효과","offset":"off(반대쪽으로) + set(놓음) → 손실·하락분을 반대쪽 증가분으로 눌러 지우는 그림 → 상쇄하다","retain":"re(계속 뒤로) + tain(쥐고 있음) → 흘러나갈 수 있는 인재·영수증을 계속 쥐고 있는 그림 → 보유·유지하다","anticipate":"anti(미리) + cip(잡다) → 다가올 일을 미리 붙잡아 대비하는 그림 → 예상·기대하다","determine":"de(완전히) + term(경계선을 그음) → 모호한 경계를 딱 그어 결론 짓는 그림 → 결정하다/원인을 알아내다","tentative":"tent(손으로 더듬어 시험해 봄) → 확정 전 일단 만져 보며 잡아 둔 가안 → 잠정적인/미확정의","interim":"inter(사이) + -im → 전임과 후임, 이전과 최종 사이의 중간 다리 → 임시의/중간의","rigorous":"뻣뻣하게 엄격한(rigid 계열) → 봐주는 것 없이 깐깐한 시험·기준 → 엄격하고 철저한","stringent":"끈을 팽팽히 죄는(string) → 규제·심사 그물을 촘촘히 조여 놓은 그림 → 엄격한/까다로운","ample":"넓게 탁 트인(ampli- 확대) → 필요한 것보다 여유 공간·시간이 넉넉히 남는 그림 → 넉넉한/충분한","scarce":"가위로 싹둑 잘라 놓은 듯(scar) 드문 → 수요에 비해 공급이 턱없이 모자란 → 부족한/품귀인","solely":"sole(발바닥/혼자 유일한) → 다른 거 다 빼고 딱 그것 단독으로 → 오직/단독으로","merely":"pure/simple에서 온 말 → 거창하지 않고 딱 그 정도뿐 → 단지/그저 ~에 불과한","elaborate":"e(밖으로) + labor(공들여 일함) → 속 내용을 정성껏 밖으로 쭉 풀어내는 그림 → 상세히 설명하다/정교한","substantial":"sub(아래) + sta(서 있는 실체) → 껍데기가 아닌 묵직한 알맹이 규모 → 상당한/실질적인","consecutive":"con(함께) + sec(따라옴) → 중간에 안 끊기고 줄줄이 바짝 이어진 그림 → 연속적인","tentatively":"더듬어 시험하듯(tent) 조심스럽게 → 잠정적으로/임시로","hang":"위에 고정해 아래로 축 늘어뜨리는 그림 → ① 벽에 걸다 ② (전화를) 끊다(hang up)","pass":"옆을 스쳐 통과해 지나가는 그림 → ① 지나가다 ② 건네다 ③ 시험·법안 통과 ④ 시간 보내다","engage":"en(안으로) + gage(약속·톱니 맞물림) → ① 톱니처럼 맞물려 참여하다 ② 고객 마음을 사로잡다","settle":"위아래로 흔들리던 게 바닥에 차분히 가라앉는 그림 → ① 분쟁을 합의 종결 ② 청구서 정산 ③ 정착하다","extend":"ex(밖으로) + tend(길게 뻗다) → ① 공간이 뻗어 있다 ② 마감일·계약 기간을 길게 연장하다","suspend":"sus(아래에) + pend(매달아 멈춤) → 결정을 공중에 매달아 일단 정지시킨 그림 → 일시 중단하다/보류하다","refund":"re(되돌려) + fund(자금) → 받은 돈을 구매자에게 그대로 되돌려 보내는 그림 → 환불하다","reimburse":"re(되돌려) + im(안으로) + burse(지갑) → 먼저 쓴 경비를 다시 지갑 안에 채워 돌려주는 그림 → 환급하다","allocate":"al(~쪽으로) + loc(위치) → 한정된 예산·자원을 각 칸에 딱 배치하는 그림 → 할당·배분하다","verify":"ver(진실, very) + -ify(~화하다) → 진짜인지 거짓인지 대조해 확인하는 그림 → 검증하다","notify":"not(알리다, note) + -ify → 상대가 확실히 알도록 공식 도장 찍듯 알리는 그림 → 통보하다","disclose":"dis(반대/열어) + close(닫힌 것) → 닫혀 있던 뚜껑을 열어 드러내는 그림 → 공개하다/밝히다","resolve":"re(다시/완전히) + solve(풀다) → 엉킨 문제 매듭을 완전히 풀어 없애는 그림 → 해결하다","omit":"o(앞에서/밖으로) + mit(내보냄/놓아 버림) → 목록에 안 넣고 슬쩍 빼놓고 지나가는 그림 → 생략·누락하다","decline":"de(아래로) + cline(기울다) → ① 수치가 아래로 기울어 떨어짐(감소하다) ② 고개를 숙여 정중히 사양(거절하다)","retire":"re(뒤로) + tire(끌어당겨 물러남) → 현역 무대에서 뒤로 물러나 쉬는 그림 → 퇴직하다","resign":"re(되돌려) + sign(서명/표식) → 직책 표식을 반납하며 서명하는 그림 → 사임하다","prohibit":"pro(앞에서) + hibit(잡아 막음) → 아예 못 들어가게 앞에서 붙잡아 금지하는 그림 → 금지하다","submit":"sub(아래에) + mit(보냄) → 상사·기관 아래로 올려 보내거나(제출하다), 권위 밑으로 숙이는(복종하다) 그림","permit":"per(통과해) + mit(보내줌) → 통과할 수 있게 길을 터 주는 그림 → 허용하다 / 허가증","transfer":"trans(건너편으로) + fer(나르다) → 다른 지점·계좌·교통편으로 옮겨 나르는 그림 → 전근/이체/환승하다","transport":"trans(건너편으로) + port(운반/항구) → 물건·사람을 다른 곳으로 실어 나르는 그림 → 수송하다","exceed":"ex(밖으로) + ceed(가다) → 정해진 한도선 밖으로 넘어가 버리는 그림 → 초과하다","proceed":"pro(앞으로) + ceed(가다) → 다음 단계로 계속 앞질러 나아가는 그림 → 진행하다/향하다","precede":"pre(미리/앞에) + cede(가다) → 다른 것보다 시간·순서상 앞서 가는 그림 → ~보다 선행하다","access":"ac(~쪽으로) + cess(가다) → 문 안으로 다가가 들어가는 그림 → 접근하다 / 이용 권한","assess":"as(~옆에) + sess(앉다) → 옆에 앉아 재판관처럼 가치를 꼼꼼히 따져 매기는 그림 → 평가하다","excess":"ex(밖으로) + cess(넘어가 버림) → 적정선 밖으로 넘쳐 남은 그림 → 초과량/과잉","overlook":"over(위에서 내려다보며) + look(보다) → ① 전망을 내려다보다 ② 위에서 휙 보다 세부사항을 놓치다(간과하다)","oversee":"over(위에서) + see(지켜보다) → 전체 업무가 제대로 돌아가나 위에서 지켜보는 그림 → 감독·총괄하다","adapt":"ad(~에) + apt(알맞은) → 환경에 맞도록 스스로를 고쳐 맞추는 그림 → 적응하다/각색하다","adopt":"ad(~쪽으로) + opt(선택하다, option) → 새 제도·아이디어·아이를 내 것으로 선택해 들이는 그림 → 채택/입양하다","adjust":"ad(~에) + just(딱 맞게) → 높이·설정·수치를 정밀하게 딱 맞추는 그림 → 조정하다","amend":"a(제거) + mend(결함) → 법·계약서의 결함을 고쳐 바로잡는 그림 → 개정하다","revise":"re(다시) + vise(보다, vision) → 초안·계획을 다시 눈으로 훑으며 고치는 그림 → 수정·개정하다","predict":"pre(미리) + dict(말하다) → 벌어지기 전에 미리 말로 찍어 놓는 그림 → 예측하다","reject":"re(뒤로) + ject(던지다) → 내민 제안을 뒤로 휙 던져 돌려보내는 그림 → 기각·거절하다","inject":"in(안으로) + ject(던져 넣음) → 자금·아이디어를 내부에 밀어 넣는 그림 → 투입·주입하다","inspect":"in(안으로) + spect(보다) → 겉만 안 보고 내부까지 꼼꼼히 들여다보는 그림 → 점검·검사하다","prospect":"pro(앞으로) + spect(보다) → 앞쪽 미래를 멀리 내다보는 그림 → 전망 / 유망 고객","respect":"re(다시) + spect(쳐다보다) → 대단해서 한 번 더 돌아보게 되는 그림 → 존경하다","contract":"con(함께) + tract(끌어당김) → ① 양측을 묶어 끌어당김(계약) ② 안으로 오그라듦(수축하다)","attract":"at(~쪽으로) + tract(끌어당김) → 고객·주목을 내 쪽으로 끌어당기는 그림 → 끌다/유치하다","extract":"ex(밖으로) + tract(뽑아 당김) → 필요한 정보·성분을 밖으로 뽑아내는 그림 → 추출하다","distract":"dis(사방으로) + tract(끌어당김) → 집중된 시선을 딴 데로 흩어 빼는 그림 → 산만하게 하다","dismiss":"dis(떼어 보내다) + miss(보냄) → 일감·소문·직원을 제자리에서 내보내는 그림 → 일축/해고하다","deposit":"de(아래로) + posit(놓다) → ① 돈·서류를 안전하게 내려 맡김(예금·계약금) ② 침전물을 가라앉힘","impose":"im(위에) + pose(놓다) → 벌금·세금·규정을 상대 어깨 위에 얹어 누르는 그림 → 부과하다","propose":"pro(앞으로) + pose(놓다) → 안건·제안서를 테이블 앞으로 내놓는 그림 → 제안하다","postpone":"post(뒤에) + pone(놓다) → 예정된 일을 달력 뒤 칸에 옮겨 놓는 그림 → 연기하다","dispatch":"dis(떨어지게) + patch(빠르게 보냄) → 물품·직원을 목적지로 신속히 급파하는 그림 → 발송·파견하다","relocate":"re(다시) + locate(자리 잡음) → 본사·공장·집을 다른 장소로 통째 옮겨 앉히는 그림 → 이전하다","conserve":"con(함께) + serve(지키다) → 자원을 아껴 써서 계속 남아 있게 지키는 그림 → 절약·보존하다","preserve":"pre(미리) + serve(지키다) → 상하거나 망가지기 전에 미리 지켜 두는 그림 → 보존·보호하다","reserve":"re(따로 뒤로) + serve(지켜 둠) → 남이 못 가져가게 따로 챙겨 묶어 두는 그림 → 예약/보유하다","deserve":"de(완전히) + serve(충분히 봉사·노력함) → 그만큼 일했으니 마땅히 보상받을 만한 그림 → ~받을 만하다"};
+
+      function getWhyInsight(wordOrCard) {
+        if (!wordOrCard) return '';
+        if (typeof wordOrCard === 'object') {
+          if (wordOrCard.why && String(wordOrCard.why).trim()) return String(wordOrCard.why).trim();
+          const k = String(wordOrCard.wordLower || wordOrCard.word || wordOrCard.w || '').trim().toLowerCase();
+          return (k && OPAQUE_WHY_MAP[k]) ? OPAQUE_WHY_MAP[k] : '';
+        }
+        const k = String(wordOrCard).trim().toLowerCase();
+        return (k && OPAQUE_WHY_MAP[k]) ? OPAQUE_WHY_MAP[k] : '';
+      }
+
+      let nuanceWordMap = null;
+      let deckKoSynonymIndex = null;
+      let currentNuanceCard = null;
+      let nuanceAiSeq = 0;
+
+      function getNuanceWordMap() {
+        if (nuanceWordMap) return nuanceWordMap;
+        nuanceWordMap = new Map();
+        NUANCE_GROUPS.forEach((g) => {
+          const addW = (w) => {
+            const k = String(w || '').trim().toLowerCase();
+            if (!k) return;
+            const arr = nuanceWordMap.get(k) || [];
+            if (!arr.includes(g)) arr.push(g);
+            nuanceWordMap.set(k, arr);
+          };
+          (g.items || []).forEach((it) => addW(it.w));
+          (g.spoken || []).forEach((sp) => addW(sp.w));
+        });
+        return nuanceWordMap;
+      }
+
+      function findCuratedNuanceGroups(card) {
+        if (!card || !card.wordLower) return [];
+        const map = getNuanceWordMap();
+        const direct = map.get(card.wordLower) || [];
+        if (direct.length) return direct;
+        // Also check base verb if card is a phrasal verb like 'comply with' -> 'comply'
+        if (card.wordLower.includes(' ')) {
+          const firstW = card.wordLower.split(/\s+/)[0];
+          const hit = map.get(firstW);
+          if (hit && hit.length) return hit;
+        }
+        return [];
+      }
+
+      const NUA_KO_SKIP = new Set(['하다','되다','있다','없다','받다','주다','내다','보다','가다','오다','두다','쓰다','들다','잡다','놓다','상','길','금','줄','틀','노','약','끈','맛','면']);
+
+      function extractNuanceKoTokens(meaning) {
+        const out = [];
+        String(meaning || '').split(/[,;/]/).forEach((tok) => {
+          let t = tok.replace(/\([^)]*\)|\[[^\]]*\]/g, '').trim();
+          t = t.replace(/^~\s*(을|를|에|에서|에게|으로|로|와|과|의)?\s*/, '').trim();
+          if (t.length >= 2 && !NUA_KO_SKIP.has(t)) out.push(t);
+        });
+        return out;
+      }
+
+      function getDeckSynonymPeers(card) {
+        if (!card) return [];
+        const all = getAllCards();
+        const compatPos = (p) => (p === 'phr.' ? 'v.' : p);
+        const myPos = compatPos(card.pos);
+        const myToks = new Set(extractNuanceKoTokens(card.meaning));
+        if (!myToks.size) return [];
+        const seen = new Set([card.wordLower]);
+        const scored = [];
+        for (let i = 0; i < all.length; i++) {
+          const o = all[i];
+          if (!o || o.deckId === 'myvocab' || seen.has(o.wordLower)) continue;
+          if (compatPos(o.pos) !== myPos) continue;
+          const oToks = extractNuanceKoTokens(o.meaning);
+          const shared = oToks.filter((t) => myToks.has(t));
+          if (!shared.length) continue;
+          seen.add(o.wordLower);
+          scored.push({ card: o, shared, score: shared.length });
+        }
+        scored.sort((a, b) => b.score - a.score);
+        return scored.slice(0, 6);
+      }
+
+      function findCardInMainDecks(wordLower) {
+        const w = String(wordLower || '').trim().toLowerCase();
+        if (!w) return null;
+        const all = getAllCards();
+        return all.find((c) => c.deckId !== 'myvocab' && c.wordLower === w) || null;
+      }
+
+      function isAlreadyInMyVocab(wordLower) {
+        const mv = getMyVocabDeck();
+        if (!mv || !Array.isArray(mv.items)) return false;
+        const w = String(wordLower || '').trim().toLowerCase();
+        return mv.items.some((it) => it && String(it.word || '').trim().toLowerCase() === w);
+      }
+
+      function quickHarvestToMyVocab(entry) {
+        const w = String((entry && entry.w) || '').trim();
+        const pos = normPos((entry && entry.pos) || 'phr.');
+        const mean = String((entry && entry.mean) || '').trim();
+        if (!w || !mean) return false;
+        let mv = getMyVocabDeck();
+        if (!mv) {
+          mv = { deckId: 'myvocab', title: '📌 예문 수집 단어장', items: [] };
+          state.decks.push(mv);
+        }
+        const keyLower = w.toLowerCase();
+        const existIdx = mv.items.findIndex((it) => it && String(it.word || '').trim().toLowerCase() === keyLower);
+        const newItem = {
+          word: w,
+          pos,
+          meaning: mean,
+          section: '필수 어휘'
+        };
+        if (entry.ex) newItem.example = String(entry.ex).trim();
+        if (entry.exKo) newItem.exampleKo = String(entry.exKo).trim();
+        if (entry.note) newItem.memo = String(entry.note).trim();
+        const eWhy = entry.why || getWhyInsight(w);
+        if (eWhy) newItem.why = String(eWhy).trim();
+        if (existIdx >= 0) mv.items[existIdx] = Object.assign({}, mv.items[existIdx], newItem);
+        else mv.items.unshift(newItem);
+
+        const prevM = normMetaEntry(state.deckMeta['myvocab']);
+        state.deckMeta['myvocab'] = { updatedAt: Date.now(), deletedAt: prevM.deletedAt };
+        invalidateCardCache();
+        saveLocal(true, false, true);
+        syncWordbookDeckOptions();
+        showToast('📌 "' + w + '" 예문 수집 단어장에 저장됨!', 'ok', 2200);
+        return true;
+      }
+
+      function scheduleSaveNuanceAiCache() {
+        clearTimeout(idbNuanceSaveTimer);
+        idbNuanceSaveTimer = setTimeout(() => {
+          const obj = {};
+          let cnt = 0;
+          nuanceAiCache.forEach((v, k) => {
+            if (v && cnt < 2500) { obj[k] = v; cnt++; }
+          });
+          if (cnt > 0) idbSet(IDB_NUANCE_AI_KEY, obj);
+        }, 700);
+      }
+
+      async function callAppsScriptNuance(card) {
+        if (!cloudCfg.url || !cloudCfg.key) return null;
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const killer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 9000) : null;
+        try {
+          const res = await fetch(cloudCfg.url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            signal: ctrl ? ctrl.signal : undefined,
+            body: JSON.stringify({ action: 'nuance', key: cloudCfg.key, word: card.word, pos: card.pos, meaning: card.meaning })
+          });
+          if (killer) clearTimeout(killer);
+          if (!res.ok) return null;
+          const json = await res.json();
+          if (json && json.ok && json.nuanced && json.data) return json.data;
+          return null;
+        } catch (e) {
+          if (killer) clearTimeout(killer);
+          return null;
+        }
+      }
+
+      async function fetchAiNuanceForCard(card) {
+        if (!isAiJudgeReady() || !card) return null;
+        const cacheKey = card.wordLower + '::' + card.pos;
+        if (nuanceAiCache.has(cacheKey)) return nuanceAiCache.get(cacheKey);
+
+        let parsed = null;
+        if (aiCfg.mode === 'proxy') {
+          parsed = await callAppsScriptNuance(card);
+        } else {
+          const promptStr = [
+            '당신은 미국 원어민 영어 코치입니다. 한국인 학습자가 토익과 미국 회화를 함께 마스터하도록 아래 단어의 ① 왜 이 뜻이 되는지 문자·공간·어근 직관(why), ② 헷갈리는 유의어 2~3개 뉘앙스 비교(단어장 밖 필수 유의어 포함), ③ 미국 일상·직장 회화 치환 표현 1~2개를 JSON으로만 반환하세요.',
+            '단어: ' + card.word + ' (' + card.pos + ', 뜻: ' + card.meaning + ')',
+            card.example ? ('현재 예문: ' + card.example) : '',
+            'JSON 형식:',
+            '{"why":"왜 이 뜻이 되는지 문자·어근·공간 직관 1줄","axis":"핵심 구분 기준 1줄","image":"원어민 머릿속 핵심 이미지 1줄","items":[{"w":"영단어","pos":"v.|n.|a.|ad.|phr.","mean":"간결한 한국어 뜻","note":"다른 단어와 갈리는 핵심 뉘앙스 1줄","ex":"자연스러운 짧은 영어 예문","exKo":"한국어 해석"}],"spoken":[{"w":"미국 회화 표현","pos":"phr.","mean":"한국어 뜻","note":"언제 쓰는지 1줄","ex":"회화 예문","exKo":"한국어 해석"}]}'
+          ].filter(Boolean).join('\n');
+          parsed = await callGeminiJsonGeneric(promptStr, { totalBudgetMs: 9000, perModelMs: 5500, maxTokens: 700 });
+        }
+
+        if (parsed && typeof parsed === 'object' && (parsed.image || (Array.isArray(parsed.items) && parsed.items.length))) {
+          nuanceAiCache.set(cacheKey, parsed);
+          scheduleSaveNuanceAiCache();
+          return parsed;
+        }
+        return null;
+      }
+
+      function buildNuanceEntryCardEl(entry, curWordLower, isSpoken) {
+        const w = String(entry.w || '').trim();
+        const wl = w.toLowerCase();
+        const isCurrent = wl === curWordLower;
+        const mainHit = findCardInMainDecks(wl);
+        const alreadySaved = isAlreadyInMyVocab(wl);
+
+        const div = document.createElement('div');
+        div.className = 'nua-card' + (isCurrent ? ' current' : (isSpoken ? ' spoken' : ''));
+
+        let badgeHtml = '';
+        if (isCurrent) {
+          badgeHtml = '<span class="nua-tag cur-card">현재 단어</span>';
+        } else if (isSpoken) {
+          badgeHtml = '<span class="nua-tag spoken-tag">💬 회화</span>';
+        } else if (mainHit) {
+          const dn = getDeckDayNum(mainHit.deckId);
+          const lbl = dn > 0 ? ('Day ' + dn) : (mainHit.deckId === 'collo_core' ? '콜로80' : mainHit.deckId.toUpperCase());
+          badgeHtml = '<span class="nua-tag in-deck">' + escapeHtml(lbl) + '</span>';
+        } else {
+          badgeHtml = '<span class="nua-tag out-deck">단어장 밖</span>';
+        }
+
+        const showHarvest = !isCurrent && (!mainHit || isSpoken);
+
+        const top = document.createElement('div');
+        top.className = 'nua-card-top';
+        top.innerHTML =
+          '<div class="nua-word-wrap">' +
+            '<span class="nua-word">' + escapeHtml(w) + '</span>' +
+            (entry.pos ? ('<span class="pos-tag">' + escapeHtml(entry.pos) + '</span>') : '') +
+            badgeHtml +
+          '</div>';
+
+        const acts = document.createElement('div');
+        acts.className = 'btn-row';
+        acts.style.gap = '4px';
+
+        const spk = document.createElement('button');
+        spk.type = 'button';
+        spk.className = 'mini-pill';
+        spk.style.cssText = 'height:26px;padding:0 8px;';
+        spk.textContent = '🔊';
+        spk.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          unlockAudio();
+          speakText(cleanEnglishForTts(w), 'en-US', state.settings.rate || 1.0);
+        });
+        acts.appendChild(spk);
+
+        if (showHarvest) {
+          const addBtn = document.createElement('button');
+          addBtn.type = 'button';
+          addBtn.className = 'mini-pill' + (alreadySaved ? '' : ' on');
+          addBtn.style.cssText = 'height:26px;padding:0 8px;';
+          addBtn.textContent = alreadySaved ? '✓ 수집됨' : '+ 수집';
+          if (alreadySaved) addBtn.disabled = true;
+          addBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            if (quickHarvestToMyVocab(entry)) {
+              addBtn.textContent = '✓ 수집됨';
+              addBtn.classList.remove('on');
+              addBtn.disabled = true;
+            }
+          });
+          acts.appendChild(addBtn);
+        }
+
+        top.appendChild(acts);
+        div.appendChild(top);
+
+        if (entry.mean) {
+          const mEl = document.createElement('div');
+          mEl.className = 'nua-mean';
+          mEl.textContent = entry.mean;
+          div.appendChild(mEl);
+        }
+        const entryWhy = entry.why || getWhyInsight(w);
+        if (entryWhy) {
+          const wEl = document.createElement('div');
+          wEl.className = 'nua-why-inline';
+          wEl.textContent = '💡 왜 이 뜻? · ' + entryWhy;
+          div.appendChild(wEl);
+        }
+        if (entry.note) {
+          const nEl = document.createElement('div');
+          nEl.className = 'nua-note';
+          nEl.textContent = entry.note;
+          div.appendChild(nEl);
+        }
+        if (entry.ex) {
+          const exEl = document.createElement('div');
+          exEl.className = 'nua-ex';
+          exEl.innerHTML =
+            '<div class="nua-ex-en">' + escapeHtml(entry.ex) + '</div>' +
+            (entry.exKo ? ('<div class="nua-ex-ko">' + escapeHtml(entry.exKo) + '</div>') : '');
+          div.appendChild(exEl);
+        }
+        return div;
+      }
+
+      function renderNuanceSheetBody(card) {
+        const body = $('nuaBody');
+        if (!body || !card) return;
+        body.innerHTML = '';
+
+        const groups = findCuratedNuanceGroups(card);
+        const peers = getDeckSynonymPeers(card);
+        const aiKey = card.wordLower + '::' + card.pos;
+        const cachedAi = nuanceAiCache.get(aiKey);
+
+        // Layer 0: Top Intuition Box for current card if available
+        const mainWhy = getWhyInsight(card);
+        if (mainWhy) {
+          const wTop = document.createElement('div');
+          wTop.className = 'layer-why';
+          wTop.style.marginBottom = '10px';
+          wTop.innerHTML = '<span class="ed-kicker" style="color:var(--vio);">💡 왜 이 뜻? · ' + escapeHtml(card.word) + '</span>' + escapeHtml(mainWhy);
+          body.appendChild(wTop);
+        }
+
+        // Layer 1: Curated Master Nuance Groups
+        if (groups.length) {
+          groups.forEach((g) => {
+            const secH = document.createElement('div');
+            secH.className = 'nua-sec-title';
+            secH.innerHTML = '<span>⚖️ "' + escapeHtml(g.title) + '" 핵심 뉘앙스 비교</span><span>오프라인 0ms</span>';
+            body.appendChild(secH);
+
+            if (g.axis) {
+              const ax = document.createElement('div');
+              ax.className = 'nua-axis';
+              ax.textContent = '🎯 구분 기준 · ' + g.axis;
+              body.appendChild(ax);
+            }
+
+            (g.items || []).forEach((it) => {
+              body.appendChild(buildNuanceEntryCardEl(it, card.wordLower, false));
+            });
+
+            if (Array.isArray(g.spoken) && g.spoken.length) {
+              const spH = document.createElement('div');
+              spH.className = 'nua-sec-title';
+              spH.innerHTML = '<span style="color:var(--cya);">💬 미국 실전 회화 치환</span><span>+ 수집 가능</span>';
+              body.appendChild(spH);
+              g.spoken.forEach((sp) => {
+                body.appendChild(buildNuanceEntryCardEl(sp, card.wordLower, true));
+              });
+            }
+          });
+        }
+
+        // Layer 2: Auto-linked Deck Synonym Peers (excluding words already shown in Curated Groups)
+        const shownWords = new Set([card.wordLower]);
+        groups.forEach((g) => {
+          (g.items || []).forEach((it) => shownWords.add(String(it.w || '').toLowerCase()));
+          (g.spoken || []).forEach((sp) => shownWords.add(String(sp.w || '').toLowerCase()));
+        });
+        const extraPeers = peers.filter((pr) => !shownWords.has(pr.card.wordLower));
+        if (extraPeers.length) {
+          const pH = document.createElement('div');
+          pH.className = 'nua-sec-title';
+          pH.innerHTML = '<span>📚 내 단어장 속 같은 뜻 유의어 (' + extraPeers.length + '개)</span><span>자동 연결</span>';
+          body.appendChild(pH);
+
+          if (!groups.length) {
+            body.appendChild(buildNuanceEntryCardEl({
+              w: card.word,
+              pos: card.pos,
+              mean: card.meaning,
+              note: card.diff && !card.diff.startsWith('유사 뜻:') ? card.diff : '',
+              ex: card.example,
+              exKo: card.exampleKo
+            }, card.wordLower, false));
+          }
+
+          extraPeers.forEach(({ card: pc, shared }) => {
+            body.appendChild(buildNuanceEntryCardEl({
+              w: pc.word,
+              pos: pc.pos,
+              mean: pc.meaning,
+              note: '공통 뜻: ' + shared.join(', ') + (pc.diff && !pc.diff.startsWith('유사 뜻:') ? (' · ' + pc.diff) : ''),
+              ex: pc.example,
+              exKo: pc.exampleKo
+            }, card.wordLower, false));
+          });
+        }
+
+        // Layer 3: Universal 3,546-word AI Nuance & Conversation Coach (permanent IDB cache)
+        const aiWrap = document.createElement('div');
+        aiWrap.className = 'nua-ai-box';
+
+        if (cachedAi) {
+          const aiH = document.createElement('div');
+          aiH.className = 'nua-sec-title';
+          aiH.style.margin = '0';
+          aiH.innerHTML = '<span style="color:var(--cya);">🧠 AI 원어민 뉘앙스 · 회화 심화 (영구 캐시)</span>';
+          aiWrap.appendChild(aiH);
+
+          if (cachedAi.why || cachedAi.image || cachedAi.axis) {
+            const ax = document.createElement('div');
+            ax.className = 'nua-axis';
+            ax.style.margin = '0';
+            ax.innerHTML =
+              (cachedAi.why ? ('<div>🔍 <strong>왜 이 뜻?:</strong> ' + escapeHtml(cachedAi.why) + '</div>') : '') +
+              (cachedAi.image ? ('<div style="margin-top:3px;">💡 <strong>원어민 이미지:</strong> ' + escapeHtml(cachedAi.image) + '</div>') : '') +
+              (cachedAi.axis ? ('<div style="margin-top:3px;">🎯 <strong>구분 기준:</strong> ' + escapeHtml(cachedAi.axis) + '</div>') : '');
+            aiWrap.appendChild(ax);
+          }
+
+          (cachedAi.items || []).forEach((it) => {
+            aiWrap.appendChild(buildNuanceEntryCardEl(it, card.wordLower, false));
+          });
+          if (Array.isArray(cachedAi.spoken) && cachedAi.spoken.length) {
+            const spH = document.createElement('div');
+            spH.className = 'nua-sec-title';
+            spH.style.margin = '4px 0 2px';
+            spH.innerHTML = '<span style="color:var(--cya);">💬 AI 추천 미국 회화 표현</span>';
+            aiWrap.appendChild(spH);
+            cachedAi.spoken.forEach((sp) => {
+              aiWrap.appendChild(buildNuanceEntryCardEl(sp, card.wordLower, true));
+            });
+          }
+        } else {
+          const desc = document.createElement('div');
+          desc.style.cssText = 'font-size:12px;color:var(--sub);line-height:1.5;';
+          desc.textContent = (!groups.length && !extraPeers.length)
+            ? '이 단어의 원어민 핵심 이미지, 단어장 밖 유의어 비교, 미국 실전 회화 표현을 AI가 즉시 정리해 기기에 영구 저장합니다.'
+            : '더 깊은 원어민 이미지와 추가 회화 표현이 궁금하면 AI 심화 분석을 열어보세요. (1회 생성 후 기기에 영구 저장)';
+          aiWrap.appendChild(desc);
+
+          const btnAi = document.createElement('button');
+          btnAi.type = 'button';
+          btnAi.className = 'chip cya';
+          btnAi.style.cssText = 'width:100%;min-height:40px;';
+          btnAi.textContent = isAiJudgeReady()
+            ? ('✨ "' + card.word + '" AI 뉘앙스·회화 심화 분석')
+            : '⚙️ AI 키 연결 후 심화 분석 사용 가능 (설정에서 ON)';
+          btnAi.addEventListener('click', async () => {
+            if (!isAiJudgeReady()) {
+              $('nuanceSheet').classList.add('hidden');
+              openSettingsSheet('settings');
+              showToast('⚙️ AI 의미 판정기 ON + API 키를 입력하면 3,546단어 전부 AI 뉘앙스 분석이 가능합니다!', '', 3400);
+              return;
+            }
+            const mySeq = ++nuanceAiSeq;
+            btnAi.disabled = true;
+            btnAi.textContent = '⏳ 원어민 뉘앙스·회화 분석 중...';
+            const res = await fetchAiNuanceForCard(card);
+            if (mySeq !== nuanceAiSeq || !currentNuanceCard || currentNuanceCard.id !== card.id) return;
+            if (res) {
+              renderNuanceSheetBody(card);
+              showToast('🧠 AI 뉘앙스 분석 완료 · 기기에 영구 저장됨!', 'ok', 2200);
+            } else {
+              btnAi.disabled = false;
+              btnAi.textContent = '✨ 다시 시도 (네트워크/한도 확인)';
+              showToast('⚠️ AI 응답을 받지 못했습니다. 잠시 후 다시 시도해 주세요.', 'err', 2600);
+            }
+          });
+          aiWrap.appendChild(btnAi);
+        }
+
+        body.appendChild(aiWrap);
+      }
+
+      function openNuanceSheet(card) {
+        if (!card) return;
+        // Auto-pause active session smoothly so cards never jump while reading
+        if (sess.active && sess.waitingNext) cancelAutoNext(false);
+        if (scan.active && !scan.manual && !scan.paused) {
+          scan.paused = true;
+          scan.token++;
+          stopTts();
+          if ($('btnScanPause')) $('btnScanPause').textContent = '▶ 재개';
+        }
+        if (typeof pod !== 'undefined' && pod.active && !pod.paused) {
+          togglePodcastPause();
+        }
+
+        currentNuanceCard = card;
+        if ($('nuaTitle')) $('nuaTitle').textContent = '⚖️ ' + card.word + ' (' + card.pos + ')';
+        if ($('nuaSub')) $('nuaSub').textContent = card.meaning + ' · ' + card.deckTitle;
+        renderNuanceSheetBody(card);
+        $('nuanceSheet').classList.remove('hidden');
+      }
+
       function openInsightReport() {
         const body = $('insightBody');
         const sub = $('insHeaderSub');
@@ -13962,9 +14706,13 @@ function formatHudProgress() {
           return;
         }
         const c = sess.queue[sess.idx];
+        const whyTxt = getWhyInsight(c);
         const collocs = Array.isArray(c.collocations) ? c.collocations.slice(0, 2) : [];
         const diffTip = c.diff || '';
         const parts = [];
+        if (whyTxt) {
+          parts.push('<div style="color:var(--txt);font-weight:700;font-size:12px;' + (collocs.length || diffTip ? 'margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed var(--bd2);' : '') + '"><span class="ed-kicker" style="color:var(--vio);">💡 왜 이 뜻? · 원어민 직관</span>' + escapeHtml(whyTxt) + '</div>');
+        }
         if (collocs.length) {
           parts.push(
             '<span class="ed-kicker" style="color:var(--pri-ink);">COLLOCATIONS</span>' +
@@ -13978,7 +14726,7 @@ function formatHudProgress() {
           );
         }
         if (diffTip) {
-          parts.push('<div style="color:var(--amb);font-weight:700;font-size:12px;' + (collocs.length ? 'margin-top:8px;padding-top:8px;border-top:1px dashed var(--bd2);' : '') + '"><span class="ed-kicker" style="color:var(--amb);">USAGE NOTE</span>' + escapeHtml(diffTip) + '</div>');
+          parts.push('<div class="fb-diff-tap" data-nuance-card="' + escapeHtml(c.id) + '" style="color:var(--amb);font-weight:700;font-size:12px;' + (collocs.length ? 'margin-top:8px;padding-top:8px;border-top:1px dashed var(--bd2);' : '') + '"><span class="ed-kicker" style="color:var(--amb);"><span>USAGE NOTE</span><span class="diff-tap-hint">⚖️ 뉘앙스 비교 ›</span></span>' + escapeHtml(diffTip) + '</div>');
         }
         if (parts.length) {
           box.innerHTML = parts.join('');
@@ -15199,6 +15947,30 @@ function formatHudProgress() {
         });
         $('btnCloseSlots').addEventListener('click', () => $('slotsSheet').classList.add('hidden'));
         if ($('btnOpenInsight')) $('btnOpenInsight').addEventListener('click', openInsightReport);
+        if ($('btnCloseNuance')) $('btnCloseNuance').addEventListener('click', () => $('nuanceSheet').classList.add('hidden'));
+        if ($('nuanceSheet')) $('nuanceSheet').addEventListener('click', (e) => { if (e.target.id === 'nuanceSheet') $('nuanceSheet').classList.add('hidden'); });
+        if ($('btnNuaSpeakMain')) $('btnNuaSpeakMain').addEventListener('click', () => {
+          if (currentNuanceCard) { unlockAudio(); speakText(cleanEnglishForTts(currentNuanceCard.word), 'en-US', state.settings.rate || 1.0); }
+        });
+        if ($('btnScanNuance')) $('btnScanNuance').addEventListener('click', () => {
+          if (scan.active && scan.queue[scan.idx]) openNuanceSheet(scan.queue[scan.idx]);
+        });
+        if ($('scanDiffBox')) $('scanDiffBox').addEventListener('click', () => {
+          if (scan.active && scan.queue[scan.idx]) openNuanceSheet(scan.queue[scan.idx]);
+        });
+        if ($('podDiffBox')) $('podDiffBox').addEventListener('click', () => {
+          if (typeof pod !== 'undefined' && pod.active && pod.queue[pod.idx]) openNuanceSheet(pod.queue[pod.idx]);
+        });
+        if ($('btnFbNuance')) $('btnFbNuance').addEventListener('click', () => {
+          if (sess.active && sess.queue[sess.idx]) openNuanceSheet(sess.queue[sess.idx]);
+        });
+        if ($('fbColloc')) $('fbColloc').addEventListener('click', (e) => {
+          const tap = e.target.closest('.fb-diff-tap');
+          if (!tap) return;
+          e.stopPropagation();
+          const c = (tap.dataset.nuanceCard && getCardMap().get(tap.dataset.nuanceCard)) || (sess.active && sess.queue[sess.idx]);
+          if (c) openNuanceSheet(c);
+        });
         if ($('btnCloseInsight')) $('btnCloseInsight').addEventListener('click', () => $('insightSheet').classList.add('hidden'));
         if ($('insightSheet')) $('insightSheet').addEventListener('click', (e) => { if (e.target.id === 'insightSheet') $('insightSheet').classList.add('hidden'); });
         $('slotsSheet').addEventListener('click', (e) => { if (e.target.id === 'slotsSheet') $('slotsSheet').classList.add('hidden'); });
@@ -15299,6 +16071,7 @@ function formatHudProgress() {
         document.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
             closeSettingsSheet();
+            if ($('nuanceSheet')) $('nuanceSheet').classList.add('hidden');
             if ($('insightSheet')) $('insightSheet').classList.add('hidden');
             if ($('slotsSheet')) $('slotsSheet').classList.add('hidden');
             if ($('exWordModal')) $('exWordModal').classList.add('hidden');
