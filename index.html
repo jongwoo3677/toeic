@@ -164,24 +164,6 @@
     .hdr-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .hdr-title { font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--txt); white-space: nowrap; }
 
-    .day-trigger {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      height: 34px;
-      padding: 0 11px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--bd2);
-      color: var(--txt);
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: -0.015em;
-      transition: background 0.14s, transform 0.08s;
-    }
-    .day-trigger:active { transform: scale(0.96); }
-    .day-trigger:hover { background: var(--surface-2); }
-
     .mode-pill-mini {
       font-size: 11px;
       font-weight: 700;
@@ -290,6 +272,236 @@
 
     .p-track { width: 100%; height: 4px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
     .p-fill { height: 100%; width: 0%; border-radius: 999px; background: var(--pri); transition: width 0.25s ease; }
+
+    .h1-missions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .h1-m-chip {
+      height: 31px;
+      padding: 0 8px;
+      border-radius: 9px;
+      border: 1px solid var(--bd2);
+      background: var(--surface);
+      color: var(--sub);
+      font-size: 11.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.14s, border-color 0.14s, transform 0.08s;
+    }
+    .h1-m-chip:active { transform: scale(0.97); }
+    .h1-m-chip.done {
+      background: var(--eme-soft);
+      border-color: rgba(16, 185, 129, 0.44);
+      color: var(--eme);
+    }
+    .h1-m-chip.warn {
+      background: var(--amb-soft);
+      border-color: rgba(245, 158, 11, 0.42);
+      color: var(--amb);
+    }
+    .h1-m-chip.muted {
+      opacity: 0.58;
+      border-style: dashed;
+    }
+    .h1-m-chip .m-sub {
+      font-size: 10.5px;
+      font-weight: 700;
+      opacity: 0.88;
+    }
+    .p-fill.done-all { background: var(--eme); }
+
+    /* Daily Study Time Stacked Bar Chart (격파보드) */
+    .dt-chart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .dt-range-pills {
+      display: inline-flex;
+      gap: 3px;
+      padding: 2px;
+      border-radius: 9px;
+      background: var(--inp);
+      border: 1px solid var(--bd);
+    }
+    .dt-range-btn {
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--sub);
+      transition: background 0.12s, color 0.12s;
+    }
+    .dt-range-btn.active {
+      background: var(--pri);
+      color: var(--pri-txt);
+    }
+    .dt-chart-summary {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--sub);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .dt-chart-summary strong { color: var(--txt); font-weight: 800; }
+    .dt-chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--mut);
+    }
+    .dt-chart-legend i {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      margin-right: 3px;
+      vertical-align: middle;
+    }
+    .dt-bars-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 2px 6px;
+      scrollbar-width: none;
+    }
+    .dt-bars-wrap::-webkit-scrollbar { display: none; }
+    .dt-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 5px;
+      min-height: 118px;
+      padding-top: 16px;
+    }
+    .dt-bar-col {
+      flex: 1 0 26px;
+      min-width: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 2px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      transition: background 0.14s, border-color 0.14s, transform 0.08s;
+    }
+    .dt-bar-col:hover { background: var(--surface-2); }
+    .dt-bar-col:active { transform: scale(0.95); }
+    .dt-bar-col.selected {
+      background: var(--pri-soft);
+      border-color: var(--pri);
+    }
+    .dt-bar-val {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--sub);
+      line-height: 1;
+      height: 11px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .dt-bar-col.selected .dt-bar-val { color: var(--pri-ink); }
+    .dt-bar-track {
+      width: 14px;
+      height: 68px;
+      border-radius: 5px;
+      background: var(--inp);
+      border: 1px solid var(--bd);
+      display: flex;
+      flex-direction: column-reverse;
+      overflow: hidden;
+    }
+    .dt-bar-col.zero .dt-bar-track { opacity: 0.45; }
+    .dt-seg { width: 100%; transition: height 0.22s ease; }
+    .dt-seg.day { background: var(--pri); }
+    .dt-seg.eb { background: var(--amb); }
+    .dt-seg.other { background: var(--cya); }
+    .dt-bar-lbl {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--mut);
+      line-height: 1.1;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .dt-bar-col.today .dt-bar-lbl { color: var(--txt); font-weight: 800; }
+    .dt-bar-col.selected .dt-bar-lbl { color: var(--pri-ink); font-weight: 800; }
+    .dt-detail-card {
+      margin-top: 8px;
+      padding: 12px 13px;
+      border-radius: 13px;
+      background: var(--inp);
+      border: 1px solid var(--bd2);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      animation: silkDrop 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .dt-detail-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .dt-detail-date { font-size: 13px; font-weight: 800; color: var(--txt); }
+    .dt-detail-total { font-size: 16px; font-weight: 900; color: var(--pri-ink); font-variant-numeric: tabular-nums; }
+    .dt-detail-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .dt-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--bd2);
+      color: var(--sub);
+      font-variant-numeric: tabular-nums;
+    }
+    .dt-pill.day { border-color: rgba(99, 102, 241, 0.36); color: var(--pri-ink); }
+    .dt-pill.eb { border-color: rgba(245, 158, 11, 0.38); color: var(--amb); }
+    .dt-pill.other { border-color: rgba(6, 182, 212, 0.38); color: var(--cya); }
+    .dt-deck-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--bd2);
+    }
+    .dt-deck-chip {
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--bd2);
+      color: var(--txt);
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .dt-deck-chip:active { transform: scale(0.96); }
 
     .h1-micro-stats {
       display: flex;
@@ -492,26 +704,6 @@
     .q-foot { display: flex; align-items: baseline; justify-content: space-between; margin-top: 10px; }
     .q-num { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; color: var(--txt); line-height: 1; }
     .q-sub { font-size: 11px; font-weight: 600; color: var(--mut); }
-
-    /* Subtle Footer Utility Strip */
-    .h1-util-strip {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 6px 2px 0;
-      border-top: 1px solid var(--bd);
-    }
-    .util-link {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--sub);
-      padding: 6px 8px;
-      border-radius: 8px;
-      transition: background 0.12s, color 0.12s;
-    }
-    .util-link:hover { background: var(--surface-2); color: var(--txt); }
-    .util-link.pri { color: var(--pri-ink); }
 
     /* =====================================================================
        6. Screen 2: Focused Recall Arena & Auto-Scan Stage
@@ -2030,7 +2222,6 @@
     .thumb-btn:disabled { opacity: 0.35; cursor: not-allowed; }
     .inp-bar { flex-shrink: 0; margin-top: 8px; background: var(--surface); border: 1px solid var(--bd); border-radius: 12px; padding: 7px; display: flex; gap: 6px; align-items: center; }
     .inp-form { flex: 1; min-width: 160px; display: flex; gap: 6px; }
-    .swipe-hint { font-size: 11px; color: var(--mut); text-align: center; margin-top: 12px; font-weight: 600; }
 
     /* =====================================================================
        7. Screen 3: Ultra-High-Density 2-Line Wordbook
@@ -2466,12 +2657,13 @@
       <section id="viewHome">
         <div class="h1-progress">
           <div class="h1-prog-top">
-            <div class="h1-prog-main num">오늘 <strong id="todayDoneTxt">0</strong> / <span id="todayGoalTxt">100</span> <span id="todayAttemptsTxt" style="font-size:11px; color:var(--mut);"></span></div>
+            <div class="h1-prog-main num">오늘 <strong id="todayDoneTxt">0</strong>단어 <span id="todayAttemptsTxt" style="font-size:11px; color:var(--mut);"></span><span id="todayTimeTxt" style="font-size:11.5px; color:var(--pri-ink); font-weight:800;"></span></div>
             <div class="h1-prog-right">
               <div class="h1-streak num"><strong id="streakTxt">0</strong>일 연속</div>
               <button id="btnOpenInsight" class="btn-insight-pill" type="button">📊 리포트</button>
             </div>
           </div>
+          <div id="h1MissionRow" class="h1-missions"></div>
           <div class="p-track"><div id="dailyBar" class="p-fill"></div></div>
           <div class="h1-micro-stats num">
             <span>복습 <strong id="kpiDue">0</strong></span>
@@ -2594,6 +2786,22 @@
           <div id="dayBoardSummary" class="day-board-summary num"></div>
           <div id="dayGrid" class="day-tile-grid"></div>
           <div id="dayDetailCard" class="day-detail-card hidden"></div>
+        </div>
+
+        <div class="panel">
+          <div class="dt-chart-head">
+            <div class="sec-title">⏱️ 일자별 학습 시간</div>
+            <div id="dtRangePills" class="dt-range-pills">
+              <button class="dt-range-btn" data-dt-range="7" type="button">7일</button>
+              <button class="dt-range-btn active" data-dt-range="14" type="button">14일</button>
+              <button class="dt-range-btn" data-dt-range="30" type="button">30일</button>
+            </div>
+          </div>
+          <div id="dailyTimeSummary" class="dt-chart-summary num"></div>
+          <div class="dt-bars-wrap">
+            <div id="dailyTimeBars" class="dt-bars"></div>
+          </div>
+          <div id="dailyTimeDetailCard" class="dt-detail-card hidden"></div>
         </div>
       </section>
 
@@ -3104,18 +3312,6 @@
                 <option value="3000">3.0초</option>
               </select>
             </div>
-            <div class="set-row col-stack">
-              <span>일일 학습 목표</span>
-              <select id="selDailyGoal" class="txt-in">
-                <option value="30">30장 / 일</option>
-                <option value="50">50장 / 일</option>
-                <option value="100">100장 / 일</option>
-                <option value="150">150장 / 일</option>
-                <option value="200">200장 / 일</option>
-                <option value="300">300장 / 일</option>
-                <option value="400">400장 / 일</option>
-              </select>
-            </div>
           </div>
 
           <div class="panel">
@@ -3164,7 +3360,7 @@
               <span id="aiBgCountBadge" class="sec-sub num">0개 저장됨</span>
             </div>
             <p style="margin:0 0 9px; font-size:11.5px; color:var(--sub); line-height:1.5;">
-              학습하는 동안 뒤에서 <strong>5단어씩 묶어 자동 분석·영구 저장</strong>합니다. (1회 요청에 5단어 처리로 속도 5배 · 429 한도 시 자동 대기 후 재개 · 설정 창을 닫아도 계속 돌아갑니다)
+              학습하는 동안 뒤에서 <strong>3단어씩 고속 분석·영구 저장</strong>합니다. <strong>무중단 자동 복구 엔진</strong> 적용 — 429 한도·시간초과·네트워크 끊김 시 절대 멈추지 않고 자동 대기·단건 폴백으로 끝까지 완주합니다.
             </p>
             <div style="display:flex; flex-direction:column; gap:8px;">
               <div>
@@ -3322,7 +3518,6 @@
           <h3 id="exColTitle" style="margin:0; font-size:18px; font-weight:800; letter-spacing:-0.025em;">word</h3>
           <span id="exColPhonetic" class="ex-col-ipa hidden"></span>
           <button id="btnExColSpeak" class="mini-pill" type="button">🔊 듣기</button>
-          <button id="btnExColBase" class="hidden" type="button"></button>
         </div>
         <button id="btnCloseExCol" class="mini-pill" type="button">닫기</button>
       </div>
@@ -3853,6 +4048,10 @@
           dailyUnique: {},
           dailyAttempts: {},
           deckTimeSec: {},
+          planTimeSec: {},
+          planSlotTimeSec: {},
+          dailyTimeSec: {},
+          dailyTimeDetail: {},
           deckMilestones: {},
           confusionPairs: {},
           nuanceAi: {},
@@ -3888,7 +4087,6 @@
             enVoice: '',
             rate: 1.0,
             easyMs: 2000,
-            dailyGoal: 100,
             scanManualMode: false,
             autoFetchNuanceAi: false
           }
@@ -4123,10 +4321,26 @@
         }
       }
 
+      function compactOldDailyTimeDetail() {
+        if (!state.dailyTimeDetail || typeof state.dailyTimeDetail !== 'object') return;
+        const keep60 = new Set();
+        for (let i = 0; i < 60; i++) keep60.add(todayKey(-i));
+        Object.keys(state.dailyTimeDetail).forEach((k) => {
+          if (!keep60.has(k)) {
+            const d = state.dailyTimeDetail[k];
+            if (d && typeof d === 'object') {
+              if (d.decks) delete d.decks;
+              if (d.ebSlots) delete d.ebSlots;
+            }
+          }
+        });
+      }
+
       function buildLightProgPayload() {
         pruneEmptyProgress();
         pruneOldDailyUnique();
         compactScanStates();
+        compactOldDailyTimeDetail();
         const safeSettings = Object.assign({}, state.settings);
         delete safeSettings.geminiApiKey;
         delete safeSettings.aiGradingEnabled;
@@ -4139,6 +4353,10 @@
           dailyUnique: state.dailyUnique,
           dailyAttempts: state.dailyAttempts,
           deckTimeSec: state.deckTimeSec,
+          planTimeSec: state.planTimeSec || {},
+          planSlotTimeSec: state.planSlotTimeSec || {},
+          dailyTimeSec: state.dailyTimeSec || {},
+          dailyTimeDetail: state.dailyTimeDetail || {},
           deckMilestones: state.deckMilestones,
           confusionPairs: state.confusionPairs,
           nuanceAi: state.nuanceAi || {},
@@ -4176,6 +4394,10 @@
           if (rawProg.dailyUnique && typeof rawProg.dailyUnique === 'object') base.dailyUnique = rawProg.dailyUnique;
           if (rawProg.dailyAttempts && typeof rawProg.dailyAttempts === 'object') base.dailyAttempts = rawProg.dailyAttempts;
           if (rawProg.deckTimeSec && typeof rawProg.deckTimeSec === 'object') base.deckTimeSec = rawProg.deckTimeSec;
+          if (rawProg.planTimeSec && typeof rawProg.planTimeSec === 'object') base.planTimeSec = rawProg.planTimeSec;
+          if (rawProg.planSlotTimeSec && typeof rawProg.planSlotTimeSec === 'object') base.planSlotTimeSec = rawProg.planSlotTimeSec;
+          if (rawProg.dailyTimeSec && typeof rawProg.dailyTimeSec === 'object') base.dailyTimeSec = rawProg.dailyTimeSec;
+          if (rawProg.dailyTimeDetail && typeof rawProg.dailyTimeDetail === 'object') base.dailyTimeDetail = rawProg.dailyTimeDetail;
           if (rawProg.deckMilestones && typeof rawProg.deckMilestones === 'object') base.deckMilestones = rawProg.deckMilestones;
           if (rawProg.confusionPairs && typeof rawProg.confusionPairs === 'object') base.confusionPairs = rawProg.confusionPairs;
           if (rawProg.nuanceAi && typeof rawProg.nuanceAi === 'object') base.nuanceAi = rawProg.nuanceAi;
@@ -4421,6 +4643,58 @@
           if (v > 0) dts[k] = v;
         });
         out.deckTimeSec = dts;
+
+        const pts = {};
+        const ptKeys = new Set([...Object.keys(local.planTimeSec || {}), ...Object.keys(remote.planTimeSec || {})]);
+        ptKeys.forEach((k) => {
+          const v = Math.max(Number((local.planTimeSec || {})[k]) || 0, Number((remote.planTimeSec || {})[k]) || 0);
+          if (v > 0) pts[k] = v;
+        });
+        out.planTimeSec = pts;
+
+        const psts = {};
+        const pstKeys = new Set([...Object.keys(local.planSlotTimeSec || {}), ...Object.keys(remote.planSlotTimeSec || {})]);
+        pstKeys.forEach((k) => {
+          const v = Math.max(Number((local.planSlotTimeSec || {})[k]) || 0, Number((remote.planSlotTimeSec || {})[k]) || 0);
+          if (v > 0) psts[k] = v;
+        });
+        out.planSlotTimeSec = psts;
+
+        const dayTs = {};
+        const dayTKeys = new Set([...Object.keys(local.dailyTimeSec || {}), ...Object.keys(remote.dailyTimeSec || {})]);
+        dayTKeys.forEach((k) => {
+          const v = Math.max(Number((local.dailyTimeSec || {})[k]) || 0, Number((remote.dailyTimeSec || {})[k]) || 0);
+          if (v > 0) dayTs[k] = v;
+        });
+        out.dailyTimeSec = dayTs;
+
+        const dtd = {};
+        const dtdKeys = new Set([...Object.keys(local.dailyTimeDetail || {}), ...Object.keys(remote.dailyTimeDetail || {})]);
+        dtdKeys.forEach((k) => {
+          const ld = (local.dailyTimeDetail || {})[k] || {};
+          const rd = (remote.dailyTimeDetail || {})[k] || {};
+          const mergedDecks = {};
+          const dkSet = new Set([...Object.keys(ld.decks || {}), ...Object.keys(rd.decks || {})]);
+          dkSet.forEach((dk) => {
+            const dv = Math.max(Number((ld.decks || {})[dk]) || 0, Number((rd.decks || {})[dk]) || 0);
+            if (dv > 0) mergedDecks[dk] = dv;
+          });
+          const mergedEbSlots = {};
+          const ebSet = new Set([...Object.keys(ld.ebSlots || {}), ...Object.keys(rd.ebSlots || {})]);
+          ebSet.forEach((ek) => {
+            const ev = Math.max(Number((ld.ebSlots || {})[ek]) || 0, Number((rd.ebSlots || {})[ek]) || 0);
+            if (ev > 0) mergedEbSlots[ek] = ev;
+          });
+          const item = {
+            day: Math.max(Number(ld.day) || 0, Number(rd.day) || 0),
+            eb: Math.max(Number(ld.eb) || 0, Number(rd.eb) || 0),
+            other: Math.max(Number(ld.other) || 0, Number(rd.other) || 0),
+            decks: mergedDecks,
+            ebSlots: mergedEbSlots
+          };
+          if (item.day + item.eb + item.other > 0) dtd[k] = item;
+        });
+        out.dailyTimeDetail = dtd;
 
         const dms = {};
         const dmKeys = new Set([...Object.keys(local.deckMilestones || {}), ...Object.keys(remote.deckMilestones || {})]);
@@ -7458,14 +7732,26 @@
           id: 'gc:gemini-flash-lite-latest',
           label: 'flash-lite-latest',
           url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent'
+        },
+        {
+          id: 'gc:gemini-2.5-flash-lite',
+          label: '2.5-flash-lite',
+          url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent'
+        },
+        {
+          id: 'gc:gemini-2.5-flash',
+          label: '2.5-flash',
+          url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent'
         }
       ];
 
       let lastAiError = '';
       let lastAiErrorShort = '';
       let lastAiModel = '';
+      let lastAiCooldownWaitSec = 0;
       let activeAiAbortCtrl = null;
       const aiEndpointCooldown = new Map();
+      const aiEndpointDeadSet = new Set();
       const aiNoThinkingSet = new Set((() => {
         try {
           const raw = safeStore.get(AI_NOTHINK_KEY);
@@ -7663,25 +7949,42 @@
         const key = String(aiCfg.apiKey || '').trim();
         lastAiError = '';
         lastAiErrorShort = '';
+        lastAiCooldownWaitSec = 0;
         if (!key) { lastAiErrorShort = 'API 키 없음'; return null; }
-        const totalBudgetMs = Math.max(4000, Number(opts && opts.totalBudgetMs) || 12000);
-        const perModelCapMs = Math.max(2500, Number(opts && opts.perModelMs) || 5500);
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          lastAiErrorShort = '오프라인(네트워크)';
+          return null;
+        }
+        const totalBudgetMs = Math.max(4000, Number(opts && opts.totalBudgetMs) || 14000);
+        const perModelCapMs = Math.max(2500, Number(opts && opts.perModelMs) || 7000);
         const maxTok = Number(opts && opts.maxTokens) || 480;
         const startedAt = Date.now();
         const now = startedAt;
-        const ready = AI_V6_MODELS.filter((a) => (aiEndpointCooldown.get(a.id) || 0) <= now);
-        const attempts = ready.length ? ready : AI_V6_MODELS.slice();
 
-        for (let i = 0; i < attempts.length; i++) {
+        const alive = AI_V6_MODELS.filter((a) => !aiEndpointDeadSet.has(a.id));
+        const pool = alive.length ? alive : AI_V6_MODELS.slice();
+        const ready = pool.filter((a) => (aiEndpointCooldown.get(a.id) || 0) <= now);
+        if (!ready.length) {
+          const minUntil = Math.min(...pool.map((a) => aiEndpointCooldown.get(a.id) || (now + 30000)));
+          lastAiCooldownWaitSec = Math.max(5, Math.ceil((minUntil - now) / 1000));
+          lastAiErrorShort = 'API 한도(429)';
+          return null;
+        }
+
+        let had429 = false;
+        let hadNetwork = false;
+        let hadTimeout = false;
+
+        for (let i = 0; i < ready.length; i++) {
           const remBudget = totalBudgetMs - (Date.now() - startedAt);
-          if (remBudget < 800) break;
-          const att = attempts[i];
+          if (remBudget < 1000) break;
+          const att = ready[i];
           const tryMs = Math.min(perModelCapMs, remBudget);
           let useThinkingZero = !aiNoThinkingSet.has(att.id);
 
           for (let sub = 0; sub < 2; sub++) {
             const subRem = totalBudgetMs - (Date.now() - startedAt);
-            if (subRem < 700) break;
+            if (subRem < 800) break;
             const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
             let timedOut = false;
             const killer = ctrl ? setTimeout(() => { timedOut = true; try { ctrl.abort(); } catch (e) {} }, Math.min(tryMs, subRem)) : null;
@@ -7704,16 +8007,18 @@
                   return null;
                 }
                 if (res.status === 429) {
+                  had429 = true;
                   aiEndpointCooldown.set(att.id, Date.now() + 45000);
                   lastAiErrorShort = att.label + ' 한도(429)';
                 } else if (res.status === 404) {
-                  aiEndpointCooldown.set(att.id, Date.now() + 300000);
-                  lastAiErrorShort = att.label + ' 미지원(404)';
+                  // 미지원 모델은 세션 동안 영구 제외 (불필요한 404 재시도 & 429 덮어쓰기 원천 차단)
+                  aiEndpointDeadSet.add(att.id);
+                  if (!had429) lastAiErrorShort = att.label + ' 미지원(404)';
                 } else if (res.status >= 500) {
                   aiEndpointCooldown.set(att.id, Date.now() + 25000);
-                  lastAiErrorShort = att.label + ' 혼잡(' + res.status + ')';
+                  if (!had429) lastAiErrorShort = att.label + ' 혼잡(' + res.status + ')';
                 } else {
-                  lastAiErrorShort = att.label + ' 오류(' + res.status + ')';
+                  if (!had429) lastAiErrorShort = att.label + ' 오류(' + res.status + ')';
                 }
                 break;
               }
@@ -7722,10 +8027,11 @@
               const parsed = parseAnyJsonObject(txt);
               if (parsed) {
                 lastAiErrorShort = '';
+                lastAiCooldownWaitSec = 0;
                 aiEndpointCooldown.delete(att.id);
                 return parsed;
               }
-              lastAiErrorShort = '응답 파싱 오류';
+              if (!had429) lastAiErrorShort = '응답 파싱 오류';
               if (useThinkingZero) {
                 rememberNoThinkingModel(att.id);
                 useThinkingZero = false;
@@ -7734,10 +8040,24 @@
               break;
             } catch (e) {
               if (killer) clearTimeout(killer);
-              lastAiErrorShort = timedOut ? '응답 시간 초과' : '네트워크 오류';
+              if (timedOut) {
+                hadTimeout = true;
+                aiEndpointCooldown.set(att.id, Date.now() + 15000);
+              } else {
+                hadNetwork = true;
+              }
+              if (!had429) lastAiErrorShort = timedOut ? '응답 시간 초과' : '네트워크 오류';
               break;
             }
           }
+        }
+        if (had429) {
+          lastAiErrorShort = 'API 한도(429)';
+          lastAiCooldownWaitSec = 45;
+        } else if (hadNetwork && !lastAiErrorShort) {
+          lastAiErrorShort = '네트워크 오류';
+        } else if (hadTimeout && !lastAiErrorShort) {
+          lastAiErrorShort = '응답 시간 초과';
         }
         return null;
       }
@@ -8985,20 +9305,107 @@
         return { studiedAt: next.studiedAt, clearedAt: next.clearedAt, graduatedAt: next.graduatedAt, isDone, isMastered };
       }
 
+      function getPlanStepTimeSec(step) {
+        const k = String(Math.max(1, Math.min(29, Number(step) || 1)));
+        const direct = Number((state.planTimeSec || {})[k]) || 0;
+        let slotSum = 0;
+        const sm = state.planSlotTimeSec || {};
+        const pref = k + ':';
+        Object.keys(sm).forEach((sk) => {
+          if (sk.startsWith(pref)) slotSum += (Number(sm[sk]) || 0);
+        });
+        return Math.max(direct, slotSum);
+      }
+
+      function getPlanSlotTimeSec(step, offset) {
+        const k = Math.max(1, Math.min(29, Number(step) || 1)) + ':' + (Number(offset) || 0);
+        return Number((state.planSlotTimeSec || {})[k]) || 0;
+      }
+
+      function inferEbSlotOffsetFromDeck(planDay, deckId) {
+        const dn = getDeckDayNum(deckId);
+        if (dn < 1 || dn > 30) return 0;
+        const cardStep = Math.ceil(dn / 2);
+        const diffOff = planDay - cardStep;
+        return PLAN_SLOTS.some((s) => s.offset === diffOff) ? diffOff : 0;
+      }
+
       function tickStudyTime() {
-        if (document.visibilityState !== 'visible') return;
-        if (Date.now() - lastStudyActivityAt > 60000) return;
+        const podRunning = typeof pod !== 'undefined' && pod.active && !pod.paused && pod.queue && pod.queue[pod.idx];
+        // 팟캐스트 포켓 잠금 청취 중에도 시간 누적, 일반 학습은 화면 활성 + 최근 60초 활동 시 누적
+        if (!podRunning) {
+          if (document.visibilityState !== 'visible') return;
+          if (Date.now() - lastStudyActivityAt > 60000) return;
+        }
+
+        let category = '';
         let deckId = '';
+        let ebSlotOff = 0;
+        const planDay = Math.max(1, Math.min(29, Number(state.planDay) || 1));
+
         if (sess && sess.active && !sess.paused && sess.queue && sess.queue[sess.idx]) {
+          const effMode = sess.mode === 'wrongMini' ? (sess.originMode || 'normal') : sess.mode;
           deckId = sess.queue[sess.idx].deckId || '';
+          if (effMode === 'planSlot') {
+            category = 'eb';
+            ebSlotOff = Number(sess.mode === 'wrongMini' ? (sess.originSlotOffset || sess.planSlotOffset) : sess.planSlotOffset) || inferEbSlotOffsetFromDeck(planDay, deckId);
+          } else if (effMode === 'planReview') {
+            category = 'eb';
+            ebSlotOff = inferEbSlotOffsetFromDeck(planDay, deckId);
+          } else if (effMode === 'normal' || effMode === 'dayWrong' || effMode === 'scanBatch') {
+            category = 'day';
+          } else {
+            category = 'other';
+          }
         } else if (scan && scan.active && !scan.paused && !scan.finished && scan.queue && scan.queue[scan.idx]) {
           deckId = scan.queue[scan.idx].deckId || '';
-        } else if (typeof pod !== 'undefined' && pod.active && !pod.paused && pod.queue && pod.queue[pod.idx]) {
+          category = 'day';
+        } else if (podRunning) {
           deckId = pod.queue[pod.idx].deckId || '';
+          if (pod.source === 'plan') {
+            category = 'eb';
+            ebSlotOff = inferEbSlotOffsetFromDeck(planDay, deckId);
+          } else if (pod.source === 'day' && deckId) {
+            category = 'day';
+          } else {
+            category = 'other';
+          }
         }
-        if (!deckId) return;
+
+        if (!category) return;
+
+        const tk = todayKey(0);
         if (!state.deckTimeSec || typeof state.deckTimeSec !== 'object') state.deckTimeSec = {};
-        state.deckTimeSec[deckId] = (Number(state.deckTimeSec[deckId]) || 0) + 1;
+        if (!state.planTimeSec || typeof state.planTimeSec !== 'object') state.planTimeSec = {};
+        if (!state.planSlotTimeSec || typeof state.planSlotTimeSec !== 'object') state.planSlotTimeSec = {};
+        if (!state.dailyTimeSec || typeof state.dailyTimeSec !== 'object') state.dailyTimeSec = {};
+        if (!state.dailyTimeDetail || typeof state.dailyTimeDetail !== 'object') state.dailyTimeDetail = {};
+        if (!state.dailyTimeDetail[tk] || typeof state.dailyTimeDetail[tk] !== 'object') {
+          state.dailyTimeDetail[tk] = { day: 0, eb: 0, other: 0, decks: {}, ebSlots: {} };
+        }
+        const det = state.dailyTimeDetail[tk];
+        if (!det.decks || typeof det.decks !== 'object') det.decks = {};
+        if (!det.ebSlots || typeof det.ebSlots !== 'object') det.ebSlots = {};
+
+        state.dailyTimeSec[tk] = (Number(state.dailyTimeSec[tk]) || 0) + 1;
+        if (category === 'eb') {
+          const pk = String(planDay);
+          state.planTimeSec[pk] = (Number(state.planTimeSec[pk]) || 0) + 1;
+          det.eb = (Number(det.eb) || 0) + 1;
+          if (ebSlotOff > 0) {
+            const sk = pk + ':' + ebSlotOff;
+            state.planSlotTimeSec[sk] = (Number(state.planSlotTimeSec[sk]) || 0) + 1;
+            const ok = String(ebSlotOff);
+            det.ebSlots[ok] = (Number(det.ebSlots[ok]) || 0) + 1;
+          }
+        } else if (category === 'day' && deckId) {
+          state.deckTimeSec[deckId] = (Number(state.deckTimeSec[deckId]) || 0) + 1;
+          det.day = (Number(det.day) || 0) + 1;
+          det.decks[deckId] = (Number(det.decks[deckId]) || 0) + 1;
+        } else {
+          det.other = (Number(det.other) || 0) + 1;
+        }
+
         pendingTimeSaveTicks++;
         if (pendingTimeSaveTicks >= 15) {
           pendingTimeSaveTicks = 0;
@@ -9344,17 +9751,90 @@
         const uniqList = state.dailyUnique && Array.isArray(state.dailyUnique[tk]) ? state.dailyUnique[tk] : null;
         const todayDone = uniqList ? uniqList.length : (state.dailyStats[tk] || 0);
         const todayAttempts = (state.dailyAttempts && Number(state.dailyAttempts[tk])) || 0;
-        const goal = state.settings.dailyGoal || 100;
-        const pct = Math.min(100, Math.round((todayDone / goal) * 100));
+        const todaySec = Number((state.dailyTimeSec || {})[tk]) || 0;
+        const todayTimeLbl = formatDeckDuration(todaySec);
 
         $('todayDoneTxt').textContent = String(todayDone);
-        $('todayGoalTxt').textContent = String(goal);
         $('todayAttemptsTxt').textContent = todayAttempts > todayDone ? ('(총 ' + todayAttempts + '회)') : '';
+        if ($('todayTimeTxt')) $('todayTimeTxt').textContent = todayTimeLbl ? (' · ' + todayTimeLbl) : '';
         $('streakTxt').textContent = String(calcStreak());
-        $('dailyBar').style.width = pct + '%';
 
         const planDay = Math.max(1, Math.min(29, Number(state.planDay) || 1));
+        const isMaint = planDay > 15;
         const planRev = getAllPlanReviewCards(planDay);
+        const activeEbSlots = planRev.slotsInfo.filter((s) => s.targetStep >= 1);
+        const hasEbMission = activeEbSlots.length > 0;
+        const ebDone = hasEbMission && planRev.cards.length === 0;
+        const ebSec = getPlanStepTimeSec(planDay);
+        const ebTimeLbl = formatDeckDuration(ebSec);
+
+        // 오늘 미션 체크 스트립 (오늘 할 DAY 2개 각각 격파 여부 + 에빙하우스 격파·소요시간)
+        const mRow = $('h1MissionRow');
+        let missionTotal = 0;
+        let missionDone = 0;
+
+        if (mRow) {
+          mRow.innerHTML = '';
+          if (!isMaint) {
+            const dayNums = getPlanNewDayNums(planDay);
+            dayNums.forEach((dn, idx) => {
+              const dk = findDeckByDayNum(dn);
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              if (!dk) {
+                btn.className = 'h1-m-chip muted';
+                btn.innerHTML = '<span>— DAY ' + dn + '</span>';
+                btn.addEventListener('click', () => showToast('DAY ' + dn + ' JSON 단어팩을 먼저 올려주세요.', '', 2000));
+              } else {
+                missionTotal++;
+                const b = getDeckBrief(dk);
+                if (b.done) missionDone++;
+                const rem = b.unseen + b.wrong;
+                btn.className = 'h1-m-chip' + (b.done ? ' done' : '');
+                btn.innerHTML = b.done
+                  ? ('<span>✓ DAY ' + dn + '</span>')
+                  : ('<span>○ DAY ' + dn + '</span>' + (rem > 0 ? ('<span class="m-sub">' + rem + '</span>') : ''));
+                btn.addEventListener('click', () => {
+                  const availIdx = dayNums.map(findDeckByDayNum).filter(Boolean).findIndex((x) => x.deckId === dk.deckId);
+                  if (availIdx >= 0) {
+                    h1HeroSlotIdx = availIdx;
+                    h1HeroManualPick = true;
+                  }
+                  state.selectedDeck = dk.deckId;
+                  saveLocal(false, false);
+                  syncH1Home();
+                });
+              }
+              mRow.appendChild(btn);
+            });
+          }
+
+          // 에빙하우스 미션 칩
+          const ebBtn = document.createElement('button');
+          ebBtn.type = 'button';
+          if (!hasEbMission) {
+            ebBtn.className = 'h1-m-chip muted';
+            ebBtn.innerHTML = '<span>— 에빙 없음</span>';
+          } else {
+            missionTotal++;
+            if (ebDone) missionDone++;
+            ebBtn.className = 'h1-m-chip ' + (ebDone ? 'done' : 'warn');
+            if (ebDone) {
+              ebBtn.innerHTML = '<span>✓ 에빙</span>' + (ebTimeLbl ? ('<span class="m-sub">' + ebTimeLbl + '</span>') : '');
+            } else {
+              ebBtn.innerHTML = '<span>○ 에빙 ' + planRev.cards.length + '</span>' + (ebTimeLbl ? ('<span class="m-sub">· ' + ebTimeLbl + '</span>') : '');
+            }
+          }
+          ebBtn.addEventListener('click', () => openSlotsSheet());
+          mRow.appendChild(ebBtn);
+        }
+
+        const pct = missionTotal > 0 ? Math.round((missionDone / missionTotal) * 100) : 0;
+        const barEl = $('dailyBar');
+        if (barEl) {
+          barEl.style.width = pct + '%';
+          barEl.classList.toggle('done-all', missionTotal > 0 && missionDone >= missionTotal);
+        }
 
         $('kpiDue').textContent = String(planRev.cards.length);
         $('kpiLeech').textContent = String(stats.leech);
@@ -9634,7 +10114,223 @@
             '<span class="gold-txt">👑 완전 졸업 ' + masteredDecksCnt + '</span>';
         }
         renderDayDetailCard();
+        renderDailyTimeChart();
       }
+      let dailyChartRange = 14;
+      let dailyChartPickedKey = '';
+
+      function formatShortChartTime(sec) {
+        const s = Math.max(0, Math.floor(Number(sec) || 0));
+        if (!s) return '';
+        if (s < 60) return s + 's';
+        const m = Math.round(s / 60);
+        if (m < 60) return m + 'm';
+        return (s / 3600).toFixed(1) + 'h';
+      }
+
+      function formatKoreanDateWithDow(dateKey) {
+        const parts = String(dateKey || '').split('-').map(Number);
+        if (parts.length !== 3) return dateKey;
+        const d = new Date(parts[0], parts[1] - 1, parts[2]);
+        const dows = ['일', '월', '화', '수', '목', '금', '토'];
+        return parts[1] + '월 ' + parts[2] + '일 (' + dows[d.getDay()] + ')';
+      }
+
+      function renderDailyTimeDetailCard() {
+        const box = $('dailyTimeDetailCard');
+        if (!box) return;
+        const dk = dailyChartPickedKey || todayKey(0);
+        const totalSec = Number((state.dailyTimeSec || {})[dk]) || 0;
+        const det = (state.dailyTimeDetail && state.dailyTimeDetail[dk]) || { day: 0, eb: 0, other: 0, decks: {} };
+        const uniqCnt = (state.dailyUnique && Array.isArray(state.dailyUnique[dk]))
+          ? state.dailyUnique[dk].length
+          : (Number((state.dailyStats || {})[dk]) || 0);
+        const attCnt = Number((state.dailyAttempts || {})[dk]) || 0;
+
+        box.innerHTML = '';
+        const top = document.createElement('div');
+        top.className = 'dt-detail-top';
+        const isToday = dk === todayKey(0);
+        top.innerHTML =
+          '<span class="dt-detail-date">📅 ' + escapeHtml(formatKoreanDateWithDow(dk)) + (isToday ? ' · 오늘' : '') + '</span>' +
+          '<span class="dt-detail-total">' + (totalSec > 0 ? formatDeckDuration(totalSec) : '0분') + '</span>';
+        box.appendChild(top);
+
+        const pills = document.createElement('div');
+        pills.className = 'dt-detail-pills';
+        if (uniqCnt > 0 || attCnt > 0) {
+          const pw = document.createElement('span');
+          pw.className = 'dt-pill';
+          pw.textContent = '📝 ' + uniqCnt + '단어' + (attCnt > uniqCnt ? (' (총 ' + attCnt + '회)') : '');
+          pills.appendChild(pw);
+        }
+        const daySec = Number(det.day) || 0;
+        const ebSec = Number(det.eb) || 0;
+        const othSec = Number(det.other) || 0;
+        if (daySec > 0) {
+          const p1 = document.createElement('span');
+          p1.className = 'dt-pill day';
+          p1.textContent = '📘 DAY ' + formatDeckDuration(daySec);
+          pills.appendChild(p1);
+        }
+        if (ebSec > 0) {
+          const p2 = document.createElement('span');
+          p2.className = 'dt-pill eb';
+          p2.textContent = '🔁 에빙 ' + formatDeckDuration(ebSec);
+          pills.appendChild(p2);
+        }
+        if (othSec > 0) {
+          const p3 = document.createElement('span');
+          p3.className = 'dt-pill other';
+          p3.textContent = '⚡ 기타 ' + formatDeckDuration(othSec);
+          pills.appendChild(p3);
+        }
+        if (!totalSec && uniqCnt > 0) {
+          const pm = document.createElement('span');
+          pm.className = 'dt-pill';
+          pm.textContent = 'ℹ️ 일자별 시간 기록은 v6.9.12부터 자동 누적';
+          pills.appendChild(pm);
+        } else if (!totalSec && !uniqCnt) {
+          const pe = document.createElement('span');
+          pe.className = 'dt-pill';
+          pe.textContent = '이 날짜에는 학습 기록이 없습니다.';
+          pills.appendChild(pe);
+        }
+        box.appendChild(pills);
+
+        const deckEntries = Object.entries(det.decks || {}).filter((x) => Number(x[1]) > 0).sort((a, b) => Number(b[1]) - Number(a[1]));
+        const ebSlotEntries = Object.entries(det.ebSlots || {}).filter((x) => Number(x[1]) > 0).sort((a, b) => Number(a[0]) - Number(b[0]));
+        if (deckEntries.length || ebSlotEntries.length) {
+          const dWrap = document.createElement('div');
+          dWrap.className = 'dt-deck-chips';
+          deckEntries.forEach(([deckId, sec]) => {
+            const dn = getDeckDayNum(deckId);
+            const lbl = deckId === 'myvocab' ? '📌 예문수집' : (dn > 0 ? ('DAY ' + dn) : deckId.toUpperCase());
+            const ch = document.createElement('button');
+            ch.type = 'button';
+            ch.className = 'dt-deck-chip';
+            ch.textContent = lbl + ' · ' + formatDeckDuration(sec);
+            ch.addEventListener('click', () => {
+              if ((state.decks || []).some((d) => d.deckId === deckId)) {
+                daysPickedDeckId = deckId;
+                renderDaysTab();
+              }
+            });
+            dWrap.appendChild(ch);
+          });
+          ebSlotEntries.forEach(([off, sec]) => {
+            const ch = document.createElement('span');
+            ch.className = 'dt-deck-chip';
+            ch.style.borderColor = 'rgba(245, 158, 11, 0.38)';
+            ch.style.color = 'var(--amb)';
+            ch.textContent = '🔁 +' + off + '일 전 · ' + formatDeckDuration(sec);
+            dWrap.appendChild(ch);
+          });
+          box.appendChild(dWrap);
+        }
+
+        box.classList.remove('hidden');
+      }
+
+      function renderDailyTimeChart() {
+        const barsEl = $('dailyTimeBars');
+        const sumEl = $('dailyTimeSummary');
+        if (!barsEl) return;
+        const range = [7, 14, 30].includes(dailyChartRange) ? dailyChartRange : 14;
+        const tkNow = todayKey(0);
+
+        document.querySelectorAll('[data-dt-range]').forEach((b) => {
+          b.classList.toggle('active', Number(b.dataset.dtRange) === range);
+        });
+
+        const days = [];
+        let maxSec = 0;
+        let sumSec = 0;
+        let activeDays = 0;
+        for (let off = -(range - 1); off <= 0; off++) {
+          const k = todayKey(off);
+          const sec = Number((state.dailyTimeSec || {})[k]) || 0;
+          const det = (state.dailyTimeDetail && state.dailyTimeDetail[k]) || { day: sec, eb: 0, other: 0 };
+          const dayS = Number(det.day) || 0;
+          const ebS = Number(det.eb) || 0;
+          const othS = Number(det.other) || 0;
+          const normSum = dayS + ebS + othS;
+          const effTotal = Math.max(sec, normSum);
+          if (effTotal > maxSec) maxSec = effTotal;
+          sumSec += effTotal;
+          if (effTotal > 0) activeDays++;
+          days.push({
+            key: k,
+            total: effTotal,
+            day: normSum > 0 ? dayS : effTotal,
+            eb: ebS,
+            other: othS,
+            isToday: k === tkNow
+          });
+        }
+
+        if (!dailyChartPickedKey || !days.some((d) => d.key === dailyChartPickedKey)) {
+          const lastActive = days.slice().reverse().find((d) => d.total > 0);
+          dailyChartPickedKey = lastActive ? lastActive.key : tkNow;
+        }
+
+        if (sumEl) {
+          const avgSec = activeDays > 0 ? Math.round(sumSec / activeDays) : 0;
+          sumEl.innerHTML =
+            '<span>최근 ' + range + '일 합계 <strong>' + (sumSec > 0 ? formatDeckDuration(sumSec) : '0분') + '</strong>' +
+              (avgSec > 0 ? (' · 평균 ' + formatDeckDuration(avgSec)) : '') +
+            '</span>' +
+            '<span class="dt-chart-legend">' +
+              '<span><i style="background:var(--pri);"></i>DAY</span>' +
+              '<span><i style="background:var(--amb);"></i>에빙</span>' +
+              '<span><i style="background:var(--cya);"></i>기타</span>' +
+            '</span>';
+        }
+
+        barsEl.innerHTML = '';
+        const frag = document.createDocumentFragment();
+        const scaleMax = Math.max(60, maxSec);
+
+        days.forEach((d) => {
+          const col = document.createElement('button');
+          col.type = 'button';
+          col.className = 'dt-bar-col' +
+            (d.isToday ? ' today' : '') +
+            (d.key === dailyChartPickedKey ? ' selected' : '') +
+            (d.total === 0 ? ' zero' : '');
+
+          const parts = d.key.split('-');
+          const lbl = range <= 7 ? (Number(parts[1]) + '/' + Number(parts[2])) : String(Number(parts[2]));
+          const totalPct = d.total > 0 ? Math.max(6, Math.round((d.total / scaleMax) * 100)) : 0;
+          const denom = Math.max(1, d.day + d.eb + d.other);
+          const dayPct = d.total > 0 ? Math.round((d.day / denom) * totalPct) : 0;
+          const ebPct = d.total > 0 ? Math.round((d.eb / denom) * totalPct) : 0;
+          const othPct = d.total > 0 ? Math.max(0, totalPct - dayPct - ebPct) : 0;
+
+          col.innerHTML =
+            '<span class="dt-bar-val">' + escapeHtml(formatShortChartTime(d.total)) + '</span>' +
+            '<div class="dt-bar-track">' +
+              (dayPct > 0 ? ('<div class="dt-seg day" style="height:' + dayPct + '%"></div>') : '') +
+              (ebPct > 0 ? ('<div class="dt-seg eb" style="height:' + ebPct + '%"></div>') : '') +
+              (othPct > 0 ? ('<div class="dt-seg other" style="height:' + othPct + '%"></div>') : '') +
+            '</div>' +
+            '<span class="dt-bar-lbl">' + escapeHtml(lbl) + '</span>';
+
+          col.addEventListener('click', () => {
+            dailyChartPickedKey = d.key;
+            renderDailyTimeChart();
+          });
+          frag.appendChild(col);
+        });
+        barsEl.appendChild(frag);
+
+        // 최신 날짜 쪽으로 부드럽게 스크롤 (초기 30일 모드에서도 오늘이 보이게)
+        if (barsEl.parentElement && range >= 14) {
+          barsEl.parentElement.scrollLeft = barsEl.parentElement.scrollWidth;
+        }
+        renderDailyTimeDetailCard();
+      }
+
 
       function syncWordbookDeckOptions() {
         const sig = state.decks.map((d) => d.deckId + ':' + d.title).join('|');
@@ -9878,7 +10574,6 @@
         $('selStrictMode').value = state.settings.strictMode || 'normal';
         $('selRate').value = String(state.settings.rate || 1);
         $('selEasyMs').value = String(state.settings.easyMs || 2000);
-        $('selDailyGoal').value = String(state.settings.dailyGoal || 100);
         if (state.settings.enVoice) $('selEnVoice').value = state.settings.enVoice;
 
         const fz2On = state.settings.fuzzy2Enabled !== false;
@@ -10476,6 +11171,7 @@
       }
 
       function exitScan() {
+        pendingTimeSaveTicks = 0;
         if (!scan.finished && !scan.ephemeral) saveScanResumeState(true);
         else saveLocal(true, true);
         scan.active = false;
@@ -10814,6 +11510,7 @@
         stopTts();
         pauseMediaSessionAnchor(false);
         releaseWakeLock();
+        pendingTimeSaveTicks = 0;
         saveLocal(true, true);
         if (hasUnsyncedChanges && cloudCfg.url && cloudCfg.key) pushCloud(false);
         showScreen('home');
@@ -12605,7 +13302,18 @@ function formatHudProgress() {
         const wrongs = Array.from(sess.wrongMap.values());
 
         $('resEmoji').textContent = acc >= 85 ? '🏆' : (acc >= 60 ? '🔥' : '💪');
-        $('resSub').textContent = sess.correct + ' / ' + sess.answered + ' 정답';
+        const resPlanDay = Math.max(1, Math.min(29, Number(state.planDay) || 1));
+        const resEffMode = sess.mode === 'wrongMini' ? (sess.originMode || 'normal') : sess.mode;
+        const resSlotOff = Number(sess.mode === 'wrongMini' ? (sess.originSlotOffset || sess.planSlotOffset) : sess.planSlotOffset) || 0;
+        let ebResTxt = '';
+        if (resEffMode === 'planSlot' && resSlotOff > 0) {
+          const sDur = formatDeckDuration(getPlanSlotTimeSec(resPlanDay, resSlotOff));
+          if (sDur) ebResTxt = ' · ' + resSlotOff + '일차 전 복습 ' + sDur;
+        } else if (resEffMode === 'planReview') {
+          const pDur = formatDeckDuration(getPlanStepTimeSec(resPlanDay));
+          if (pDur) ebResTxt = ' · ' + resPlanDay + '일차 에빙하우스 ' + pDur;
+        }
+        $('resSub').textContent = sess.correct + ' / ' + sess.answered + ' 정답' + ebResTxt;
         $('resAcc').textContent = acc + '%';
         $('resCombo').textContent = String(sess.maxCombo);
         $('resSpeed').textContent = avg + 's';
@@ -12756,6 +13464,7 @@ function formatHudProgress() {
       function exitArena() {
         abortActiveAiJudge();
         exitPocketLock(false);
+        pendingTimeSaveTicks = 0;
         if (sess.active) { saveResumeState(); saveLocal(true, true); }
         sess.active = false;
         sess.token++;
@@ -13014,6 +13723,11 @@ function formatHudProgress() {
           e.target.value = '';
         });
 
+        document.querySelectorAll('[data-dt-range]').forEach((b) => b.addEventListener('click', () => {
+          dailyChartRange = Number(b.dataset.dtRange) || 14;
+          renderDailyTimeChart();
+        }));
+
         $('btnOpenReset').addEventListener('click', () => {
           openConfirm('전체 학습 진도 초기화', 'SRS 레벨, 졸업, 거머리, 15일 일차, 일일 기록이 모두 초기화됩니다. (올린 단어장은 유지)', () => {
             state.progress = {};
@@ -13021,6 +13735,10 @@ function formatHudProgress() {
             state.dailyUnique = {};
             state.dailyAttempts = {};
             state.deckTimeSec = {};
+            state.planTimeSec = {};
+            state.planSlotTimeSec = {};
+            state.dailyTimeSec = {};
+            state.dailyTimeDetail = {};
             state.deckMilestones = {};
             state.confusionPairs = {};
             state.planDay = 1;
@@ -13048,7 +13766,6 @@ function formatHudProgress() {
         $('selEnVoice').addEventListener('change', (e) => { state.settings.enVoice = e.target.value; saveLocal(false, false); showToast('✅ 영어 음성 저장됨', 'ok'); });
         $('selRate').addEventListener('change', (e) => { state.settings.rate = parseFloat(e.target.value) || 1.0; saveLocal(true, false); showToast('✅ 발음 속도 ' + state.settings.rate + 'x 저장됨', 'ok'); });
         $('selEasyMs').addEventListener('change', (e) => { state.settings.easyMs = parseInt(e.target.value, 10) || 2000; saveLocal(true, false); showToast('✅ 즉답 기준 시간 저장됨', 'ok'); });
-        $('selDailyGoal').addEventListener('change', (e) => { state.settings.dailyGoal = parseInt(e.target.value, 10) || 100; saveLocal(true, false); showToast('✅ 일일 목표 ' + state.settings.dailyGoal + '장 저장됨', 'ok'); });
         $('btnToggleFuzzy2').addEventListener('click', () => {
           state.settings.fuzzy2Enabled = state.settings.fuzzy2Enabled === false;
           invalidateGradeCache();
@@ -14015,7 +14732,11 @@ function formatHudProgress() {
             el.classList.remove('resume-on');
           }
         };
-        setTileSub('h1DueSub', resPlanRev, '+1·3·7·14일차');
+        const ebStepTimeLbl = formatDeckDuration(getPlanStepTimeSec(planDay));
+        setTileSub('h1DueSub', resPlanRev, '+1·3·7·14일차' + (ebStepTimeLbl ? (' · ' + ebStepTimeLbl) : ''));
+        if (resPlanRev && ebStepTimeLbl && $('h1DueSub')) {
+          $('h1DueSub').textContent += ' · ' + ebStepTimeLbl;
+        }
         setTileSub('h1LeechSub', resLeech, '반복 오답');
         setTileSub('h1GradSub', resGrad, 'Lv.4 검증');
         setTileSub('h1ConfuseSub', resConf, activeConfPairs.length ? ('내 혼동 ' + activeConfPairs.length + '쌍') : '토익 혼동어휘');
@@ -14280,7 +15001,8 @@ function formatHudProgress() {
         const resPlanRev = loadResumeFor('planReview', null, 0, state.scope);
 
         if ($('slotsSheetSub')) {
-          $('slotsSheetSub').textContent = '현재 ' + planDay + '일차 기준 · +1 · +3 · +7 · +14일차 전';
+          const ebDur = formatDeckDuration(getPlanStepTimeSec(planDay));
+          $('slotsSheetSub').textContent = '현재 ' + planDay + '일차 기준 · +1·3·7·14일차 전' + (ebDur ? (' · 누적 ' + ebDur) : '');
         }
 
         const btnAll = $('btnSlotsStartAll');
@@ -14320,8 +15042,10 @@ function formatHudProgress() {
             });
             const dateLbl = formatMilestoneDate(slotDateTs, 'tile');
             const ebErrCnt = info.cards.filter((c) => !!readProg(c.id).ebWrongPending).length;
+            const slotDurLbl = formatDeckDuration(getPlanSlotTimeSec(planDay, info.slot.offset));
             const subTxt = (cnt === 0 ? '오늘 복습 완료' : ('미졸업 ' + cnt + '장 남음' + (ebErrCnt > 0 ? (' · 복습오답 ' + ebErrCnt) : ''))) +
-              (dateLbl ? (' · ' + dateLbl + ' 학습') : '');
+              (dateLbl ? (' · ' + dateLbl + ' 학습') : '') +
+              (slotDurLbl ? (' · ⏱️ ' + slotDurLbl) : '');
 
             const row = document.createElement('div');
             row.className = 'slot-row';
@@ -15111,16 +15835,22 @@ function formatHudProgress() {
       }
 
       async function fetchAiNuanceBatch(cards) {
-        if (!isAiJudgeReady() || !Array.isArray(cards) || !cards.length) return { savedCount: 0, error: 'AI 미설정' };
-        if (aiCfg.mode === 'proxy') {
+        if (!isAiJudgeReady() || !Array.isArray(cards) || !cards.length) return { savedCount: 0, failedCards: cards || [], error: 'AI 미설정' };
+        if (aiCfg.mode === 'proxy' || cards.length === 1) {
           let saved = 0;
+          const failedCards = [];
           for (let i = 0; i < cards.length; i++) {
             if (aiBg.stopReq) break;
             const res = await fetchAiNuanceForCard(cards[i], false);
             if (res) saved++;
-            else if (lastAiErrorShort) return { savedCount: saved, error: lastAiErrorShort };
+            else {
+              failedCards.push(cards[i]);
+              if (lastAiErrorShort && (lastAiErrorShort.includes('429') || lastAiErrorShort.includes('401') || lastAiErrorShort.includes('403') || lastAiErrorShort.includes('네트워크') || lastAiErrorShort.includes('오프라인'))) {
+                return { savedCount: saved, failedCards: cards.slice(i), error: lastAiErrorShort };
+              }
+            }
           }
-          return { savedCount: saved, error: '' };
+          return { savedCount: saved, failedCards, error: saved > 0 ? '' : (lastAiErrorShort || '유효 항목 없음') };
         }
 
         const listLines = cards.map((c, idx) =>
@@ -15138,13 +15868,13 @@ function formatHudProgress() {
           '{"results":[{"key":"word::pos","why":"한국어 어근·공간 직관 1줄","axis":"한국어 핵심 구분 기준 (A vs B)","image":"한국어 핵심 장면 1줄","items":[{"w":"영단어","pos":"v.|n.|a.|ad.|phr.","mean":"간결한 한국어 뜻","note":"핵심 뉘앙스 차이 한국어 1줄","ex":"짧은 영어 예문","exKo":"한국어 해석"}],"spoken":[{"w":"미국 실전 회화 표현","pos":"phr.","mean":"한국어 뜻","note":"언제 쓰는지 한국어 1줄","ex":"회화 예문","exKo":"한국어 해석"}]}]}'
         ].join('\n');
 
-        const parsed = await callGeminiJsonGeneric(promptStr, { totalBudgetMs: 22000, perModelMs: 9500, maxTokens: 2800 });
-        if (!parsed) return { savedCount: 0, error: lastAiErrorShort || '응답 없음' };
+        const parsed = await callGeminiJsonGeneric(promptStr, { totalBudgetMs: 30000, perModelMs: 14000, maxTokens: 3000 });
+        if (!parsed) return { savedCount: 0, failedCards: cards.slice(), error: lastAiErrorShort || '응답 없음' };
 
         const rawArr = Array.isArray(parsed.results)
           ? parsed.results
           : (Array.isArray(parsed.items) && parsed.items[0] && (parsed.items[0].key || parsed.items[0].why) ? parsed.items : []);
-        if (!rawArr.length) return { savedCount: 0, error: '배치 파싱 오류' };
+        if (!rawArr.length) return { savedCount: 0, failedCards: cards.slice(), error: '배치 파싱 오류' };
 
         const byKey = new Map();
         const byWord = new Map();
@@ -15155,6 +15885,7 @@ function formatHudProgress() {
         });
 
         let savedCount = 0;
+        const savedKeys = new Set();
         rawArr.forEach((entry, idx) => {
           if (!entry || typeof entry !== 'object') return;
           const ek = String(entry.key || '').trim().toLowerCase();
@@ -15167,16 +15898,18 @@ function formatHudProgress() {
           nuanceAiCache.set(ck, clean);
           if (!state.nuanceAi || typeof state.nuanceAi !== 'object') state.nuanceAi = {};
           state.nuanceAi[ck] = clean;
+          savedKeys.add(ck);
           savedCount++;
         });
 
+        const failedCards = cards.filter((c) => !savedKeys.has(c.wordLower + '::' + c.pos));
         if (savedCount > 0) {
           scheduleSaveNuanceAiCache();
           saveLocal(true, true, false);
           refreshCardNuanceBadges();
           renderStorageMeter(false);
         }
-        return { savedCount, error: savedCount > 0 ? '' : '유효 항목 없음' };
+        return { savedCount, failedCards, error: savedCount > 0 ? '' : '유효 항목 없음' };
       }
 
       async function sleepAbortable(ms) {
@@ -15184,6 +15917,17 @@ function formatHudProgress() {
         while (!aiBg.stopReq && Date.now() < end) {
           await sleep(Math.min(400, end - Date.now()));
         }
+      }
+
+      async function countdownWaitBg(waitSec, labelPrefix) {
+        const total = Math.max(3, Math.round(waitSec));
+        for (let s = total; s > 0 && !aiBg.stopReq; s--) {
+          aiBg.backoffSec = s;
+          aiBg.statusMsg = labelPrefix + ' · ' + s + '초 후 자동 재개 (' + aiBg.done + '/' + aiBg.total + ')';
+          updateAiBgUI();
+          await sleep(1000);
+        }
+        aiBg.backoffSec = 0;
       }
 
       function stopAiBgWorker(reasonMsg) {
@@ -15195,7 +15939,7 @@ function formatHudProgress() {
 
       async function startAiBgWorker() {
         if (aiBg.running) {
-          stopAiBgWorker('⏸ 일시정지됨 (지금까지 ' + aiBg.savedNow + '개 추가 저장)');
+          stopAiBgWorker('⏸ 일시정지됨 (지금까지 +' + aiBg.savedNow + '개 추가 저장)');
           showToast('⏸ AI 백그라운드 수집을 중지했습니다.', '', 2000);
           return;
         }
@@ -15219,33 +15963,41 @@ function formatHudProgress() {
         aiBg.done = 0;
         aiBg.savedNow = 0;
         aiBg.backoffSec = 0;
-        aiBg.statusMsg = '⚡ 백그라운드 수집 시작...';
+        aiBg.statusMsg = '⚡ 무중단 백그라운드 수집 시작...';
         updateAiBgUI();
-        showToast('🤖 백그라운드 AI 수집 시작! 창을 닫고 공부하셔도 계속 돌아갑니다.', 'ok', 3000);
+        showToast('🤖 무중단 백그라운드 수집 시작! 오류가 나도 자동 대기 후 끝까지 이어갑니다.', 'ok', 3200);
 
         const queue = info.missing.slice();
-        const BATCH_SIZE = aiCfg.mode === 'proxy' ? 1 : 5;
-        let idx = 0;
+        const BATCH_SIZE = aiCfg.mode === 'proxy' ? 1 : 3;
+        const cardRetries = new Map();
+        let skippedCnt = 0;
         let consec429 = 0;
-        let consecErr = 0;
+        let consecNet = 0;
+        let seen429Once = false;
         let lastCloudSyncAt = 0;
 
         try {
-          while (!aiBg.stopReq && idx < queue.length) {
+          while (!aiBg.stopReq && queue.length > 0) {
             // 실시간 즉답 AI 채점 중이면 충돌 방지 위해 잠시 양보
             while (!aiBg.stopReq && sess && sess.evaluatingAi) {
               await sleep(600);
             }
             if (aiBg.stopReq) break;
 
-            const chunk = queue.slice(idx, idx + BATCH_SIZE).filter((c) => !getSavedAiNuanceForCard(c));
-            if (!chunk.length) {
-              idx += BATCH_SIZE;
-              aiBg.done = Math.min(aiBg.total, idx);
-              updateAiBgUI();
+            // 오프라인이면 온라인 복귀까지 자동 대기 (절대 중단 안 함)
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+              await countdownWaitBg(15, '📡 오프라인 대기');
               continue;
             }
 
+            // 이미 다른 경로로 저장된 단어는 큐 앞에서 제거
+            while (queue.length > 0 && getSavedAiNuanceForCard(queue[0])) {
+              queue.shift();
+              aiBg.done = Math.min(aiBg.total, aiBg.total - queue.length);
+            }
+            if (!queue.length) break;
+
+            const chunk = queue.slice(0, BATCH_SIZE);
             const preview = chunk[0].word + (chunk.length > 1 ? (' 외 ' + (chunk.length - 1) + '개') : '');
             aiBg.statusMsg = '⚡ 분석 중 (' + aiBg.done + '/' + aiBg.total + ') · ' + preview;
             updateAiBgUI();
@@ -15253,65 +16005,115 @@ function formatHudProgress() {
             const res = await fetchAiNuanceBatch(chunk);
             if (aiBg.stopReq) break;
 
-            if (res.savedCount > 0) {
-              consec429 = 0;
-              consecErr = 0;
-              aiBg.savedNow += res.savedCount;
-              idx += BATCH_SIZE;
-              aiBg.done = Math.min(aiBg.total, idx);
-              aiBg.statusMsg = '✅ ' + aiBg.done + '/' + aiBg.total + ' 완료 (+' + aiBg.savedNow + '개 저장됨)';
-              updateAiBgUI();
-
-              // 25개 저장할 때마다 클라우드 동기화 1회
-              if (aiBg.savedNow - lastCloudSyncAt >= 25) {
-                lastCloudSyncAt = aiBg.savedNow;
-                saveLocal(true, false, false);
-              }
-              if (idx < queue.length) await sleepAbortable(4500);
-              continue;
-            }
-
             const err = String(res.error || '');
+
+            // 진짜 인증 오류(401/403)만 중단
             if (err.includes('401') || err.includes('403') || err.includes('API 키')) {
               aiBg.statusMsg = '❌ API 키 오류(' + err + ')로 중단되었습니다.';
               showToast('❌ API 키를 확인해 주세요 (' + err + ')', 'err', 3500);
               break;
             }
 
-            if (err.includes('429')) {
-              consec429++;
-              if (consec429 >= 3) {
-                aiBg.statusMsg = '⏸ 무료 API 한도(429) 도달 · 잠시 후 다시 시작하세요 (+' + aiBg.savedNow + '개 저장됨)';
-                showToast('⏸ API 한도(429)로 잠시 멈췄습니다. 지금까지 ' + aiBg.savedNow + '개 저장됨!', 'err', 3500);
-                break;
+            // 성공한 단어가 1개라도 있으면 즉시 반영 & 큐에서 제거
+            if (res.savedCount > 0) {
+              consec429 = 0;
+              consecNet = 0;
+              aiBg.savedNow += res.savedCount;
+              // chunk 제거 후, 배치 내 일부 누락 단어는 재시도 제한 내에서 큐 뒤로 보냄
+              queue.splice(0, chunk.length);
+              (res.failedCards || []).forEach((fc) => {
+                const ck = fc.wordLower + '::' + fc.pos;
+                const tries = (cardRetries.get(ck) || 0) + 1;
+                cardRetries.set(ck, tries);
+                if (tries <= 2) queue.push(fc);
+                else skippedCnt++;
+              });
+              aiBg.done = Math.min(aiBg.total, aiBg.total - queue.length);
+              aiBg.statusMsg = '✅ ' + aiBg.done + '/' + aiBg.total + ' 완료 (+' + aiBg.savedNow + '개 저장' + (skippedCnt ? (', 보류 ' + skippedCnt) : '') + ')';
+              updateAiBgUI();
+
+              if (aiBg.savedNow - lastCloudSyncAt >= 20) {
+                lastCloudSyncAt = aiBg.savedNow;
+                saveLocal(true, false, false);
               }
-              const waitSec = consec429 === 1 ? 35 : 60;
-              for (let s = waitSec; s > 0 && !aiBg.stopReq; s--) {
-                aiBg.backoffSec = s;
-                aiBg.statusMsg = '⏳ API 한도(429) 대기 중 · ' + s + '초 후 자동 재개 (' + aiBg.done + '/' + aiBg.total + ')';
-                updateAiBgUI();
-                await sleep(1000);
-              }
-              aiBg.backoffSec = 0;
+              if (queue.length > 0) await sleepAbortable(seen429Once ? 8500 : 6000);
               continue;
             }
 
-            // 일시적 오류: 다음 배치로 넘어가되 연속 4회 실패 시 안전 중단
-            consecErr++;
-            idx += BATCH_SIZE;
-            aiBg.done = Math.min(aiBg.total, idx);
-            aiBg.statusMsg = '⚠️ 일부 건너뜀 (' + (err || '오류') + ') · 계속 진행 중...';
-            updateAiBgUI();
-            if (consecErr >= 4) {
-              aiBg.statusMsg = '⏸ 연속 오류로 자동 중단됨 (' + err + ') · +' + aiBg.savedNow + '개 저장됨';
-              showToast('⏸ 연속 오류가 발생해 수집을 잠시 멈췄습니다.', 'err', 3000);
-              break;
+            // 429 한도: 절대 멈추지 않고 적응형 대기 후 같은 청크 재시도!
+            if (err.includes('429')) {
+              consec429++;
+              seen429Once = true;
+              const waitSec = Math.min(180, Math.max(lastAiCooldownWaitSec || 45, 45 + (consec429 - 1) * 20));
+              await countdownWaitBg(waitSec, '⏳ API 한도(429) 자동 대기');
+              continue;
             }
-            await sleepAbortable(5000);
+
+            // 네트워크 / 시간초과 / 서버 5xx: 절대 멈추지 않고 백오프 후 같은 청크 재시도!
+            if (err.includes('네트워크') || err.includes('오프라인') || err.includes('시간 초과') || err.includes('혼잡') || err.includes('50')) {
+              consecNet++;
+              const waitSec = Math.min(90, 12 * consecNet);
+              await countdownWaitBg(waitSec, '🔄 ' + (err || '일시 지연') + ' 복구 대기');
+              continue;
+            }
+
+            // 배치 파싱/유효성 거절(영어·PIE 필터 등): 3단어 배치를 1단어씩 단건 폴백 시도!
+            queue.splice(0, chunk.length);
+            if (chunk.length > 1) {
+              aiBg.statusMsg = '🔧 배치 형식 보정 · 1단어씩 정밀 재시도 중...';
+              updateAiBgUI();
+              for (let j = 0; j < chunk.length && !aiBg.stopReq; j++) {
+                const sc = chunk[j];
+                if (getSavedAiNuanceForCard(sc)) continue;
+                const singleRes = await fetchAiNuanceForCard(sc, false);
+                const sErr = String(lastAiErrorShort || '');
+                if (singleRes) {
+                  consec429 = 0;
+                  consecNet = 0;
+                  aiBg.savedNow++;
+                } else if (sErr.includes('401') || sErr.includes('403') || sErr.includes('API 키')) {
+                  aiBg.stopReq = true;
+                  aiBg.statusMsg = '❌ API 키 오류(' + sErr + ')로 중단되었습니다.';
+                  showToast('❌ API 키를 확인해 주세요 (' + sErr + ')', 'err', 3500);
+                  break;
+                } else if (sErr.includes('429')) {
+                  queue.unshift(...chunk.slice(j));
+                  consec429++;
+                  seen429Once = true;
+                  const wSec = Math.min(180, Math.max(lastAiCooldownWaitSec || 45, 45 + (consec429 - 1) * 20));
+                  await countdownWaitBg(wSec, '⏳ API 한도(429) 자동 대기');
+                  break;
+                } else if (sErr.includes('네트워크') || sErr.includes('오프라인') || sErr.includes('시간 초과') || sErr.includes('혼잡') || sErr.includes('50')) {
+                  queue.unshift(...chunk.slice(j));
+                  consecNet++;
+                  const wSec = Math.min(90, 12 * consecNet);
+                  await countdownWaitBg(wSec, '🔄 ' + (sErr || '일시 지연') + ' 복구 대기');
+                  break;
+                } else {
+                  const ck = sc.wordLower + '::' + sc.pos;
+                  const tries = (cardRetries.get(ck) || 0) + 1;
+                  cardRetries.set(ck, tries);
+                  if (tries <= 2) queue.push(sc);
+                  else skippedCnt++;
+                }
+                if (!aiBg.stopReq && j < chunk.length - 1) await sleepAbortable(3500);
+              }
+            } else {
+              const sc = chunk[0];
+              const ck = sc.wordLower + '::' + sc.pos;
+              const tries = (cardRetries.get(ck) || 0) + 1;
+              cardRetries.set(ck, tries);
+              if (tries <= 2) queue.push(sc);
+              else skippedCnt++;
+            }
+
+            aiBg.done = Math.min(aiBg.total, aiBg.total - queue.length);
+            updateAiBgUI();
+            if (queue.length > 0 && !aiBg.stopReq) await sleepAbortable(4500);
           }
 
-          if (!aiBg.stopReq && idx >= queue.length) {
-            aiBg.statusMsg = '🎉 수집 완료! 총 +' + aiBg.savedNow + '개 새로 저장됨';
+          if (!aiBg.stopReq && queue.length === 0) {
+            aiBg.statusMsg = '🎉 수집 완료! 총 +' + aiBg.savedNow + '개 저장됨' + (skippedCnt ? (' (보류 ' + skippedCnt + '개)') : '');
             showToast('🎉 AI 뉘앙스 백그라운드 수집 완료! (+' + aiBg.savedNow + '개)', 'ok', 3500);
           }
         } finally {
@@ -15655,7 +16457,10 @@ function formatHudProgress() {
         const confPairs = getActiveConfusionPairs();
 
         // Day별 투입 시간 & 취약/집중 Day 통계
-        const totalSec = Object.values(state.deckTimeSec || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+        const deckSecSum = Object.values(state.deckTimeSec || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+        const planSecSum = Object.values(state.planTimeSec || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+        const dailySecSum = Object.values(state.dailyTimeSec || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+        const totalSec = Math.max(deckSecSum + planSecSum, dailySecSum);
         const deckStats = [];
         (state.decks || []).forEach((d) => {
           if (String(d.deckId).startsWith('sample')) return;
@@ -16061,14 +16866,6 @@ function formatHudProgress() {
 
       function getMyVocabDeck() {
         return (state.decks || []).find((d) => d.deckId === 'myvocab') || null;
-      }
-
-      function isWordInMyVocab(wordStr) {
-        const mv = getMyVocabDeck();
-        if (!mv || !Array.isArray(mv.items) || !mv.items.length) return false;
-        const w = String(wordStr || '').trim().toLowerCase();
-        if (!w) return false;
-        return mv.items.some((it) => it && String(it.word || '').trim().toLowerCase() === w);
       }
 
       function findMyVocabEntries(wordStr) {
