@@ -5137,6 +5137,7 @@
       let activeTtsTimer = null;
       let activeAudio = null;
       let ttsSeq = 0;
+      let lastSpeechCancelAt = 0;
       const AUDIO_CACHE_NAME = 'toeic_native_audio_v1';
       const nativeAudioCache = new Map();
       const nativeAudioPending = new Map();
@@ -5512,6 +5513,7 @@
         try {
           if ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending)) {
             speechSynthesis.cancel();
+            lastSpeechCancelAt = Date.now();
           }
         } catch (e) {}
         if (activeTtsDone) {
@@ -5787,7 +5789,10 @@
           };
           activeTtsDone = finish;
 
-          try {
+          const myBrowserSeq = ttsSeq;
+          const runSpeak = () => {
+            if (settled || myBrowserSeq !== ttsSeq) { finish(); return; }
+            try {
             const u = new SpeechSynthesisUtterance(str);
             u.lang = targetLang || 'en-US';
             u.rate = Math.max(0.5, Math.min(2.0, Number(rate) || 1.0));
@@ -5819,6 +5824,13 @@
             speechSynthesis.speak(u);
           } catch (e) {
             finish();
+          }
+          };
+          const sinceCancel = Date.now() - lastSpeechCancelAt;
+          if (sinceCancel < 80) {
+            setTimeout(runSpeak, 80 - sinceCancel);
+          } else {
+            runSpeak();
           }
         });
       }
@@ -11302,6 +11314,7 @@ function formatHudProgress() {
       }
 
       async function loadRecallCard() {
+        evalLockToken++;
         abortActiveAiJudge();
         stopSessionTimers();
         abortRec(false);
@@ -12261,15 +12274,15 @@ function formatHudProgress() {
               const spokenShort = String(confusedInfo.spokenTerm || res.text || '').trim().slice(0, 12);
               if (spokenShort) {
                 await speakText(spokenShort + '는', 'ko-KR', 1.18);
-                if (!sess.active || evalId !== evalLockToken) return;
+                if (!sess.active || evalId !== evalLockToken || sess.token !== fbTk) return;
               }
               await speakText(cleanEnglishForTts(confusedInfo.card.word), 'en-US', state.settings.rate || 1.0);
-              if (!sess.active || evalId !== evalLockToken) return;
+              if (!sess.active || evalId !== evalLockToken || sess.token !== fbTk) return;
               await sleep(140);
-              if (!sess.active || evalId !== evalLockToken) return;
+              if (!sess.active || evalId !== evalLockToken || sess.token !== fbTk) return;
             }
             await speakText(c.meaning.replace(/\([^)]*\)/g, ''), 'ko-KR', 1.05);
-            if (!sess.active || evalId !== evalLockToken) return;
+            if (!sess.active || evalId !== evalLockToken || sess.token !== fbTk) return;
           }
 
           if (deviceInputMode === 'handsfree' && !isStopOnWrongActive() && sess.active && sess.waitingNext && sess.token === fbTk && !sess.paused && sess.autoNextPending) {
@@ -12383,7 +12396,9 @@ function formatHudProgress() {
 
       function regradeCurrentCard(newGrade) {
         if (!sess.active || !sess.waitingNext || !sess.lastSnapshot) return;
+        evalLockToken++;
         cancelAutoNext(false);
+        stopTts();
         const fbTk = ++sess.token;
         const snap = sess.lastSnapshot;
         const c = sess.queue[sess.idx];
@@ -12452,6 +12467,7 @@ function formatHudProgress() {
                 ? ('✅ 판정 변경됨 (오답 해제 ' + srsRes.wrongClearStep + '/2)')
                 : '✅ 판정이 변경되었습니다.')));
         showToast(rgMsg, 'ok');
+        if (isOk) { playTone('ok'); vibrate(22); }
 
         // 핸즈프리에서 ✓ 맞음(Y) / 내 발음 등록으로 구제한 뒤에는 자동으로 핸즈프리 재개
         if (isOk && newGrade !== 5 && deviceInputMode === 'handsfree' && !sess.paused) {
@@ -12509,6 +12525,7 @@ function formatHudProgress() {
 
       function undoLastStep() {
         if (!sess.active) return;
+        evalLockToken++;
         abortActiveAiJudge();
         let snap = null;
         let wasPreviousCard = false;
@@ -12560,6 +12577,7 @@ function formatHudProgress() {
 
       function nextRecallCard() {
         if (!sess.active) return;
+        evalLockToken++;
         sess.paused = false;
         if ($('btnArenaPause')) $('btnArenaPause').textContent = '⏸';
         abortActiveAiJudge();
@@ -12569,6 +12587,7 @@ function formatHudProgress() {
       }
 
       function finishRecall() {
+        evalLockToken++;
         exitPocketLock(false);
         clearResumeState(sess.resumeKey);
         sess.active = false;
