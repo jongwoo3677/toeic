@@ -1428,6 +1428,285 @@
       color: #4C1D95;
     }
 
+    /* v6.9.1: Clean Editorial Line-Breaking & Visual Formatting (Mobile-First) */
+    .layer-why, .layer-diff, .wb-why-line, .wb-diff-line,
+    .nua-axis, .nua-mean, .nua-note, .nua-ex-ko, .nua-why-inline,
+    .scan-mean, .fb-mean, .scan-ex-ko, .wb-ex-ko, .w-row-ko {
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    /* 💡 왜 이 뜻? — 3-Step Visual Breakdown */
+    .why-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .why-parts {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 5px;
+      line-height: 1.35;
+    }
+    .why-part {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 2px;
+      padding: 2px 7px;
+      border-radius: 7px;
+      background: rgba(139, 92, 246, 0.16);
+      border: 1px solid rgba(139, 92, 246, 0.24);
+      font-size: 11.5px;
+      line-height: 1.35;
+      max-width: 100%;
+    }
+    html[data-theme="light"] .why-part {
+      background: #FFFFFF;
+      border-color: #DDD6FE;
+    }
+    .why-en {
+      font-weight: 800;
+      color: #C4B5FD;
+      letter-spacing: -0.01em;
+    }
+    html[data-theme="light"] .why-en { color: #6D28D9; }
+    .why-gl {
+      font-weight: 600;
+      color: var(--sub);
+      font-size: 11px;
+    }
+    .why-plus {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--mut);
+      padding: 0 1px;
+    }
+    .why-lead {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--txt);
+      line-height: 1.5;
+    }
+    .why-img {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--sub);
+      line-height: 1.54;
+      padding-left: 2px;
+    }
+    .why-senses {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 1px;
+    }
+    .why-sense-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--sub);
+      line-height: 1.48;
+    }
+    .why-sense-num {
+      flex-shrink: 0;
+      font-weight: 800;
+      color: var(--vio);
+      line-height: 1.45;
+    }
+    .why-res {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      padding-top: 5px;
+      border-top: 1px dashed rgba(139, 92, 246, 0.24);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--txt);
+      line-height: 1.45;
+    }
+    .why-arr {
+      color: var(--vio);
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    /* ⚖️ USAGE NOTE / 차이 — Crisp Multi-Row Comparison List */
+    .diff-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .diff-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .diff-block + .diff-block {
+      padding-top: 7px;
+      border-top: 1px dashed rgba(245, 158, 11, 0.30);
+    }
+    .diff-sub-kicker {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--amb);
+      opacity: 0.9;
+      letter-spacing: 0.03em;
+      margin-bottom: 1px;
+    }
+    .diff-row {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      font-size: 12px;
+      line-height: 1.48;
+      padding: 2px 0;
+    }
+    .diff-row.is-cur {
+      padding: 3px 6px;
+      margin: 0 -6px;
+      border-radius: 7px;
+      background: rgba(245, 158, 11, 0.14);
+    }
+    html[data-theme="light"] .diff-row.is-cur {
+      background: rgba(217, 119, 6, 0.12);
+    }
+    .diff-step-dot {
+      flex-shrink: 0;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.22);
+      color: var(--amb);
+      font-size: 10px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .diff-w {
+      font-weight: 800;
+      color: var(--txt);
+      white-space: nowrap;
+      flex-shrink: 0;
+      letter-spacing: -0.01em;
+    }
+    .diff-row.is-cur .diff-w {
+      color: var(--amb);
+    }
+    html[data-theme="light"] .diff-row.is-cur .diff-w { color: #B45309; }
+    .diff-desc {
+      font-weight: 600;
+      color: var(--sub);
+      font-size: 11.5px;
+      line-height: 1.48;
+      min-width: 0;
+    }
+    html[data-theme="light"] .layer-diff .diff-desc,
+    html[data-theme="light"] .wb-diff-line .diff-desc {
+      color: #78350F;
+    }
+    .diff-spoken-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(245, 158, 11, 0.28);
+      font-size: 11.5px;
+    }
+    .diff-spoken-tag {
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--cya-soft);
+      color: var(--cya);
+      font-size: 10px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .diff-spoken-val {
+      font-weight: 800;
+      color: var(--txt);
+    }
+    .diff-peer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      line-height: 1.4;
+    }
+    .diff-peer-lbl {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--amb);
+      margin-right: 2px;
+    }
+    .diff-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      color: var(--txt);
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    html[data-theme="light"] .diff-pill {
+      background: #FFFFFF;
+      border-color: #FCD34D;
+      color: #92400E;
+    }
+    .diff-plain {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--amb);
+      line-height: 1.5;
+    }
+    html[data-theme="light"] .diff-plain { color: #B45309; }
+
+    /* 🎯 Nuance Sheet Axis Chips */
+    .nua-axis-head {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--amb);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .nua-axis-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+    .nua-axis-chip {
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--bd2);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--txt);
+      line-height: 1.38;
+    }
+    html[data-theme="light"] .nua-axis-chip {
+      background: #FFFFFF;
+      border-color: #FDE68A;
+    }
+    .nua-axis-vs {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--mut);
+    }
+
     .fb-box { text-align: left; }
     .fb-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
     .fb-tag {
@@ -9261,7 +9540,7 @@
             if (whyTxt) {
               const wEl = document.createElement('div');
               wEl.className = 'wb-why-line';
-              wEl.textContent = '💡 왜 이 뜻? · ' + whyTxt;
+              wEl.innerHTML = '<span class="ed-kicker" style="color:var(--vio);margin-bottom:3px;">💡 왜 이 뜻?</span>' + renderWhyHtml(whyTxt);
               det.appendChild(wEl);
             }
             if (hasColloc) {
@@ -9276,7 +9555,7 @@
             if (c.diff) {
               const dEl = document.createElement('div');
               dEl.className = 'wb-diff-line clickable';
-              dEl.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;"><span>차이 · ' + escapeHtml(c.diff) + '</span><span class="diff-tap-hint">⚖️ ›</span></div>';
+              dEl.innerHTML = '<span class="ed-kicker" style="color:var(--amb);margin-bottom:3px;"><span>USAGE NOTE</span><span class="diff-tap-hint">⚖️ 비교 ›</span></span>' + renderDiffHtml(c.diff, c.wordLower);
               dEl.addEventListener('click', (ev) => { ev.stopPropagation(); openNuanceSheet(c); });
               det.appendChild(dEl);
             }
@@ -9893,7 +10172,7 @@
 
           if (wBox) {
             if (whyTxt) {
-              wBox.innerHTML = '<span class="ed-kicker" style="color:var(--vio);">💡 왜 이 뜻? · 원어민 직관</span>' + escapeHtml(whyTxt);
+              wBox.innerHTML = '<span class="ed-kicker" style="color:var(--vio);">💡 왜 이 뜻? · 원어민 직관</span>' + renderWhyHtml(whyTxt);
               wBox.classList.remove('hidden');
             } else {
               wBox.innerHTML = '';
@@ -9915,7 +10194,7 @@
           }
           if (dBox) {
             if (diffTxt) {
-              dBox.innerHTML = '<span class="ed-kicker" style="color:var(--amb);"><span>USAGE NOTE</span><span class="diff-tap-hint">⚖️ 뉘앙스 비교 ›</span></span>' + escapeHtml(diffTxt);
+              dBox.innerHTML = '<span class="ed-kicker" style="color:var(--amb);"><span>USAGE NOTE</span><span class="diff-tap-hint">⚖️ 뉘앙스 비교 ›</span></span>' + renderDiffHtml(diffTxt, c.wordLower);
               dBox.classList.add('clickable');
               dBox.classList.remove('hidden');
             } else {
@@ -10228,7 +10507,7 @@
           const collocs = Array.isArray(c.collocations) ? c.collocations : [];
           if (wBox) {
             if (whyTxt) {
-              wBox.innerHTML = '<span class="ed-kicker" style="color:var(--vio);">💡 왜 이 뜻? · 원어민 직관</span>' + escapeHtml(whyTxt);
+              wBox.innerHTML = '<span class="ed-kicker" style="color:var(--vio);">💡 왜 이 뜻? · 원어민 직관</span>' + renderWhyHtml(whyTxt);
               wBox.classList.remove('hidden');
             } else {
               wBox.innerHTML = '';
@@ -10245,7 +10524,7 @@
           }
           if (dBox) {
             if (c.diff) {
-              dBox.innerHTML = '<span class="ed-kicker" style="color:var(--amb);"><span>USAGE NOTE</span><span class="diff-tap-hint">⚖️ 뉘앙스 비교 ›</span></span>' + escapeHtml(c.diff);
+              dBox.innerHTML = '<span class="ed-kicker" style="color:var(--amb);"><span>USAGE NOTE</span><span class="diff-tap-hint">⚖️ 뉘앙스 비교 ›</span></span>' + renderDiffHtml(c.diff, c.wordLower);
               dBox.classList.add('clickable');
               dBox.classList.remove('hidden');
             } else {
@@ -14015,6 +14294,192 @@ function formatHudProgress() {
         return (k && OPAQUE_WHY_MAP[k]) ? OPAQUE_WHY_MAP[k] : '';
       }
 
+      // ===== v6.9.1: Editorial Structured Formatters (Clean Line-Breaks & Visual Rhythm) =====
+      function splitTopLevelTokens(str, sepRe) {
+        const s = String(str || '');
+        const out = [];
+        let depth = 0, buf = '';
+        for (let i = 0; i < s.length; i++) {
+          const ch = s[i];
+          if (ch === '(' || ch === '[') depth++;
+          else if ((ch === ')' || ch === ']') && depth > 0) depth--;
+          if (depth === 0) {
+            const rest = s.slice(i);
+            const m = rest.match(sepRe);
+            if (m && m.index === 0) {
+              if (buf.trim()) out.push(buf.trim());
+              buf = '';
+              i += m[0].length - 1;
+              continue;
+            }
+          }
+          buf += ch;
+        }
+        if (buf.trim()) out.push(buf.trim());
+        return out;
+      }
+
+      function renderWhyFormulaHtml(seg) {
+        const s = String(seg || '').trim();
+        if (!s) return '';
+        if (s.includes(' + ')) {
+          const parts = splitTopLevelTokens(s, /^\s+\+\s+/);
+          const chips = parts.map((p) => {
+            const m = p.match(/^([A-Za-z][A-Za-z0-9'\-\s]*?)\s*\(([^)]+)\)$/);
+            if (m) {
+              return '<span class="why-part"><strong class="why-en">' + escapeHtml(m[1].trim()) + '</strong><span class="why-gl">(' + escapeHtml(m[2].trim()) + ')</span></span>';
+            }
+            return '<span class="why-part"><strong class="why-en">' + escapeHtml(p) + '</strong></span>';
+          });
+          return '<div class="why-parts">' + chips.join('<span class="why-plus">+</span>') + '</div>';
+        }
+        const mSingle = s.match(/^([A-Za-z][A-Za-z0-9'\-\s]*?)\s*\(([^)]+)\)$/);
+        if (mSingle) {
+          return '<div class="why-parts"><span class="why-part"><strong class="why-en">' + escapeHtml(mSingle[1].trim()) + '</strong><span class="why-gl">(' + escapeHtml(mSingle[2].trim()) + ')</span></span></div>';
+        }
+        return '<div class="why-lead">' + escapeHtml(s) + '</div>';
+      }
+
+      function renderWhyBodyOrSensesHtml(seg) {
+        const s = String(seg || '').trim();
+        if (!s) return '';
+        if (/[①②③④⑤]/.test(s)) {
+          const items = s.split(/(?=[①②③④⑤])/).map((x) => x.trim()).filter(Boolean);
+          const rows = items.map((it) => {
+            const num = it[0];
+            if (/[①②③④⑤]/.test(num)) {
+              const rest = it.slice(1).trim();
+              return '<div class="why-sense-row"><span class="why-sense-num">' + escapeHtml(num) + '</span><span>' + escapeHtml(rest) + '</span></div>';
+            }
+            return '<div class="why-img">' + escapeHtml(it) + '</div>';
+          });
+          return '<div class="why-senses">' + rows.join('') + '</div>';
+        }
+        return '<div class="why-img">' + escapeHtml(s) + '</div>';
+      }
+
+      function renderWhyHtml(rawWhy) {
+        const s = String(rawWhy || '').trim();
+        if (!s) return '';
+        const segs = s.includes('\n')
+          ? s.split(/\n+/).map((x) => x.trim()).filter(Boolean)
+          : s.split(/\s+→\s+/).map((x) => x.trim()).filter(Boolean);
+
+        if (segs.length <= 1) {
+          return '<div class="why-wrap">' + renderWhyBodyOrSensesHtml(s) + '</div>';
+        }
+        const out = [];
+        out.push(renderWhyFormulaHtml(segs[0]));
+        if (segs.length === 2) {
+          out.push(renderWhyBodyOrSensesHtml(segs[1]));
+        } else {
+          const mid = segs.slice(1, -1).join(' → ');
+          const last = segs[segs.length - 1];
+          out.push(renderWhyBodyOrSensesHtml(mid));
+          const cleanLast = last.replace(/\s*\/\s*/g, ' · ');
+          out.push('<div class="why-res"><span class="why-arr">⇒</span><span>' + escapeHtml(cleanLast) + '</span></div>');
+        }
+        return '<div class="why-wrap">' + out.join('') + '</div>';
+      }
+
+      function renderDiffSegmentHtml(seg, curWordLower, kickerLabel) {
+        const raw = String(seg || '').trim();
+        if (!raw) return '';
+
+        let body = raw;
+        let spokenTail = '';
+        const spMatch = raw.match(/\s*·\s*회화\s+(.+)$/);
+        if (spMatch) {
+          spokenTail = spMatch[1].trim();
+          body = raw.slice(0, spMatch.index).trim();
+        }
+
+        let mode = 'vs';
+        let sepRe = /^\s+(?:vs|·)\s+/;
+        if (body.includes(' → ')) { mode = 'seq'; sepRe = /^\s+→\s+/; }
+        else if (body.includes(' < ')) { mode = 'asc'; sepRe = /^\s+<\s+/; }
+
+        const items = splitTopLevelTokens(body, sepRe);
+        const rows = [];
+        const curLow = String(curWordLower || '').trim().toLowerCase();
+
+        items.forEach((it, idx) => {
+          const m = it.match(/^([A-Za-z][A-Za-z0-9'\-\/\s]*?)\s*\(([^)]+)\)$/);
+          if (m) {
+            const wPart = m[1].trim();
+            const dPart = m[2].trim();
+            const wAlts = wPart.toLowerCase().split('/').map((x) => x.trim());
+            const isCur = !!(curLow && (wAlts.includes(curLow) || wPart.toLowerCase() === curLow || wPart.toLowerCase().startsWith(curLow + ' ')));
+            const badge = (mode === 'seq' || mode === 'asc')
+              ? ('<span class="diff-step-dot">' + (idx + 1) + '</span>')
+              : '';
+            rows.push(
+              '<div class="diff-row' + (isCur ? ' is-cur' : '') + '">' +
+                badge +
+                '<span class="diff-w">' + escapeHtml(wPart) + '</span>' +
+                '<span class="diff-desc">' + escapeHtml(dPart) + '</span>' +
+              '</div>'
+            );
+          } else {
+            rows.push('<div class="diff-plain">' + escapeHtml(it) + '</div>');
+          }
+        });
+
+        let htmlOut = '<div class="diff-block">';
+        if (kickerLabel) htmlOut += '<div class="diff-sub-kicker">' + escapeHtml(kickerLabel) + '</div>';
+        htmlOut += rows.join('');
+        if (spokenTail) {
+          htmlOut += '<div class="diff-spoken-row"><span class="diff-spoken-tag">💬 회화</span><span class="diff-spoken-val">' + escapeHtml(spokenTail) + '</span></div>';
+        }
+        htmlOut += '</div>';
+        return htmlOut;
+      }
+
+      function renderDiffHtml(rawDiff, curWordLower) {
+        const s = String(rawDiff || '').trim();
+        if (!s) return '';
+
+        if (s.startsWith('유사 뜻:')) {
+          const cleaned = s.replace(/^유사 뜻:\s*/, '').replace(/\s*\(탭해[^)]*\)\s*$/, '').trim();
+          const peers = cleaned.split(/\s*·\s*/).map((x) => x.trim()).filter(Boolean);
+          if (peers.length) {
+            return '<div class="diff-peer-row"><span class="diff-peer-lbl">유사 뜻</span>' +
+              peers.map((pw) => '<span class="diff-pill">' + escapeHtml(pw) + '</span>').join('') +
+              '</div>';
+          }
+        }
+
+        if (s.includes('· 뉘앙스:')) {
+          const parts = s.split(/\s*·\s*뉘앙스:\s*/);
+          return '<div class="diff-wrap">' +
+            renderDiffSegmentHtml(parts[0], curWordLower, '혼동 주의') +
+            renderDiffSegmentHtml(parts.slice(1).join(' · '), curWordLower, '뉘앙스 비교') +
+            '</div>';
+        }
+
+        return '<div class="diff-wrap">' + renderDiffSegmentHtml(s, curWordLower, '') + '</div>';
+      }
+
+      function renderAxisHtml(axisStr) {
+        const s = String(axisStr || '').trim();
+        if (!s) return '';
+        let head = '🎯 구분 기준';
+        let body = s;
+        const colonIdx = s.indexOf(':');
+        if (colonIdx > 0 && colonIdx <= 14) {
+          head = '🎯 구분 기준 · ' + s.slice(0, colonIdx).trim();
+          body = s.slice(colonIdx + 1).trim();
+        }
+        const parts = body.split(/\s+vs\s+/).map((x) => x.trim()).filter(Boolean);
+        if (parts.length >= 2) {
+          return '<div class="nua-axis-head">' + escapeHtml(head) + '</div>' +
+            '<div class="nua-axis-chips">' +
+              parts.map((p) => '<span class="nua-axis-chip">' + escapeHtml(p) + '</span>').join('<span class="nua-axis-vs">vs</span>') +
+            '</div>';
+        }
+        return '<div class="nua-axis-head">' + escapeHtml(head) + '</div><div>' + escapeHtml(body) + '</div>';
+      }
+
       let nuanceWordMap = null;
       let deckKoSynonymIndex = null;
       let currentNuanceCard = null;
@@ -14277,7 +14742,7 @@ function formatHudProgress() {
         if (entryWhy) {
           const wEl = document.createElement('div');
           wEl.className = 'nua-why-inline';
-          wEl.textContent = '💡 왜 이 뜻? · ' + entryWhy;
+          wEl.innerHTML = '<span class="ed-kicker" style="color:var(--vio);margin-bottom:3px;">💡 왜 이 뜻?</span>' + renderWhyHtml(entryWhy);
           div.appendChild(wEl);
         }
         if (entry.note) {
@@ -14313,7 +14778,7 @@ function formatHudProgress() {
           const wTop = document.createElement('div');
           wTop.className = 'layer-why';
           wTop.style.marginBottom = '10px';
-          wTop.innerHTML = '<span class="ed-kicker" style="color:var(--vio);">💡 왜 이 뜻? · ' + escapeHtml(card.word) + '</span>' + escapeHtml(mainWhy);
+          wTop.innerHTML = '<span class="ed-kicker" style="color:var(--vio);">💡 왜 이 뜻? · ' + escapeHtml(card.word) + '</span>' + renderWhyHtml(mainWhy);
           body.appendChild(wTop);
         }
 
@@ -14328,7 +14793,7 @@ function formatHudProgress() {
             if (g.axis) {
               const ax = document.createElement('div');
               ax.className = 'nua-axis';
-              ax.textContent = '🎯 구분 기준 · ' + g.axis;
+              ax.innerHTML = renderAxisHtml(g.axis);
               body.appendChild(ax);
             }
 
@@ -14711,7 +15176,7 @@ function formatHudProgress() {
         const diffTip = c.diff || '';
         const parts = [];
         if (whyTxt) {
-          parts.push('<div style="color:var(--txt);font-weight:700;font-size:12px;' + (collocs.length || diffTip ? 'margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed var(--bd2);' : '') + '"><span class="ed-kicker" style="color:var(--vio);">💡 왜 이 뜻? · 원어민 직관</span>' + escapeHtml(whyTxt) + '</div>');
+          parts.push('<div style="color:var(--txt);font-size:12px;' + (collocs.length || diffTip ? 'margin-bottom:9px;padding-bottom:9px;border-bottom:1px dashed var(--bd2);' : '') + '"><span class="ed-kicker" style="color:var(--vio);">💡 왜 이 뜻? · 원어민 직관</span>' + renderWhyHtml(whyTxt) + '</div>');
         }
         if (collocs.length) {
           parts.push(
@@ -14726,7 +15191,7 @@ function formatHudProgress() {
           );
         }
         if (diffTip) {
-          parts.push('<div class="fb-diff-tap" data-nuance-card="' + escapeHtml(c.id) + '" style="color:var(--amb);font-weight:700;font-size:12px;' + (collocs.length ? 'margin-top:8px;padding-top:8px;border-top:1px dashed var(--bd2);' : '') + '"><span class="ed-kicker" style="color:var(--amb);"><span>USAGE NOTE</span><span class="diff-tap-hint">⚖️ 뉘앙스 비교 ›</span></span>' + escapeHtml(diffTip) + '</div>');
+          parts.push('<div class="fb-diff-tap" data-nuance-card="' + escapeHtml(c.id) + '" style="color:var(--amb);font-size:12px;' + (collocs.length ? 'margin-top:9px;padding-top:9px;border-top:1px dashed var(--bd2);' : '') + '"><span class="ed-kicker" style="color:var(--amb);"><span>USAGE NOTE</span><span class="diff-tap-hint">⚖️ 뉘앙스 비교 ›</span></span>' + renderDiffHtml(diffTip, c.wordLower) + '</div>');
         }
         if (parts.length) {
           box.innerHTML = parts.join('');
