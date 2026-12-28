@@ -1746,13 +1746,6 @@
       border-color: rgba(245, 158, 11, 0.34);
       color: var(--amb);
     }
-    .fb-auto-bar .mini-pill.resume-go {
-      background: var(--pri);
-      border-color: var(--pri);
-      color: var(--pri-txt);
-      font-weight: 800;
-      padding: 0 11px;
-    }
     .fb-alias-chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .alias-chip {
       display: inline-flex; align-items: center; gap: 4px;
@@ -2442,6 +2435,7 @@
       <div class="hdr-left">
         <span class="hdr-title">토익 즉답</span>
         <span id="hdrPlanBadge" class="mode-pill-mini num">1 / 15일</span>
+        <button id="hdrBgAiBadge" class="mini-pill on num hidden" style="height:24px;padding:0 7px;font-size:10.5px;" type="button" title="AI 뉘앙스 백그라운드 자동 수집 중 — 눌러서 확인">🧠 0/0</button>
       </div>
 
       <div class="hdr-acts">
@@ -2856,10 +2850,7 @@
 
                     <div id="fbAutoBar" class="fb-auto-bar cascade-4 hidden">
                       <span id="fbAutoTxt">잠시 후 다음 단어로 이동...</span>
-                      <div class="btn-row" style="flex-shrink:0;">
-                        <button id="btnCancelAutoNext" class="mini-pill" type="button">멈춤</button>
-                        <button id="btnResumeNextWord" class="mini-pill resume-go hidden" type="button">다음 →</button>
-                      </div>
+                      <button id="btnCancelAutoNext" class="mini-pill" style="flex-shrink:0;" type="button">멈춤</button>
                     </div>
 
                     <div id="fbAliasChips" class="fb-alias-chips cascade-4 hidden"></div>
@@ -3156,6 +3147,30 @@
                 <button id="btnCopyAiProxyCode" class="chip" style="min-height:38px;" type="button">📋 프록시 코드 복사</button>
               </div>
               <div id="aiJudgeStatusTxt" style="font-size:11.5px; color:var(--mut); font-weight:600;">꺼짐 (로컬 정밀 어근 채점만 사용 중)</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="sec-head">
+              <div class="sec-title">🤖 AI 뉘앙스 백그라운드 자동 수집</div>
+              <span id="aiBgCountBadge" class="sec-sub num">0개 저장됨</span>
+            </div>
+            <p style="margin:0 0 9px; font-size:11.5px; color:var(--sub); line-height:1.5;">
+              학습하는 동안 뒤에서 <strong>5단어씩 묶어 자동 분석·영구 저장</strong>합니다. (1회 요청에 5단어 처리로 속도 5배 · 429 한도 시 자동 대기 후 재개 · 설정 창을 닫아도 계속 돌아갑니다)
+            </p>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div>
+                <span class="cfg-lbl">자동 수집 대상</span>
+                <select id="selAiBgScope" class="txt-in">
+                  <option value="today">오늘 진도 Day 미분석 단어 (권장)</option>
+                  <option value="wrong">오답 · 거머리 미분석 단어 우선</option>
+                  <option value="selected">현재 선택된 Day 미분석 단어</option>
+                  <option value="all">전체 미분석 단어 (장시간 백그라운드)</option>
+                </select>
+              </div>
+              <div class="storage-bar-track" style="margin:2px 0;"><div id="aiBgBarFill" class="storage-bar-fill" style="background:var(--cya);"></div></div>
+              <div id="aiBgStatusTxt" class="num" style="font-size:11.5px; color:var(--sub); font-weight:600;">대기 중 · 시작을 누르면 백그라운드에서 자동 수집됩니다.</div>
+              <button id="btnToggleAiBg" class="btn-hero-primary" style="height:40px; font-size:13.5px; border-radius:11px;" type="button">▶ 백그라운드 자동 수집 시작</button>
             </div>
           </div>
 
@@ -7393,18 +7408,34 @@
         return { ok: false, otherPos: false, text: firstTxt, reason: '뜻이 일치하지 않습니다' };
       }
 
-      // ===== 하이브리드 2차 AI 의미 판정기 v6 (thinking 0 · 2.8초 총예산 캡 · 쿨다운 완전 스킵) =====
+      // ===== 하이브리드 2차 AI 의미 판정기 v6.9.7 (5단 무료 모델 폴백 · 400 영구 기억 · JSON 복구) =====
       const aiJudgeCache = new Map();
+      const AI_NOTHINK_KEY = 'toeic_pwa_ai_nothink_v1';
       const AI_V6_MODELS = [
+        {
+          id: 'gc:gemini-3.5-flash-lite',
+          label: '3.5-flash-lite',
+          url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent'
+        },
+        {
+          id: 'gc:gemini-3.1-flash-lite',
+          label: '3.1-flash-lite',
+          url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent'
+        },
+        {
+          id: 'gc:gemini-3.8-flash',
+          label: '3.8-flash',
+          url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent'
+        },
+        {
+          id: 'gc:gemini-4-hydrogen',
+          label: '4-hydrogen',
+          url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent'
+        },
         {
           id: 'gc:gemini-flash-lite-latest',
           label: 'flash-lite-latest',
           url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent'
-        },
-        {
-          id: 'gc:gemini-flash-latest',
-          label: 'flash-latest',
-          url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent'
         }
       ];
 
@@ -7413,7 +7444,19 @@
       let lastAiModel = '';
       let activeAiAbortCtrl = null;
       const aiEndpointCooldown = new Map();
-      const aiNoThinkingSet = new Set();
+      const aiNoThinkingSet = new Set((() => {
+        try {
+          const raw = safeStore.get(AI_NOTHINK_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch (e) { return []; }
+      })());
+
+      function rememberNoThinkingModel(modelId) {
+        if (!modelId || aiNoThinkingSet.has(modelId)) return;
+        aiNoThinkingSet.add(modelId);
+        try { safeStore.set(AI_NOTHINK_KEY, JSON.stringify(Array.from(aiNoThinkingSet))); } catch (e) {}
+      }
 
       function saveAiCfgLocal() {
         try { safeStore.set(AI_CFG_KEY, JSON.stringify(aiCfg)); } catch (e) {}
@@ -7523,22 +7566,60 @@
         };
       }
 
-      function parseAnyJsonObject(rawTxt) {
-        const txt = String(rawTxt || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-        if (!txt) return null;
-        try {
-          const p = JSON.parse(txt);
-          if (p && typeof p === 'object') return p;
-        } catch (e) {}
-        const first = txt.indexOf('{');
-        const last = txt.lastIndexOf('}');
-        if (first >= 0 && last > first) {
+      function repairAndParseJson(rawStr) {
+        let s = String(rawStr || '').trim()
+          .replace(/^```(?:json)?\s*/i, '')
+          .replace(/\s*```$/i, '')
+          .trim();
+        if (!s) return null;
+        const first = s.indexOf('{');
+        if (first < 0) return null;
+        s = s.slice(first);
+        const tryParse = (candidate) => {
           try {
-            const p = JSON.parse(txt.slice(first, last + 1));
-            if (p && typeof p === 'object') return p;
-          } catch (e2) {}
+            const p = JSON.parse(candidate);
+            return (p && typeof p === 'object') ? p : null;
+          } catch (e) { return null; }
+        };
+        let res = tryParse(s);
+        if (res) return res;
+
+        const last = s.lastIndexOf('}');
+        if (last > 0) {
+          const sliced = s.slice(0, last + 1);
+          res = tryParse(sliced) || tryParse(sliced.replace(/,\s*([}\]])/g, '$1'));
+          if (res) return res;
         }
-        return null;
+
+        // 문자열 내부 제어문자 정리 + 트레일링 콤마 제거 + 잘린 괄호 자동 닫기 복구
+        let cleaned = s.replace(/[\u0000-\u001F]+/g, ' ').replace(/,\s*([}\]])/g, '$1');
+        res = tryParse(cleaned);
+        if (res) return res;
+
+        let inStr = false, esc = false;
+        const stack = [];
+        for (let i = 0; i < cleaned.length; i++) {
+          const ch = cleaned[i];
+          if (inStr) {
+            if (esc) { esc = false; continue; }
+            if (ch === '\\') { esc = true; continue; }
+            if (ch === '"') inStr = false;
+            continue;
+          }
+          if (ch === '"') { inStr = true; continue; }
+          if (ch === '{') stack.push('}');
+          else if (ch === '[') stack.push(']');
+          else if ((ch === '}' || ch === ']') && stack.length && stack[stack.length - 1] === ch) stack.pop();
+        }
+        let repaired = cleaned;
+        if (inStr) repaired += '"';
+        repaired = repaired.replace(/,\s*$/, '');
+        while (stack.length) repaired += stack.pop();
+        return tryParse(repaired.replace(/,\s*([}\]])/g, '$1'));
+      }
+
+      function parseAnyJsonObject(rawTxt) {
+        return repairAndParseJson(rawTxt);
       }
 
       async function callGeminiJsonGeneric(promptStr, opts) {
@@ -7546,9 +7627,9 @@
         lastAiError = '';
         lastAiErrorShort = '';
         if (!key) { lastAiErrorShort = 'API 키 없음'; return null; }
-        const totalBudgetMs = Math.max(3000, Number(opts && opts.totalBudgetMs) || 6500);
-        const perModelCapMs = Math.max(2000, Number(opts && opts.perModelMs) || 4000);
-        const maxTok = Number(opts && opts.maxTokens) || 280;
+        const totalBudgetMs = Math.max(4000, Number(opts && opts.totalBudgetMs) || 12000);
+        const perModelCapMs = Math.max(2500, Number(opts && opts.perModelMs) || 5500);
+        const maxTok = Number(opts && opts.maxTokens) || 480;
         const startedAt = Date.now();
         const now = startedAt;
         const ready = AI_V6_MODELS.filter((a) => (aiEndpointCooldown.get(a.id) || 0) <= now);
@@ -7577,7 +7658,7 @@
               if (killer) clearTimeout(killer);
               if (!res.ok) {
                 if (res.status === 400 && useThinkingZero) {
-                  aiNoThinkingSet.add(att.id);
+                  rememberNoThinkingModel(att.id);
                   useThinkingZero = false;
                   continue;
                 }
@@ -7587,12 +7668,15 @@
                 }
                 if (res.status === 429) {
                   aiEndpointCooldown.set(att.id, Date.now() + 45000);
-                  lastAiErrorShort = '요청 한도 초과(429)';
+                  lastAiErrorShort = att.label + ' 한도(429)';
+                } else if (res.status === 404) {
+                  aiEndpointCooldown.set(att.id, Date.now() + 300000);
+                  lastAiErrorShort = att.label + ' 미지원(404)';
                 } else if (res.status >= 500) {
                   aiEndpointCooldown.set(att.id, Date.now() + 25000);
-                  lastAiErrorShort = 'AI 서버 혼잡(' + res.status + ')';
+                  lastAiErrorShort = att.label + ' 혼잡(' + res.status + ')';
                 } else {
-                  lastAiErrorShort = 'AI 오류(' + res.status + ')';
+                  lastAiErrorShort = att.label + ' 오류(' + res.status + ')';
                 }
                 break;
               }
@@ -7606,7 +7690,7 @@
               }
               lastAiErrorShort = '응답 파싱 오류';
               if (useThinkingZero) {
-                aiNoThinkingSet.add(att.id);
+                rememberNoThinkingModel(att.id);
                 useThinkingZero = false;
                 continue;
               }
@@ -7651,8 +7735,8 @@
         if (!key) { lastAiError = 'API 키 없음'; lastAiErrorShort = 'API 키 없음'; return null; }
 
         const ignoreCooldown = !!(opts && opts.ignoreCooldown);
-        const totalBudgetMs = Math.max(2500, Number(opts && opts.totalBudgetMs) || 5500);
-        const perModelCapMs = Math.max(1800, Number(opts && opts.perModelMs) || 3600);
+        const totalBudgetMs = Math.max(3000, Number(opts && opts.totalBudgetMs) || 8000);
+        const perModelCapMs = Math.max(2200, Number(opts && opts.perModelMs) || 4200);
         const startedAt = Date.now();
         const now = startedAt;
 
@@ -7717,7 +7801,7 @@
                   try { errBody = await res.text(); } catch (e) {}
                   // HTTP 400 시 thinkingConfig 비호환 가능성 → 해당 모델 영구 기억 후 thinkingConfig 제거해 즉시 재시도
                   if (res.status === 400 && useThinkingZero) {
-                    aiNoThinkingSet.add(att.id);
+                    rememberNoThinkingModel(att.id);
                     useThinkingZero = false;
                     if ((totalBudgetMs - (Date.now() - startedAt)) >= 800) continue;
                   }
@@ -7731,12 +7815,15 @@
                   if (res.status === 429) {
                     aiEndpointCooldown.set(att.id, Date.now() + 45000);
                     lastAiErrorShort = 'AI 한도(429) · 로컬 판정';
+                  } else if (res.status === 404) {
+                    aiEndpointCooldown.set(att.id, Date.now() + 300000);
+                    lastAiErrorShort = att.label + ' 미지원(404)';
                   } else if (res.status >= 500) {
                     aiEndpointCooldown.set(att.id, Date.now() + 30000);
-                    lastAiErrorShort = 'AI 혼잡(' + res.status + ') · 로컬 판정';
+                    lastAiErrorShort = att.label + ' 혼잡(' + res.status + ')';
                   } else {
                     aiEndpointCooldown.set(att.id, Date.now() + 60000);
-                    lastAiErrorShort = 'AI 오류(' + res.status + ') · 로컬 판정';
+                    lastAiErrorShort = att.label + ' 오류(' + res.status + ')';
                   }
                   break;
                 }
@@ -7753,7 +7840,7 @@
                 }
                 // JSON 잘림/파싱 실패 시 thinkingConfig가 원인이면 1회 해제 재시도
                 if (useThinkingZero && (totalBudgetMs - (Date.now() - startedAt)) >= 1000) {
-                  aiNoThinkingSet.add(att.id);
+                  rememberNoThinkingModel(att.id);
                   useThinkingZero = false;
                   continue;
                 }
@@ -7862,8 +7949,8 @@
         const cacheKey = card.id + '::' + norm;
         if (!(opts && opts.bypassCache) && aiJudgeCache.has(cacheKey)) return aiJudgeCache.get(cacheKey);
 
-        const totalBudgetMs = (opts && Number(opts.totalBudgetMs || opts.timeoutMs)) || 5500;
-        const perModelMs = (opts && Number(opts.perModelMs)) || Math.min(3600, Math.round(totalBudgetMs * 0.68));
+        const totalBudgetMs = (opts && Number(opts.totalBudgetMs || opts.timeoutMs)) || 8000;
+        const perModelMs = (opts && Number(opts.perModelMs)) || Math.min(4200, Math.round(totalBudgetMs * 0.58));
         const callOpts = {
           totalBudgetMs,
           perModelMs,
@@ -10784,24 +10871,20 @@
         const bar = $('fbAutoBar');
         const txtEl = $('fbAutoTxt');
         const btnCancel = $('btnCancelAutoNext');
-        const btnResume = $('btnResumeNextWord');
         if (!bar) return;
         if (mode === 'hidden') {
           bar.classList.add('hidden');
           bar.classList.remove('paused');
           if (btnCancel) btnCancel.classList.remove('hidden');
-          if (btnResume) btnResume.classList.add('hidden');
           return;
         }
         if (txtEl && txt) txtEl.textContent = txt;
         if (mode === 'paused') {
           bar.classList.add('paused');
           if (btnCancel) btnCancel.classList.add('hidden');
-          if (btnResume) btnResume.classList.remove('hidden');
         } else {
           bar.classList.remove('paused');
           if (btnCancel) btnCancel.classList.remove('hidden');
-          if (btnResume) btnResume.classList.add('hidden');
         }
         bar.classList.remove('hidden');
       }
@@ -13437,10 +13520,6 @@ function formatHudProgress() {
             showToast('▶ 오답 자동 넘김 ON — 틀려도 1.8초 뒤 자동으로 넘어갑니다.', 'ok', 2200);
           }
         });
-        if ($('btnResumeNextWord')) $('btnResumeNextWord').addEventListener('click', (e) => {
-          e.stopPropagation();
-          nextRecallCard();
-        });
         $('btnCancelAutoNext').addEventListener('click', (e) => {
           e.stopPropagation();
           cancelAutoNext(true);
@@ -14130,6 +14209,7 @@ function formatHudProgress() {
 
       function openSettingsSheet(pane) {
         switchSettingsPane(pane || activeSettingsPane || 'settings');
+        if (typeof updateAiBgUI === 'function') updateAiBgUI();
         $('settingsSheet').classList.remove('hidden');
       }
       function closeSettingsSheet() {
@@ -14790,7 +14870,7 @@ function formatHudProgress() {
             'JSON 형식:',
             '{"why":"왜 이 뜻이 되는지 검증된 어근·공간 직관 1줄","axis":"유의어들과 갈리는 단 하나의 핵심 기준 (A vs B vs C 형태)","image":"원어민 머릿속 핵심 장면 1줄","items":[{"w":"영단어","pos":"v.|n.|a.|ad.|phr.","mean":"간결한 한국어 뜻","note":"다른 단어와 갈리는 핵심 뉘앙스·쓰임 차이 1줄","ex":"자연스러운 짧은 영어 예문","exKo":"한국어 해석"}],"spoken":[{"w":"미국 직장·일상 회화 표현","pos":"phr.","mean":"한국어 뜻","note":"언제 쓰는지 1줄","ex":"회화 예문","exKo":"한국어 해석"}]}'
           ].filter(Boolean).join('\n');
-          parsed = await callGeminiJsonGeneric(promptStr, { totalBudgetMs: 9500, perModelMs: 5500, maxTokens: 780 });
+          parsed = await callGeminiJsonGeneric(promptStr, { totalBudgetMs: 15000, perModelMs: 6500, maxTokens: 1200 });
         }
 
         const clean = sanitizeAiNuancePayload(parsed);
@@ -14805,6 +14885,328 @@ function formatHudProgress() {
           return clean;
         }
         return null;
+      }
+
+      // ===== v6.9.8: 🤖 AI 뉘앙스 백그라운드 자동 수집기 (5단어 배치 · 429 자동 백오프) =====
+      const aiBg = {
+        running: false,
+        stopReq: false,
+        scope: 'today',
+        total: 0,
+        done: 0,
+        savedNow: 0,
+        statusMsg: '',
+        backoffSec: 0
+      };
+
+      function getAiBgCandidateCards(scope) {
+        const sc = scope || aiBg.scope || 'today';
+        let pool = [];
+        if (sc === 'today') {
+          const planDay = Math.max(1, Math.min(29, Number(state.planDay) || 1));
+          const nums = getPlanNewDayNums(planDay);
+          nums.forEach((dn) => {
+            const d = findDeckByDayNum(dn);
+            if (d) pool = pool.concat(getDeckCards(d.deckId));
+          });
+          if (!pool.length) {
+            pool = state.selectedDeck && state.selectedDeck !== 'all' ? getDeckCards(state.selectedDeck) : getAllCards();
+          }
+        } else if (sc === 'wrong') {
+          pool = getAllCards().filter((c) => isAnyWrong(readProg(c.id)));
+        } else if (sc === 'selected') {
+          pool = state.selectedDeck && state.selectedDeck !== 'all' ? getDeckCards(state.selectedDeck) : getAllCards();
+        } else {
+          pool = getAllCards();
+        }
+
+        const seen = new Set();
+        const missing = [];
+        let totalUnique = 0;
+        let alreadySaved = 0;
+        for (let i = 0; i < pool.length; i++) {
+          const c = pool[i];
+          if (!c || !c.wordLower) continue;
+          const k = c.wordLower + '::' + c.pos;
+          if (seen.has(k)) continue;
+          seen.add(k);
+          totalUnique++;
+          if (getSavedAiNuanceForCard(c)) alreadySaved++;
+          else missing.push(c);
+        }
+        return { missing, totalUnique, alreadySaved };
+      }
+
+      function updateAiBgUI() {
+        const savedAll = (state && state.nuanceAi && typeof state.nuanceAi === 'object') ? Object.keys(state.nuanceAi).length : 0;
+        const badge = $('aiBgCountBadge');
+        if (badge) badge.textContent = savedAll.toLocaleString() + '개 저장됨';
+
+        const hdrPill = $('hdrBgAiBadge');
+        if (hdrPill) {
+          if (aiBg.running) {
+            hdrPill.textContent = aiBg.backoffSec > 0
+              ? ('⏳ ' + aiBg.backoffSec + 's')
+              : ('🧠 ' + aiBg.done + '/' + aiBg.total);
+            hdrPill.classList.remove('hidden');
+          } else {
+            hdrPill.classList.add('hidden');
+          }
+        }
+
+        const btn = $('btnToggleAiBg');
+        const bar = $('aiBgBarFill');
+        const st = $('aiBgStatusTxt');
+        const sel = $('selAiBgScope');
+        if (sel && !aiBg.running) aiBg.scope = sel.value || 'today';
+        if (sel) sel.disabled = aiBg.running;
+
+        if (aiBg.running) {
+          const pct = aiBg.total > 0 ? Math.min(100, Math.round((aiBg.done / aiBg.total) * 100)) : 0;
+          if (bar) {
+            bar.style.width = Math.max(pct, 3) + '%';
+            bar.style.background = aiBg.backoffSec > 0 ? 'var(--amb)' : 'var(--cya)';
+          }
+          if (st) st.textContent = aiBg.statusMsg || ('⚡ 자동 수집 중 (' + aiBg.done + ' / ' + aiBg.total + ')');
+          if (btn) {
+            btn.textContent = '⏸ 백그라운드 자동 수집 중지';
+            btn.style.background = 'var(--ros)';
+          }
+        } else {
+          const info = getAiBgCandidateCards(aiBg.scope);
+          const pct = info.totalUnique > 0 ? Math.min(100, Math.round((info.alreadySaved / info.totalUnique) * 100)) : 0;
+          if (bar) {
+            bar.style.width = pct + '%';
+            bar.style.background = pct >= 100 ? 'var(--eme)' : 'var(--cya)';
+          }
+          if (st) {
+            if (aiBg.statusMsg) {
+              st.textContent = aiBg.statusMsg;
+            } else if (info.totalUnique === 0) {
+              st.textContent = '해당 범위에 대상 단어가 없습니다.';
+            } else if (info.missing.length === 0) {
+              st.textContent = '✅ 선택한 범위 ' + info.totalUnique + '단어 모두 AI 분석 완료!';
+            } else {
+              st.textContent = '미분석 ' + info.missing.length + '개 남음 (현재 범위 ' + info.alreadySaved + ' / ' + info.totalUnique + ' 완료)';
+            }
+          }
+          if (btn) {
+            btn.textContent = info.missing.length > 0
+              ? ('▶ 백그라운드 자동 수집 시작 (' + info.missing.length + '개)')
+              : '✅ 현재 범위 수집 완료';
+            btn.style.background = 'var(--pri)';
+          }
+        }
+      }
+
+      async function fetchAiNuanceBatch(cards) {
+        if (!isAiJudgeReady() || !Array.isArray(cards) || !cards.length) return { savedCount: 0, error: 'AI 미설정' };
+        if (aiCfg.mode === 'proxy') {
+          let saved = 0;
+          for (let i = 0; i < cards.length; i++) {
+            if (aiBg.stopReq) break;
+            const res = await fetchAiNuanceForCard(cards[i], false);
+            if (res) saved++;
+            else if (lastAiErrorShort) return { savedCount: saved, error: lastAiErrorShort };
+          }
+          return { savedCount: saved, error: '' };
+        }
+
+        const listLines = cards.map((c, idx) =>
+          (idx + 1) + '. key="' + c.wordLower + '::' + c.pos + '" | ' + c.word + ' (' + c.pos + ', 뜻: ' + c.meaning + ')'
+        ).join('\n');
+
+        const promptStr = [
+          '당신은 미국 원어민 영어 코치입니다. 아래 ' + cards.length + '개 영단어 각각에 대해 성인 중상급 학습자용 핵심 뉘앙스·회화 JSON을 한 번에 반환하세요.',
+          '절대 금지: 안 헷갈리는 뻔한 기초 동의어나 단순 반의어를 끼워 넣지 마세요. 실제 토익·원어민이 미묘하게 구분하는 진짜 헷갈리는 유의어 2개만 비교하세요. 어원(why)은 검증된 실제 어근·공간 이미지만 사용하고 민간어원 금지.',
+          '단어 목록:',
+          listLines,
+          '반드시 아래 JSON 객체 형식으로만 응답:',
+          '{"results":[{"key":"word::pos","why":"검증된 어근·공간 직관 1줄","axis":"핵심 구분 기준 (A vs B vs C)","image":"원어민 머릿속 장면 1줄","items":[{"w":"영단어","pos":"v.|n.|a.|ad.|phr.","mean":"간결한 뜻","note":"핵심 뉘앙스 차이 1줄","ex":"짧은 영어 예문","exKo":"한국어 해석"}],"spoken":[{"w":"미국 실전 회화 표현","pos":"phr.","mean":"뜻","note":"언제 쓰는지 1줄","ex":"회화 예문","exKo":"해석"}]}]}'
+        ].join('\n');
+
+        const parsed = await callGeminiJsonGeneric(promptStr, { totalBudgetMs: 22000, perModelMs: 9500, maxTokens: 2800 });
+        if (!parsed) return { savedCount: 0, error: lastAiErrorShort || '응답 없음' };
+
+        const rawArr = Array.isArray(parsed.results)
+          ? parsed.results
+          : (Array.isArray(parsed.items) && parsed.items[0] && (parsed.items[0].key || parsed.items[0].why) ? parsed.items : []);
+        if (!rawArr.length) return { savedCount: 0, error: '배치 파싱 오류' };
+
+        const byKey = new Map();
+        const byWord = new Map();
+        cards.forEach((c) => {
+          const k = c.wordLower + '::' + c.pos;
+          byKey.set(k, c);
+          if (!byWord.has(c.wordLower)) byWord.set(c.wordLower, c);
+        });
+
+        let savedCount = 0;
+        rawArr.forEach((entry, idx) => {
+          if (!entry || typeof entry !== 'object') return;
+          const ek = String(entry.key || '').trim().toLowerCase();
+          const ew = String(entry.word || entry.w || '').trim().toLowerCase();
+          const target = byKey.get(ek) || byWord.get(ew) || (rawArr.length === cards.length ? cards[idx] : null);
+          if (!target) return;
+          const clean = sanitizeAiNuancePayload(entry);
+          if (!clean) return;
+          const ck = target.wordLower + '::' + target.pos;
+          nuanceAiCache.set(ck, clean);
+          if (!state.nuanceAi || typeof state.nuanceAi !== 'object') state.nuanceAi = {};
+          state.nuanceAi[ck] = clean;
+          savedCount++;
+        });
+
+        if (savedCount > 0) {
+          scheduleSaveNuanceAiCache();
+          saveLocal(true, true, false);
+          refreshCardNuanceBadges();
+          renderStorageMeter(false);
+        }
+        return { savedCount, error: savedCount > 0 ? '' : '유효 항목 없음' };
+      }
+
+      async function sleepAbortable(ms) {
+        const end = Date.now() + ms;
+        while (!aiBg.stopReq && Date.now() < end) {
+          await sleep(Math.min(400, end - Date.now()));
+        }
+      }
+
+      function stopAiBgWorker(reasonMsg) {
+        if (!aiBg.running) return;
+        aiBg.stopReq = true;
+        if (reasonMsg) aiBg.statusMsg = reasonMsg;
+        updateAiBgUI();
+      }
+
+      async function startAiBgWorker() {
+        if (aiBg.running) {
+          stopAiBgWorker('⏸ 일시정지됨 (지금까지 ' + aiBg.savedNow + '개 추가 저장)');
+          showToast('⏸ AI 백그라운드 수집을 중지했습니다.', '', 2000);
+          return;
+        }
+        if (!isAiJudgeReady()) {
+          showToast('⚙️ 먼저 위에서 AI 의미 판정기를 ON하고 API 키를 입력해 주세요.', 'err', 3000);
+          return;
+        }
+        const sel = $('selAiBgScope');
+        aiBg.scope = (sel && sel.value) || 'today';
+        const info = getAiBgCandidateCards(aiBg.scope);
+        if (!info.missing.length) {
+          aiBg.statusMsg = '✅ 선택한 범위의 모든 단어가 이미 AI 분석 완료되었습니다!';
+          updateAiBgUI();
+          showToast('✅ 이미 모두 분석 완료되었습니다!', 'ok', 2200);
+          return;
+        }
+
+        aiBg.running = true;
+        aiBg.stopReq = false;
+        aiBg.total = info.missing.length;
+        aiBg.done = 0;
+        aiBg.savedNow = 0;
+        aiBg.backoffSec = 0;
+        aiBg.statusMsg = '⚡ 백그라운드 수집 시작...';
+        updateAiBgUI();
+        showToast('🤖 백그라운드 AI 수집 시작! 창을 닫고 공부하셔도 계속 돌아갑니다.', 'ok', 3000);
+
+        const queue = info.missing.slice();
+        const BATCH_SIZE = aiCfg.mode === 'proxy' ? 1 : 5;
+        let idx = 0;
+        let consec429 = 0;
+        let consecErr = 0;
+        let lastCloudSyncAt = 0;
+
+        try {
+          while (!aiBg.stopReq && idx < queue.length) {
+            // 실시간 즉답 AI 채점 중이면 충돌 방지 위해 잠시 양보
+            while (!aiBg.stopReq && sess && sess.evaluatingAi) {
+              await sleep(600);
+            }
+            if (aiBg.stopReq) break;
+
+            const chunk = queue.slice(idx, idx + BATCH_SIZE).filter((c) => !getSavedAiNuanceForCard(c));
+            if (!chunk.length) {
+              idx += BATCH_SIZE;
+              aiBg.done = Math.min(aiBg.total, idx);
+              updateAiBgUI();
+              continue;
+            }
+
+            const preview = chunk[0].word + (chunk.length > 1 ? (' 외 ' + (chunk.length - 1) + '개') : '');
+            aiBg.statusMsg = '⚡ 분석 중 (' + aiBg.done + '/' + aiBg.total + ') · ' + preview;
+            updateAiBgUI();
+
+            const res = await fetchAiNuanceBatch(chunk);
+            if (aiBg.stopReq) break;
+
+            if (res.savedCount > 0) {
+              consec429 = 0;
+              consecErr = 0;
+              aiBg.savedNow += res.savedCount;
+              idx += BATCH_SIZE;
+              aiBg.done = Math.min(aiBg.total, idx);
+              aiBg.statusMsg = '✅ ' + aiBg.done + '/' + aiBg.total + ' 완료 (+' + aiBg.savedNow + '개 저장됨)';
+              updateAiBgUI();
+
+              // 25개 저장할 때마다 클라우드 동기화 1회
+              if (aiBg.savedNow - lastCloudSyncAt >= 25) {
+                lastCloudSyncAt = aiBg.savedNow;
+                saveLocal(true, false, false);
+              }
+              if (idx < queue.length) await sleepAbortable(4500);
+              continue;
+            }
+
+            const err = String(res.error || '');
+            if (err.includes('401') || err.includes('403') || err.includes('API 키')) {
+              aiBg.statusMsg = '❌ API 키 오류(' + err + ')로 중단되었습니다.';
+              showToast('❌ API 키를 확인해 주세요 (' + err + ')', 'err', 3500);
+              break;
+            }
+
+            if (err.includes('429')) {
+              consec429++;
+              if (consec429 >= 3) {
+                aiBg.statusMsg = '⏸ 무료 API 한도(429) 도달 · 잠시 후 다시 시작하세요 (+' + aiBg.savedNow + '개 저장됨)';
+                showToast('⏸ API 한도(429)로 잠시 멈췄습니다. 지금까지 ' + aiBg.savedNow + '개 저장됨!', 'err', 3500);
+                break;
+              }
+              const waitSec = consec429 === 1 ? 35 : 60;
+              for (let s = waitSec; s > 0 && !aiBg.stopReq; s--) {
+                aiBg.backoffSec = s;
+                aiBg.statusMsg = '⏳ API 한도(429) 대기 중 · ' + s + '초 후 자동 재개 (' + aiBg.done + '/' + aiBg.total + ')';
+                updateAiBgUI();
+                await sleep(1000);
+              }
+              aiBg.backoffSec = 0;
+              continue;
+            }
+
+            // 일시적 오류: 다음 배치로 넘어가되 연속 4회 실패 시 안전 중단
+            consecErr++;
+            idx += BATCH_SIZE;
+            aiBg.done = Math.min(aiBg.total, idx);
+            aiBg.statusMsg = '⚠️ 일부 건너뜀 (' + (err || '오류') + ') · 계속 진행 중...';
+            updateAiBgUI();
+            if (consecErr >= 4) {
+              aiBg.statusMsg = '⏸ 연속 오류로 자동 중단됨 (' + err + ') · +' + aiBg.savedNow + '개 저장됨';
+              showToast('⏸ 연속 오류가 발생해 수집을 잠시 멈췄습니다.', 'err', 3000);
+              break;
+            }
+            await sleepAbortable(5000);
+          }
+
+          if (!aiBg.stopReq && idx >= queue.length) {
+            aiBg.statusMsg = '🎉 수집 완료! 총 +' + aiBg.savedNow + '개 새로 저장됨';
+            showToast('🎉 AI 뉘앙스 백그라운드 수집 완료! (+' + aiBg.savedNow + '개)', 'ok', 3500);
+          }
+        } finally {
+          aiBg.running = false;
+          aiBg.backoffSec = 0;
+          if (aiBg.savedNow > 0) saveLocal(true, false, false);
+          updateAiBgUI();
+        }
       }
 
       function buildNuanceEntryCardEl(entry, curWordLower, isSpoken) {
@@ -16488,6 +16890,13 @@ function formatHudProgress() {
           }
         });
         $('btnOpenSettings').addEventListener('click', () => openSettingsSheet('settings'));
+        if ($('hdrBgAiBadge')) $('hdrBgAiBadge').addEventListener('click', () => openSettingsSheet('settings'));
+        if ($('btnToggleAiBg')) $('btnToggleAiBg').addEventListener('click', () => startAiBgWorker());
+        if ($('selAiBgScope')) $('selAiBgScope').addEventListener('change', () => {
+          aiBg.scope = $('selAiBgScope').value || 'today';
+          aiBg.statusMsg = '';
+          updateAiBgUI();
+        });
         $('btnCloseSettings').addEventListener('click', closeSettingsSheet);
         $('settingsSheet').addEventListener('click', (e) => { if (e.target.id === 'settingsSheet') closeSettingsSheet(); });
         $('btnSheetFs').addEventListener('click', toggleFullscreenMode);
