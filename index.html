@@ -3124,9 +3124,17 @@
               <button id="btnToggleAiJudge" class="chip" style="min-width:56px;" type="button">OFF</button>
             </div>
             <p style="margin:0 0 10px; font-size:11.5px; color:var(--sub); line-height:1.5;">
-              1차 로컬 채점에서 놓친 <strong>사회적 통용 표현</strong>(예: reimburse → "돈 돌려주다")만 고속 AI 판정(최대 5.5초 컷 · 2단 폴백) 후 별칭에 자동 학습합니다. 핸즈프리 오답 자동넘김 시엔 백그라운드 비동기 구제로 0초 리듬을 유지합니다.
+              1차 로컬 채점에서 놓친 <strong>실전 통용 표현</strong>(예: reimburse → "돈 돌려주다")은 통과시키고, <strong>어원 직역·두루뭉술한 추측</strong>(예: distributor → "나누어주는 사람")은 걸러내는 5단 폴백 AI 채점기입니다.
             </p>
             <div style="display:flex; flex-direction:column; gap:9px;">
+              <div>
+                <span class="cfg-lbl">AI 채점 성향 (기본: 실전 토익 균형)</span>
+                <select id="selAiStrictness" class="txt-in">
+                  <option value="balanced">🎯 실전 토익 균형 (권장 · 통용 의역 O / 어원 직역·뭉뚱그림 X)</option>
+                  <option value="strict">🔒 엄격 (정확한 핵심 동의어·명백한 발음 오인식만 O)</option>
+                  <option value="lenient">🫧 유연 (큰 의미가 통하는 구어체 의역까지 폭넓게 O)</option>
+                </select>
+              </div>
               <div>
                 <span class="cfg-lbl">연결 방식 (API 키는 이 기기에만 저장 · 드라이브 미전송)</span>
                 <select id="selAiMode" class="txt-in">
@@ -3888,7 +3896,7 @@
 
       let state = createDefaultState();
       let cloudCfg = { url: '', key: '' };
-      let aiCfg = { enabled: false, mode: 'direct', apiKey: '', autoCache: true };
+      let aiCfg = { enabled: false, mode: 'direct', apiKey: '', autoCache: true, strictness: 'balanced' };
       let deviceInputMode = 'handsfree';
       let lastVoiceMode = 'handsfree';
       let hasUnsyncedChanges = false;
@@ -4211,7 +4219,8 @@
                 enabled: !!a.enabled,
                 mode: a.mode === 'proxy' ? 'proxy' : 'direct',
                 apiKey: String(a.apiKey || ''),
-                autoCache: a.autoCache !== false
+                autoCache: a.autoCache !== false,
+                strictness: ['strict', 'balanced', 'lenient'].includes(a.strictness) ? a.strictness : 'balanced'
               };
             }
           }
@@ -7489,14 +7498,27 @@
 
       function buildAiJudgePrompt(card, spoken, alts) {
         const altStr = Array.isArray(alts) && alts.length > 1 ? alts.slice(0, 3).join(' / ') : spoken;
+        const mode = (aiCfg && aiCfg.strictness) || 'balanced';
+        const modeRule = mode === 'strict'
+          ? '채점 강도 [엄격]: 기준 뜻과 1:1로 대체 가능한 정확한 핵심 동의어 또는 명백한 한국어 STT 발음 오인식만 ok:true. 풀어쓴 의역·주변 의미는 모두 ok:false.'
+          : (mode === 'lenient'
+            ? '채점 강도 [유연]: 문맥상 핵심 의미가 자연스럽게 통하는 구어체 의역까지 ok:true. 단, 엉뚱한 뜻·반대말·지나친 상위어·주체 혼동·어원만 어설프게 쪼갠 오역은 ok:false.'
+            : '채점 강도 [실전 토익 균형]: 토익 문장에 그대로 넣어도 뜻이 정확히 통하는 실질 동의어·정확한 구어체 표현·명백한 한국어 STT 오인식만 ok:true. 어원·형태소만 쪼갠 직역, 비즈니스 핵심 개념이 빠진 두루뭉술한 추측, 너무 넓은 상위어, 품사/주체 오류는 반드시 ok:false.');
+
         return [
-          '토익 영단어 구두시험 채점관. 사용자 한국어 발화가 기준 뜻과 실무/일상에서 통용되는 실질 동의어·자연스러운 의역·명백한 한국어 STT 발음오인식이면 ok:true.',
-          '어미장난·반대말·부정반전·지나친 상위어(물건/사람/일/행동)·영단어 음차 반복·엉뚱한 뜻이면 ok:false.',
+          '당신은 엄정하고 센스 있는 토익(TOEIC) 영단어 구두시험 채점관입니다.',
+          modeRule,
+          '핵심 판정 기준 (O/X 경계 예시):',
+          '- O: reimburse(환급하다) <- "돈 돌려주다" (실제 뜻 정확) / mandatory(의무적인) <- "꼭 해야 하는" / distributor(유통업자) <- "유통업체", "배급사", "물건 공급하는 회사"',
+          '- X (어원 쪼개기 직역·어설픈 추측): distributor(유통업자) <- "나누어주는 사람" / executive(임원) <- "실행하는 사람" / overlook(간과하다) <- "위로 보는 거" / manufacturer(제조업체) <- "만드는 사람"',
+          '- X (개념 누락·상위어·주체 혼동): revenue(매출) <- "돈" / defect(결함) <- "안 좋은 거" / candidate(지원자) <- "뽑는 사람" / 반대말·부정반전·어미장난·영단어 음차 반복',
           '단어: ' + card.word + ' (' + card.pos + ')',
           '기준 뜻: ' + card.meaning,
-          '발화 후보: ' + altStr,
-          'JSON만 응답: {"ok":true|false,"reason":"10자이내"}'
-        ].join('\n');
+          card.example ? ('참고 예문: ' + card.example) : '',
+          '사용자 발화 후보: ' + altStr,
+          'cacheable 규칙: 깔끔한 동의어·정확한 표현이면 true, 애매한 턱걸이 의역·STT 오인식이면 false.',
+          '반드시 JSON만 응답: {"ok":true|false,"cacheable":true|false,"reason":"12자이내"}'
+        ].filter(Boolean).join('\n');
       }
 
       function parseAiJsonResponse(rawTxt) {
@@ -7506,6 +7528,8 @@
           const p = JSON.parse(txt);
           if (p && typeof p.ok === 'boolean') return p;
         } catch (e) {}
+        const repaired = typeof repairAndParseJson === 'function' ? repairAndParseJson(txt) : null;
+        if (repaired && typeof repaired.ok === 'boolean') return repaired;
         const matches = txt.match(/\{[^{}]*"ok"[^{}]*\}/g) || txt.match(/\{[\s\S]*?\}/g) || [];
         for (let i = matches.length - 1; i >= 0; i--) {
           try {
@@ -7946,7 +7970,7 @@
           return { ok: false, reason: '영어 발음 인식', normSpoken: norm, skippedAscii: true };
         }
 
-        const cacheKey = card.id + '::' + norm;
+        const cacheKey = card.id + '::' + ((aiCfg && aiCfg.strictness) || 'balanced') + '::' + norm;
         if (!(opts && opts.bypassCache) && aiJudgeCache.has(cacheKey)) return aiJudgeCache.get(cacheKey);
 
         const totalBudgetMs = (opts && Number(opts.totalBudgetMs || opts.timeoutMs)) || 8000;
@@ -7970,6 +7994,7 @@
         if (result && typeof result.ok === 'boolean') {
           const out = {
             ok: !!result.ok,
+            cacheable: result.cacheable !== false,
             reason: String(result.reason || (result.ok ? '통용 의미 인정' : '의미 불일치')).slice(0, 26),
             normSpoken: norm
           };
@@ -7989,7 +8014,7 @@
         'if (payload.action === "judge") {',
         '  var apiKey = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");',
         '  if (!apiKey) return ContentService.createTextOutput(JSON.stringify({ ok: false, judged: false, error: "NO_KEY" })).setMimeType(ContentService.MimeType.JSON);',
-        '  var prompt = "토익 구두시험 채점관. 영어 " + payload.word + " (" + payload.pos + ", 뜻: " + payload.meaning + ")에 대해 한국어 발화 \\"" + payload.spoken + "\\"가 통용 동의어/자연스러운 의역/명백한 한국어 STT 발음오인식이면 ok:true, 어미장난/반대말/너무포괄적/영단어음차반복/오답이면 ok:false. JSON만 응답: {\\"ok\\":true|false,\\"reason\\":\\"10자이내\\"}";',
+        '  var prompt = "엄정한 토익 구두시험 채점관. 영어 " + payload.word + " (" + payload.pos + ", 뜻: " + payload.meaning + ")에 대해 한국어 발화 \\"" + payload.spoken + "\\"가 토익 문장에 그대로 통하는 실질 동의어·정확한 구어체 의역·명백한 STT 오인식이면 ok:true. 어원 쪼개기 직역(예: distributor<-나누어주는 사람, executive<-실행하는 사람)·비즈니스 핵심개념 누락·상위어·주체혼동·반대말·음차반복은 반드시 ok:false. JSON만 응답: {\\"ok\\":true|false,\\"reason\\":\\"12자이내\\"}";',
         '  var models = ["gemini-flash-lite-latest", "gemini-flash-latest"];',
         '  var r = null, code = 0, usedModel = "";',
         '  for (var m = 0; m < models.length; m++) {',
@@ -9885,6 +9910,7 @@
           $('btnToggleAiJudge').textContent = aiCfg.enabled ? 'ON' : 'OFF';
           $('btnToggleAiJudge').className = 'chip ' + (aiCfg.enabled ? 'eme' : '');
         }
+        if ($('selAiStrictness')) $('selAiStrictness').value = ['strict', 'balanced', 'lenient'].includes(aiCfg.strictness) ? aiCfg.strictness : 'balanced';
         if ($('selAiMode')) $('selAiMode').value = aiCfg.mode === 'proxy' ? 'proxy' : 'direct';
         if ($('aiKeyIn')) $('aiKeyIn').value = aiCfg.apiKey || '';
         if ($('aiDirectKeyWrap')) $('aiDirectKeyWrap').classList.toggle('hidden', aiCfg.mode === 'proxy');
@@ -9900,7 +9926,7 @@
           } else if (isAiJudgeReady()) {
             $('aiJudgeStatusTxt').textContent = aiCfg.mode === 'proxy'
               ? '✅ 준비됨 · Apps Script 프록시 경유 (키 노출 없음)'
-              : '✅ 준비됨 · Gemini v6.1 안정화 (최대 5.5s 컷 · 2단 폴백 · 이 기기 전용)';
+              : '✅ 준비됨 · Gemini 5단 폴백 · 실전 토익 기준 (이 기기 전용)';
             $('aiJudgeStatusTxt').style.color = 'var(--eme)';
           } else {
             $('aiJudgeStatusTxt').textContent = aiCfg.mode === 'proxy'
@@ -11870,7 +11896,7 @@ function formatHudProgress() {
                 $('speechBubble').style.color = '#67e8f9';
                 let aiRes = null;
                 try {
-                  aiRes = await runAiSemanticJudge(c, cleanForAi || res.text, alts, { totalBudgetMs: 5500, perModelMs: 3600, proxyTimeoutMs: 6500 });
+                  aiRes = await runAiSemanticJudge(c, cleanForAi || res.text, alts, { totalBudgetMs: 7500, perModelMs: 4200, proxyTimeoutMs: 8000 });
                 } finally {
                   if (evalId === evalLockToken) sess.evaluatingAi = false;
                 }
@@ -11887,7 +11913,7 @@ function formatHudProgress() {
                     aiFailed: false,
                     rank: 1
                   };
-                  if (aiCfg.autoCache !== false && aiRes.normSpoken && aiRes.normSpoken.length >= 2) {
+                  if (aiCfg.autoCache !== false && aiRes.cacheable !== false && aiRes.normSpoken && aiRes.normSpoken.length >= 2) {
                     if (!state.aliases[c.id]) state.aliases[c.id] = [];
                     if (!state.aliases[c.id].includes(aiRes.normSpoken)) {
                       state.aliases[c.id].push(aiRes.normSpoken);
@@ -12279,7 +12305,7 @@ function formatHudProgress() {
 
         if (r && r.ok) {
           let learnedAlias = '';
-          if (aiCfg.autoCache !== false && r.normSpoken && r.normSpoken.length >= 2) {
+          if (aiCfg.autoCache !== false && r.cacheable !== false && r.normSpoken && r.normSpoken.length >= 2) {
             if (!state.aliases[job.card.id]) state.aliases[job.card.id] = [];
             if (!state.aliases[job.card.id].includes(r.normSpoken)) {
               state.aliases[job.card.id].push(r.normSpoken);
@@ -12460,7 +12486,7 @@ function formatHudProgress() {
         });
         if (!sess.active || !sess.waitingNext || sess.idx !== myIdx || !sess.queue[sess.idx] || sess.queue[sess.idx].id !== myCardId) return;
         if (r && r.ok) {
-          if (aiCfg.autoCache !== false && r.normSpoken && r.normSpoken.length >= 2) {
+          if (aiCfg.autoCache !== false && r.cacheable !== false && r.normSpoken && r.normSpoken.length >= 2) {
             if (!state.aliases[c.id]) state.aliases[c.id] = [];
             if (!state.aliases[c.id].includes(r.normSpoken)) {
               state.aliases[c.id].push(r.normSpoken);
@@ -13091,6 +13117,15 @@ function formatHudProgress() {
           saveAiCfgLocal();
           renderSettingsTab();
           showToast(aiCfg.enabled ? '🧠 AI 2차 의미 판정기 ON' : 'AI 2차 의미 판정기 OFF', aiCfg.enabled ? 'ok' : '');
+        });
+        if ($('selAiStrictness')) $('selAiStrictness').addEventListener('change', (e) => {
+          const val = e.target.value;
+          aiCfg.strictness = ['strict', 'balanced', 'lenient'].includes(val) ? val : 'balanced';
+          aiJudgeCache.clear();
+          saveAiCfgLocal();
+          renderSettingsTab();
+          const lbl = aiCfg.strictness === 'strict' ? '엄격' : (aiCfg.strictness === 'lenient' ? '유연' : '실전 토익 균형');
+          showToast('🎯 AI 채점 성향: ' + lbl, 'ok', 2000);
         });
         if ($('selAiMode')) $('selAiMode').addEventListener('change', (e) => {
           aiCfg.mode = e.target.value === 'proxy' ? 'proxy' : 'direct';
