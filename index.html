@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="토익트레이너" />
   <link rel="manifest" href="./manifest.json" />
-  <title>토익 음성 즉답 트레이너 v7.3</title>
+  <title>토익 음성 즉답 트레이너 v7.4</title>
   <style>
     /* =====================================================================
        1. 3-Theme Tokens (Light / Dark / OLED #000000)
@@ -3641,7 +3641,7 @@
     <div class="sheet-box" style="height:84dvh;">
       <div class="sheet-handle"></div>
       <div class="sec-head" style="margin-bottom:10px;">
-        <div class="sec-title">설정 및 데이터 <span style="font-size:11px;font-weight:700;color:var(--pri-ink);margin-left:4px;">v7.3</span></div>
+        <div class="sec-title">설정 및 데이터 <span style="font-size:11px;font-weight:700;color:var(--pri-ink);margin-left:4px;">v7.4</span></div>
         <div class="btn-row">
           <button id="btnSheetFs" class="mini-pill" type="button">전체화면</button>
           <button id="btnCloseSettings" class="mini-pill" type="button">닫기</button>
@@ -4599,7 +4599,7 @@
       const RESUME_MAP_KEY = 'toeic_pwa_resume_map_v1';
       const SCAN_RESUME_KEY = 'toeic_pwa_scan_resume_v1';
       const POD_RESUME_KEY = 'toeic_pwa_pod_resume_v1';
-      const APP_VERSION = 'v7.3';
+      const APP_VERSION = 'v7.4';
       const APP_VER_KEY = 'toeic_pwa_app_ver_v1';
 
       // 15일 완성 에빙하우스: 실제 날짜가 아닌 학습 일차(planDay) 기준 [+1, +3, +7, +14]일차 전 미졸업 전체 복습
@@ -6055,29 +6055,39 @@
         try {
           unlockAudio();
           if (!audioCtx) return;
-          const now = audioCtx.currentTime;
-          const beep = (freq, start, dur, vol, wave) => {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = wave || 'sine';
-            osc.frequency.setValueAtTime(freq, now + start);
-            gain.gain.setValueAtTime(vol, now + start);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(now + start);
-            osc.stop(now + start + dur + 0.02);
+          const fire = () => {
+            try {
+              if (!audioCtx || audioCtx.state === 'closed') return;
+              const now = audioCtx.currentTime;
+              const beep = (freq, start, dur, vol, wave) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = wave || 'sine';
+                osc.frequency.setValueAtTime(freq, now + start);
+                gain.gain.setValueAtTime(vol, now + start);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now + start);
+                osc.stop(now + start + dur + 0.02);
+              };
+              if (type === 'ready') {
+                beep(880, 0, 0.065, 0.16, 'sine');
+              } else if (type === 'ok') {
+                beep(660, 0, 0.09, 0.12, 'sine');
+                beep(990, 0.08, 0.14, 0.12, 'sine');
+              } else if (type === 'warn') {
+                beep(520, 0, 0.09, 0.11, 'triangle');
+                beep(520, 0.12, 0.09, 0.11, 'triangle');
+              } else if (type === 'bad') {
+                beep(240, 0, 0.18, 0.13, 'sawtooth');
+              }
+            } catch (e) {}
           };
-          if (type === 'ready') {
-            beep(880, 0, 0.045, 0.08, 'sine');
-          } else if (type === 'ok') {
-            beep(660, 0, 0.09, 0.1, 'sine');
-            beep(990, 0.08, 0.14, 0.1, 'sine');
-          } else if (type === 'warn') {
-            beep(520, 0, 0.09, 0.1, 'triangle');
-            beep(520, 0.12, 0.09, 0.1, 'triangle');
-          } else if (type === 'bad') {
-            beep(240, 0, 0.18, 0.12, 'sawtooth');
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().then(fire).catch(() => {});
+          } else {
+            fire();
           }
         } catch (e) {}
       }
@@ -13160,7 +13170,11 @@ function formatHudProgress() {
         }
 
         if (deviceInputMode === 'handsfree') {
-          if (!isMobileUa && !btOn) playTone('ready');
+          playTone('ready');
+          if (isMobileUa || btOn) {
+            await sleep(85);
+            if (!sess.active || sess.token !== tk || sess.paused || sess.waitingNext) return;
+          }
           const baseLimit = getVoiceTimeoutMs();
           const limitMs = (sess.mode === 'hesitation' && baseLimit > 0)
             ? Math.min(baseLimit, Math.max(3500, (state.settings.easyMs || 2000) + 1500))
@@ -13238,7 +13252,11 @@ function formatHudProgress() {
           if (!sess.active || sess.token !== tk || sess.paused || sess.waitingNext) return;
         }
         if (deviceInputMode === 'handsfree') {
-          if (!isMobileUa && !btOn) playTone('ready');
+          playTone('ready');
+          if (isMobileUa || btOn) {
+            await sleep(85);
+            if (!sess.active || sess.token !== tk || sess.paused || sess.waitingNext) return;
+          }
           const limitMs = getVoiceTimeoutMs();
           sess.startTs = performance.now();
           sess.totalLimitMs = limitMs;
@@ -13490,6 +13508,11 @@ function formatHudProgress() {
               const rSettle = state.settings.btMode ? 380 : (isMobileUa ? 220 : 160);
               await sleep(rSettle);
               if (sess.active && !sess.waitingNext && !sess.paused && evalId === evalLockToken) {
+                playTone('ready');
+                if (isMobileUa || state.settings.btMode) {
+                  await sleep(85);
+                  if (!sess.active || sess.waitingNext || sess.paused || evalId !== evalLockToken) return;
+                }
                 const retryLimit = getVoiceTimeoutMs() === 0 ? 0 : 5500;
                 sess.totalLimitMs = retryLimit;
                 setTimerBarRatio(1);
@@ -13536,6 +13559,11 @@ function formatHudProgress() {
                 const pSettle = state.settings.btMode ? 380 : (isMobileUa ? 220 : 160);
                 await sleep(pSettle);
                 if (sess.active && !sess.waitingNext && !sess.paused && evalId === evalLockToken) {
+                  playTone('ready');
+                  if (isMobileUa || state.settings.btMode) {
+                    await sleep(85);
+                    if (!sess.active || sess.waitingNext || sess.paused || evalId !== evalLockToken) return;
+                  }
                   const retryLimit = getVoiceTimeoutMs() === 0 ? 0 : 5200;
                   sess.totalLimitMs = retryLimit;
                   setTimerBarRatio(1);
@@ -15256,6 +15284,7 @@ function formatHudProgress() {
             e.preventDefault();
             try { orb.setPointerCapture(e.pointerId); } catch (err) {}
             stopTts();
+            playTone('ready');
             startRec();
           }
         });
@@ -15301,7 +15330,17 @@ function formatHudProgress() {
             sess.totalLimitMs = limitMs;
             setTimerBarRatio(1);
             stopTts();
-            startRec({ syncTimer: true, limitMs });
+            playTone('ready');
+            if (isMobileUa || state.settings.btMode) {
+              const myTapTk = sess.token;
+              setTimeout(() => {
+                if (sess.active && !sess.waitingNext && !sess.paused && sess.token === myTapTk) {
+                  startRec({ syncTimer: true, limitMs });
+                }
+              }, 85);
+            } else {
+              startRec({ syncTimer: true, limitMs });
+            }
           }
         });
 
