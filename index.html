@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="토익트레이너" />
   <link rel="manifest" href="./manifest.json" />
-  <title>토익 음성 즉답 트레이너 v7.9</title>
+  <title>토익 음성 즉답 트레이너 v8.1</title>
   <style>
     /* =====================================================================
        1. 3-Theme Tokens (Light / Dark / OLED #000000)
@@ -3263,6 +3263,121 @@
       padding: 0 2px;
     }
 
+
+    /* =====================================================================
+       13. v8.0 Feedback Diet · Advanced Settings · Wordbook POS & Family
+       ===================================================================== */
+    .fb-more-btn {
+      width: 100%;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px dashed var(--bd2);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--sub);
+      font-size: 11.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      transition: background 0.14s, color 0.14s, border-color 0.14s;
+    }
+    .fb-more-btn:hover { background: var(--surface-2); color: var(--txt); border-color: var(--pri); }
+    .fb-more-btn.open { border-style: solid; color: var(--pri-ink); background: var(--pri-soft); border-color: rgba(99, 102, 241, 0.35); }
+    .fb-more-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      animation: silkDrop 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .adv-set-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 0;
+      text-align: left;
+    }
+    .adv-set-body {
+      margin-top: 8px;
+      padding-top: 4px;
+      border-top: 1px solid var(--bd);
+    }
+    .wb-pos-pills {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 1px;
+      scrollbar-width: none;
+    }
+    .wb-pos-pills::-webkit-scrollbar { display: none; }
+    .wb-pos-pill {
+      flex-shrink: 0;
+      height: 25px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--bd);
+      background: var(--inp);
+      color: var(--mut);
+      font-size: 11px;
+      font-weight: 700;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+    }
+    .wb-pos-pill.active {
+      background: var(--pri-soft);
+      border-color: var(--pri);
+      color: var(--pri-ink);
+    }
+    .wb-ai-dot {
+      margin-left: 4px;
+      font-size: 10.5px;
+      opacity: 0.78;
+      vertical-align: middle;
+    }
+    .wb-fam-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--bd);
+    }
+    .wb-fam-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .wb-fam-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--bd2);
+      font-size: 11.5px;
+      color: var(--txt);
+      text-align: left;
+      transition: transform 0.08s, border-color 0.12s;
+    }
+    .wb-fam-chip:active { transform: scale(0.96); }
+    .wb-fam-chip:hover { border-color: var(--pri); }
+    .wb-fam-w { font-weight: 800; color: var(--txt); }
+    .wb-fam-p { font-size: 10px; font-weight: 800; color: var(--pri-ink); }
+    .wb-fam-m { font-size: 11px; font-weight: 600; color: var(--sub); }
+    .ref-tag {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: var(--cya-soft);
+      color: var(--cya);
+      font-size: 9.5px;
+      font-weight: 800;
+      margin-left: 3px;
+      vertical-align: middle;
+    }
+
   </style>
 </head>
 <body>
@@ -3367,11 +3482,12 @@
         <div class="wb-fixed-top">
           <div class="wb-top-row">
             <div class="wb-title num">단어장 <span id="wbCount" style="color:var(--sub); font-weight:700; font-size:13.5px;">0</span></div>
-            <div class="btn-row">
+            <div class="btn-row" style="gap:4px;">
               <button id="btnWbExportMyVocab" class="mini-pill hidden" type="button">⬇️ JSON</button>
+              <button id="btnWbQuickRecall" class="mini-pill on-amb" type="button" title="현재 필터·정렬된 목록으로 바로 즉답 테스트">⚡ 즉답</button>
               <button id="btnWbQuickScan" class="mini-pill on" type="button">▶ 스캔</button>
-              <button id="btnWbExpandAll" class="mini-pill" type="button">상세 펼치기</button>
-              <button id="btnWbHideMean" class="mini-pill" type="button">뜻 가리기</button>
+              <button id="btnWbExpandAll" class="mini-pill" type="button">펼치기</button>
+              <button id="btnWbHideMean" class="mini-pill" type="button">뜻 가림</button>
             </div>
           </div>
           <input id="wbSearch" class="txt-in" type="search" placeholder="영어 단어, 한국어 뜻, 메모 검색..." />
@@ -3400,6 +3516,15 @@
             <button class="wb-pill" data-wb-st="wrong" type="button">오답</button>
             <button class="wb-pill" data-wb-st="leech" type="button">거머리</button>
             <button class="wb-pill" data-wb-st="grad" type="button">졸업</button>
+          </div>
+          <div id="wbPosPills" class="wb-pos-pills">
+            <button class="wb-pos-pill active" data-wb-pos="all" type="button">품사 전체</button>
+            <button class="wb-pos-pill" data-wb-pos="v." type="button">동사 v.</button>
+            <button class="wb-pos-pill" data-wb-pos="n." type="button">명사 n.</button>
+            <button class="wb-pos-pill" data-wb-pos="a." type="button">형용사 a.</button>
+            <button class="wb-pos-pill" data-wb-pos="ad." type="button">부사 ad.</button>
+            <button class="wb-pos-pill" data-wb-pos="prep." type="button">전치사 prep.</button>
+            <button class="wb-pos-pill" data-wb-pos="conj." type="button">접속사 conj.</button>
           </div>
         </div>
 
@@ -3751,12 +3876,18 @@
                     </div>
 
                     <div id="fbConfuseBox" class="layer-confuse cascade-2 hidden"></div>
-                    <div id="fbSoundAlikeBox" class="layer-soundalike cascade-2 hidden"></div>
                     <div id="fbWhyBox" class="layer-why cascade-2 hidden"></div>
                     <div id="fbColloc" class="layer-colloc cascade-2 hidden"></div>
-                    <div id="fbDiffBox" class="layer-diff cascade-3 hidden"></div>
-                    <div id="fbExample" class="layer-ex cascade-3 hidden"></div>
-                    <div id="fbFamilyBox" class="layer-family cascade-4 hidden"></div>
+                    <button id="btnFbMoreToggle" class="fb-more-btn cascade-3 hidden" type="button">
+                      <span id="fbMoreLbl">상세 더보기</span>
+                      <span id="fbMoreChev">▾</span>
+                    </button>
+                    <div id="fbMoreWrap" class="fb-more-wrap hidden">
+                      <div id="fbSoundAlikeBox" class="layer-soundalike hidden"></div>
+                      <div id="fbDiffBox" class="layer-diff hidden"></div>
+                      <div id="fbExample" class="layer-ex hidden"></div>
+                      <div id="fbFamilyBox" class="layer-family hidden"></div>
+                    </div>
                     <div id="fbSub" class="fb-sub cascade-4"></div>
 
                     <div id="fbAutoBar" class="fb-auto-bar cascade-4 hidden">
@@ -3837,7 +3968,7 @@
     <div class="sheet-box" style="height:84dvh;">
       <div class="sheet-handle"></div>
       <div class="sec-head" style="margin-bottom:10px;">
-        <div class="sec-title">설정 및 데이터 <span style="font-size:11px;font-weight:700;color:var(--pri-ink);margin-left:4px;">v7.9</span></div>
+        <div class="sec-title">설정 및 데이터 <span style="font-size:11px;font-weight:700;color:var(--pri-ink);margin-left:4px;">v8.1</span></div>
         <div class="btn-row">
           <button id="btnSheetFs" class="mini-pill" type="button">전체화면</button>
           <button id="btnCloseSettings" class="mini-pill" type="button">닫기</button>
@@ -3880,7 +4011,7 @@
           </div>
 
           <div class="panel">
-            <div class="sec-head"><div class="sec-title">오디오 · 채점 · 학습</div></div>
+            <div class="sec-head"><div class="sec-title">핵심 학습 · 오디오</div></div>
             <div class="set-row col-stack">
               <div style="display:flex; align-items:center; justify-content:space-between;">
                 <span>출제 구분</span>
@@ -3910,103 +4041,12 @@
               </select>
             </div>
             <div class="set-row col-stack">
-              <span>블라인드 다품사 단어 처리 (예: order 동사/명사)</span>
-              <select id="selBlindPosMode" class="txt-in">
-                <option value="cue">사전 음성 안내 ("동사"·"명사" 먼저 읽기 · 권장)</option>
-                <option value="accept">품사 무관 정답 인정 (블라인드 전용)</option>
-                <option value="retry">안내 없음 (다른 품사 답하면 1회 재도전)</option>
-              </select>
-            </div>
-            <div class="set-row">
-              <span>블루투스 이어폰 모드 (+400ms 안정화)</span>
-              <button id="btnToggleBtMode" class="chip" style="min-width:56px;" type="button">OFF</button>
-            </div>
-            <div class="set-row">
-              <div style="min-width:0;">
-                <div>이어폰 터치 제어 (Media Session)</div>
-                <div style="font-size:11px; color:var(--mut); margin-top:2px;">포켓 잠금·팟캐스트 중 이어폰 탭으로 일시정지·다음·다시듣기</div>
-              </div>
-              <button id="btnToggleMediaCtrl" class="chip eme" style="min-width:56px;" type="button">ON</button>
-            </div>
-            <div class="set-row col-stack">
-              <span>음성 응답 제한 시간 (핸즈프리)</span>
-              <select id="selVoiceTimeout" class="txt-in">
-                <option value="5000">5초 (스피드 즉답)</option>
-                <option value="6500">6.5초 (표준 · 권장)</option>
-                <option value="9000">9초 (여유 있게)</option>
-                <option value="0">무제한 (말할 때까지 대기)</option>
-              </select>
-            </div>
-            <div class="set-row col-stack">
-              <span>음성 채점 강도</span>
-              <select id="selStrictMode" class="txt-in">
-                <option value="normal">보통 (1~5순위+어미·안전보정)</option>
-                <option value="strict">엄격 (1순위 정확 일치)</option>
-              </select>
-            </div>
-            <div class="set-row">
-              <span>2음절 음향 유사 보정</span>
-              <button id="btnToggleFuzzy2" class="chip eme" style="min-width:56px;" type="button">ON</button>
-            </div>
-            <div class="set-row">
-              <span>토익 유의어 자동 인정</span>
-              <button id="btnToggleSynonym" class="chip eme" style="min-width:56px;" type="button">ON</button>
-            </div>
-            <div class="set-row">
-              <div style="min-width:0;">
-                <div>다의어 2차 검증 (Lv.2+)</div>
-                <div style="font-size:11px; color:var(--mut); margin-top:2px;">이미 맞힌 뜻만 반복하면 다른 뜻 1회 질문 (패스해도 정답 유지)</div>
-              </div>
-              <button id="btnTogglePolysemy" class="chip eme" style="min-width:56px;" type="button">ON</button>
-            </div>
-            <div class="set-row">
-              <div style="min-width:0;">
-                <div>오답 착각 교정 음성 ("그건 oversee")</div>
-                <div style="font-size:11px; color:var(--mut); margin-top:2px;">다른 단어 뜻으로 착각했을 때 실제 영단어를 먼저 짚어줌</div>
-              </div>
-              <button id="btnToggleConfuseCue" class="chip eme" style="min-width:56px;" type="button">ON</button>
-            </div>
-            <div class="set-row col-stack">
-              <span>연어·문맥 청취 즉답 모드 (실전 전이)</span>
-              <select id="selContextRecallMode" class="txt-in">
-                <option value="lv3">Lv.3+ · 졸업 점검에서 자동 활성화 (권장)</option>
-                <option value="always">항상 켜기 (연어·예문 청크로 즉답)</option>
-                <option value="off">끄기 (단어 단독 출제만)</option>
-              </select>
-            </div>
-            <div class="set-row">
-              <span>마이크 실시간 음량 링</span>
-              <button id="btnToggleMicRing" class="chip eme" style="min-width:56px;" type="button">ON</button>
-            </div>
-            <div class="set-row">
-              <div style="min-width:0;">
-                <div>자기 전 3분 눈도장 (완료 후 노출)</div>
-                <div style="font-size:11px; color:var(--mut); margin-top:2px;">100% 완료 뒤 2차 탈락 거머리 뜻·예문만 가볍게 훑는 보조 버튼 표시</div>
-              </div>
-              <button id="btnToggleBedtimeGlance" class="chip" style="min-width:56px;" type="button">OFF</button>
-            </div>
-            <div class="set-row">
-              <span>오답 시 한국어 뜻 읽기</span>
-              <button id="btnToggleKoTts" class="chip eme" style="min-width:56px;" type="button">ON</button>
-            </div>
-            <div class="set-row">
-              <div style="min-width:0;">
-                <div>원어민 발음 MP3 우선</div>
-                <div id="localAudioPackTxt" style="font-size:11px; color:var(--mut); margin-top:2px;">로컬 MP3 팩 확인 중...</div>
-              </div>
-              <button id="btnToggleNativeAudio" class="chip eme" style="min-width:56px;" type="button">ON</button>
-            </div>
-            <div class="set-row col-stack">
               <span>영어 발음 억양 모드</span>
               <select id="selAccentMode" class="txt-in">
                 <option value="us">🇺🇸 미국식(US) 고정 — 스캔·즉답·단어장 전부 미국식만</option>
                 <option value="recall_mix">🎯 스캔은 미국식(US) · 즉답만 4개국 랜덤 (권장)</option>
                 <option value="all_mix">🌍 전체 4개국 랜덤 — 미·영·호·캐 (스캔+즉답+팟캐스트)</option>
               </select>
-            </div>
-            <div class="set-row col-stack">
-              <span>영어 음성 선택</span>
-              <select id="selEnVoice" class="txt-in"><option value="">자동 선택 (en-US)</option></select>
             </div>
             <div class="set-row col-stack">
               <span>영어 발음 속도</span>
@@ -4017,14 +4057,114 @@
                 <option value="1.25">1.25x (빠르게)</option>
               </select>
             </div>
-            <div class="set-row col-stack">
-              <span>빠름(즉답) 기준 시간</span>
-              <select id="selEasyMs" class="txt-in">
-                <option value="1500">1.5초</option>
-                <option value="2000">2.0초 (권장)</option>
-                <option value="2500">2.5초</option>
-                <option value="3000">3.0초</option>
-              </select>
+          </div>
+
+          <div class="panel">
+            <button id="btnToggleAdvSettings" class="adv-set-head" type="button">
+              <div class="sec-title">⚙️ 고급 설정 <span class="sec-sub" style="margin-left:4px;">음성 · 채점 · 이어폰 세부 옵션</span></div>
+              <span id="advSetChev" class="q-card-chev">펼치기 ▾</span>
+            </button>
+            <div id="advSettingsBody" class="adv-set-body hidden">
+              <div class="set-row col-stack">
+                <span>블라인드 다품사 단어 처리 (예: order 동사/명사)</span>
+                <select id="selBlindPosMode" class="txt-in">
+                  <option value="cue">사전 음성 안내 ("동사"·"명사" 먼저 읽기 · 권장)</option>
+                  <option value="accept">품사 무관 정답 인정 (블라인드 전용)</option>
+                  <option value="retry">안내 없음 (다른 품사 답하면 1회 재도전)</option>
+                </select>
+              </div>
+              <div class="set-row">
+                <span>블루투스 이어폰 모드 (+400ms 안정화)</span>
+                <button id="btnToggleBtMode" class="chip" style="min-width:56px;" type="button">OFF</button>
+              </div>
+              <div class="set-row">
+                <div style="min-width:0;">
+                  <div>이어폰 터치 제어 (Media Session)</div>
+                  <div style="font-size:11px; color:var(--mut); margin-top:2px;">포켓 잠금·팟캐스트 중 이어폰 탭으로 일시정지·다음·다시듣기</div>
+                </div>
+                <button id="btnToggleMediaCtrl" class="chip eme" style="min-width:56px;" type="button">ON</button>
+              </div>
+              <div class="set-row col-stack">
+                <span>음성 응답 제한 시간 (핸즈프리)</span>
+                <select id="selVoiceTimeout" class="txt-in">
+                  <option value="5000">5초 (스피드 즉답)</option>
+                  <option value="6500">6.5초 (표준 · 권장)</option>
+                  <option value="9000">9초 (여유 있게)</option>
+                  <option value="0">무제한 (말할 때까지 대기)</option>
+                </select>
+              </div>
+              <div class="set-row col-stack">
+                <span>음성 채점 강도</span>
+                <select id="selStrictMode" class="txt-in">
+                  <option value="normal">보통 (1~5순위+어미·안전보정)</option>
+                  <option value="strict">엄격 (1순위 정확 일치)</option>
+                </select>
+              </div>
+              <div class="set-row">
+                <span>2음절 음향 유사 보정</span>
+                <button id="btnToggleFuzzy2" class="chip eme" style="min-width:56px;" type="button">ON</button>
+              </div>
+              <div class="set-row">
+                <span>토익 유의어 자동 인정</span>
+                <button id="btnToggleSynonym" class="chip eme" style="min-width:56px;" type="button">ON</button>
+              </div>
+              <div class="set-row">
+                <div style="min-width:0;">
+                  <div>다의어 2차 검증 (Lv.2+)</div>
+                  <div style="font-size:11px; color:var(--mut); margin-top:2px;">이미 맞힌 뜻만 반복하면 다른 뜻 1회 질문 (패스해도 정답 유지)</div>
+                </div>
+                <button id="btnTogglePolysemy" class="chip eme" style="min-width:56px;" type="button">ON</button>
+              </div>
+              <div class="set-row">
+                <div style="min-width:0;">
+                  <div>오답 착각 교정 음성 ("그건 oversee")</div>
+                  <div style="font-size:11px; color:var(--mut); margin-top:2px;">다른 단어 뜻으로 착각했을 때 실제 영단어를 먼저 짚어줌</div>
+                </div>
+                <button id="btnToggleConfuseCue" class="chip eme" style="min-width:56px;" type="button">ON</button>
+              </div>
+              <div class="set-row col-stack">
+                <span>연어·문맥 청취 즉답 모드 (실전 전이)</span>
+                <select id="selContextRecallMode" class="txt-in">
+                  <option value="lv3">Lv.3+ · 졸업 점검에서 자동 활성화 (권장)</option>
+                  <option value="always">항상 켜기 (연어·예문 청크로 즉답)</option>
+                  <option value="off">끄기 (단어 단독 출제만)</option>
+                </select>
+              </div>
+              <div class="set-row">
+                <span>마이크 실시간 음량 링</span>
+                <button id="btnToggleMicRing" class="chip eme" style="min-width:56px;" type="button">ON</button>
+              </div>
+              <div class="set-row">
+                <div style="min-width:0;">
+                  <div>자기 전 3분 눈도장 (완료 후 노출)</div>
+                  <div style="font-size:11px; color:var(--mut); margin-top:2px;">100% 완료 뒤 2차 탈락 거머리 뜻·예문만 가볍게 훑는 보조 버튼 표시</div>
+                </div>
+                <button id="btnToggleBedtimeGlance" class="chip" style="min-width:56px;" type="button">OFF</button>
+              </div>
+              <div class="set-row">
+                <span>오답 시 한국어 뜻 읽기</span>
+                <button id="btnToggleKoTts" class="chip eme" style="min-width:56px;" type="button">ON</button>
+              </div>
+              <div class="set-row">
+                <div style="min-width:0;">
+                  <div>원어민 발음 MP3 우선</div>
+                  <div id="localAudioPackTxt" style="font-size:11px; color:var(--mut); margin-top:2px;">로컬 MP3 팩 확인 중...</div>
+                </div>
+                <button id="btnToggleNativeAudio" class="chip eme" style="min-width:56px;" type="button">ON</button>
+              </div>
+              <div class="set-row col-stack">
+                <span>영어 음성 선택</span>
+                <select id="selEnVoice" class="txt-in"><option value="">자동 선택 (en-US)</option></select>
+              </div>
+              <div class="set-row col-stack">
+                <span>빠름(즉답) 기준 시간</span>
+                <select id="selEasyMs" class="txt-in">
+                  <option value="1500">1.5초</option>
+                  <option value="2000">2.0초 (권장)</option>
+                  <option value="2500">2.5초</option>
+                  <option value="3000">3.0초</option>
+                </select>
+              </div>
             </div>
           </div>
 
@@ -4160,6 +4300,7 @@
             <div class="storage-sub-meta">
               <span id="idbStatusTxt">🗄️ IndexedDB 단어장 분리 저장 확인 중...</span>
               <span id="audioCacheTxt">🔊 오프라인 원어민 오디오 캐시: 계산 중...</span>
+              <span id="refDictStatusTxt">📚 역검색 참고 사전: 확인 중...</span>
             </div>
             <button id="btnPrefetchDayAudio" class="chip cya" style="width:100%; min-height:38px; margin-bottom:7px;" type="button">⬇️ 오늘 Day 원어민 오디오 미리 받기</button>
             <div class="seg-row cols-2">
@@ -4825,7 +4966,7 @@
       const RESUME_MAP_KEY = 'toeic_pwa_resume_map_v1';
       const SCAN_RESUME_KEY = 'toeic_pwa_scan_resume_v1';
       const POD_RESUME_KEY = 'toeic_pwa_pod_resume_v1';
-      const APP_VERSION = 'v7.9';
+      const APP_VERSION = 'v8.1';
       const APP_VER_KEY = 'toeic_pwa_app_ver_v1';
 
       // 15일 완성 에빙하우스: 실제 날짜가 아닌 학습 일차(planDay) 기준 [+1, +3, +7, +14]일차 전 미졸업 전체 복습
@@ -5006,6 +5147,8 @@
       const IDB_AUDIO_URLS_KEY = 'audio_url_map_v1';
       const IDB_IPA_MAP_KEY = 'ipa_map_v1';
       const IDB_NUANCE_AI_KEY = 'nuance_ai_cache_v1';
+      const IDB_REF_DICT_KEY = 'ref_dict_v1';
+      let externalRefDictItems = [];
       let idbPromise = null;
       let idbDecksActive = false;
       let idbAudioSaveTimer = null;
@@ -5094,6 +5237,47 @@
         }, 1200);
       }
 
+      function updateRefDictStatusUI() {
+        const el = $('refDictStatusTxt');
+        if (!el) return;
+        const extCnt = Array.isArray(externalRefDictItems) ? externalRefDictItems.length : 0;
+        const totCnt = getRefConfusableCards().length;
+        if (extCnt > 0) {
+          el.textContent = '✅ 역검색 참고 사전 활성 (' + totCnt.toLocaleString() + '단어 · 유사도 무관 C→D 안내)';
+          el.style.color = 'var(--eme)';
+        } else {
+          el.textContent = '📚 내장 참고 사전 ' + totCnt.toLocaleString() + '단어 (ref_dict.json 업로드 시 ~5,500+ 확장)';
+          el.style.color = 'var(--sub)';
+        }
+      }
+
+      async function loadExternalRefDict() {
+        try {
+          const cached = await idbGet(IDB_REF_DICT_KEY);
+          if (cached && Array.isArray(cached.items) && cached.items.length) {
+            externalRefDictItems = cached.items;
+            refConfusableCardsCache = null;
+            reverseMeaningCache = null;
+            soundAlikeIndexCache = null;
+            updateRefDictStatusUI();
+          }
+        } catch (e) {}
+        try {
+          const res = await fetch('./ref_dict.json', { cache: 'no-cache' });
+          if (!res.ok) { updateRefDictStatusUI(); return; }
+          const json = await res.json();
+          const items = Array.isArray(json) ? json : (json && Array.isArray(json.items) ? json.items : []);
+          if (items.length) {
+            externalRefDictItems = items;
+            refConfusableCardsCache = null;
+            reverseMeaningCache = null;
+            soundAlikeIndexCache = null;
+            idbSet(IDB_REF_DICT_KEY, { version: (json && json.version) || 1, items, savedAt: Date.now() });
+          }
+        } catch (e) {}
+        updateRefDictStatusUI();
+      }
+
       async function hydratePhase3Storage() {
         try {
           const [idbDecks, savedAudioMap, savedIpaMap, savedNuanceMap] = await Promise.all([
@@ -5154,6 +5338,7 @@
         } catch (e) {}
         renderStorageMeter(true);
         updateAudioCacheMeterUI();
+        loadExternalRefDict();
       }
 
       function compactScanStates() {
@@ -8293,6 +8478,189 @@
         return Array.from(merged);
       }
 
+      // ===== v8.0: 착각 교정 · LC 발음 주의 전용 외부 참고 사전 (30일 암기 단어장·SRS에 절대 미포함!) =====
+      const REF_CONFUSABLE_LEXICON = [
+        ['aboard', 'ad.', '탑승하여, 승선하여'], ['aboard', 'prep.', '~에 탑승한'],
+        ['accident', 'n.', '사고, 우연'], ['adept', 'a.', '능숙한, 숙달된'],
+        ['advice', 'n.', '조언, 충고'], ['allude', 'v.', '암시하다, 넌지시 말하다'],
+        ['altar', 'n.', '제단'], ['alter', 'v.', '바꾸다, 변경하다, 수선하다'],
+        ['altitude', 'n.', '고도, 높이'], ['appraise', 'v.', '평가하다, 감정하다'],
+        ['apprise', 'v.', '알리다, 통지하다'], ['aspire', 'v.', '열망하다, 포부를 갖다'],
+        ['attack', 'v.', '공격하다'], ['attack', 'n.', '공격'],
+        ['avenue', 'n.', '대로, 거리, 방안'], ['bare', 'a.', '벌거벗은, 맨, 겨우'],
+        ['bear', 'v.', '견디다, 부담하다, 지니다'], ['beside', 'prep.', '~옆에'],
+        ['biennial', 'a.', '2년마다의, 격년의'], ['bored', 'a.', '지루해하는'],
+        ['brake', 'n.', '브레이크, 제동장치'], ['brake', 'v.', '브레이크를 밟다'],
+        ['break', 'v.', '깨다, 부수다, 휴식하다'], ['break', 'n.', '휴식, 파손'],
+        ['broad', 'a.', '넓은, 폭넓은'], ['canvas', 'n.', '캔버스, 천막'],
+        ['canvass', 'v.', '유세하다, 의견을 조사하다'], ['capitol', 'n.', '의사당, 주청사'],
+        ['certify', 'v.', '증명하다, 인증하다'], ['change', 'v.', '바꾸다, 변경하다'],
+        ['change', 'n.', '변화, 거스름돈'], ['coarse', 'a.', '거친, 조잡한'],
+        ['collect', 'v.', '수집하다, 모으다, 수거하다'], ['commit', 'v.', '저지르다, 헌신하다, 약속하다'],
+        ['compete', 'v.', '경쟁하다'], ['complain', 'v.', '불평하다, 항의하다'],
+        ['complete', 'v.', '완료하다, 완성하다'], ['complete', 'a.', '완전한, 완료된'],
+        ['complementary', 'a.', '상호 보완적인'], ['compliment', 'n.', '칭찬, 찬사'],
+        ['compliment', 'v.', '칭찬하다'], ['comprehensible', 'a.', '이해할 수 있는'],
+        ['compute', 'v.', '계산하다, 산출하다'], ['concise', 'a.', '간결한, 축약된'],
+        ['conform', 'v.', '따르다, 순응하다, 부합하다'], ['conscientious', 'a.', '성실한, 양심적인'],
+        ['considerable', 'a.', '상당한, 적지 않은'], ['consume', 'v.', '소비하다, 먹다'],
+        ['contrast', 'n.', '대조, 대비'], ['contrast', 'v.', '대조하다, 대비시키다'],
+        ['conversation', 'n.', '대화, 회화'], ['conversion', 'n.', '전환, 개조, 환산'],
+        ['corroborate', 'v.', '확증하다, 뒷받침하다'], ['counsel', 'n.', '조언, 상담, 변호사'],
+        ['counsel', 'v.', '조언하다, 상담하다'], ['course', 'n.', '강좌, 과정, 경로'],
+        ['criterion', 'n.', '기준, 척도'], ['custom', 'n.', '관습, 풍습, 관세'],
+        ['customer', 'n.', '고객, 손님'], ['dairy', 'n.', '유제품, 낙농장'],
+        ['damages', 'n.', '손해 배상금'], ['decent', 'a.', '괜찮은, 제대로 된, 품위 있는'],
+        ['dedicate', 'v.', '바치다, 헌신하다, 전념하다'], ['defend', 'v.', '방어하다, 옹호하다, 변호하다'],
+        ['defer', 'v.', '미루다, 연기하다, 따르다'], ['defuse', 'v.', '진정시키다, 완화하다'],
+        ['delicate', 'a.', '섬세한, 민감한, 깨지기 쉬운'], ['deploy', 'v.', '배치하다, 투입하다'],
+        ['descent', 'n.', '하강, 내리막, 혈통'], ['describe', 'v.', '묘사하다, 설명하다'],
+        ['desert', 'n.', '사막'], ['desert', 'v.', '버리다, 떠나다'],
+        ['design', 'v.', '설계하다, 디자인하다'], ['design', 'n.', '설계, 디자인'],
+        ['dessert', 'n.', '디저트, 후식'], ['detect', 'v.', '감지하다, 발견하다'],
+        ['devise', 'v.', '고안하다, 생각해 내다'], ['diary', 'n.', '일기, 다이어리'],
+        ['differ', 'v.', '다르다, 의견을 달리하다'], ['diffuse', 'v.', '퍼뜨리다, 확산시키다'],
+        ['dismiss', 'v.', '해고하다, 일축하다, 기각하다'], ['dissent', 'n.', '반대 의견, 이의'],
+        ['dissolve', 'v.', '녹다, 해산하다, 해소하다'], ['economical', 'a.', '경제적인, 절약되는, 알뜰한'],
+        ['elude', 'v.', '피하다, 빠져나가다'], ['emend', 'v.', '교정하다, 수정하다'],
+        ['emigrate', 'v.', '이민 가다, 이주하다'], ['eminent', 'a.', '저명한, 탁월한'],
+        ['emit', 'v.', '배출하다, 내뿜다'], ['employ', 'v.', '고용하다, 사용하다'],
+        ['enclose', 'v.', '동봉하다, 둘러싸다'], ['envelop', 'v.', '감싸다, 뒤덮다'],
+        ['except', 'prep.', '~을 제외하고'], ['exclude', 'v.', '제외하다, 배제하다'],
+        ['exhausted', 'a.', '지친, 고갈된'], ['expend', 'v.', '소비하다, 지출하다'],
+        ['farther', 'ad.', '더 멀리'], ['formally', 'ad.', '공식적으로, 정식으로'],
+        ['forth', 'ad.', '앞으로, 밖으로'], ['fourth', 'a.', '네 번째의'],
+        ['future', 'n.', '미래, 장래'], ['grand', 'a.', '웅장한, 성대한'],
+        ['higher', 'a.', '더 높은'], ['historical', 'a.', '역사의, 역사에 관한'],
+        ['hole', 'n.', '구멍'], ['illegible', 'a.', '읽기 어려운, 판독 불가한'],
+        ['illicit', 'a.', '불법의, 부정한'], ['immigrate', 'v.', '이민 오다, 이주해 오다'],
+        ['imply', 'v.', '암시하다, 시사하다'], ['incident', 'n.', '사건, 일'],
+        ['include', 'v.', '포함하다'], ['inclusive', 'a.', '포함하는, 포괄적인'],
+        ['induct', 'v.', '입회시키다, 취임시키다'], ['industrial', 'a.', '산업의, 공업의'],
+        ['inferior', 'a.', '열등한, 하급의'], ['informed', 'a.', '정보를 잘 아는, 정통한'],
+        ['ingenious', 'a.', '기발한, 독창적인'], ['ingenuous', 'a.', '순진한, 솔직한'],
+        ['inquire', 'v.', '문의하다, 질문하다'], ['instill', 'v.', '심어 주다, 주입하다'],
+        ['insure', 'v.', '보험에 들다, 보장하다'], ['intense', 'a.', '강렬한, 치열한'],
+        ['intent', 'n.', '의도, 목적'], ['intent', 'a.', '열중하는, 몰두한'],
+        ['isle', 'n.', '섬'], ['late', 'a.', '늦은, 지각한'],
+        ['late', 'ad.', '늦게'], ['later', 'ad.', '나중에, 후에'],
+        ['later', 'a.', '후기의, 나중의'], ['lay', 'v.', '놓다, 두다, 깔다'],
+        ['leased', 'a.', '임대된'], ['least', 'a.', '최소의, 가장 적은'],
+        ['letter', 'n.', '편지, 글자'], ['light', 'n.', '빛, 조명'],
+        ['light', 'a.', '가벼운, 밝은'], ['loose', 'a.', '느슨한, 헐거운'],
+        ['lose', 'v.', '잃다, 분실하다, 지다'], ['lunch', 'n.', '점심 식사'],
+        ['marital', 'a.', '결혼의, 부부의'], ['martial', 'a.', '무술의, 군사의'],
+        ['medal', 'n.', '메달, 훈장'], ['metal', 'n.', '금속'],
+        ['moral', 'a.', '도덕적인'], ['moral', 'n.', '도덕, 교훈'],
+        ['observation', 'n.', '관찰, 관측'], ['overtake', 'v.', '추월하다, 앞지르다'],
+        ['passage', 'n.', '통로, 지문, 통과'], ['passed', 'a.', '지나간, 합격한'],
+        ['past', 'n.', '과거'], ['past', 'a.', '지난, 과거의'],
+        ['payable', 'a.', '지불해야 하는, 결제 가능한'], ['peace', 'n.', '평화, 평온'],
+        ['peak', 'n.', '정점, 최고조, 성수기'], ['peek', 'v.', '엿보다, 살짝 보다'],
+        ['phrase', 'n.', '구, 문구, 표현'], ['piece', 'n.', '조각, 한 점, 작품'],
+        ['plain', 'a.', '단순한, 무늬 없는, 분명한'], ['plane', 'n.', '비행기, 평면'],
+        ['police', 'n.', '경찰'], ['politics', 'n.', '정치, 정계'],
+        ['precise', 'a.', '정확한, 정밀한'], ['predict', 'v.', '예측하다, 예견하다'],
+        ['prescribe', 'v.', '처방하다, 규정하다'], ['preside', 'v.', '주재하다, 사회를 보다'],
+        ['presume', 'v.', '추정하다, 간주하다'], ['price', 'n.', '가격, 값'],
+        ['privacy', 'n.', '사생활, 개인정보 보호'], ['produce', 'v.', '생산하다, 제작하다'],
+        ['produce', 'n.', '농산물'], ['prophet', 'n.', '예언자'],
+        ['publicity', 'n.', '홍보, 언론 보도, 인지도'], ['purpose', 'n.', '목적, 의도'],
+        ['quantify', 'v.', '수량화하다, 수치로 나타내다'], ['quiet', 'a.', '조용한'],
+        ['quit', 'v.', '그만두다, 퇴사하다'], ['quite', 'ad.', '꽤, 상당히, 완전히'],
+        ['recent', 'a.', '최근의'], ['reform', 'v.', '개혁하다, 개선하다'],
+        ['reform', 'n.', '개혁'], ['refuse', 'v.', '거절하다, 거부하다'],
+        ['refute', 'v.', '반박하다, 논박하다'], ['regard', 'v.', '여기다, 간주하다'],
+        ['regard', 'n.', '관심, 존경, 안부'], ['regret', 'v.', '후회하다, 유감스럽게 생각하다'],
+        ['regret', 'n.', '후회, 유감'], ['regulate', 'v.', '규제하다, 조절하다'],
+        ['reply', 'v.', '답장하다, 응답하다'], ['reply', 'n.', '답장, 응답'],
+        ['resent', 'v.', '분개하다, 화내다'], ['reside', 'v.', '거주하다, 살다'],
+        ['resort', 'n.', '리조트, 휴양지, 수단'], ['resort', 'v.', '의지하다, 호소하다'],
+        ['respectful', 'a.', '공손한, 정중한'], ['reverse', 'v.', '뒤집다, 반전시키다, 후진하다'],
+        ['reverse', 'a.', '반대의, 역의'], ['right', 'a.', '옳은, 오른쪽의'],
+        ['right', 'n.', '권리'], ['rise', 'v.', '오르다, 상승하다'],
+        ['rise', 'n.', '상승, 증가'], ['root', 'n.', '뿌리, 근원'],
+        ['route', 'n.', '경로, 노선'], ['royal', 'a.', '왕실의, 국왕의'],
+        ['sale', 'n.', '판매, 할인 판매'], ['scheme', 'n.', '계획, 제도, 책략'],
+        ['section', 'n.', '구역, 부문, 단락'], ['secure', 'v.', '확보하다, 고정하다'],
+        ['secure', 'a.', '안전한, 확실한'], ['seize', 'v.', '잡다, 압수하다, 포착하다'],
+        ['sell', 'v.', '팔다, 판매하다'], ['send', 'v.', '보내다, 발송하다'],
+        ['sense', 'n.', '감각, 느낌, 의미'], ['sensible', 'a.', '분별 있는, 합리적인, 현명한'],
+        ['severe', 'a.', '심각한, 극심한, 혹독한'], ['sight', 'n.', '시야, 광경, 명소'],
+        ['sign', 'v.', '서명하다'], ['sign', 'n.', '표지판, 징후'],
+        ['simple', 'a.', '간단한, 단순한'], ['sit', 'v.', '앉다'],
+        ['site', 'n.', '부지, 현장, 웹사이트'], ['sole', 'a.', '유일한, 단독의'],
+        ['soul', 'n.', '영혼, 정신'], ['source', 'n.', '출처, 원천, 공급원'],
+        ['spatial', 'a.', '공간의, 공간적인'], ['special', 'a.', '특별한'],
+        ['staff', 'n.', '직원, 직원들'], ['staple', 'n.', '주된 품목, 스테이플러 심'],
+        ['state', 'n.', '상태, 주, 국가'], ['state', 'v.', '말하다, 진술하다, 명시하다'],
+        ['stationary', 'a.', '정지된, 움직이지 않는'], ['statute', 'n.', '법령, 법규'],
+        ['steal', 'v.', '훔치다'], ['steel', 'n.', '강철, 철강'],
+        ['stop', 'v.', '멈추다, 중단하다'], ['stuff', 'n.', '물건, 것들'],
+        ['subsidy', 'n.', '보조금, 지원금'], ['successive', 'a.', '연속적인, 연이은'],
+        ['suit', 'n.', '정장, 소송'], ['suit', 'v.', '어울리다, 적합하다'],
+        ['suite', 'n.', '스위트룸, 사무실 세트'], ['summit', 'n.', '정상 회담, 꼭대기'],
+        ['surprise', 'n.', '놀라움'], ['surprise', 'v.', '놀라게 하다'],
+        ['survive', 'v.', '살아남다, 생존하다'], ['suspect', 'v.', '의심하다'],
+        ['suspect', 'n.', '용의자'], ['sustain', 'v.', '유지하다, 지속하다, 입다'],
+        ['sweet', 'a.', '달콤한'], ['swift', 'a.', '신속한, 빠른'],
+        ['team', 'n.', '팀, 조'], ['thorough', 'a.', '철저한, 꼼꼼한'],
+        ['though', 'conj.', '비록 ~일지라도'], ['threat', 'n.', '위협, 우려'],
+        ['through', 'prep.', '~을 통하여, ~내내'], ['ticket', 'n.', '티켓, 표, 범칙금 딱지'],
+        ['tight', 'a.', '빠듯한, 꽉 조이는'], ['title', 'n.', '제목, 직함, 소유권'],
+        ['tour', 'n.', '관광, 견학, 순회'], ['tower', 'n.', '탑, 고층 건물'],
+        ['trail', 'n.', '산책로, 오솔길, 흔적'], ['train', 'n.', '기차'],
+        ['train', 'v.', '훈련하다, 교육하다'], ['trial', 'n.', '시범, 시험, 재판'],
+        ['truck', 'n.', '트럭, 화물차'], ['unable', 'a.', '할 수 없는'],
+        ['unit', 'n.', '단위, 제품 1대, 부서'], ['unite', 'v.', '결합하다, 통합하다'],
+        ['update', 'v.', '업데이트하다, 갱신하다'], ['update', 'n.', '최신 정보, 업데이트'],
+        ['vacation', 'n.', '휴가, 방학'], ['valueless', 'a.', '가치 없는, 무가치한'],
+        ['version', 'n.', '버전, 판본'], ['very', 'ad.', '매우, 아주'],
+        ['vision', 'n.', '비전, 시야, 시력'], ['vocation', 'n.', '직업, 천직'],
+        ['waist', 'n.', '허리'], ['wait', 'v.', '기다리다'],
+        ['wander', 'v.', '배회하다, 돌아다니다'], ['warm', 'a.', '따뜻한'],
+        ['weak', 'a.', '약한'], ['weather', 'n.', '날씨'],
+        ['week', 'n.', '주, 일주일'], ['weight', 'n.', '무게, 체중'],
+        ['whether', 'conj.', '~인지 아닌지'], ['withhold', 'v.', '보류하다, 숨기다, 원천징수하다'],
+        ['work', 'v.', '일하다, 작동하다'], ['work', 'n.', '일, 업무, 작품'],
+        ['worse', 'a.', '더 나쁜, 악화된']
+      ];
+
+      let refConfusableCardsCache = null;
+      function getRefConfusableCards() {
+        if (refConfusableCardsCache) return refConfusableCardsCache;
+        const seen = new Set();
+        const out = [];
+        const addEntry = (ent) => {
+          if (!Array.isArray(ent) || ent.length < 3) return;
+          const w = String(ent[0] || '').trim();
+          const pos = String(ent[1] || 'n.').trim();
+          const m = String(ent[2] || '').trim();
+          if (!w || !m) return;
+          const wl = w.toLowerCase();
+          const k = wl + '::' + pos;
+          if (seen.has(k)) return;
+          seen.add(k);
+          out.push({
+            id: 'ref::' + k,
+            deckId: '__ref__',
+            deckTitle: '참고 사전',
+            word: w,
+            wordLower: wl,
+            pos,
+            meaning: m,
+            meaningLower: m.toLowerCase(),
+            isRef: true
+          });
+        };
+        if (Array.isArray(externalRefDictItems) && externalRefDictItems.length) {
+          for (let i = 0; i < externalRefDictItems.length; i++) addEntry(externalRefDictItems[i]);
+        }
+        for (let i = 0; i < REF_CONFUSABLE_LEXICON.length; i++) addEntry(REF_CONFUSABLE_LEXICON[i]);
+        refConfusableCardsCache = out;
+        return refConfusableCardsCache;
+      }
+
       function getReverseMeaningIndex() {
         if (reverseMeaningCache) return reverseMeaningCache;
         const exactMap = new Map(); // normKo -> Card[]
@@ -8323,6 +8691,32 @@
               expandKoVerb(base).forEach((v) => {
                 if (v.length < 2 || STRAY_ENDINGS.has(v) || GENERIC_SUBSTR_BLOCK.has(v)) return;
                 // 동사의 '~하다' 어간만 잘린 명사형(예: '보상하다' -> '보상')이 명사 역매칭을 오염시키지 않도록 보호
+                if (c.pos === 'v.' && base.endsWith('하다') && v === base.slice(0, -2)) return;
+                addTo(exactMap, v, c);
+                addTo(phonMap, toKoPhonetic(v) + '|' + v.length, c);
+              });
+            });
+          });
+        }
+        // 참고 혼동어휘 사전도 역색인에 추가 (30일 정규 단어장에 없는 단어 착각 교정용 · 기존 카드 우선!)
+        const refCards = getRefConfusableCards();
+        for (let i = 0; i < refCards.length; i++) {
+          const c = refCards[i];
+          const rawToks = String(c.meaning).split(/[,;/]/).map((s) => s.trim()).filter(Boolean);
+          rawToks.forEach((tok) => {
+            const cleanT = tok.replace(/\([^)]*\)/g, '').replace(/\[[^\]]*\]/g, '').trim();
+            if (!cleanT) return;
+            const forms = new Set();
+            const n0 = normKo(cleanT);
+            if (n0) forms.add(n0);
+            const stripped = stripLeadingTildeParticle(cleanT);
+            if (stripped) forms.add(normKo(stripped));
+            const mid = stripMidParticles(cleanT);
+            if (mid) forms.add(mid);
+            Array.from(forms).forEach((base) => {
+              if (!base || base.length < 2 || STRAY_ENDINGS.has(base) || GENERIC_SUBSTR_BLOCK.has(base)) return;
+              expandKoVerb(base).forEach((v) => {
+                if (v.length < 2 || STRAY_ENDINGS.has(v) || GENERIC_SUBSTR_BLOCK.has(v)) return;
                 if (c.pos === 'v.' && base.endsWith('하다') && v === base.slice(0, -2)) return;
                 addTo(exactMap, v, c);
                 addTo(phonMap, toKoPhonetic(v) + '|' + v.length, c);
@@ -8410,8 +8804,9 @@
         if (diffPartners.length) {
           for (let pi = 0; pi < diffPartners.length; pi++) {
             const pw = diffPartners[pi];
-            const pCards = all
-              .filter((x) => x.wordLower === pw && x.deckId !== 'myvocab')
+            const pCardsReal = all.filter((x) => x.wordLower === pw && x.deckId !== 'myvocab');
+            const pCardsRef = pCardsReal.length ? [] : getRefConfusableCards().filter((x) => x.wordLower === pw);
+            const pCards = pCardsReal.concat(pCardsRef)
               .sort((a, b) => (b.pos === card.pos ? 1 : 0) - (a.pos === card.pos ? 1 : 0));
             for (let ci = 0; ci < pCards.length; ci++) {
               const pc = pCards[ci];
@@ -8453,29 +8848,33 @@
             for (let hi = 0; hi < hits.length; hi++) {
               const hc = hits[hi];
               if (hc.wordLower === card.wordLower) continue;
-              // ① 품사 불일치 비교군 원천 차단! (v. ↔ a., n. ↔ v. 등 금지)
-              if (hc.pos !== card.pos) continue;
-              // ② 사용자가 말한 한국어 어미 품사와 현저히 어긋나면 제외
-              if (spokenPos && spokenPos !== hc.pos && !(spokenPos === 'v.' && hc.pos === 'phr.')) continue;
-              // ③ 같은 어근 파생어(attend ↔ attention 등)는 어근 패밀리 박스에 맡기고 착각 교정에서 제외
-              const oRoot = getMorphRoot(hc.wordLower);
-              if (myRoot && oRoot && myRoot === oRoot) continue;
 
               const sim = wordVisualSim(card.wordLower, hc.wordLower);
               const isPhonMatch = !!(myPhon && enPhoneticKey(hc.wordLower) === myPhon);
               const isCuratedLc = !!(myCuratedLc && myCuratedLc.has(hc.wordLower));
-              // ④ 철자·발음 유사성 없는 무관한 단어(furnishings ↔ report 등)는 혼동쌍으로 묶지 않음!
-              if (sim < 0.40 && !isPhonMatch && !isCuratedLc) continue;
+              const oRoot = getMorphRoot(hc.wordLower);
+              const isSameRoot = !!(myRoot && oRoot && myRoot === oRoot);
 
-              const p = readProg(hc.id);
-              const studiedBonus = (p.updatedAt > 0 || p.lv > 0 || p.grad) ? 0.10 : 0;
-              const sameDeckBonus = hc.deckId === card.deckId ? 0.06 : 0;
-              const exactBonus = hitsExact.length ? 0.12 : 0;
-              const lcBonus = (isCuratedLc ? 0.35 : 0) + (isPhonMatch ? 0.22 : 0);
-              const score = sim * 1.6 + lcBonus + studiedBonus + sameDeckBonus + exactBonus;
-              const prev = candMap.get(hc.wordLower);
+              // v8.1: 유사도·품사 컷라인 제거 — 말한 뜻 C에 해당하는 영단어 D를 30일 단어장 + ref_dict 전체에서 무조건 찾아 안내!
+              // 다중 후보 순위: 철자/발음 유사도 > 말한 한국어 품사 일치 > 문제 카드와 동일 품사 > 이미 학습한 30일 단어 > 30일 단어 > 참고 사전
+              const isRef = !!hc.isRef;
+              const p = isRef ? EMPTY_PROG : readProg(hc.id);
+              const studiedBonus = (!isRef && (p.updatedAt > 0 || p.lv > 0 || p.grad)) ? 0.24 : (!isRef ? 0.10 : 0);
+              const sameDeckBonus = (!isRef && hc.deckId === card.deckId) ? 0.08 : 0;
+              const samePosBonus = hc.pos === card.pos ? 0.32 : 0;
+              const spokenPosBonus = !spokenPos ? 0 : (spokenPos === hc.pos ? 0.34 : -0.28);
+              const exactBonus = hitsExact.length ? 0.18 : 0;
+              const lcBonus = (isCuratedLc ? 0.55 : 0) + (isPhonMatch ? 0.35 : 0);
+              const rootPenalty = isSameRoot ? -0.18 : 0;
+              // 첫 번째 대표 뜻과 정확히 일치하면 가산점 (예: "우산" -> umbrella 최우선)
+              const firstTok = String(hc.meaning || '').split(/[,;/]/)[0].replace(/\([^)]*\)/g, '').trim();
+              const headMeanBonus = (firstTok && normKo(firstTok) === nk) ? 0.20 : 0;
+
+              const score = sim * 1.9 + lcBonus + samePosBonus + spokenPosBonus + studiedBonus + sameDeckBonus + exactBonus + headMeanBonus + rootPenalty;
+              const keyW = hc.wordLower + '::' + hc.pos;
+              const prev = candMap.get(keyW);
               if (!prev || score > prev.score) {
-                candMap.set(hc.wordLower, { card: hc, spokenTerm: cleanDisp, score, sim, isPhonMatch, isCuratedLc });
+                candMap.set(keyW, { card: hc, spokenTerm: cleanDisp, score, sim, isPhonMatch, isCuratedLc, isSameRoot });
               }
             }
             if (candMap.size) break;
@@ -8486,7 +8885,9 @@
         if (!candMap.size) return null;
         const ranked = Array.from(candMap.values()).sort((a, b) => b.score - a.score);
         const top = ranked[0];
-        return { card: top.card, spokenTerm: top.spokenTerm, tier: top.isCuratedLc ? 'diff' : 'sim', sim: top.sim };
+        const isTrueConfusion = !top.isSameRoot && (top.isCuratedLc || top.isPhonMatch || top.sim >= 0.40);
+        const tier = top.isCuratedLc ? 'diff' : (isTrueConfusion ? 'sim' : 'lookup');
+        return { card: top.card, spokenTerm: top.spokenTerm, tier, sim: top.sim };
       }
 
       function makeConfusionPairKey(w1, w2) {
@@ -8497,6 +8898,7 @@
 
       function recordConfusionPair(cardA, cardB) {
         if (!cardA || !cardB || cardA.wordLower === cardB.wordLower) return null;
+        if (cardA.isRef || cardB.isRef || cardA.deckId === '__ref__' || cardB.deckId === '__ref__') return null;
         if (!state.confusionPairs || typeof state.confusionPairs !== 'object') state.confusionPairs = {};
         const key = makeConfusionPairKey(cardA.wordLower, cardB.wordLower);
         const prev = state.confusionPairs[key] ? JSON.parse(JSON.stringify(state.confusionPairs[key])) : null;
@@ -8698,6 +9100,18 @@
           const c = all[i];
           if (!c || c.deckId === 'myvocab' || !c.wordLower || c.wordLower.includes(' ')) continue;
           if (!byWord.has(c.wordLower)) byWord.set(c.wordLower, c);
+          const pk = enPhoneticKey(c.wordLower);
+          if (pk) {
+            let arr = byPhon.get(pk);
+            if (!arr) { arr = []; byPhon.set(pk, arr); }
+            if (!arr.some((x) => x.wordLower === c.wordLower)) arr.push(c);
+          }
+        }
+        const refCardsSa = getRefConfusableCards();
+        for (let i = 0; i < refCardsSa.length; i++) {
+          const c = refCardsSa[i];
+          if (!c || !c.wordLower || c.wordLower.includes(' ') || byWord.has(c.wordLower)) continue;
+          byWord.set(c.wordLower, c);
           const pk = enPhoneticKey(c.wordLower);
           if (pk) {
             let arr = byPhon.get(pk);
@@ -10969,6 +11383,8 @@
       // =========================================================================
       let currentTab = 'home';
       let wbLimit = 50;
+      let wbPosFilter = 'all';
+      let wbLastFiltered = [];
       let wbHideMean = false;
       let wbExpandAll = false;
       let lastSessionWrongs = [];
@@ -12337,6 +12753,7 @@
         const sortVal = ($('wbSortSel') && $('wbSortSel').value) || 'default';
         const q = ($('wbSearch').value || '').trim().toLowerCase();
         const st = $('wbStatusSel').value || 'all';
+        const posFilter = (typeof wbPosFilter === 'string' && wbPosFilter) ? wbPosFilter : 'all';
         const now = Date.now();
 
         const source = deckVal === 'all' ? getAllCards() : getDeckCards(deckVal);
@@ -12348,6 +12765,7 @@
           if (st === 'wrong' && !isAnyWrong(p)) continue;
           if (st === 'leech' && !p.leech) continue;
           if (st === 'grad' && !p.grad) continue;
+          if (posFilter !== 'all' && c.pos !== posFilter) continue;
           if (q && !c.wordLower.includes(q) && !c.meaningLower.includes(q) && !c.memoLower.includes(q) && !(c.example && c.example.toLowerCase().includes(q)) && !(c.collocLower && c.collocLower.includes(q)) && !(c.diff && c.diff.toLowerCase().includes(q)) && !(getWhyInsight(c).toLowerCase().includes(q))) continue;
           filtered.push(c);
         }
@@ -12381,6 +12799,7 @@
           filtered.sort((a, b) => (Number(readProg(b.id).updatedAt) || 0) - (Number(readProg(a.id).updatedAt) || 0));
         }
 
+        wbLastFiltered = filtered.slice();
         $('wbCount').textContent = String(filtered.length);
         const list = $('wbList');
         list.innerHTML = '';
@@ -12423,15 +12842,13 @@
           const ipaInfo = typeof getIpaInfoForWord === 'function' ? getIpaInfoForWord(c.word, c.pos) : null;
           const enEl = document.createElement('div');
           enEl.className = 'w-row-en';
-          const baseBadge = hasColloc && c.example ? '연어·예문 ▾' : (hasColloc ? '연어 ▾' : (c.example ? '예문 ▾' : ((whyTxt || c.diff) ? '직관·비교 ▾' : (c.memo ? '메모 ▾' : (hasRichDetail ? '상세 ▾' : '비교 ▾')))));
-          const badgeTxt = wbAiObj ? ('🧠 ' + baseBadge) : baseBadge;
           const inlineIpaHtml = (ipaInfo && ipaInfo.us)
             ? ('<span class="wb-inline-ipa">' + formatStressedIpaHtml(ipaInfo.us) + '</span>')
             : '';
           enEl.innerHTML = escapeHtml(c.word) +
             ' <span style="font-size:11px;color:var(--sub);font-weight:700;">' + escapeHtml(c.pos) + '</span>' +
             inlineIpaHtml +
-            (badgeTxt ? ('<span class="wb-has-tag">' + badgeTxt + '</span>') : '');
+            (wbAiObj ? '<span class="wb-ai-dot" title="AI 뉘앙스 저장됨">🧠</span>' : '');
 
           const koEl = document.createElement('div');
           koEl.className = 'w-row-ko' + (wbHideMean ? ' masked' : '');
@@ -12538,6 +12955,33 @@
                 crRow.appendChild(cb);
               });
               det.appendChild(crRow);
+            }
+            const wbFamList = typeof getWordFamilyCards === 'function' ? getWordFamilyCards(c) : [];
+            if (wbFamList.length) {
+              const famBox = document.createElement('div');
+              famBox.className = 'wb-fam-box';
+              famBox.innerHTML = '<span style="font-size:9.5px;font-weight:800;letter-spacing:0.06em;color:var(--sub);">WORD FAMILY · 관련어 (탭 → 발음 듣기)</span>';
+              const famChips = document.createElement('div');
+              famChips.className = 'wb-fam-chips';
+              wbFamList.forEach((sib) => {
+                const fc = document.createElement('button');
+                fc.type = 'button';
+                fc.className = 'wb-fam-chip';
+                fc.title = '탭해서 발음 듣기';
+                fc.innerHTML =
+                  '<span class="wb-fam-w">' + escapeHtml(sib.word) + '</span>' +
+                  '<span class="wb-fam-p">' + escapeHtml(sib.pos) + '</span>' +
+                  '<span class="wb-fam-m">' + escapeHtml(sib.meaning) + '</span>' +
+                  '<span style="font-size:10px;opacity:0.7;">🔊</span>';
+                fc.addEventListener('click', (ev) => {
+                  ev.stopPropagation();
+                  unlockAudio();
+                  speakText(cleanEnglishForTts(sib.word), 'en-US', state.settings.rate || 1.0);
+                });
+                famChips.appendChild(fc);
+              });
+              famBox.appendChild(famChips);
+              det.appendChild(famBox);
             }
             const wbNuaRow = document.createElement('div');
             wbNuaRow.style.cssText = 'display:flex;justify-content:flex-end;padding-top:2px;';
@@ -15000,15 +15444,17 @@ function formatHudProgress() {
         let confusedInfo = null;
         if (!res.ok && (source === 'voice' || source === 'text') && res.text && !isSpokenPassCommand(res.text)) {
           confusedInfo = findConfusedCardForSpoken(c, res.text, alts);
-          if (confusedInfo && confusedInfo.card) {
+          if (confusedInfo && confusedInfo.card && !confusedInfo.card.isRef && confusedInfo.tier !== 'lookup' && confusedInfo.card.pos === c.pos) {
             const recPair = recordConfusionPair(c, confusedInfo.card);
             if (recPair && sess.lastSnapshot) {
               sess.lastSnapshot.confusedPairKey = recPair.key;
               sess.lastSnapshot.confusedPairPrev = recPair.prev;
             }
-            if (!Array.isArray(sess.sessionConfusions)) sess.sessionConfusions = [];
-            if (!sess.sessionConfusions.some((x) => x.key === (recPair && recPair.key))) {
-              sess.sessionConfusions.push({ key: recPair ? recPair.key : makeConfusionPairKey(c.wordLower, confusedInfo.card.wordLower), cardA: c, cardB: confusedInfo.card });
+            if (recPair) {
+              if (!Array.isArray(sess.sessionConfusions)) sess.sessionConfusions = [];
+              if (!sess.sessionConfusions.some((x) => x.key === recPair.key)) {
+                sess.sessionConfusions.push({ key: recPair.key, cardA: c, cardB: confusedInfo.card });
+              }
             }
           }
         }
@@ -19073,10 +19519,11 @@ function formatHudProgress() {
           if (confusedInfo && confusedInfo.card) {
             const partner = confusedInfo.card;
             const spkTerm = confusedInfo.spokenTerm || '';
-            const tierBadge = confusedInfo.tier === 'diff' ? '혼동어휘 저격' : '착각 교정';
+            const tierBadge = confusedInfo.tier === 'diff' ? '혼동어휘 저격' : (confusedInfo.tier === 'sim' ? '착각 교정' : '단어 확인');
+            const refBadge = partner.isRef ? '<span class="ref-tag">참고사전</span>' : '';
             cBox.innerHTML =
               '<div class="confuse-head">' +
-                '<span>⚡ ' + tierBadge + ' · "' + escapeHtml(spkTerm) + '" → <strong>' + escapeHtml(partner.word) + '</strong> (' + escapeHtml(partner.pos) + ')</span>' +
+                '<span>⚡ ' + tierBadge + ' · "' + escapeHtml(spkTerm) + '" → <strong>' + escapeHtml(partner.word) + '</strong> (' + escapeHtml(partner.pos) + ')' + refBadge + '</span>' +
                 '<button id="btnSpeakConfused" class="mini-pill" type="button" style="height:24px;padding:0 7px;">🔊</button>' +
               '</div>' +
               '<div class="confuse-grid">' +
@@ -19114,7 +19561,7 @@ function formatHudProgress() {
                 '<span>🎧 LC 발음 주의 · <strong>' + escapeHtml(card.word) + '</strong> ↔ <strong>' + pairTitle + '</strong></span>' +
                 '<div class="btn-row" style="gap:4px;">' +
                   '<button id="btnCompareSoundAlike" class="mini-pill on" type="button" style="height:24px;padding:0 7px;">🔊 비교 듣기</button>' +
-                  '<button id="btnAddSoundAlikePair" class="mini-pill" type="button" style="height:24px;padding:0 7px;">⚔️ 혼동쌍</button>' +
+                  (!topSa.isRef ? '<button id="btnAddSoundAlikePair" class="mini-pill" type="button" style="height:24px;padding:0 7px;">⚔️ 혼동쌍</button>' : '') +
                 '</div>' +
               '</div>' +
               '<div class="confuse-grid">' +
@@ -20548,11 +20995,13 @@ function formatHudProgress() {
           box.innerHTML = '';
           if (dBox) { dBox.classList.add('hidden'); dBox.classList.remove('clickable'); dBox.innerHTML = ''; }
           if (exBox) { exBox.classList.add('hidden'); exBox.innerHTML = ''; }
+          if ($('btnFbMoreToggle')) $('btnFbMoreToggle').classList.add('hidden');
+          if ($('fbMoreWrap')) $('fbMoreWrap').classList.add('hidden');
           return;
         }
         const c = sess.queue[sess.idx];
         const whyTxt = getWhyInsight(c);
-        const collocs = Array.isArray(c.collocations) ? c.collocations.slice(0, 2) : [];
+        const collocs = Array.isArray(c.collocations) ? c.collocations.slice(0, 1) : [];
         const diffTip = c.diff || '';
 
         const aiObj = getSavedAiNuanceForCard(c);
@@ -20616,6 +21065,28 @@ function formatHudProgress() {
           } else {
             exBox.innerHTML = '';
             exBox.classList.add('hidden');
+          }
+        }
+
+        // v8.0 피드백 다이어트: 핵심(뜻·착각교정·왜 이 뜻·연어 1줄)만 즉시 표시, 나머지는 1탭 '상세 더보기'로 접기
+        const moreBtn = $('btnFbMoreToggle');
+        const moreWrap = $('fbMoreWrap');
+        const moreLbl = $('fbMoreLbl');
+        const moreChev = $('fbMoreChev');
+        if (moreBtn && moreWrap) {
+          const extras = [];
+          if ($('fbSoundAlikeBox') && !$('fbSoundAlikeBox').classList.contains('hidden')) extras.push('발음주의');
+          if (dBox && !dBox.classList.contains('hidden')) extras.push('차이');
+          if (exBox && !exBox.classList.contains('hidden')) extras.push('예문');
+          if ($('fbFamilyBox') && !$('fbFamilyBox').classList.contains('hidden')) extras.push('패밀리');
+          moreWrap.classList.add('hidden');
+          moreBtn.classList.remove('open');
+          if (moreChev) moreChev.textContent = '▾';
+          if (extras.length) {
+            if (moreLbl) moreLbl.textContent = '상세 더보기 · ' + extras.join(' · ');
+            moreBtn.classList.remove('hidden');
+          } else {
+            moreBtn.classList.add('hidden');
           }
         }
       }
@@ -22053,6 +22524,59 @@ function formatHudProgress() {
             }
           });
         });
+
+        // v8.0: 피드백 '상세 더보기' 토글 · 고급 설정 아코디언 · 단어장 품사 필터 · 필터 결과 바로 즉답
+        if ($('btnFbMoreToggle')) {
+          $('btnFbMoreToggle').addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            if (sess && sess.active && sess.waitingNext) cancelAutoNext(false);
+            const wrap = $('fbMoreWrap');
+            const chev = $('fbMoreChev');
+            if (!wrap) return;
+            const willOpen = wrap.classList.contains('hidden');
+            wrap.classList.toggle('hidden', !willOpen);
+            $('btnFbMoreToggle').classList.toggle('open', willOpen);
+            if (chev) chev.textContent = willOpen ? '▴' : '▾';
+          });
+        }
+        if ($('btnToggleAdvSettings')) {
+          $('btnToggleAdvSettings').addEventListener('click', () => {
+            const body = $('advSettingsBody');
+            const chev = $('advSetChev');
+            if (!body) return;
+            const open = body.classList.contains('hidden');
+            body.classList.toggle('hidden', !open);
+            if (chev) chev.textContent = open ? '접기 ▴' : '펼치기 ▾';
+          });
+        }
+        document.querySelectorAll('#wbPosPills [data-wb-pos]').forEach((b) => {
+          b.addEventListener('click', () => {
+            wbPosFilter = b.dataset.wbPos || 'all';
+            document.querySelectorAll('#wbPosPills [data-wb-pos]').forEach((x) => x.classList.toggle('active', x === b));
+            wbLimit = 50;
+            renderWordbook(true);
+          });
+        });
+        if ($('btnWbQuickRecall')) {
+          $('btnWbQuickRecall').addEventListener('click', () => {
+            const list = Array.isArray(wbLastFiltered) ? wbLastFiltered : [];
+            if (!list.length) {
+              showToast('현재 조건에 해당하는 단어가 없습니다.', 'err');
+              return;
+            }
+            const lim = state.batchSize >= 999 ? list.length : Math.min(list.length, state.batchSize || 25);
+            const batch = list.slice(0, lim);
+            const dk = ($('wbDeckSel') && $('wbDeckSel').value) || 'all';
+            lastReturnTab = 'wordbook';
+            startRecallSession('normal', null, {
+              fresh: true,
+              explicitQueue: batch,
+              resumeDeckId: dk,
+              summary: '⚡ 단어장 필터 즉답 ' + batch.length + '장 (전체 ' + list.length + '장 중)'
+            });
+          });
+        }
+
         $('btnWbQuickScan').addEventListener('click', () => {
           const dk = ($('wbDeckSel') && $('wbDeckSel').value) || 'all';
           const st = ($('wbStatusSel') && $('wbStatusSel').value) || 'all';
