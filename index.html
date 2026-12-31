@@ -15633,7 +15633,7 @@ function formatHudProgress() {
           if (snapMax > (Number(q.eb.totalSnap) || 0)) q.eb.totalSnap = snapMax;
           if (planRev.cards.length === 0) {
             q.eb.done = true;
-            if (getQuestEbWrongCards().length === 0) q.eb.retest = true;
+            if (getQuestEbWrongCards(q).length === 0) q.eb.retest = true;
           } else {
             q.eb.done = false;
           }
@@ -15641,6 +15641,7 @@ function formatHudProgress() {
         return q;
       }
 
+      let _syncingQuestLegacy = false;
       function ensureQuestState() {
         const planDay = Math.max(1, Math.min(29, Number(state.planDay) || 1));
         if (!state.quest || typeof state.quest !== 'object' || Number(state.quest.planDay) !== planDay) {
@@ -15657,7 +15658,10 @@ function formatHudProgress() {
         });
         if (!q.eb || typeof q.eb !== 'object') q.eb = { done: false, retest: false, totalSnap: 0, wrongIds: [], firstCorrect: 0, firstTotal: 0, finalCorrect: 0, finalTotal: 0 };
         if (!Array.isArray(q.eb.wrongIds)) q.eb.wrongIds = [];
-        syncQuestFromLegacyProgress(q);
+        if (!_syncingQuestLegacy) {
+          _syncingQuestLegacy = true;
+          try { syncQuestFromLegacyProgress(q); } finally { _syncingQuestLegacy = false; }
+        }
         return q;
       }
 
@@ -15686,8 +15690,8 @@ function formatHudProgress() {
         m.rtCount = (Number(m.rtCount) || 0) + 1;
       }
 
-      function getQuestDeckWrongCards(slotKey, deck) {
-        const q = ensureQuestState();
+      function getQuestDeckWrongCards(slotKey, deck, qArg) {
+        const q = qArg || ensureQuestState();
         const cardMap = getCardMap();
         const slot = q[slotKey];
         const byIds = (slot && Array.isArray(slot.wrongIds) ? slot.wrongIds : [])
@@ -15698,8 +15702,8 @@ function formatHudProgress() {
         return [];
       }
 
-      function getQuestEbWrongCards() {
-        const q = ensureQuestState();
+      function getQuestEbWrongCards(qArg) {
+        const q = qArg || ensureQuestState();
         const cardMap = getCardMap();
         const seen = new Set();
         const out = [];
@@ -15885,7 +15889,7 @@ function formatHudProgress() {
           const planRev = getAllPlanReviewCards(planDay);
           if (!planRev.cards.length) {
             q.eb.done = true;
-            if (!getQuestEbWrongCards().length) q.eb.retest = true;
+            if (!getQuestEbWrongCards(q).length) q.eb.retest = true;
             q.updatedAt = Date.now();
             saveLocal(true, false);
             renderHome();
@@ -15910,7 +15914,7 @@ function formatHudProgress() {
         if (action === 'd1Retest' || action === 'd2Retest') {
           const sk = action === 'd1Retest' ? 'd1' : 'd2';
           const deckObj = (state.decks || []).find((d) => d.deckId === deckId);
-          const cards = getQuestDeckWrongCards(sk, deckObj);
+          const cards = getQuestDeckWrongCards(sk, deckObj, q);
           if (!cards.length) {
             q[sk].retest = true;
             q.updatedAt = Date.now();
@@ -15933,7 +15937,7 @@ function formatHudProgress() {
         }
 
         if (action === 'ebRetest') {
-          const cards = getQuestEbWrongCards();
+          const cards = getQuestEbWrongCards(q);
           if (!cards.length) {
             q.eb.retest = true;
             q.updatedAt = Date.now();
@@ -15994,7 +15998,7 @@ function formatHudProgress() {
           const remEb = getAllPlanReviewCards(planDay).cards.length;
           if (remEb === 0) {
             q.eb.done = true;
-            if (!getQuestEbWrongCards().length) q.eb.retest = true;
+            if (!getQuestEbWrongCards(q).length) q.eb.retest = true;
           }
         } else if (qa === 'd1Retest' || qa === 'd2Retest' || qa === 'ebRetest') {
           const targetObj = qa === 'd1Retest' ? q.d1 : (qa === 'd2Retest' ? q.d2 : q.eb);
@@ -16030,8 +16034,8 @@ function formatHudProgress() {
         const d1Deck = d1Num ? findDeckByDayNum(d1Num) : null;
         const d2Deck = d2Num ? findDeckByDayNum(d2Num) : null;
 
-        const d1Wrongs = getQuestDeckWrongCards('d1', d1Deck);
-        const d2Wrongs = getQuestDeckWrongCards('d2', d2Deck);
+        const d1Wrongs = getQuestDeckWrongCards('d1', d1Deck, q);
+        const d2Wrongs = getQuestDeckWrongCards('d2', d2Deck, q);
 
         const planRev = getAllPlanReviewCards(planDay);
         const ebCov = getPlanReviewCoverage(planDay);
@@ -16039,7 +16043,7 @@ function formatHudProgress() {
         const ebDone = !hasEb || planRev.cards.length === 0;
         if (hasEb && planRev.cards.length === 0 && !q.eb.done) q.eb.done = true;
 
-        const ebWrongs = getQuestEbWrongCards();
+        const ebWrongs = getQuestEbWrongCards(q);
         const hasEbRetest = (hasEb || (q.yLeechFailedIds && q.yLeechFailedIds.length > 0)) && (ebWrongs.length > 0 || !ebDone || q.eb.retest);
         const ebRetestDone = !hasEbRetest || (ebDone && ebWrongs.length === 0) || !!q.eb.retest;
 
