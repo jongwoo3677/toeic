@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="토익트레이너" />
   <link rel="manifest" href="./manifest.json" />
-  <title>토익 음성 즉답 트레이너 v7.5</title>
+  <title>토익 음성 즉답 트레이너 v7.7</title>
   <style>
     /* =====================================================================
        1. 3-Theme Tokens (Light / Dark / OLED #000000)
@@ -3641,7 +3641,7 @@
     <div class="sheet-box" style="height:84dvh;">
       <div class="sheet-handle"></div>
       <div class="sec-head" style="margin-bottom:10px;">
-        <div class="sec-title">설정 및 데이터 <span style="font-size:11px;font-weight:700;color:var(--pri-ink);margin-left:4px;">v7.5</span></div>
+        <div class="sec-title">설정 및 데이터 <span style="font-size:11px;font-weight:700;color:var(--pri-ink);margin-left:4px;">v7.7</span></div>
         <div class="btn-row">
           <button id="btnSheetFs" class="mini-pill" type="button">전체화면</button>
           <button id="btnCloseSettings" class="mini-pill" type="button">닫기</button>
@@ -3900,7 +3900,14 @@
           <div class="panel">
             <div class="sec-head">
               <div class="sec-title">개인 발음 사전 (<span id="aliasCnt">0</span>)</div>
-              <button id="btnClearAliases" class="chip ros" style="min-height:28px; padding:2px 9px; font-size:11px;" type="button">비우기</button>
+              <div class="btn-row" style="gap:4px;">
+                <label class="chip cya" style="min-height:28px; padding:2px 8px; font-size:11px; cursor:pointer;" for="aliasFileInput">
+                  JSON 덮어쓰기
+                  <input id="aliasFileInput" type="file" accept=".json,application/json" class="hidden" />
+                </label>
+                <button id="btnExportAliases" class="chip" style="min-height:28px; padding:2px 8px; font-size:11px;" type="button">내보내기</button>
+                <button id="btnClearAliases" class="chip ros" style="min-height:28px; padding:2px 8px; font-size:11px;" type="button">비우기</button>
+              </div>
             </div>
             <div id="aliasList" class="alias-list"></div>
           </div>
@@ -4599,7 +4606,7 @@
       const RESUME_MAP_KEY = 'toeic_pwa_resume_map_v1';
       const SCAN_RESUME_KEY = 'toeic_pwa_scan_resume_v1';
       const POD_RESUME_KEY = 'toeic_pwa_pod_resume_v1';
-      const APP_VERSION = 'v7.5';
+      const APP_VERSION = 'v7.7';
       const APP_VER_KEY = 'toeic_pwa_app_ver_v1';
 
       // 15일 완성 에빙하우스: 실제 날짜가 아닌 학습 일차(planDay) 기준 [+1, +3, +7, +14]일차 전 미졸업 전체 복습
@@ -6115,7 +6122,7 @@
                 osc.stop(now + start + dur + 0.02);
               };
               if (type === 'ready') {
-                beep(880, 0, 0.065, 0.16, 'sine');
+                beep(880, 0, 0.055, isMobileUa ? 0.18 : 0.14, 'sine');
               } else if (type === 'ok') {
                 beep(660, 0, 0.09, 0.12, 'sine');
                 beep(990, 0.08, 0.14, 0.12, 'sine');
@@ -9118,11 +9125,14 @@
       let recResultOffset = 0;
       let latestTrans = '';
       let latestAlts = [];
+      let recInterimCands = [];
       let speechOnsetTs = 0;
+      let lastRecAbortedAt = 0;
       let interimHitTimer = null;
       let silenceFinalizeTimer = null;
       let recRestartTimer = null;
       let recStartWatchdog = null;
+      let recReconnectUiTimer = null;
       let evalLockToken = 0;
 
       function clearSttTimers() {
@@ -9134,6 +9144,113 @@
         recRestartTimer = null;
         clearTimeout(recStartWatchdog);
         recStartWatchdog = null;
+        clearTimeout(recReconnectUiTimer);
+        recReconnectUiTimer = null;
+      }
+
+      // 모바일 Android Chrome의 중복/누적 results·후행 interim 유실 방지 파서
+      function extractSafeSttSegments(ev, startIdx) {
+        const segs = [];
+        for (let i = startIdx; i < ev.results.length; i++) {
+          const res = ev.results[i];
+          if (!res || !res[0]) continue;
+          const t = String(res[0].transcript || '').trim();
+          if (!t) continue;
+          const isFin = !!res.isFinal;
+          const alts = [];
+          for (let k = 0; k < res.length; k++) {
+            const ct = String((res[k] && res[k].transcript) || '').trim();
+            if (ct && !alts.includes(ct)) alts.push(ct);
+          }
+          if (segs.length) {
+            const prev = segs[segs.length - 1];
+            const pn = normKo(prev.t);
+            const cn = normKo(t);
+            if (pn && cn) {
+              if (pn === cn) {
+                prev.isFinal = prev.isFinal || isFin;
+                if (alts.length > prev.alts.length) prev.alts = alts;
+                continue;
+              }
+              // Android Chrome이 누적 문장을 새 result 인덱스로 재발행할 때 앞 중복 조각 교체
+              if (isMobileUa && cn.length > pn.length && cn.startsWith(pn)) {
+                prev.t = t;
+                prev.isFinal = isFin;
+                prev.alts = alts;
+                continue;
+              }
+            }
+          }
+          segs.push({ t, isFinal: isFin, alts });
+        }
+        if (!segs.length) {
+          return { fullDisp: '', finalOnly: '', alts: [], hasAnyFinal: false, hasTrailingInterim: false };
+        }
+        const fullDisp = segs.map((s) => s.t).join(' ').trim();
+        const finalOnly = segs.filter((s) => s.isFinal).map((s) => s.t).join(' ').trim();
+        const hasAnyFinal = segs.some((s) => s.isFinal);
+        const hasTrailingInterim = !segs[segs.length - 1].isFinal;
+        const prefix = segs.length > 1 ? segs.slice(0, -1).map((s) => s.t).join(' ').trim() : '';
+        const lastAlts = segs[segs.length - 1].alts || [segs[segs.length - 1].t];
+        const mergedAlts = [];
+        for (let k = 0; k < lastAlts.length; k++) {
+          const cand = (prefix ? (prefix + ' ' + lastAlts[k]) : lastAlts[k]).trim();
+          if (cand && !mergedAlts.includes(cand)) mergedAlts.push(cand);
+        }
+        if (fullDisp && !mergedAlts.includes(fullDisp)) mergedAlts.unshift(fullDisp);
+        return { fullDisp, finalOnly, alts: mergedAlts, hasAnyFinal, hasTrailingInterim };
+      }
+
+      // 모바일 최종 패스 오보정 구제: 최종 결과와 음향·길이가 거의 같은 직전 interim 후보만 안전하게 보조 알트로 첨부
+      function isAcousticCloseInterim(candTxt, primaryTxt) {
+        const cn = normKo(stripSpokenFillers(candTxt));
+        const pn = normKo(stripSpokenFillers(primaryTxt));
+        if (!cn || !pn || cn === pn || cn.length < 2 || pn.length < 2) return false;
+        if (!/[가-힣]/.test(cn) || !/[가-힣]/.test(pn)) return false;
+        if (Math.abs(cn.length - pn.length) > 1) return false;
+        const cp = toKoPhonetic(cn);
+        const pp = toKoPhonetic(pn);
+        if (cp === pp) return true;
+        const cj = decomposeHangulJamos(cp);
+        const pj = decomposeHangulJamos(pp);
+        if (!cj || !pj) return false;
+        const minL = Math.min(cj.length, pj.length);
+        let sameJamos = 0;
+        for (let i = 0; i < minL; i++) {
+          for (let s = 0; s < 3; s++) {
+            if (cj[i][s] === pj[i][s]) sameJamos++;
+          }
+        }
+        return (sameJamos / (Math.max(cj.length, pj.length) * 3)) >= 0.55;
+      }
+
+      function recordInterimCandidate(txt) {
+        const clean = String(txt || '').trim();
+        const nk = normKo(stripSpokenFillers(clean));
+        if (!nk || nk.length < 2 || !/[가-힣]/.test(nk) || isPureFillerUtterance(clean) || STRAY_ENDINGS.has(nk)) return;
+        const idx = recInterimCands.findIndex((x) => normKo(stripSpokenFillers(x)) === nk);
+        if (idx >= 0) recInterimCands.splice(idx, 1);
+        recInterimCands.push(clean);
+        if (recInterimCands.length > 8) recInterimCands.shift();
+      }
+
+      function mergeWithCloseInterimAlts(primaryAlts, interimList) {
+        const out = (Array.isArray(primaryAlts) ? primaryAlts : []).filter(Boolean).slice();
+        if (!out.length || !Array.isArray(interimList) || !interimList.length) return out;
+        const p0 = out[0];
+        const seen = new Set(out.map((x) => normKo(stripSpokenFillers(x))));
+        let added = 0;
+        for (let i = interimList.length - 1; i >= 0 && added < 2; i--) {
+          const cand = interimList[i];
+          const cn = normKo(stripSpokenFillers(cand));
+          if (!cn || seen.has(cn)) continue;
+          if (isAcousticCloseInterim(cand, p0)) {
+            seen.add(cn);
+            out.push(cand);
+            added++;
+          }
+        }
+        return out;
       }
 
       function getVoiceTimeoutMs() {
@@ -9276,6 +9393,7 @@
         isListening = false;
         isStartingRec = false;
         if (old) {
+          lastRecAbortedAt = performance.now();
           old.onstart = null;
           old.onsoundstart = null;
           old.onspeechstart = null;
@@ -9335,12 +9453,25 @@
         isStartingRec = true;
         latestTrans = '';
         latestAlts = [];
+        recInterimCands = [];
         speechOnsetTs = 0;
 
-        if (!isMicTest && sess.active && !sess.waitingNext && !isRetry) {
-          setArenaOrb('opening');
-          $('speechBubble').textContent = '🎤 마이크 준비 중...';
-          $('speechBubble').style.color = '#94a3b8';
+        if (!isMicTest && sess.active && !sess.waitingNext) {
+          if (!isRetry) {
+            setArenaOrb('opening');
+            $('speechBubble').textContent = '🎤 마이크 여는 중...';
+            $('speechBubble').style.color = '#94a3b8';
+          } else if (isMobileUa) {
+            // 모바일 재연결이 240ms 이상 걸릴 때만 준비 중 표시 (유저가 닫힌 마이크에 말하는 현상 방지)
+            recReconnectUiTimer = setTimeout(() => {
+              recReconnectUiTimer = null;
+              if (mySeq === recSeq && isStartingRec && !isListening && sess.active && !sess.waitingNext) {
+                setArenaOrb('opening');
+                $('speechBubble').textContent = '🎤 마이크 재연결 중...';
+                $('speechBubble').style.color = '#94a3b8';
+              }
+            }, 240);
+          }
         }
 
         let r;
@@ -9357,49 +9488,56 @@
         r.continuous = !isMobileUa && !isMicTest && deviceInputMode === 'handsfree';
         rec = r;
 
-        // 브라우저가 onstart를 2.8초 넘게 안 주는(오디오 포커스 교착) 경우 1회 안전 복구
+        // 브라우저가 onstart를 2.6초 넘게 안 주는(오디오 포커스 교착) 경우 안전 복구
         recStartWatchdog = setTimeout(() => {
           recStartWatchdog = null;
           if (mySeq !== recSeq || !isStartingRec || isListening) return;
           if (!isMicTest && (!sess.active || sess.waitingNext || sess.paused || sess.token !== mySessTk)) return;
           abortRec(false);
-          if (recRetryCount < 1 && !isMicTest && deviceInputMode === 'handsfree') {
+          if (recRetryCount < 2 && !isMicTest && deviceInputMode === 'handsfree') {
             recRetryCount++;
             recRestartTimer = setTimeout(() => {
               recRestartTimer = null;
               if (sess.active && !sess.waitingNext && !sess.paused && sess.token === mySessTk) {
-                startRec({ isRetry: true, syncTimer, limitMs: reqLimitMs });
+                startRec({ isRetry: true, syncTimer: syncTimer && !sess.timerArmed, limitMs: reqLimitMs });
               }
-            }, 350);
+            }, 320);
           } else {
             if (isMicTest) isMicTest = false;
             setArenaOrb('idle');
             $('speechBubble').textContent = '🎤 마이크 열림 지연 · 버튼을 눌러 다시 말씀하세요.';
             $('speechBubble').style.color = '#94a3b8';
           }
-        }, 2800);
+        }, 2600);
 
         r.onstart = () => {
           if (mySeq !== recSeq) return;
           clearTimeout(recStartWatchdog);
           recStartWatchdog = null;
+          clearTimeout(recReconnectUiTimer);
+          recReconnectUiTimer = null;
           isStartingRec = false;
           isListening = true;
           recStartedAt = performance.now();
           showMicDiag('');
           if (isMicTest) {
+            playTone('ready');
             showToast('🎤 마이크 ON! 지금 한국어로 아무 단어나 말해 보세요...', 'ok', 3500);
           } else if (sess.active && !sess.waitingNext) {
-            // 마이크가 실제로 열린 정확한 순간에 카운트다운 시작 (모바일/블루투스 오픈 지연이 내 시간을 깎아먹지 않도록!)
-            if (syncTimer && !isRetry && deviceInputMode === 'handsfree') {
+            // 마이크가 실제로 열린 정확한 순간에 카운트다운·시작음·진동 동시 발동 (첫 음절 잘림 & 블루투스 포커스 충돌 원천 차단!)
+            if (syncTimer && !sess.timerArmed && deviceInputMode === 'handsfree') {
+              sess.timerArmed = true;
               sess.startTs = recStartedAt;
               startCountdown(reqLimitMs);
             }
-            // 모바일에서는 오디오 충돌 없는 14ms 미세 진동으로 "지금 말해도 됨" 신호 전달
-            if (isMobileUa && !isRetry && deviceInputMode === 'handsfree') vibrate(14);
+            if (!sess.readyTonePlayed) {
+              sess.readyTonePlayed = true;
+              playTone('ready');
+              if (isMobileUa && deviceInputMode === 'handsfree') vibrate(14);
+            }
             setArenaOrb('listening');
             startMicMeter();
-            if (!isRetry) {
+            if (!latestTrans) {
               $('speechBubble').textContent = reqLimitMs === 0
                 ? '🎙️ 듣는 중 (무제한) — 뜻을 말하거나 "다시"·"패스"'
                 : '🎙️ 듣는 중 — 지금 한국어 뜻을 말씀하세요!';
@@ -9418,7 +9556,7 @@
           bumpMicRing(0.78);
           if (!speechOnsetTs) {
             speechOnsetTs = performance.now();
-            extendCountdownIfNeeded(3200);
+            extendCountdownIfNeeded(3400);
           }
           if (isMicTest) {
             showToast('🎙️ 목소리 감지됨! 인식 중...', 'ok', 2000);
@@ -9430,51 +9568,27 @@
 
         r.onresult = (ev) => {
           if (mySeq !== recSeq) return;
-          let interim = '', finalStr = '';
-          const alts = [];
-          let hasAnyFinal = false;
           const startIdx = Math.min(recResultOffset, ev.results.length);
-          const segList = [];
-          for (let i = startIdx; i < ev.results.length; i++) {
-            const res = ev.results[i];
-            segList.push(res);
-            if (res.isFinal) {
-              hasAnyFinal = true;
-              finalStr += (finalStr ? ' ' : '') + res[0].transcript;
-            } else {
-              interim += (interim ? ' ' : '') + res[0].transcript;
-            }
-          }
-          if (!segList.length) return;
+          const ext = extractSafeSttSegments(ev, startIdx);
+          const disp = ext.fullDisp;
+          if (!disp) return;
 
-          const lastSeg = segList[segList.length - 1];
-          if (lastSeg) {
-            const prefix = segList.length > 1
-              ? segList.slice(0, -1).map((x) => x[0].transcript).join(' ').trim()
-              : '';
-            for (let k = 0; k < lastSeg.length; k++) {
-              const cand = (prefix ? (prefix + ' ' + lastSeg[k].transcript) : lastSeg[k].transcript).trim();
-              if (cand && !alts.includes(cand)) alts.push(cand);
-            }
+          if (!speechOnsetTs) {
+            speechOnsetTs = performance.now();
+            extendCountdownIfNeeded(3400);
           }
-          if (!hasAnyFinal) finalStr = '';
-
-          const disp = (finalStr || interim).trim();
-          if (disp) {
-            if (!speechOnsetTs) {
-              speechOnsetTs = performance.now();
-              extendCountdownIfNeeded(3200);
-            }
-            latestTrans = disp;
-            latestAlts = alts.length ? alts : [disp];
+          latestTrans = disp;
+          latestAlts = ext.alts.length ? ext.alts : [disp];
+          if (!ext.hasAnyFinal || ext.hasTrailingInterim) {
+            recordInterimCandidate(disp);
           }
 
           if (isMicTest) {
-            if (finalStr.trim()) {
+            if (ext.hasAnyFinal && !ext.hasTrailingInterim) {
               isMicTest = false;
               abortRec(false);
-              showToast('✅ 마이크 정상 인식: "' + finalStr.trim() + '"', 'ok', 3200);
-            } else if (disp) {
+              showToast('✅ 마이크 정상 인식: "' + disp + '"', 'ok', 3200);
+            } else {
               showToast('🎤 인식 중: "' + disp + '"', '', 2000);
               clearTimeout(silenceFinalizeTimer);
               silenceFinalizeTimer = setTimeout(() => {
@@ -9493,56 +9607,70 @@
           if (!card) return;
 
           // 핸즈프리 시작 직후(420ms 이내) 스피커에서 새어 나온 영단어 ASCII 에코만 조용히 무시 (한글 발화는 그대로 통과)
-          if (deviceInputMode === 'handsfree' && disp && recStartedAt && (performance.now() - recStartedAt) < 420) {
+          if (deviceInputMode === 'handsfree' && recStartedAt && (performance.now() - recStartedAt) < 420) {
             const cleanDisp = disp.toLowerCase().replace(/[^a-z0-9\s'-]/g, '').trim();
             const cleanTarget = cleanEnglishForTts(card.word).toLowerCase();
             if (/^[a-z0-9\s'-]+$/i.test(disp) && cleanDisp && cleanTarget && (cleanDisp === cleanTarget || cleanTarget.includes(cleanDisp))) {
-              if (hasAnyFinal) recResultOffset = ev.results.length;
+              if (ext.hasAnyFinal) recResultOffset = ev.results.length;
               latestTrans = '';
               latestAlts = [];
+              recInterimCands = [];
               speechOnsetTs = 0;
               return;
             }
           }
 
           // "어...", "음...", "잠깐" 같은 순수 망설임 추임새만 확정되었을 때 즉각 오답 처리 방지!
-          if (finalStr.trim() && isPureFillerUtterance(finalStr)) {
+          if (ext.hasAnyFinal && !ext.hasTrailingInterim && isPureFillerUtterance(disp)) {
             recResultOffset = ev.results.length;
             latestTrans = '';
             latestAlts = [];
+            recInterimCands = [];
             speechOnsetTs = 0;
             clearTimeout(interimHitTimer); interimHitTimer = null;
             clearTimeout(silenceFinalizeTimer); silenceFinalizeTimer = null;
-            extendCountdownIfNeeded(3000);
+            extendCountdownIfNeeded(3200);
             $('speechBubble').textContent = '🎙️ 생각 중... 뜻을 이어서 말씀하세요!';
             $('speechBubble').style.color = '#c4b5fd';
             return;
           }
 
-          if (disp) {
-            bumpMicRing(0.92);
-            $('speechBubble').textContent = '인식 중: "' + disp + '"';
-            $('speechBubble').style.color = '#67e8f9';
-          }
+          bumpMicRing(0.92);
+          $('speechBubble').textContent = '인식 중: "' + disp + '"';
+          $('speechBubble').style.color = '#67e8f9';
 
-          if (finalStr.trim()) {
-            const probeFin = gradeCardCandidates(latestAlts, card, 'voice', false);
-            if (!probeFin.ok && !probeFin.otherPos && isSpokenReplayCommand(finalStr)) {
+          // 모든 세그먼트가 확정되었을 때 (후행 interim이 남아 있으면 단어 중간 잘림 방지를 위해 잠시 대기!)
+          if (ext.hasAnyFinal && !ext.hasTrailingInterim) {
+            const cap = mergeWithCloseInterimAlts(latestAlts, recInterimCands);
+            const probeFin = gradeCardCandidates(cap, card, 'voice', false);
+            if (!probeFin.ok && !probeFin.otherPos && isSpokenReplayCommand(disp)) {
               clearSttTimers();
-              latestTrans = ''; latestAlts = [];
+              latestTrans = ''; latestAlts = []; recInterimCands = [];
               abortRec(false);
               replayCurrentWordCleanly();
               return;
             }
+            // 모바일 1음절 우발 잘림(헛기침·첫 글자만 끊김) 1회 자동 구제
+            const finCleanNorm = normKo(stripSpokenFillers(disp));
+            const remNow = sess.totalLimitMs === 0 ? 99999 : (sess.deadlineTs ? (sess.deadlineTs - performance.now()) : 6500);
+            if (isMobileUa && deviceInputMode === 'handsfree' && !probeFin.ok && !probeFin.otherPos && !sess.shortFragRescued && finCleanNorm.length <= 1 && remNow >= 2200) {
+              sess.shortFragRescued = true;
+              recResultOffset = ev.results.length;
+              latestTrans = ''; latestAlts = []; recInterimCands = [];
+              speechOnsetTs = 0;
+              clearTimeout(interimHitTimer); interimHitTimer = null;
+              clearTimeout(silenceFinalizeTimer); silenceFinalizeTimer = null;
+              extendCountdownIfNeeded(3400);
+              $('speechBubble').textContent = '🎤 짧게 끊겼어요 — 뜻을 다시 또렷하게 말씀하세요!';
+              $('speechBubble').style.color = '#fcd34d';
+              return;
+            }
             clearSttTimers();
-            const cap = latestAlts.slice();
-            latestTrans = ''; latestAlts = [];
+            latestTrans = ''; latestAlts = []; recInterimCands = [];
             abortRec(false);
             evaluateRecall(cap, 'voice');
             return;
           }
-
-          if (!disp) return;
 
           clearTimeout(silenceFinalizeTimer); silenceFinalizeTimer = null;
 
@@ -9558,15 +9686,15 @@
             const quick = gradeCardCandidates(latestAlts, card, 'voice', true);
             if (quick.ok && !quick.corrected && !quick.fuzzyMatch && quick.rank === 1) {
               if (!interimHitTimer) {
-                const capOk = latestAlts.slice();
+                const capOk = mergeWithCloseInterimAlts(latestAlts, recInterimCands);
                 interimHitTimer = setTimeout(() => {
                   interimHitTimer = null;
                   if (mySeq === recSeq && sess.active && !sess.waitingNext) {
-                    latestTrans = ''; latestAlts = [];
-                    abortRec(true);
+                    latestTrans = ''; latestAlts = []; recInterimCands = [];
+                    abortRec(false);
                     evaluateRecall(capOk, 'voice');
                   }
-                }, isMobileUa ? 320 : 400);
+                }, isMobileUa ? 260 : 380);
               }
               return;
             }
@@ -9574,18 +9702,19 @@
           clearTimeout(interimHitTimer); interimHitTimer = null;
 
           if (disp && deviceInputMode !== 'ptt') {
-            const probe = gradeCardCandidates(latestAlts, card, 'voice', false);
+            const mergedNow = mergeWithCloseInterimAlts(latestAlts, recInterimCands);
+            const probe = gradeCardCandidates(mergedNow, card, 'voice', false);
             const isQuickPass = !probe.ok && !probe.otherPos && isSpokenPassCommand(disp);
             const isQuickReplay = !probe.ok && !probe.otherPos && isSpokenReplayCommand(disp);
             const waitMs = probe.ok
-              ? 720
-              : ((isQuickPass || isQuickReplay) ? 450 : (cleanDispNorm.length <= 1 ? 1550 : 1280));
-            const capAny = latestAlts.slice();
+              ? (isMobileUa ? 480 : 660)
+              : ((isQuickPass || isQuickReplay) ? 440 : (cleanDispNorm.length <= 1 ? (isMobileUa ? 1750 : 1550) : (isMobileUa ? 1450 : 1280)));
+            const capAny = mergedNow;
             silenceFinalizeTimer = setTimeout(() => {
               silenceFinalizeTimer = null;
               if (mySeq === recSeq && sess.active && !sess.waitingNext) {
-                latestTrans = ''; latestAlts = [];
-                abortRec(true);
+                latestTrans = ''; latestAlts = []; recInterimCands = [];
+                abortRec(false);
                 if (isQuickReplay) replayCurrentWordCleanly();
                 else evaluateRecall(capAny, 'voice');
               }
@@ -9598,6 +9727,8 @@
           if (mySeq !== recSeq) return;
           clearTimeout(recStartWatchdog);
           recStartWatchdog = null;
+          clearTimeout(recReconnectUiTimer);
+          recReconnectUiTimer = null;
           clearTimeout(interimHitTimer); interimHitTimer = null;
           clearTimeout(silenceFinalizeTimer); silenceFinalizeTimer = null;
           const err = (ev && ev.error) || 'unknown';
@@ -9610,6 +9741,10 @@
             stopMicMeter();
           }
           if (err === 'aborted' || err === 'no-speech') return;
+          // 모바일에서 TTS/블루투스 직후 일시적 audio-capture가 1회 발생하면 경고창 대신 r.onend에서 자동 1회 복구
+          if (err === 'audio-capture' && isMobileUa && !isMicTest && deviceInputMode === 'handsfree' && !sess.audioCaptureRetried) {
+            return;
+          }
 
           const diag = diagnoseSttError(err);
           showMicDiag(diag); showToast(diag, 'err', 4200);
@@ -9621,6 +9756,7 @@
         r.onend = () => {
           if (mySeq !== recSeq) return;
           clearTimeout(recStartWatchdog); recStartWatchdog = null;
+          clearTimeout(recReconnectUiTimer); recReconnectUiTimer = null;
           clearTimeout(interimHitTimer); interimHitTimer = null;
           clearTimeout(silenceFinalizeTimer); silenceFinalizeTimer = null;
           const livedMs = recStartedAt ? (performance.now() - recStartedAt) : 0;
@@ -9641,9 +9777,10 @@
 
           // 1) 이미 인식된 실질 한국어 발화가 있으면 즉시 채점 (또는 음성 다시듣기)
           if (latestTrans.trim() && !isPureFillerUtterance(latestTrans)) {
-            const cap = latestAlts.length ? latestAlts.slice() : [latestTrans.trim()];
+            const rawCap = latestAlts.length ? latestAlts.slice() : [latestTrans.trim()];
+            const cap = mergeWithCloseInterimAlts(rawCap, recInterimCands);
             const cardNow = sess.queue[sess.idx];
-            latestTrans = ''; latestAlts = [];
+            latestTrans = ''; latestAlts = []; recInterimCands = [];
             if (cardNow) {
               const pCheck = gradeCardCandidates(cap, cardNow, 'voice', false);
               if (!pCheck.ok && !pCheck.otherPos && isSpokenReplayCommand(cap[0])) {
@@ -9654,28 +9791,44 @@
             evaluateRecall(cap, 'voice');
             return;
           }
-          latestTrans = ''; latestAlts = [];
+          latestTrans = ''; latestAlts = []; recInterimCands = [];
 
-          // 2) 권한/네트워크 등 치명 오류면 재시도하지 않고 정지
+          // 2) 모바일 일시적 audio-capture 1회 무소음 자동 복구
+          if (errCode === 'audio-capture' && isMobileUa && deviceInputMode === 'handsfree' && !sess.audioCaptureRetried) {
+            sess.audioCaptureRetried = true;
+            recRestartTimer = setTimeout(() => {
+              recRestartTimer = null;
+              if (mySeq !== recSeq || !sess.active || sess.waitingNext || sess.paused || sess.token !== mySessTk || deviceInputMode !== 'handsfree') return;
+              startRec({ isRetry: true, syncTimer: syncTimer && !sess.timerArmed, limitMs: reqLimitMs });
+            }, 460);
+            return;
+          }
+
+          // 3) 권한/네트워크 등 치명 오류면 재시도하지 않고 정지
           if (errCode === 'not-allowed' || errCode === 'service-not-allowed' || errCode === 'audio-capture' || errCode === 'network') {
             setArenaOrb('idle');
             return;
           }
 
-          // 3) 핸즈프리 모드: 타이머와 100% 동기화된 단일 소유 유지/종료
+          // 4) 핸즈프리 모드: 타이머와 100% 동기화된 단일 소유 유지/종료
           if (deviceInputMode === 'handsfree') {
             const isUnlimited = sess.totalLimitMs === 0;
-            const remMs = isUnlimited ? 99999 : (sess.deadlineTs ? (sess.deadlineTs - performance.now()) : 0);
-            const maxRetries = isUnlimited ? 6 : 3;
+            // onstart가 아직 한 번도 안 열려 타이머가 미시동(!sess.timerArmed)인 상태에서는 절대 0ms 즉시 타임아웃시키지 않음!
+            const remMs = isUnlimited
+              ? 99999
+              : (!sess.timerArmed
+                ? (reqLimitMs || getVoiceTimeoutMs() || 6500)
+                : (sess.deadlineTs ? (sess.deadlineTs - performance.now()) : 0));
+            const maxRetries = isUnlimited ? 10 : (isMobileUa ? 6 : 4);
 
             if (remMs >= 900 && recRetryCount < maxRetries) {
               recRetryCount++;
-              // 0.4초 미만으로 급종료됐으면 OS 오디오 포커스 안정화를 위해 여유 백오프(420ms)
-              const backoffMs = livedMs < 400 ? 420 : (isUnlimited ? 320 : 220);
+              // 0.35초 미만 급종료면 OS 오디오 포커스 안정화 대기(440ms), 정상 VAD 끊김이면 120ms 초고속 재연결
+              const backoffMs = livedMs < 350 ? 440 : (isMobileUa ? 120 : (isUnlimited ? 280 : 180));
               recRestartTimer = setTimeout(() => {
                 recRestartTimer = null;
                 if (mySeq !== recSeq || !sess.active || sess.waitingNext || sess.paused || sess.token !== mySessTk || deviceInputMode !== 'handsfree') return;
-                if (!isUnlimited) {
+                if (!isUnlimited && sess.timerArmed) {
                   const curRem = sess.deadlineTs ? (sess.deadlineTs - performance.now()) : 0;
                   if (curRem < 750) {
                     stopSessionTimers();
@@ -9683,13 +9836,13 @@
                     return;
                   }
                 }
-                startRec({ isRetry: true, syncTimer: false, limitMs: sess.totalLimitMs });
+                startRec({ isRetry: true, syncTimer: syncTimer && !sess.timerArmed, limitMs: reqLimitMs });
               }, backoffMs);
               return;
             }
 
-            // 마지막 <0.9초 구간에서 무음으로 STT가 끝난 경우: 죽은 마이크로 1초 멍때리지 않고 타이머와 깔끔히 동시 종료!
-            if (!isUnlimited && remMs < 900 && !speechOnsetTs) {
+            // 타이머가 실제 가동된 뒤 마지막 <0.9초 구간에서 무음으로 STT가 끝난 경우에만 깔끔히 종료
+            if (!isUnlimited && sess.timerArmed && remMs < 900 && !speechOnsetTs) {
               stopSessionTimers();
               evaluateRecall([], 'timeout');
               return;
@@ -9773,6 +9926,8 @@
       ].join('\n');
 
       let lastPushMode = '';
+      let lastCloudError = '';
+      let activeCloudPushPromise = null;
 
       function updateCloudBtnUI(status) {
         const txt = $('cloudStatusTxt');
@@ -9788,9 +9943,9 @@
         } else if (status === 'dirty') {
           if (txt) txt.textContent = '미전송 변경 있음 (세션 종료 시 자동 저장 · 터치해 즉시 저장)';
         } else if (status === 'err') {
-          if (txt) txt.textContent = '동기화 실패 — 네트워크·URL·비밀번호를 확인 후 다시 시도하세요.';
+          if (txt) txt.textContent = '❌ 동기화 실패' + (lastCloudError ? (' — ' + lastCloudError) : ' — 네트워크·URL·비밀번호를 확인 후 다시 시도하세요.');
         } else {
-          const modeTag = lastPushMode === 'light' ? ' · ⚡ 경량' : '';
+          const modeTag = lastPushMode === 'light' ? ' · ⚡ 경량' : (lastPushMode === 'full-slim' ? ' · ⚡ 슬림' : '');
           if (txt) txt.textContent = '✅ 구글 드라이브 연결됨 (' + new Date().toLocaleTimeString('ko-KR') + modeTag + ' 동기화)';
         }
         if (typeof syncHeaderChrome === 'function') syncHeaderChrome();
@@ -9802,12 +9957,21 @@
             showScreen('sync');
             showToast('☁️ 구글 드라이브 URL과 비밀번호를 먼저 입력해 주세요.');
           }
-          return;
+          return { ok: false, error: '미연결' };
         }
         updateCloudBtnUI('syncing');
+        lastCloudError = '';
         try {
           const getUrl = cloudCfg.url + (cloudCfg.url.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(cloudCfg.key);
-          const res = await fetch(getUrl, { method: 'GET' });
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const killer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 22000) : null;
+          let res;
+          try {
+            res = await fetch(getUrl, { method: 'GET', signal: ctrl ? ctrl.signal : undefined });
+          } finally {
+            if (killer) clearTimeout(killer);
+          }
+          if (!res.ok) throw new Error('HTTP ' + res.status);
           const json = await res.json();
           if (!json || !json.ok) throw new Error((json && json.error) || '불러오기 실패');
 
@@ -9825,61 +9989,124 @@
           if (!hadRemoteDecks || (state.decks || []).length !== prevDeckCount) decksDirty = true;
           persistDecksLocal();
           persistProgLocal();
-          await pushCloud(false);
+          const pushRes = await pushCloud(false);
           renderCurrentTab();
-          if (manual) showToast('☁️ 구글 드라이브 동기화 완료!' + (lastPushMode === 'light' ? ' (⚡경량)' : ''), 'ok');
+          if ($('settingsSheet') && !$('settingsSheet').classList.contains('hidden')) renderSettingsTab();
+          if (!pushRes || !pushRes.ok) {
+            const errMsg = (pushRes && pushRes.error) || lastCloudError || '업로드 실패';
+            lastCloudError = errMsg;
+            updateCloudBtnUI('err');
+            if (manual) showToast('❌ 드라이브 저장 실패: ' + errMsg, 'err', 4200);
+            return { ok: false, error: errMsg };
+          }
+          if (manual) {
+            const tag = lastPushMode === 'light' ? ' (⚡경량)' : (lastPushMode === 'full-slim' ? ' (⚡슬림)' : '');
+            showToast('☁️ 구글 드라이브 동기화 완료!' + tag, 'ok');
+          }
+          return { ok: true, mode: lastPushMode };
         } catch (err) {
+          const errMsg = (err && err.name === 'AbortError') ? '응답 시간 초과(22초)' : ((err && err.message) || '연결 오류');
+          lastCloudError = errMsg;
           updateCloudBtnUI('err');
-          if (manual) showToast('❌ 동기화 실패: ' + (err.message || '연결 오류'), 'err');
+          if (manual) showToast('❌ 동기화 실패: ' + errMsg, 'err', 4000);
+          return { ok: false, error: errMsg };
         }
       }
 
-      async function pushCloud(isPageLeave, forceFull) {
-        if (!cloudCfg.url || !cloudCfg.key) return;
-        if (isCloudPushing && !isPageLeave) {
-          queuedCloudPush = true;
-          return;
-        }
-        isCloudPushing = true;
-        const useLight = !forceFull && !decksDirty && (cloudPatchUrl === cloudCfg.url);
-        const lightProg = buildLightProgPayload(!useLight);
-        let bodyStr = '';
-        if (useLight) {
-          bodyStr = JSON.stringify({ action: 'patchProg', key: cloudCfg.key, prog: lightProg });
-        } else {
-          const safeData = Object.assign({ decks: state.decks }, lightProg);
-          bodyStr = JSON.stringify({ key: cloudCfg.key, data: safeData });
-        }
+      async function sendCloudPost(bodyStr, isPageLeave) {
         const canKeepalive = isPageLeave && (bodyStr.length < 60000);
+        const ctrl = (!isPageLeave && typeof AbortController !== 'undefined') ? new AbortController() : null;
+        const killer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 25000) : null;
         try {
           const res = await fetch(cloudCfg.url, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: bodyStr,
-            keepalive: canKeepalive
+            keepalive: canKeepalive,
+            signal: ctrl ? ctrl.signal : undefined
           });
-          if (!isPageLeave) {
-            const json = await res.json();
-            if (!json || !json.ok) throw new Error((json && json.error) || '저장 실패');
-            if (useLight && json.needFull) {
+          if (isPageLeave) return { ok: true, needFull: false };
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const rawTxt = await res.text();
+          let json = null;
+          try { json = JSON.parse(rawTxt); } catch (e) {
+            throw new Error('서버 응답 오류(' + String(rawTxt || '').slice(0, 40) + ')');
+          }
+          if (!json || !json.ok) throw new Error((json && json.error) || '저장 실패');
+          return { ok: true, needFull: !!json.needFull };
+        } catch (err) {
+          const msg = (err && err.name === 'AbortError') ? '업로드 시간 초과(25초)' : ((err && err.message) || '네트워크 오류');
+          return { ok: false, error: msg };
+        } finally {
+          if (killer) clearTimeout(killer);
+        }
+      }
+
+      async function pushCloud(isPageLeave, forceFull) {
+        if (!cloudCfg.url || !cloudCfg.key) return { ok: false, skipped: true, error: '미연결' };
+        if (isCloudPushing && !isPageLeave) {
+          queuedCloudPush = true;
+          if (activeCloudPushPromise) {
+            try { await activeCloudPushPromise; } catch (e) {}
+          }
+          if (hasUnsyncedChanges && !isCloudPushing) return pushCloud(false, forceFull);
+          return { ok: !hasUnsyncedChanges && cloudSyncStatus !== 'err', mode: lastPushMode, error: lastCloudError };
+        }
+
+        const run = (async () => {
+          isCloudPushing = true;
+          clearTimeout(syncDebounceTimer);
+          const useLight = !forceFull && !decksDirty && (cloudPatchUrl === cloudCfg.url);
+          const lightProg = buildLightProgPayload(!useLight);
+          let bodyStr = '';
+          let modeUsed = useLight ? 'light' : 'full';
+          if (useLight) {
+            bodyStr = JSON.stringify({ action: 'patchProg', key: cloudCfg.key, prog: lightProg });
+          } else {
+            const safeData = Object.assign({ decks: state.decks }, lightProg);
+            bodyStr = JSON.stringify({ key: cloudCfg.key, data: safeData });
+          }
+          try {
+            let res = await sendCloudPost(bodyStr, isPageLeave);
+            if (!isPageLeave && res.ok && useLight && res.needFull) {
               isCloudPushing = false;
               decksDirty = true;
-              return pushCloud(false, true);
+              return await pushCloud(false, true);
+            }
+            // 풀 업로드(4MB+)가 실패한 경우: 무거운 AI 뉘앙스 캐시(2MB+)를 제외하고 슬림 풀 업로드로 1회 자동 재시도 (진도·발음사전 유실 방지!)
+            if (!isPageLeave && !res.ok && !useLight && lightProg.nuanceAi && Object.keys(lightProg.nuanceAi).length > 0) {
+              const slimProg = buildLightProgPayload(false);
+              const slimData = Object.assign({ decks: state.decks }, slimProg);
+              const retryRes = await sendCloudPost(JSON.stringify({ key: cloudCfg.key, data: slimData }), false);
+              if (retryRes.ok) {
+                res = retryRes;
+                modeUsed = 'full-slim';
+              }
+            }
+            if (!res.ok) {
+              lastCloudError = res.error || '업로드 실패';
+              if (!isPageLeave) updateCloudBtnUI('err');
+              return { ok: false, mode: modeUsed, error: lastCloudError };
+            }
+            lastCloudError = '';
+            lastPushMode = modeUsed;
+            if (!useLight) decksDirty = false;
+            hasUnsyncedChanges = false;
+            updateCloudBtnUI('ok');
+            return { ok: true, mode: modeUsed, error: '' };
+          } finally {
+            isCloudPushing = false;
+            if (queuedCloudPush && !isPageLeave) {
+              queuedCloudPush = false;
+              if (hasUnsyncedChanges) pushCloud(false);
             }
           }
-          lastPushMode = useLight ? 'light' : 'full';
-          if (!useLight) decksDirty = false;
-          hasUnsyncedChanges = false;
-          updateCloudBtnUI('ok');
-        } catch (err) {
-          if (!isPageLeave) updateCloudBtnUI('err');
-        } finally {
-          isCloudPushing = false;
-          if (queuedCloudPush && !isPageLeave) {
-            queuedCloudPush = false;
-            if (hasUnsyncedChanges) pushCloud(false);
-          }
-        }
+        })();
+
+        if (!isPageLeave) activeCloudPushPromise = run;
+        const result = await run;
+        if (activeCloudPushPromise === run) activeCloudPushPromise = null;
+        return result;
       }
 
       function flushCloudOnLeave() {
@@ -12732,8 +12959,9 @@
           if (rem <= 0) {
             stopSessionTimers();
             if (latestTrans.trim() && !isPureFillerUtterance(latestTrans)) {
-              const cap = latestAlts.length ? latestAlts.slice() : [latestTrans.trim()];
-              latestTrans = ''; latestAlts = [];
+              const rawCap = latestAlts.length ? latestAlts.slice() : [latestTrans.trim()];
+              const cap = mergeWithCloseInterimAlts(rawCap, recInterimCands);
+              latestTrans = ''; latestAlts = []; recInterimCands = [];
               abortRec(false);
               evaluateRecall(cap, 'voice');
             } else {
@@ -13079,7 +13307,11 @@ function formatHudProgress() {
         sess.polyRetried = false;
         sess.polyFirstOk = null;
         sess.lastSnapshot = null;
-        latestTrans = ''; latestAlts = []; speechOnsetTs = 0;
+        sess.timerArmed = false;
+        sess.readyTonePlayed = false;
+        sess.shortFragRescued = false;
+        sess.audioCaptureRetried = false;
+        latestTrans = ''; latestAlts = []; recInterimCands = []; speechOnsetTs = 0;
 
         $('hudProg').textContent = formatHudProgress();
         if (deviceInputMode === 'touch' || !isMobileUa) {
@@ -13210,24 +13442,21 @@ function formatHudProgress() {
           if (!sess.active || sess.token !== tk || sess.paused || sess.waitingNext) return;
         }
 
-        const settleMs = btOn ? 400 : (isMobileUa ? 140 : 0);
+        const settleMs = btOn ? 380 : (isMobileUa ? 160 : 0);
         if (settleMs > 0) {
           await sleep(settleMs);
           if (!sess.active || sess.token !== tk || sess.paused || sess.waitingNext) return;
         }
 
         if (deviceInputMode === 'handsfree') {
-          playTone('ready');
-          if (isMobileUa || btOn) {
-            await sleep(85);
-            if (!sess.active || sess.token !== tk || sess.paused || sess.waitingNext) return;
-          }
           const baseLimit = getVoiceTimeoutMs();
           const limitMs = (sess.mode === 'hesitation' && baseLimit > 0)
             ? Math.min(baseLimit, Math.max(3500, (state.settings.easyMs || 2000) + 1500))
             : baseLimit;
           sess.startTs = performance.now();
           sess.totalLimitMs = limitMs;
+          sess.timerArmed = false;
+          sess.readyTonePlayed = false;
           setTimerBarRatio(1);
           startRec({ syncTimer: true, limitMs, keepAudioTail: useOverlap });
         } else if (deviceInputMode === 'ptt') {
@@ -13293,20 +13522,18 @@ function formatHudProgress() {
           await speakText(posKoLbl, 'ko-KR', 1.24);
           if (!sess.active || sess.token !== tk || sess.paused || sess.waitingNext) return;
         }
-        const settleMs = btOn ? 400 : (isMobileUa ? 140 : 0);
+        const settleMs = btOn ? 380 : (isMobileUa ? 160 : 0);
         if (settleMs > 0) {
           await sleep(settleMs);
           if (!sess.active || sess.token !== tk || sess.paused || sess.waitingNext) return;
         }
         if (deviceInputMode === 'handsfree') {
-          playTone('ready');
-          if (isMobileUa || btOn) {
-            await sleep(85);
-            if (!sess.active || sess.token !== tk || sess.paused || sess.waitingNext) return;
-          }
           const limitMs = getVoiceTimeoutMs();
           sess.startTs = performance.now();
           sess.totalLimitMs = limitMs;
+          sess.timerArmed = false;
+          sess.readyTonePlayed = false;
+          sess.shortFragRescued = false;
           setTimerBarRatio(1);
           startRec({ syncTimer: true, limitMs });
         }
@@ -13555,13 +13782,11 @@ function formatHudProgress() {
               const rSettle = state.settings.btMode ? 380 : (isMobileUa ? 220 : 160);
               await sleep(rSettle);
               if (sess.active && !sess.waitingNext && !sess.paused && evalId === evalLockToken) {
-                playTone('ready');
-                if (isMobileUa || state.settings.btMode) {
-                  await sleep(85);
-                  if (!sess.active || sess.waitingNext || sess.paused || evalId !== evalLockToken) return;
-                }
                 const retryLimit = getVoiceTimeoutMs() === 0 ? 0 : 5500;
                 sess.totalLimitMs = retryLimit;
+                sess.timerArmed = false;
+                sess.readyTonePlayed = false;
+                sess.shortFragRescued = false;
                 setTimerBarRatio(1);
                 startRec({ syncTimer: true, limitMs: retryLimit });
               }
@@ -13606,13 +13831,11 @@ function formatHudProgress() {
                 const pSettle = state.settings.btMode ? 380 : (isMobileUa ? 220 : 160);
                 await sleep(pSettle);
                 if (sess.active && !sess.waitingNext && !sess.paused && evalId === evalLockToken) {
-                  playTone('ready');
-                  if (isMobileUa || state.settings.btMode) {
-                    await sleep(85);
-                    if (!sess.active || sess.waitingNext || sess.paused || evalId !== evalLockToken) return;
-                  }
                   const retryLimit = getVoiceTimeoutMs() === 0 ? 0 : 5200;
                   sess.totalLimitMs = retryLimit;
+                  sess.timerArmed = false;
+                  sess.readyTonePlayed = false;
+                  sess.shortFragRescued = false;
                   setTimerBarRatio(1);
                   startRec({ syncTimer: true, limitMs: retryLimit });
                 }
@@ -14808,12 +15031,85 @@ function formatHudProgress() {
           showToast('⬇️ 백업 파일이 저장되었습니다.', 'ok');
         });
 
+        function sanitizeAliasMap(rawObj) {
+          if (!rawObj || typeof rawObj !== 'object' || Array.isArray(rawObj)) return null;
+          const srcMap = (rawObj.aliases && typeof rawObj.aliases === 'object' && !Array.isArray(rawObj.aliases))
+            ? rawObj.aliases
+            : rawObj;
+          const out = {};
+          let entryCnt = 0;
+          let invalidKeys = 0;
+          const keys = Object.keys(srcMap);
+          for (let i = 0; i < keys.length; i++) {
+            const k = String(keys[i] || '').trim();
+            const v = srcMap[keys[i]];
+            if (!k || !Array.isArray(v)) { invalidKeys++; continue; }
+            const cleanVals = [];
+            const seen = new Set();
+            for (let j = 0; j < v.length; j++) {
+              const s = String(v[j] || '').trim();
+              if (!s || seen.has(s)) continue;
+              seen.add(s);
+              cleanVals.push(s);
+            }
+            if (cleanVals.length) {
+              out[k] = cleanVals;
+              entryCnt += cleanVals.length;
+            }
+          }
+          if (!rawObj.aliases && invalidKeys > 0 && entryCnt === 0) return null;
+          return { map: out, cardCnt: Object.keys(out).length, entryCnt };
+        }
+
+        function countAliasEntries(mapObj) {
+          let total = 0;
+          const m = mapObj || {};
+          Object.keys(m).forEach((k) => {
+            if (Array.isArray(m[k])) total += m[k].length;
+          });
+          return total;
+        }
+
+        async function applyDirectAliasesOverwrite(rawObj) {
+          const parsed = sanitizeAliasMap(rawObj);
+          if (!parsed) throw new Error('개인 발음 사전(aliases) 형식이 아닙니다.');
+          const nowTs = Math.max(Date.now(), (Number(state.aliasesUpdatedAt) || 0) + 1, (Number(state.aliasesResetAt) || 0) + 1);
+          state.aliases = parsed.map;
+          state.aliasTombstones = {};
+          state.aliasesResetAt = nowTs;
+          state.aliasesUpdatedAt = nowTs;
+          invalidateGradeCache();
+          saveLocal(true, true, false);
+          renderSettingsTab();
+          if (cloudCfg.url && cloudCfg.key) {
+            showToast('⏳ 개인 발음 사전 ' + parsed.entryCnt + '개 적용 중 · 구글 드라이브 저장...', '', 2000);
+            const pushRes = await pushCloud(false);
+            if (pushRes && pushRes.ok) {
+              showToast('✅ 개인 발음 사전 ' + parsed.entryCnt + '개 덮어쓰기 + 드라이브 저장 완료!', 'ok', 3400);
+            } else {
+              showToast('⚠️ 이 기기는 ' + parsed.entryCnt + '개로 변경됨 · 드라이브 저장 실패(' + ((pushRes && pushRes.error) || '오류') + ')', 'err', 4800);
+            }
+          } else {
+            showToast('✅ 개인 발음 사전 ' + parsed.entryCnt + '개로 덮어썼습니다!', 'ok', 2800);
+          }
+        }
+
         $('backupFileInput').addEventListener('change', async (e) => {
           const f = e.target.files && e.target.files[0];
           if (!f) return;
           try {
             const d = JSON.parse(await f.text());
-            if (!d || typeof d !== 'object') throw new Error('잘못된 파일');
+            if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('잘못된 파일');
+
+            // aliases 전용 JSON(예: aliases_restored.json)을 백업 복원에 넣어도 안전하게 사전만 덮어쓰기!
+            const hasFullKeys = Array.isArray(d.decks) || (d.progress && typeof d.progress === 'object') || typeof d.planDay === 'number';
+            if (!hasFullKeys && d.aliases && typeof d.aliases === 'object') {
+              await applyDirectAliasesOverwrite(d);
+              e.target.value = '';
+              return;
+            }
+
+            const prevDecksSig = JSON.stringify((state.decks || []).map((x) => [x.deckId, (x.items || []).length]));
             if (d.aliases && typeof d.aliases === 'object') {
               const repTs = Math.max(Date.now(), (Number(state.aliasesUpdatedAt) || 0) + 1, (Number(state.aliasesResetAt) || 0) + 1);
               d.aliasesResetAt = repTs;
@@ -14826,9 +15122,23 @@ function formatHudProgress() {
             pruneEmptyProgress();
             invalidateCardCache();
             if (typeof recoverPlanDayFromProgressIfNeeded === 'function') recoverPlanDayFromProgressIfNeeded(true);
-            saveLocal(true, false, true);
+            const nextDecksSig = JSON.stringify((state.decks || []).map((x) => [x.deckId, (x.items || []).length]));
+            const decksActuallyChanged = prevDecksSig !== nextDecksSig;
+            saveLocal(true, true, decksActuallyChanged);
             renderCurrentTab();
-            showToast('✅ 백업 데이터를 복원했습니다!', 'ok');
+            renderSettingsTab();
+            const alCnt = countAliasEntries(state.aliases);
+            if (cloudCfg.url && cloudCfg.key) {
+              showToast('⏳ 백업 복원됨(사전 ' + alCnt + '개) · 구글 드라이브 저장 중...', '', 2400);
+              const pushRes = await pushCloud(false);
+              if (pushRes && pushRes.ok) {
+                showToast('✅ 백업 복원 + 드라이브 저장 완료! (개인 사전 ' + alCnt + '개)', 'ok', 3600);
+              } else {
+                showToast('⚠️ 이 기기 복원 완료(사전 ' + alCnt + '개) · 드라이브 저장 실패(' + ((pushRes && pushRes.error) || '오류') + ')', 'err', 5000);
+              }
+            } else {
+              showToast('✅ 백업 데이터를 복원했습니다! (개인 사전 ' + alCnt + '개)', 'ok', 3000);
+            }
           } catch (err) { showToast('❌ 복원 실패: 올바른 백업 파일이 아닙니다.', 'err'); }
           e.target.value = '';
         });
@@ -15040,18 +15350,57 @@ function formatHudProgress() {
           }
         });
 
+        if ($('aliasFileInput')) $('aliasFileInput').addEventListener('change', async (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          try {
+            const d = JSON.parse(await f.text());
+            await applyDirectAliasesOverwrite(d);
+          } catch (err) {
+            showToast('❌ 사전 덮어쓰기 실패: ' + ((err && err.message) || '올바른 JSON 파일이 아닙니다.'), 'err', 3500);
+          }
+          e.target.value = '';
+        });
+
+        if ($('btnExportAliases')) $('btnExportAliases').addEventListener('click', () => {
+          const cnt = countAliasEntries(state.aliases);
+          const payload = {
+            aliases: state.aliases || {},
+            aliasesResetAt: Number(state.aliasesResetAt) || Date.now(),
+            aliasesUpdatedAt: Number(state.aliasesUpdatedAt) || Date.now()
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'toeic_aliases_' + todayKey() + '.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('⬇️ 개인 발음 사전(' + cnt + '개)을 내보냈습니다.', 'ok');
+        });
+
         $('btnClearAliases').addEventListener('click', () => {
           if (!Object.keys(state.aliases || {}).length) { showToast('등록된 개인 발음이 없습니다.'); return; }
-          openConfirm('개인 발음 사전 비우기', '등록된 모든 개인 발음을 삭제할까요?', () => {
-            const nowTs = Math.max(Date.now(), (Number(state.aliasesUpdatedAt) || 0) + 1);
+          openConfirm('개인 발음 사전 비우기', '등록된 모든 개인 발음을 삭제할까요?', async () => {
+            const nowTs = Math.max(Date.now(), (Number(state.aliasesUpdatedAt) || 0) + 1, (Number(state.aliasesResetAt) || 0) + 1);
             state.aliases = {};
             state.aliasTombstones = {};
             state.aliasesResetAt = nowTs;
             state.aliasesUpdatedAt = nowTs;
             invalidateGradeCache();
-            saveLocal(true, false);
+            saveLocal(true, true, false);
             renderSettingsTab();
-            showToast('🧹 개인 발음 사전을 비웠습니다.');
+            if (cloudCfg.url && cloudCfg.key) {
+              showToast('🧹 비움 완료 · 구글 드라이브 반영 중...', '', 2000);
+              const pushRes = await pushCloud(false);
+              if (pushRes && pushRes.ok) {
+                showToast('🧹 개인 발음 사전 비우기 + 드라이브 저장 완료!', 'ok', 3000);
+              } else {
+                showToast('⚠️ 이 기기는 비웠지만 드라이브 저장 실패(' + ((pushRes && pushRes.error) || '오류') + ')', 'err', 4500);
+              }
+            } else {
+              showToast('🧹 개인 발음 사전을 비웠습니다.');
+            }
           });
         });
 
@@ -15261,6 +15610,9 @@ function formatHudProgress() {
               const limitMs = getVoiceTimeoutMs();
               sess.startTs = performance.now();
               sess.totalLimitMs = limitMs;
+              sess.timerArmed = false;
+              sess.readyTonePlayed = false;
+              sess.shortFragRescued = false;
               setTimerBarRatio(1);
               startRec({ syncTimer: true, limitMs });
             } else {
@@ -15349,16 +15701,17 @@ function formatHudProgress() {
             e.preventDefault();
             try { orb.setPointerCapture(e.pointerId); } catch (err) {}
             stopTts();
-            playTone('ready');
+            sess.readyTonePlayed = false;
             startRec();
           }
         });
         const endPtt = () => {
           if (!sess.active || sess.waitingNext || deviceInputMode !== 'ptt') return;
           if (isListening || isStartingRec) {
-            if (latestTrans.trim()) {
-              const cap = latestAlts.length ? latestAlts.slice() : [latestTrans.trim()];
-              latestTrans = ''; latestAlts = [];
+            if (latestTrans.trim() && normKo(latestTrans).length >= 2) {
+              const rawCap = latestAlts.length ? latestAlts.slice() : [latestTrans.trim()];
+              const cap = mergeWithCloseInterimAlts(rawCap, recInterimCands);
+              latestTrans = ''; latestAlts = []; recInterimCands = [];
               abortRec(false);
               evaluateRecall(cap, 'voice');
             } else {
@@ -15376,8 +15729,9 @@ function formatHudProgress() {
           if (isStartingRec && !isListening && (performance.now() - recTriggerAt) < 600) return;
           if (isListening || isStartingRec) {
             if (latestTrans.trim() && !isPureFillerUtterance(latestTrans)) {
-              const cap = latestAlts.length ? latestAlts.slice() : [latestTrans.trim()];
-              latestTrans = ''; latestAlts = [];
+              const rawCap = latestAlts.length ? latestAlts.slice() : [latestTrans.trim()];
+              const cap = mergeWithCloseInterimAlts(rawCap, recInterimCands);
+              latestTrans = ''; latestAlts = []; recInterimCands = [];
               abortRec(false);
               evaluateRecall(cap, 'voice');
             } else {
@@ -15393,19 +15747,13 @@ function formatHudProgress() {
             const limitMs = getVoiceTimeoutMs();
             sess.startTs = performance.now();
             sess.totalLimitMs = limitMs;
+            sess.timerArmed = false;
+            sess.readyTonePlayed = false;
+            sess.shortFragRescued = false;
+            sess.audioCaptureRetried = false;
             setTimerBarRatio(1);
             stopTts();
-            playTone('ready');
-            if (isMobileUa || state.settings.btMode) {
-              const myTapTk = sess.token;
-              setTimeout(() => {
-                if (sess.active && !sess.waitingNext && !sess.paused && sess.token === myTapTk) {
-                  startRec({ syncTimer: true, limitMs });
-                }
-              }, 85);
-            } else {
-              startRec({ syncTimer: true, limitMs });
-            }
+            startRec({ syncTimer: true, limitMs });
           }
         });
 
