@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="토익트레이너" />
   <link rel="manifest" href="./manifest.json" />
-  <title>토익 음성 즉답 트레이너 v7.8</title>
+  <title>토익 음성 즉답 트레이너 v7.9</title>
   <style>
     /* =====================================================================
        1. 3-Theme Tokens (Light / Dark / OLED #000000)
@@ -3085,6 +3085,184 @@
     }
     .dt-recent-row.selected .dt-recent-date { color: var(--pri-ink); }
 
+
+    /* =====================================================================
+       12. v7.9 Masterpiece IPA · Stress Marking · Cross-Day · Confusion UI
+       ===================================================================== */
+    .ipa-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+      min-height: 0;
+      animation: silkFadeIn 0.22s ease both;
+    }
+    .ipa-bar.left { justify-content: flex-start; margin-top: 0; }
+    .ipa-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--inp);
+      border: 1px solid var(--bd2);
+      color: var(--sub);
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, "Noto Sans", sans-serif;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: background 0.14s, border-color 0.14s, transform 0.08s;
+    }
+    .ipa-pill:hover { background: var(--surface-2); border-color: var(--pri); }
+    .ipa-pill:active { transform: scale(0.96); }
+    .ipa-pill.uk {
+      background: rgba(139, 92, 246, 0.08);
+      border-color: rgba(139, 92, 246, 0.30);
+    }
+    .ipa-flag { font-size: 11px; line-height: 1; font-family: inherit; }
+    .ipa-stress {
+      color: var(--cya);
+      font-weight: 900;
+      background: var(--cya-soft);
+      padding: 0 3px;
+      border-radius: 4px;
+      border-bottom: 1.5px solid var(--cya);
+    }
+    html[data-theme="light"] .ipa-stress {
+      color: #0369A1;
+      background: #E0F2FE;
+      border-bottom-color: #0284C7;
+    }
+    .ipa-sec {
+      color: var(--pri-ink);
+      font-weight: 700;
+      text-decoration: underline dotted;
+      text-underline-offset: 2px;
+    }
+    .ipa-tip-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--amb-soft);
+      border: 1px solid rgba(245, 158, 11, 0.34);
+      color: var(--amb);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    .ipa-tip-badge.shift {
+      background: rgba(139, 92, 246, 0.14);
+      border-color: rgba(139, 92, 246, 0.38);
+      color: var(--vio);
+    }
+    .wb-inline-ipa {
+      margin-left: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--mut);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, sans-serif;
+    }
+    .wb-inline-ipa .ipa-stress {
+      padding: 0 2px;
+      border-bottom-width: 1px;
+      font-weight: 800;
+    }
+    .wb-ipa-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      padding-bottom: 4px;
+      border-bottom: 1px dashed var(--bd);
+    }
+    .wb-cross-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      padding-top: 5px;
+      border-top: 1px dashed var(--bd);
+    }
+    .wb-cross-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--pri-soft);
+      border: 1px solid rgba(99, 102, 241, 0.32);
+      color: var(--pri-ink);
+      font-size: 11px;
+      font-weight: 700;
+      transition: transform 0.08s, background 0.12s;
+    }
+    .wb-cross-chip:active { transform: scale(0.96); }
+    .ex-spk-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--bd2);
+      color: var(--sub);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ex-spk-mini:hover { color: var(--txt); border-color: var(--pri); }
+    .ex-spk-mini:active { transform: scale(0.95); }
+    .conf-mgr-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 4px;
+      border-bottom: 1px solid var(--bd);
+    }
+    .conf-mgr-row:last-child { border-bottom: none; }
+    .conf-mgr-main { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+    .conf-mgr-words { font-size: 13.5px; font-weight: 800; color: var(--txt); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .conf-mgr-means { font-size: 11.5px; color: var(--sub); line-height: 1.4; overflow-wrap: anywhere; }
+    .conf-mgr-bad {
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--ros-soft);
+      color: var(--ros);
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .q-tile-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+    }
+    .q-tile-mini-act {
+      padding: 2px 7px;
+      border-radius: 7px;
+      background: var(--inp);
+      border: 1px solid var(--bd2);
+      color: var(--sub);
+      font-size: 10.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .q-tile-mini-act:hover { color: var(--txt); border-color: var(--pri); }
+    .pod-src-bar.cols-5 {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .pod-src-bar.cols-5 .pod-src-btn {
+      font-size: 10.5px;
+      padding: 0 2px;
+    }
+
   </style>
 </head>
 <body>
@@ -3158,6 +3336,10 @@
             <div class="q-head"><span class="q-dot cya"></span><span>🎧 오답·거머리 팟캐스트 루프</span></div>
             <div class="q-foot"><span id="h1PodSub" class="q-sub">무조작 무한 청취</span><strong id="h1PodNum" class="q-num num">0</strong></div>
           </button>
+          <button id="h1TileMyVocab" class="q-tile wide" type="button">
+            <div class="q-head"><span class="q-dot amb"></span><span>📌 예문 수집 단어장 복습</span></div>
+            <div class="q-foot"><span id="h1MyVocabSub" class="q-sub">예문에서 모은 약점 단어</span><strong id="h1MyVocabNum" class="q-num num">0</strong></div>
+          </button>
           <button id="h1TileLeech" class="q-tile" type="button">
             <div class="q-head"><span class="q-dot ros"></span><span>거머리 격리</span></div>
             <div class="q-foot"><strong id="h1LeechNum" class="q-num num">0</strong><span id="h1LeechSub" class="q-sub">반복 오답</span></div>
@@ -3167,7 +3349,10 @@
             <div class="q-foot"><strong id="h1HesitNum" class="q-num num">0</strong><span id="h1HesitSub" class="q-sub">2초 돌파</span></div>
           </button>
           <button id="h1TileConfusion" class="q-tile" type="button">
-            <div class="q-head"><span class="q-dot vio"></span><span>혼동 쌍 대결</span></div>
+            <div class="q-tile-top-row">
+              <div class="q-head"><span class="q-dot vio"></span><span>혼동 쌍 대결</span></div>
+              <span id="btnOpenConfusionMgr" class="q-tile-mini-act" role="button" tabindex="0">관리</span>
+            </div>
             <div class="q-foot"><strong id="h1ConfuseNum" class="q-num num">0</strong><span id="h1ConfuseSub" class="q-sub">1:1 변별</span></div>
           </button>
           <button id="h1TileGrad" class="q-tile" type="button">
@@ -3192,6 +3377,15 @@
           <input id="wbSearch" class="txt-in" type="search" placeholder="영어 단어, 한국어 뜻, 메모 검색..." />
           <div style="display:flex; gap:6px; align-items:center;">
             <select id="wbDeckSel" class="txt-in" style="flex:1; min-height:34px; font-size:12.5px;"></select>
+            <select id="wbSortSel" class="txt-in" style="width:116px; flex-shrink:0; min-height:34px; font-size:12px; padding:4px 8px;">
+              <option value="default">기본순</option>
+              <option value="lapses">오답 많은순</option>
+              <option value="slow">반응 느린순</option>
+              <option value="lvAsc">레벨 낮은순</option>
+              <option value="lvDesc">레벨 높은순</option>
+              <option value="alpha">알파벳순</option>
+              <option value="recent">최근 학습순</option>
+            </select>
             <select id="wbStatusSel" class="hidden">
               <option value="all">전체</option>
               <option value="active">미졸업</option>
@@ -3345,7 +3539,7 @@
                 </div>
 
                 <div class="card-hero-zone">
-                  <div class="w-en-wrap"><div id="scanWordEn" class="w-en">word</div></div>
+                  <div class="w-en-wrap"><div id="scanWordEn" class="w-en">word</div><div id="scanIpaBar" class="ipa-bar hidden"></div></div>
                   <div id="scanWaitLine" class="scan-wait-line waiting">뜻을 떠올려 보세요</div>
                 </div>
               </div>
@@ -3403,11 +3597,12 @@
           </div>
         </div>
 
-        <div id="podSourcePills" class="pod-src-bar">
+        <div id="podSourcePills" class="pod-src-bar cols-5">
           <button class="pod-src-btn active" data-pod-src="wrong" type="button">오답·거머리</button>
           <button class="pod-src-btn" data-pod-src="plan" type="button">오늘 복습</button>
           <button class="pod-src-btn" data-pod-src="day" type="button">현재 Day</button>
-          <button class="pod-src-btn" data-pod-src="all" type="button">전체 미졸업</button>
+          <button class="pod-src-btn" data-pod-src="myvocab" type="button">예문수집</button>
+          <button class="pod-src-btn" data-pod-src="all" type="button">전체</button>
         </div>
 
         <div class="arena-stage">
@@ -3428,7 +3623,7 @@
                 </div>
 
                 <div class="card-hero-zone">
-                  <div class="w-en-wrap"><div id="podWordEn" class="w-en">word</div></div>
+                  <div class="w-en-wrap"><div id="podWordEn" class="w-en">word</div><div id="podIpaBar" class="ipa-bar hidden"></div></div>
                   <div id="podStatusLine" class="scan-wait-line waiting">🔊 영어 발음 재생 중...</div>
                   <div class="pod-phases">
                     <div id="podPh1" class="pod-ph active">1. 영어</div>
@@ -3516,6 +3711,7 @@
                 <div class="card-hero-zone">
                   <div class="w-en-wrap">
                     <div id="cardEn" class="w-en">word</div>
+                    <div id="arenaIpaBar" class="ipa-bar hidden"></div>
                     <div id="cardBlind" class="w-blind hidden">블라인드 모드 — 발음을 듣고 뜻을 답하세요</div>
                   </div>
                 </div>
@@ -3641,7 +3837,7 @@
     <div class="sheet-box" style="height:84dvh;">
       <div class="sheet-handle"></div>
       <div class="sec-head" style="margin-bottom:10px;">
-        <div class="sec-title">설정 및 데이터 <span style="font-size:11px;font-weight:700;color:var(--pri-ink);margin-left:4px;">v7.8</span></div>
+        <div class="sec-title">설정 및 데이터 <span style="font-size:11px;font-weight:700;color:var(--pri-ink);margin-left:4px;">v7.9</span></div>
         <div class="btn-row">
           <button id="btnSheetFs" class="mini-pill" type="button">전체화면</button>
           <button id="btnCloseSettings" class="mini-pill" type="button">닫기</button>
@@ -4018,6 +4214,25 @@
     </div>
   </div>
 
+  <!-- ================= OVERLAY 2.6: ⚔️ 내 혼동 쌍 관리 시트 ================= -->
+  <div id="confusionSheet" class="modal-bg sheet-bg hidden">
+    <div class="sheet-box" style="height:82dvh;">
+      <div class="sheet-handle"></div>
+      <div class="sec-head" style="margin-bottom:8px; flex-shrink:0;">
+        <div>
+          <div class="sec-title">⚔️ 내 혼동 쌍 관리 (<span id="confMgrCnt" class="num">0</span>)</div>
+          <div id="confMgrSub" class="sec-sub">품사 불일치·오염 쌍을 정리하고 진짜 헷갈리는 쌍만 대결하세요</div>
+        </div>
+        <button id="btnCloseConfMgr" class="mini-pill" type="button">닫기</button>
+      </div>
+      <div class="seg-row cols-2" style="margin-bottom:10px; flex-shrink:0;">
+        <button id="btnConfMgrStart" class="chip pri" style="min-height:38px;" type="button">⚔️ 혼동 쌍 대결 시작</button>
+        <button id="btnConfMgrPurge" class="chip amb" style="min-height:38px;" type="button">🧹 품사 불일치 정리</button>
+      </div>
+      <div id="confMgrList" class="sheet-scroll" style="border-top:1px solid var(--bd);"></div>
+    </div>
+  </div>
+
   <!-- ================= OVERLAY 3: 에빙하우스 복습 통합 시트 ================= -->
   <div id="slotsSheet" class="modal-bg sheet-bg hidden">
     <div class="sheet-box">
@@ -4081,6 +4296,10 @@
             <input id="exColMeanIn" class="txt-in" type="text" placeholder="한국어 뜻 입력..." />
           </div>
           <div id="exColSrcBox" class="ex-col-src hidden">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:3px;">
+              <span style="font-size:10px;font-weight:800;letter-spacing:0.06em;color:var(--mut);">SOURCE EXAMPLE</span>
+              <button id="btnExColSpeakSrc" class="ex-spk-mini" type="button">🔊 예문 듣기</button>
+            </div>
             <strong id="exColSrcEn"></strong>
             <span id="exColSrcKo"></span>
           </div>
@@ -4606,7 +4825,7 @@
       const RESUME_MAP_KEY = 'toeic_pwa_resume_map_v1';
       const SCAN_RESUME_KEY = 'toeic_pwa_scan_resume_v1';
       const POD_RESUME_KEY = 'toeic_pwa_pod_resume_v1';
-      const APP_VERSION = 'v7.8';
+      const APP_VERSION = 'v7.9';
       const APP_VER_KEY = 'toeic_pwa_app_ver_v1';
 
       // 15일 완성 에빙하우스: 실제 날짜가 아닌 학습 일차(planDay) 기준 [+1, +3, +7, +14]일차 전 미졸업 전체 복습
@@ -4785,6 +5004,7 @@
       const IDB_STORE = 'kv';
       const IDB_DECKS_KEY = 'decks_v6';
       const IDB_AUDIO_URLS_KEY = 'audio_url_map_v1';
+      const IDB_IPA_MAP_KEY = 'ipa_map_v1';
       const IDB_NUANCE_AI_KEY = 'nuance_ai_cache_v1';
       let idbPromise = null;
       let idbDecksActive = false;
@@ -4876,12 +5096,16 @@
 
       async function hydratePhase3Storage() {
         try {
-          const [idbDecks, savedAudioMap, savedNuanceMap] = await Promise.all([
+          const [idbDecks, savedAudioMap, savedIpaMap, savedNuanceMap] = await Promise.all([
             idbGet(IDB_DECKS_KEY),
             idbGet(IDB_AUDIO_URLS_KEY),
+            idbGet(IDB_IPA_MAP_KEY),
             idbGet(IDB_NUANCE_AI_KEY)
           ]);
 
+          if (savedIpaMap && typeof savedIpaMap === 'object' && typeof hydrateIpaCacheMap === 'function') {
+            hydrateIpaCacheMap(savedIpaMap);
+          }
           if (savedAudioMap && typeof savedAudioMap === 'object') {
             Object.keys(savedAudioMap).forEach((k) => {
               if (!nativeAudioCache.has(k) && savedAudioMap[k] && savedAudioMap[k].any) {
@@ -5602,6 +5826,7 @@
         if (m === 'leech') return '거머리 격리';
         if (m === 'confusion') return '혼동 쌍 대결';
         if (m === 'hesitation') return '머뭇거림 드릴';
+        if (m === 'myvocab') return '예문 수집 복습';
         if (m === 'wrongMini') return '미해결 오답 재도전';
         if (m === 'scanBatch') return dayLbl + ' 스캔 즉답';
         if (m === 'dayWrong') return dayLbl + ' 오답';
@@ -6067,8 +6292,31 @@
           byDeck.set(deck.deckId, deckCards);
         });
 
-        // 전 덱 교차 다품사 연결 (예: Day 12 switch v. ↔ Day 28 switch n.도 블라인드에서 자동 인식)
+        // 전 덱 교차 다품사 연결 + 중복 표제어 교차 Day 링크(crossDayRefs) 생성
         allWordGroupMap.forEach((agrp) => {
+          const deckSet = new Set(agrp.map((x) => x.deckId));
+          if (deckSet.size >= 2) {
+            agrp.forEach((c) => {
+              const refs = [];
+              const seenRef = new Set();
+              agrp.forEach((o) => {
+                if (o.deckId === c.deckId) return;
+                const rk = o.deckId + '::' + o.pos;
+                if (seenRef.has(rk)) return;
+                seenRef.add(rk);
+                refs.push({
+                  cardId: o.id,
+                  deckId: o.deckId,
+                  dayNum: getDeckDayNum(o.deckId),
+                  deckTitle: o.deckTitle,
+                  pos: o.pos,
+                  meaning: o.meaning
+                });
+              });
+              refs.sort((a, b) => (a.dayNum || 999) - (b.dayNum || 999));
+              c.crossDayRefs = refs;
+            });
+          }
           const posSet = new Set(agrp.map((x) => x.pos));
           if (posSet.size < 2) return;
           agrp.forEach((c) => {
@@ -6645,6 +6893,526 @@
         });
       }
 
+      // =========================================================================
+      // 4.5. Masterpiece 발음기호(IPA) · 강세 하이라이트 · 품사별 강세 이동 · 미/영 비교 엔진
+      // =========================================================================
+      const ipaCache = new Map();
+      const ipaPending = new Map();
+      let idbIpaSaveTimer = null;
+
+      // 토익 LC/RC 빈출 강세 이동어(품사별)·미/영 발음 차이·묵음/발음 함정 정밀 내장 사전
+      const TOEIC_IPA_DICT = {
+        // 1) 품사별 강세 이동어 (명사 앞강세 / 동사 뒤강세 & -ate 형용사/동사 차이)
+        'project': { pos: { 'n.': '/ˈprɑː·dʒekt/', 'v.': '/prə·ˈdʒekt/' }, shift: '명사 앞강세 · 동사 뒤강세' },
+        'record': { pos: { 'n.': '/ˈre·kərd/', 'v.': '/rɪ·ˈkɔːrd/' }, shift: '명사 앞강세 · 동사 뒤강세' },
+        'contract': { pos: { 'n.': '/ˈkɑːn·trækt/', 'v.': '/kən·ˈtrækt/' }, shift: '명사 앞강세 · 동사 뒤강세' },
+        'present': { pos: { 'n.': '/ˈpre·zənt/', 'a.': '/ˈpre·zənt/', 'v.': '/prɪ·ˈzent/' }, shift: '명사/형용사 앞강세 · 동사 뒤강세' },
+        'conduct': { pos: { 'n.': '/ˈkɑːn·dʌkt/', 'v.': '/kən·ˈdʌkt/' }, shift: '명사 앞강세 · 동사 뒤강세' },
+        'permit': { pos: { 'n.': '/ˈpɜːr·mɪt/', 'v.': '/pər·ˈmɪt/' }, shift: '명사 앞강세 · 동사 뒤강세' },
+        'refund': { pos: { 'n.': '/ˈriː·fʌnd/', 'v.': '/rɪ·ˈfʌnd/' }, shift: '명사 앞강세 · 동사 뒤강세' },
+        'increase': { pos: { 'n.': '/ˈɪn·kriːs/', 'v.': '/ɪn·ˈkriːs/' }, shift: '명사 앞강세 · 동사 뒤강세' },
+        'decrease': { pos: { 'n.': '/ˈdiː·kriːs/', 'v.': '/dɪ·ˈkriːs/' }, shift: '명사 앞강세 · 동사 뒤강세' },
+        'discount': { pos: { 'n.': '/ˈdɪs·kaʊnt/', 'v.': '/dɪs·ˈkaʊnt/' }, shift: '명사 앞강세 · 동사 뒤강세' },
+        'progress': { pos: { 'n.': '/ˈprɑː·ɡres/', 'v.': '/prə·ˈɡres/' }, uk: '/ˈprəʊ·ɡres/', shift: '명사 앞강세 · 동사 뒤강세' },
+        'export': { pos: { 'n.': '/ˈek·spɔːrt/', 'v.': '/ɪk·ˈspɔːrt/' }, shift: '명사 앞강세 · 동사 뒤강세' },
+        'import': { pos: { 'n.': '/ˈɪm·pɔːrt/', 'v.': '/ɪm·ˈpɔːrt/' }, shift: '명사 앞강세 · 동사 뒤강세' },
+        'transport': { pos: { 'n.': '/ˈtræn·spɔːrt/', 'v.': '/træn·ˈspɔːrt/' }, shift: '명사 앞강세 · 동사 뒤강세' },
+        'produce': { pos: { 'n.': '/ˈproʊ·duːs/', 'v.': '/prə·ˈduːs/' }, shift: '농산물(n.) 앞강세 · 생산(v.) 뒤강세' },
+        'object': { pos: { 'n.': '/ˈɑːb·dʒekt/', 'v.': '/əb·ˈdʒekt/' }, shift: '명사 앞강세 · 반대(v.) 뒤강세' },
+        'subject': { pos: { 'n.': '/ˈsʌb·dʒekt/', 'a.': '/ˈsʌb·dʒekt/', 'v.': '/səb·ˈdʒekt/' }, shift: '명사/형용사 앞강세 · 동사 뒤강세' },
+        'survey': { pos: { 'n.': '/ˈsɜːr·veɪ/', 'v.': '/sər·ˈveɪ/' }, shift: '명사 앞강세 · 동사 뒤강세' },
+        'transfer': { pos: { 'n.': '/ˈtræns·fɜːr/', 'v.': '/træns·ˈfɜːr/' }, shift: '명사 앞강세 · 동사 뒤강세' },
+        'upgrade': { pos: { 'n.': '/ˈʌp·ɡreɪd/', 'v.': '/ʌp·ˈɡreɪd/' }, shift: '명사 앞강세 · 동사 뒤강세' },
+        'conflict': { pos: { 'n.': '/ˈkɑːn·flɪkt/', 'v.': '/kən·ˈflɪkt/' }, shift: '명사 앞강세 · 동사 뒤강세' },
+        'content': { pos: { 'n.': '/ˈkɑːn·tent/', 'a.': '/kən·ˈtent/' }, shift: '내용(n.) 앞강세 · 만족(a.) 뒤강세' },
+        'convert': { pos: { 'n.': '/ˈkɑːn·vɜːrt/', 'v.': '/kən·ˈvɜːrt/' }, shift: '명사 앞강세 · 동사 뒤강세' },
+        'defect': { pos: { 'n.': '/ˈdiː·fekt/', 'v.': '/dɪ·ˈfekt/' }, shift: '결함(n.) 앞강세 · 이탈(v.) 뒤강세' },
+        'extract': { pos: { 'n.': '/ˈek·strækt/', 'v.': '/ɪk·ˈstrækt/' }, shift: '명사 앞강세 · 동사 뒤강세' },
+        'reject': { pos: { 'n.': '/ˈriː·dʒekt/', 'v.': '/rɪ·ˈdʒekt/' }, shift: '불량품(n.) 앞강세 · 거절(v.) 뒤강세' },
+        'research': { pos: { 'n.': '/ˈriː·sɜːrtʃ/', 'v.': '/rɪ·ˈsɜːrtʃ/' }, uk: '/rɪ·ˈsɜːtʃ/', tip: '미 앞강세 · 영 뒤강세 혼용' },
+        'resume': { pos: { 'n.': '/ˈre·zə·meɪ/', 'v.': '/rɪ·ˈzuːm/' }, shift: '이력서 /레저메이/ · 재개 /리줌/' },
+        'address': { pos: { 'n.': '/ˈæ·dres/', 'v.': '/ə·ˈdres/' }, uk: '/ə·ˈdres/', shift: '주소(미 앞강세) · 다루다(뒤강세)' },
+        'attribute': { pos: { 'n.': '/ˈæ·trə·bjuːt/', 'v.': '/ə·ˈtrɪ·bjuːt/' }, shift: '속성(n.) 앞강세 · ~탓으로(v.) 2음절' },
+        'detail': { pos: { 'n.': '/dɪ·ˈteɪl/', 'v.': '/dɪ·ˈteɪl/' }, uk: '/ˈdiː·teɪl/', tip: '미 뒤강세 · 영 앞강세' },
+        'impact': { pos: { 'n.': '/ˈɪm·pækt/', 'v.': '/ɪm·ˈpækt/' }, shift: '명사 앞강세 · 동사 뒤강세' },
+        'insert': { pos: { 'n.': '/ˈɪn·sɜːrt/', 'v.': '/ɪn·ˈsɜːrt/' }, shift: '명사 앞강세 · 동사 뒤강세' },
+        'offset': { pos: { 'n.': '/ˈɔːf·set/', 'v.': '/ˌɔːf·ˈset/' }, shift: '명사 앞강세 · 동사 뒤강세' },
+        'overhaul': { pos: { 'n.': '/ˈoʊ·vər·hɔːl/', 'v.': '/ˌoʊ·vər·ˈhɔːl/' }, shift: '명사 앞강세 · 동사 뒤강세' },
+        'recall': { pos: { 'n.': '/ˈriː·kɔːl/', 'v.': '/rɪ·ˈkɔːl/' }, shift: '명사 앞강세 · 동사 뒤강세' },
+        'refill': { pos: { 'n.': '/ˈriː·fɪl/', 'v.': '/ˌriː·ˈfɪl/' }, shift: '명사 앞강세 · 동사 뒤강세' },
+        'segment': { pos: { 'n.': '/ˈseɡ·mənt/', 'v.': '/seɡ·ˈment/' }, shift: '명사 앞강세 · 동사 뒤강세' },
+        'separate': { pos: { 'a.': '/ˈse·prət/', 'v.': '/ˈse·pə·reɪt/' }, shift: '형용사 /-ət/ · 동사 /-eɪt/' },
+        'alternate': { pos: { 'a.': '/ˈɔːl·tər·nət/', 'v.': '/ˈɔːl·tər·neɪt/' }, shift: '형용사 /-ət/ · 동사 /-eɪt/' },
+        'appropriate': { pos: { 'a.': '/ə·ˈproʊ·pri·ət/', 'v.': '/ə·ˈproʊ·pri·eɪt/' }, shift: '형용사 /-ət/ · 동사 /-eɪt/' },
+        'associate': { pos: { 'n.': '/ə·ˈsoʊ·si·ət/', 'v.': '/ə·ˈsoʊ·si·eɪt/' }, shift: '명사 /-ət/ · 동사 /-eɪt/' },
+        'certificate': { pos: { 'n.': '/sər·ˈtɪ·fə·kət/', 'v.': '/sər·ˈtɪ·fə·keɪt/' }, shift: '명사 /-ət/ · 2음절 강세' },
+        'deliberate': { pos: { 'a.': '/dɪ·ˈlɪ·bər·ət/', 'v.': '/dɪ·ˈlɪ·bə·reɪt/' }, shift: '형용사 /-ət/ · 동사 /-eɪt/' },
+        'duplicate': { pos: { 'n.': '/ˈduː·plɪ·kət/', 'a.': '/ˈduː·plɪ·kət/', 'v.': '/ˈduː·plɪ·keɪt/' }, shift: '명사/형용사 /-ət/ · 동사 /-eɪt/' },
+        'elaborate': { pos: { 'a.': '/ɪ·ˈlæ·bər·ət/', 'v.': '/ɪ·ˈlæ·bə·reɪt/' }, shift: '형용사 /-ət/ · 동사 /-eɪt/' },
+        'estimate': { pos: { 'n.': '/ˈes·tə·mət/', 'v.': '/ˈes·tə·meɪt/' }, shift: '명사 /-ət/ · 동사 /-eɪt/' },
+        'delegate': { pos: { 'n.': '/ˈde·lə·ɡət/', 'v.': '/ˈde·lə·ɡeɪt/' }, shift: '대표자(n.) /-ət/ · 위임(v.) /-eɪt/' },
+        'advocate': { pos: { 'n.': '/ˈæd·və·kət/', 'v.': '/ˈæd·və·keɪt/' }, shift: '명사 /-ət/ · 동사 /-eɪt/' },
+        'coordinate': { pos: { 'n.': '/koʊ·ˈɔːr·də·nət/', 'v.': '/koʊ·ˈɔːr·də·neɪt/' }, shift: '2음절 강세' },
+        'complement': { pos: { 'n.': '/ˈkɑːm·plə·mənt/', 'v.': '/ˈkɑːm·plə·ment/' }, tip: '앞강세 · 보완하다' },
+        'compliment': { pos: { 'n.': '/ˈkɑːm·plə·mənt/', 'v.': '/ˈkɑːm·plə·ment/' }, tip: '앞강세 · 칭찬하다' },
+        'implement': { pos: { 'n.': '/ˈɪm·plə·mənt/', 'v.': '/ˈɪm·plə·ment/' }, tip: '앞강세 · 시행하다' },
+        'supplement': { pos: { 'n.': '/ˈsʌp·lə·mənt/', 'v.': '/ˈsʌp·lə·ment/' }, tip: '앞강세 · 보충하다' },
+        'document': { pos: { 'n.': '/ˈdɑː·kjə·mənt/', 'v.': '/ˈdɑː·kjə·ment/' }, tip: '앞강세 · 문서/기록하다' },
+        'compact': { pos: { 'a.': '/kəm·ˈpækt/', 'n.': '/ˈkɑːm·pækt/' }, shift: '형용사 뒤강세 · 명사 앞강세' },
+        'default': { pos: { 'n.': '/dɪ·ˈfɔːlt/', 'v.': '/dɪ·ˈfɔːlt/' }, tip: '뒤강세 · 기본값/체납' },
+        'dispatch': { pos: { 'n.': '/dɪ·ˈspætʃ/', 'v.': '/dɪ·ˈspætʃ/' }, tip: '뒤강세' },
+        'display': { pos: { 'n.': '/dɪ·ˈspleɪ/', 'v.': '/dɪ·ˈspleɪ/' }, tip: '뒤강세' },
+        'frequent': { pos: { 'a.': '/ˈfriː·kwənt/', 'v.': '/frɪ·ˈkwent/' }, shift: '형용사 앞강세 · 자주가다(v.) 뒤강세' },
+        'incline': { pos: { 'n.': '/ˈɪn·klaɪn/', 'v.': '/ɪn·ˈklaɪn/' }, shift: '경사(n.) 앞강세 · 기울다(v.) 뒤강세' },
+        'desert': { pos: { 'n.': '/ˈde·zərt/', 'v.': '/dɪ·ˈzɜːrt/' }, shift: '사막(n.) 앞강세 · 버리다(v.) 뒤강세' },
+        'dessert': { us: '/dɪ·ˈzɜːrt/', tip: '디저트 · 뒤강세 (desert 사막과 구분)' },
+        'minute': { pos: { 'n.': '/ˈmɪ·nɪt/', 'a.': '/maɪ·ˈnjuːt/' }, shift: '분 /미닛/ · 미세한 /마이뉴트/' },
+        'invalid': { pos: { 'a.': '/ɪn·ˈvæ·lɪd/', 'n.': '/ˈɪn·və·lɪd/' }, shift: '무효의(2음절) · 환자(앞강세)' },
+        'live': { pos: { 'v.': '/lɪv/', 'a.': '/laɪv/' }, shift: '살다 /리브/ · 생방송 /라이브/' },
+        'lead': { pos: { 'v.': '/liːd/', 'n.': '/liːd/' }, tip: '이끌다 /리드/ · 납(금속) /레드/' },
+        'row': { pos: { 'n.': '/roʊ/', 'v.': '/roʊ/' }, tip: '줄·노젓다 /로우/' },
+        'bow': { pos: { 'v.': '/baʊ/', 'n.': '/boʊ/' }, shift: '인사 /바우/ · 활·리본 /보우/' },
+        'house': { pos: { 'n.': '/haʊs/', 'v.': '/haʊz/' }, shift: '명사 /s/ · 수용하다(v.) /z/' },
+        'close': { pos: { 'v.': '/kloʊz/', 'a.': '/kloʊs/' }, shift: '닫다 /z/ · 가까운 /s/' },
+        'use': { pos: { 'v.': '/juːz/', 'n.': '/juːs/' }, shift: '동사 /z/ · 명사 /s/' },
+        'tear': { pos: { 'v.': '/ter/', 'n.': '/tɪr/' }, shift: '찢다 /테어/ · 눈물 /티어/' },
+        'envelope': { us: '/ˈen·və·loʊp/', uk: '/ˈɑːn·və·loʊp/', tip: '명사 앞강세 (동사 envelop은 2음절)' },
+        'proceeds': { us: '/ˈproʊ·siːdz/', tip: '수익금(n.) 앞강세 (동사 proceed는 뒤강세)' },
+        'upset': { pos: { 'a.': '/ʌp·ˈset/', 'v.': '/ʌp·ˈset/', 'n.': '/ˈʌp·set/' }, shift: '형용사/동사 뒤강세' },
+        'overtime': { us: '/ˈoʊ·vər·taɪm/', tip: '앞강세' },
+        'subcontract': { pos: { 'n.': '/ˈsʌb·kɑːn·trækt/', 'v.': '/ˌsʌb·kən·ˈtrækt/' }, shift: '명사 앞강세 · 동사 뒤강세' },
+        'surcharge': { us: '/ˈsɜːr·tʃɑːrdʒ/', tip: '추가요금 · 앞강세' },
+        'surplus': { us: '/ˈsɜːr·plʌs/', tip: '잉여 · 앞강세' },
+        'retail': { us: '/ˈriː·teɪl/', tip: '소매 · 앞강세' },
+        'outlook': { us: '/ˈaʊt·lʊk/', tip: '전망 · 앞강세' },
+        'output': { us: '/ˈaʊt·pʊt/', tip: '생산량 · 앞강세' },
+        'oversight': { us: '/ˈoʊ·vər·saɪt/', tip: '감독/간과 · 앞강세' },
+        'rebound': { pos: { 'n.': '/ˈriː·baʊnd/', 'v.': '/rɪ·ˈbaʊnd/' }, shift: '명사 앞강세 · 동사 뒤강세' },
+        'undertake': { us: '/ˌʌn·dər·ˈteɪk/', tip: '뒤강세 (-take)' },
+
+        // 2) 미·영 발음 차이 핵심 LC 단어
+        'schedule': { us: '/ˈske·dʒuːl/', uk: '/ˈʃe·djuːl/', tip: '미 /스-/ · 영 /셰-/' },
+        'advertisement': { us: '/ˌæd·vər·ˈtaɪz·mənt/', uk: '/əd·ˈvɜː·tɪs·mənt/', tip: '미 3음절 · 영 2음절 강세' },
+        'advertise': { us: '/ˈæd·vər·taɪz/', tip: '앞강세' },
+        'brochure': { us: '/broʊ·ˈʃʊr/', uk: '/ˈbrəʊ·ʃə/', tip: '미 뒤강세 · 영 앞강세' },
+        'privacy': { us: '/ˈpraɪ·və·si/', uk: '/ˈprɪ·və·si/', tip: '미 /프라이-/ · 영 /프리-/' },
+        'laboratory': { us: '/ˈlæ·brə·tɔː·ri/', uk: '/lə·ˈbɒ·rə·tri/', tip: '미 앞강세 · 영 2음절 강세' },
+        'process': { us: '/ˈprɑː·ses/', uk: '/ˈprəʊ·ses/', tip: '미 /프라-/ · 영 /프로우-/' },
+        'route': { us: '/ruːt/', uk: '/ruːt/', tip: '미 /루트·라우트/ · 영 /루트/' },
+        'leisure': { us: '/ˈliː·ʒər/', uk: '/ˈle·ʒə/', tip: '미 /리저/ · 영 /레저/' },
+        'mobile': { us: '/ˈmoʊ·bəl/', uk: '/ˈməʊ·baɪl/', tip: '미 /-벌/ · 영 /-바일/' },
+        'status': { us: '/ˈstæ·təs/', uk: '/ˈsteɪ·təs/', tip: '미 /스태·스테이/ · 영 /스테이/' },
+        'inquiry': { us: '/ɪn·ˈkwaɪə·ri/', uk: '/ɪn·ˈkwaɪə·ri/', tip: '2음절 강세 (인콰이어리)' },
+        'inquire': { us: '/ɪn·ˈkwaɪər/', tip: '2음절 강세' },
+        'garage': { us: '/ɡə·ˈrɑːʒ/', uk: '/ˈɡæ·rɑːʒ/', tip: '미 뒤강세 · 영 앞강세' },
+        'either': { us: '/ˈiː·ðər/', uk: '/ˈaɪ·ðə/', tip: '미 /이더/ · 영 /아이더/' },
+        'neither': { us: '/ˈniː·ðər/', uk: '/ˈnaɪ·ðə/', tip: '미 /니더/ · 영 /나이더/' },
+        'clerk': { us: '/klɜːrk/', uk: '/klɑːk/', tip: '미 /클럭/ · 영 /클락/' },
+        'direct': { us: '/də·ˈrekt/', uk: '/daɪ·ˈrekt/', tip: '뒤강세' },
+        'direction': { us: '/də·ˈrek·ʃən/', uk: '/daɪ·ˈrek·ʃən/', tip: '2음절 강세' },
+        'finance': { us: '/ˈfaɪ·næns/', uk: '/ˈfaɪ·næns/', tip: '앞/뒤 강세 혼용' },
+        'financial': { us: '/fə·ˈnæn·ʃəl/', uk: '/faɪ·ˈnæn·ʃəl/', tip: '2음절 강세' },
+        'data': { us: '/ˈdeɪ·tə/', uk: '/ˈdeɪ·tə/', tip: '데이타/대타' },
+        'decade': { us: '/ˈde·keɪd/', tip: '앞강세 (데케이드)' },
+        'coupon': { us: '/ˈkuː·pɑːn/', uk: '/ˈkuː·pɒn/', tip: '앞강세 (쿠폰)' },
+        'issue': { us: '/ˈɪ·ʃuː/', uk: '/ˈɪ·sjuː/', tip: '앞강세' },
+        'mandatory': { us: '/ˈmæn·də·tɔː·ri/', uk: '/ˈmæn·də·tri/', tip: '앞강세' },
+        'inventory': { us: '/ˈɪn·vən·tɔː·ri/', uk: '/ˈɪn·vən·tri/', tip: '앞강세 (인벤토리)' },
+        'directory': { us: '/də·ˈrek·tə·ri/', tip: '2음절 강세' },
+        'territory': { us: '/ˈte·rə·tɔː·ri/', uk: '/ˈte·rə·tri/', tip: '앞강세' },
+        'category': { us: '/ˈkæ·tə·ɡɔː·ri/', uk: '/ˈkæ·tə·ɡri/', tip: '앞강세' },
+        'preliminary': { us: '/prɪ·ˈlɪ·mə·ne·ri/', uk: '/prɪ·ˈlɪ·mɪ·nri/', tip: '2음절 강세' },
+        'itinerary': { us: '/aɪ·ˈtɪ·nə·re·ri/', uk: '/aɪ·ˈtɪ·nə·rə·ri/', tip: '2음절 강세 (아이티너러리)' },
+        'contemporary': { us: '/kən·ˈtem·pə·re·ri/', tip: '2음절 강세' },
+        'temporary': { us: '/ˈtem·pə·re·ri/', uk: '/ˈtem·prə·ri/', tip: '앞강세' },
+        'stationary': { us: '/ˈsteɪ·ʃə·ne·ri/', tip: '정지한 · 앞강세' },
+        'stationery': { us: '/ˈsteɪ·ʃə·ne·ri/', tip: '문구류 · 앞강세' },
+        'fragile': { us: '/ˈfræ·dʒəl/', uk: '/ˈfræ·dʒaɪl/', tip: '미 /-절/ · 영 /-자일/' },
+        'versatile': { us: '/ˈvɜːr·sə·təl/', uk: '/ˈvɜː·sə·taɪl/', tip: '미 /-털/ · 영 /-타일/' },
+
+        // 3) 묵음 · 불규칙 철자 · LC 발음 함정 (토익 필수)
+        'receipt': { us: '/rɪ·ˈsiːt/', tip: '🔇 p 묵음 · 뒤강세 (리시트)' },
+        'debt': { us: '/det/', tip: '🔇 b 묵음 (뎃)' },
+        'doubt': { us: '/daʊt/', tip: '🔇 b 묵음 (다웃)' },
+        'subtle': { us: '/ˈsʌ·təl/', tip: '🔇 b 묵음 (서틀)' },
+        'plumber': { us: '/ˈplʌ·mər/', tip: '🔇 b 묵음 (플러머)' },
+        'climb': { us: '/klaɪm/', tip: '🔇 b 묵음 (클라임)' },
+        'colleague': { us: '/ˈkɑː·liːɡ/', tip: '앞강세 · ue 묵음 (컬리그)' },
+        'league': { us: '/liːɡ/', tip: 'ue 묵음 (리그)' },
+        'vague': { us: '/veɪɡ/', tip: 'ue 묵음 (베이그)' },
+        'fatigue': { us: '/fə·ˈtiːɡ/', tip: '뒤강세 · ue 묵음 (퍼티그)' },
+        'aisle': { us: '/aɪl/', tip: '🔇 s 묵음 (아일)' },
+        'island': { us: '/ˈaɪ·lənd/', tip: '🔇 s 묵음 (아일랜드)' },
+        'corps': { us: '/kɔːr/', tip: '🔇 p·s 묵음 (코어)' },
+        'debris': { us: '/də·ˈbriː/', uk: '/ˈde·briː/', tip: '🔇 s 묵음 (드브리)' },
+        'depot': { us: '/ˈdiː·poʊ/', uk: '/ˈde·pəʊ/', tip: '🔇 t 묵음 (디포)' },
+        'rapport': { us: '/ræ·ˈpɔːr/', tip: '🔇 t 묵음 · 뒤강세 (라포르)' },
+        'debut': { us: '/deɪ·ˈbjuː/', uk: '/ˈdeɪ·bjuː/', tip: '🔇 t 묵음 (데뷰)' },
+        'buffet': { us: '/bə·ˈfeɪ/', uk: '/ˈbʊ·feɪ/', tip: '🔇 t 묵음 (버페이)' },
+        'gourmet': { us: '/ˈɡʊr·meɪ/', tip: '🔇 t 묵음 (구르메)' },
+        'valet': { us: '/væ·ˈleɪ/', uk: '/ˈvæ·leɪ/', tip: '🔇 t 묵음 (발레)' },
+        'ballet': { us: '/bæ·ˈleɪ/', tip: '🔇 t 묵음 (발레)' },
+        'bouquet': { us: '/bu·ˈkeɪ/', tip: '🔇 t 묵음 (부케)' },
+        'banquet': { us: '/ˈbæŋ·kwɪt/', tip: '앞강세 · t 발음함 (뱅큇)' },
+        'vehicle': { us: '/ˈviː·ə·kəl/', tip: '🔇 h 묵음 · 앞강세 (비어클)' },
+        'heir': { us: '/er/', tip: '🔇 h 묵음 (에어)' },
+        'honest': { us: '/ˈɑː·nɪst/', tip: '🔇 h 묵음 (어니스트)' },
+        'honor': { us: '/ˈɑː·nər/', tip: '🔇 h 묵음 (아너)' },
+        'exhaust': { us: '/ɪɡ·ˈzɔːst/', tip: '🔇 h 묵음 · 뒤강세 (이그저스트)' },
+        'exhibit': { us: '/ɪɡ·ˈzɪ·bɪt/', tip: '🔇 h 묵음 · 2음절 강세' },
+        'exhibition': { us: '/ˌek·sə·ˈbɪ·ʃən/', tip: '3음절 강세' },
+        'prohibit': { us: '/proʊ·ˈhɪ·bɪt/', tip: '2음절 강세' },
+        'resign': { us: '/rɪ·ˈzaɪn/', tip: '🔇 g 묵음 · 뒤강세' },
+        'campaign': { us: '/kæm·ˈpeɪn/', tip: '🔇 g 묵음 · 뒤강세' },
+        'foreign': { us: '/ˈfɔː·rən/', tip: '🔇 g 묵음 · 앞강세' },
+        'design': { us: '/dɪ·ˈzaɪn/', tip: '🔇 g 묵음 · 뒤강세' },
+        'assign': { us: '/ə·ˈsaɪn/', tip: '🔇 g 묵음 · 뒤강세' },
+        'align': { us: '/ə·ˈlaɪn/', tip: '🔇 g 묵음 · 뒤강세' },
+        'column': { us: '/ˈkɑː·ləm/', tip: '🔇 n 묵음 · 앞강세' },
+        'autumn': { us: '/ˈɔː·təm/', tip: '🔇 n 묵음 · 앞강세' },
+        'solemn': { us: '/ˈsɑː·ləm/', tip: '🔇 n 묵음 · 앞강세' },
+        'condemn': { us: '/kən·ˈdem/', tip: '🔇 n 묵음 · 뒤강세' },
+        'gauge': { us: '/ɡeɪdʒ/', tip: '게이지 (u 묵음)' },
+        'mortgage': { us: '/ˈmɔːr·ɡɪdʒ/', tip: '🔇 t 묵음 (모기지)' },
+        'listen': { us: '/ˈlɪ·sən/', tip: '🔇 t 묵음' },
+        'fasten': { us: '/ˈfæ·sən/', tip: '🔇 t 묵음 (패슨)' },
+        'hasten': { us: '/ˈheɪ·sən/', tip: '🔇 t 묵음 (헤이슨)' },
+        'often': { us: '/ˈɔː·fən/', tip: '🔇 t 묵음 (어픈)' },
+        'soften': { us: '/ˈsɔː·fən/', tip: '🔇 t 묵음 (소픈)' },
+        'castle': { us: '/ˈkæ·səl/', tip: '🔇 t 묵음 (캐슬)' },
+        'archive': { us: '/ˈɑːr·kaɪv/', tip: 'ch=/k/ · 앞강세 (아카이브)' },
+        'chaos': { us: '/ˈkeɪ·ɑːs/', tip: 'ch=/k/ (케이오스)' },
+        'choir': { us: '/ˈkwaɪər/', tip: '콰이어' },
+        'architect': { us: '/ˈɑːr·kə·tekt/', tip: 'ch=/k/ · 앞강세' },
+        'architecture': { us: '/ˈɑːr·kə·tek·tʃər/', tip: 'ch=/k/ · 앞강세' },
+        'orchestra': { us: '/ˈɔːr·kə·strə/', tip: 'ch=/k/ · 앞강세' },
+        'mechanic': { us: '/mə·ˈkæ·nɪk/', tip: 'ch=/k/ · 2음절 강세' },
+        'scheme': { us: '/skiːm/', tip: 'ch=/k/ (스킴)' },
+        'queue': { us: '/kjuː/', tip: '큐 (뒤 4글자 묵음)' },
+        'suite': { us: '/swiːt/', tip: '스위트 (suit /수트/와 구분!)' },
+        'suit': { us: '/suːt/', tip: '수트 (suite /스위트/와 구분!)' },
+        'entrepreneur': { us: '/ˌɑːn·trə·prə·ˈnɜːr/', tip: '끝강세 (앙트러프러너)' },
+        'reimburse': { us: '/ˌriː·ɪm·ˈbɜːrs/', tip: '끝강세 (리임버스)' },
+        'maintenance': { us: '/ˈmeɪn·tə·nəns/', tip: '앞강세 (메인테넌스)' },
+        'clientele': { us: '/ˌklaɪ·ən·ˈtel/', tip: '끝강세 (클라이언텔)' },
+        'personnel': { us: '/ˌpɜːr·sə·ˈnel/', tip: '끝강세 (personal 앞강세와 구분!)' },
+        'personal': { us: '/ˈpɜːr·sə·nəl/', tip: '앞강세 (personnel 끝강세와 구분!)' },
+        'miscellaneous': { us: '/ˌmɪ·sə·ˈleɪ·ni·əs/', tip: '3음절 강세 (미설레이니어스)' },
+        'fluorescent': { us: '/flʊ·ˈre·sənt/', tip: '🔇 c 묵음 · 2음절 강세' },
+        'conscience': { us: '/ˈkɑːn·ʃəns/', tip: '앞강세 (컨션스)' },
+        'conscious': { us: '/ˈkɑːn·ʃəs/', tip: '앞강세 (컨셔스)' },
+        'discipline': { us: '/ˈdɪ·sə·plɪn/', tip: '🔇 c 묵음 · 앞강세' },
+        'fascinate': { us: '/ˈfæ·sə·neɪt/', tip: '🔇 c 묵음 · 앞강세' },
+        'descend': { us: '/dɪ·ˈsend/', tip: '🔇 c 묵음 · 뒤강세' },
+        'ascend': { us: '/ə·ˈsend/', tip: '🔇 c 묵음 · 뒤강세' },
+        'scene': { us: '/siːn/', tip: '🔇 c 묵음' },
+        'scenery': { us: '/ˈsiː·nə·ri/', tip: '🔇 c 묵음 · 앞강세' },
+        'scent': { us: '/sent/', tip: '🔇 c 묵음' },
+        'muscle': { us: '/ˈmʌ·səl/', tip: '🔇 c 묵음 (머슬)' },
+        'scissors': { us: '/ˈsɪ·zərz/', tip: '🔇 c 묵음 (시저즈)' },
+        'indict': { us: '/ɪn·ˈdaɪt/', tip: '🔇 c 묵음 (인다이트)' },
+        'knack': { us: '/næk/', tip: '🔇 k 묵음' },
+        'knit': { us: '/nɪt/', tip: '🔇 k 묵음' },
+        'knowledge': { us: '/ˈnɑː·lɪdʒ/', tip: '🔇 k 묵음 · 앞강세' },
+        'wrap': { us: '/ræp/', tip: '🔇 w 묵음' },
+        'wreck': { us: '/rek/', tip: '🔇 w 묵음' },
+        'wrinkle': { us: '/ˈrɪŋ·kəl/', tip: '🔇 w 묵음' },
+        'wrist': { us: '/rɪst/', tip: '🔇 w 묵음' },
+        'psychology': { us: '/saɪ·ˈkɑː·lə·dʒi/', tip: '🔇 p 묵음 · 2음절 강세' },
+        'salmon': { us: '/ˈsæ·mən/', tip: '🔇 l 묵음 (새먼)' },
+        'almond': { us: '/ˈɑː·mənd/', tip: '🔇 l 묵음 (아먼드)' },
+        'palm': { us: '/pɑːm/', tip: '🔇 l 묵음 (팜)' },
+        'calm': { us: '/kɑːm/', tip: '🔇 l 묵음 (캄)' },
+        'half': { us: '/hæf/', tip: '🔇 l 묵음' },
+        'chalk': { us: '/tʃɔːk/', tip: '🔇 l 묵음' },
+        'folk': { us: '/foʊk/', tip: '🔇 l 묵음' },
+        'thorough': { us: '/ˈθɜːr·oʊ/', uk: '/ˈθʌ·rə/', tip: '앞강세 (서러 · through와 구분!)' },
+        'thoroughly': { us: '/ˈθɜːr·oʊ·li/', tip: '앞강세 (서럴리)' },
+        'drought': { us: '/draʊt/', tip: '드라우트 (가뭄)' },
+        'borough': { us: '/ˈbɜːr·oʊ/', tip: '버러 (자치구)' },
+        'furlough': { us: '/ˈfɜːr·loʊ/', tip: '펄로 (임시휴직)' },
+        'catastrophe': { us: '/kə·ˈtæ·strə·fi/', tip: '2음절 강세 (커태스트러피)' },
+        'recipe': { us: '/ˈre·sə·pi/', tip: '앞강세 (레서피 · receipt과 구분!)' },
+        'niche': { us: '/niːʃ/', uk: '/niːʃ/', tip: '니쉬/니치' },
+        'genre': { us: '/ˈʒɑːn·rə/', tip: '장르' },
+        'facade': { us: '/fə·ˈsɑːd/', tip: '뒤강세 (퍼사드)' },
+        'memoir': { us: '/ˈmem·wɑːr/', tip: '앞강세 (메모아)' },
+        'reservoir': { us: '/ˈre·zər·vwɑːr/', tip: '앞강세 (레저브와)' },
+        'courier': { us: '/ˈkʊr·i·ər/', tip: '앞강세 (career 뒤강세와 구분!)' },
+        'career': { us: '/kə·ˈrɪr/', tip: '뒤강세 (courier 앞강세와 구분!)' },
+        'souvenir': { us: '/ˌsuː·və·ˈnɪr/', tip: '끝강세 (수버니어)' },
+        'technique': { us: '/tek·ˈniːk/', tip: '끝강세 (테크니크)' },
+        'unique': { us: '/juː·ˈniːk/', tip: '끝강세' },
+        'antique': { us: '/æn·ˈtiːk/', tip: '끝강세' },
+        'boutique': { us: '/buː·ˈtiːk/', tip: '끝강세' },
+        'critique': { us: '/krɪ·ˈtiːk/', tip: '끝강세' },
+        'opaque': { us: '/oʊ·ˈpeɪk/', tip: '끝강세' },
+        'plaque': { us: '/plæk/', tip: '플랙 (기념판)' },
+        'cache': { us: '/kæʃ/', tip: '캐시' },
+        'etiquette': { us: '/ˈe·tɪ·kət/', tip: '앞강세 (에티켓)' },
+        'guarantee': { us: '/ˌɡe·rən·ˈtiː/', tip: '끝강세 (-ee)' },
+        'employee': { us: '/ɪm·ˌplɔɪ·ˈiː/', tip: '끝강세 (-ee)' },
+        'attendee': { us: '/ə·ˌten·ˈdiː/', tip: '끝강세 (-ee)' },
+        'trainee': { us: '/ˌtreɪ·ˈniː/', tip: '끝강세 (-ee)' },
+        'nominee': { us: '/ˌnɑː·mə·ˈniː/', tip: '끝강세 (-ee)' },
+        'committee': { us: '/kə·ˈmɪ·ti/', tip: '2음절 강세 (끝강세 예외!)' },
+        'hotel': { us: '/hoʊ·ˈtel/', tip: '뒤강세 (호우텔)' },
+        'event': { us: '/ɪ·ˈvent/', tip: '뒤강세' },
+        'volunteer': { us: '/ˌvɑː·lən·ˈtɪr/', tip: '끝강세 (-eer)' },
+        'engineer': { us: '/ˌen·dʒə·ˈnɪr/', tip: '끝강세 (-eer)' },
+        'pioneer': { us: '/ˌpaɪ·ə·ˈnɪr/', tip: '끝강세 (-eer)' },
+        'develop': { us: '/dɪ·ˈve·ləp/', tip: '2음절 강세' },
+        'executive': { us: '/ɪɡ·ˈze·kjə·tɪv/', tip: '2음절 강세 (execute는 앞강세)' },
+        'execute': { us: '/ˈek·sə·kjuːt/', tip: '앞강세 (executive는 2음절)' },
+        'subsidiary': { us: '/səb·ˈsɪ·di·e·ri/', tip: '2음절 강세 (subsidy는 앞강세)' },
+        'subsidy': { us: '/ˈsʌb·sə·di/', tip: '앞강세' },
+        'photograph': { us: '/ˈfoʊ·tə·ɡræf/', tip: '앞강세' },
+        'photographer': { us: '/fə·ˈtɑː·ɡrə·fər/', tip: '2음절 강세' },
+        'photography': { us: '/fə·ˈtɑː·ɡrə·fi/', tip: '2음절 강세' },
+        'economy': { us: '/ɪ·ˈkɑː·nə·mi/', tip: '2음절 강세' },
+        'economic': { us: '/ˌe·kə·ˈnɑː·mɪk/', tip: '3음절 강세' },
+        'economical': { us: '/ˌe·kə·ˈnɑː·mɪ·kəl/', tip: '3음절 강세' },
+        'politics': { us: '/ˈpɑː·lə·tɪks/', tip: '앞강세' },
+        'political': { us: '/pə·ˈlɪ·tɪ·kəl/', tip: '2음절 강세' },
+        'compete': { us: '/kəm·ˈpiːt/', tip: '뒤강세' },
+        'competent': { us: '/ˈkɑːm·pə·tənt/', tip: '앞강세' },
+        'competition': { us: '/ˌkɑːm·pə·ˈtɪ·ʃən/', tip: '3음절 강세' },
+        'competitive': { us: '/kəm·ˈpe·tə·tɪv/', tip: '2음절 강세' },
+        'prefer': { us: '/prɪ·ˈfɜːr/', tip: '뒤강세' },
+        'preference': { us: '/ˈpre·fə·rəns/', tip: '앞강세 (강세 이동!)' },
+        'refer': { us: '/rɪ·ˈfɜːr/', tip: '뒤강세' },
+        'reference': { us: '/ˈre·fə·rəns/', tip: '앞강세 (강세 이동!)' },
+        'confer': { us: '/kən·ˈfɜːr/', tip: '뒤강세' },
+        'conference': { us: '/ˈkɑːn·fə·rəns/', tip: '앞강세 (강세 이동!)' },
+        'defer': { us: '/dɪ·ˈfɜːr/', tip: '뒤강세' },
+        'infer': { us: '/ɪn·ˈfɜːr/', tip: '뒤강세' },
+        'surface': { us: '/ˈsɜːr·fɪs/', tip: '앞강세 (서피스)' },
+        'purchase': { us: '/ˈpɜːr·tʃəs/', tip: '앞강세 (퍼처스)' },
+        'purpose': { us: '/ˈpɜːr·pəs/', tip: '앞강세 (퍼퍼스)' },
+        'premise': { us: '/ˈpre·mɪs/', tip: '앞강세 (프레미스)' },
+        'beverage': { us: '/ˈbe·və·rɪdʒ/', tip: '앞강세 (베버리지)' },
+        'coverage': { us: '/ˈkʌ·və·rɪdʒ/', tip: '앞강세 (커버리지)' },
+        'shortage': { us: '/ˈʃɔːr·tɪdʒ/', tip: '앞강세 (쇼티지)' },
+        'storage': { us: '/ˈstɔː·rɪdʒ/', tip: '앞강세 (스토리지)' },
+        'postage': { us: '/ˈpoʊ·stɪdʒ/', tip: '앞강세 (포스티지)' },
+        'luggage': { us: '/ˈlʌ·ɡɪdʒ/', tip: '앞강세 (러기지)' },
+        'baggage': { us: '/ˈbæ·ɡɪdʒ/', tip: '앞강세 (배기지)' },
+        'damage': { us: '/ˈdæ·mɪdʒ/', tip: '앞강세 (대미지)' },
+        'manage': { us: '/ˈmæ·nɪdʒ/', tip: '앞강세 (매니지)' },
+        'average': { us: '/ˈæ·və·rɪdʒ/', tip: '앞강세 (애버리지)' },
+        'leverage': { us: '/ˈle·və·rɪdʒ/', uk: '/ˈliː·və·rɪdʒ/', tip: '미 /레-/ · 영 /리-/' },
+        'genuine': { us: '/ˈdʒe·nju·ɪn/', tip: '앞강세 (제뉴인)' },
+        'determine': { us: '/dɪ·ˈtɜːr·mɪn/', tip: '2음절 강세 (디터민)' },
+        'examine': { us: '/ɪɡ·ˈzæ·mɪn/', tip: '2음절 강세 (이그재민)' },
+        'medicine': { us: '/ˈme·də·sən/', tip: '앞강세 (메디신)' },
+        'routine': { us: '/ruː·ˈtiːn/', tip: '뒤강세 (루틴)' },
+        'machine': { us: '/mə·ˈʃiːn/', tip: '뒤강세 (머신)' },
+        'magazine': { us: '/ˌmæ·ɡə·ˈziːn/', tip: '끝강세 (매거진)' },
+        'quarantine': { us: '/ˈkwɔː·rən·tiːn/', tip: '앞강세 (쿼런틴)' },
+        'mayor': { us: '/ˈmeɪ·ər/', tip: '메어 (major와 구분!)' },
+        'morale': { us: '/mə·ˈræl/', tip: '뒤강세 · 사기 (moral 앞강세와 구분!)' },
+        'moral': { us: '/ˈmɔː·rəl/', tip: '앞강세 · 도덕' },
+        'access': { us: '/ˈæk·ses/', tip: '앞강세 (assess 뒤강세와 구분!)' },
+        'assess': { us: '/ə·ˈses/', tip: '뒤강세 (access 앞강세와 구분!)' },
+        'excess': { us: '/ɪk·ˈses/', tip: '뒤강세' },
+        'affect': { us: '/ə·ˈfekt/', tip: '동사 · 뒤강세' },
+        'effect': { us: '/ɪ·ˈfekt/', tip: '명사 · 뒤강세' },
+        'adapt': { us: '/ə·ˈdæpt/', tip: '적응하다 /어댑트/' },
+        'adopt': { us: '/ə·ˈdɑːpt/', tip: '채택하다 /어답트/' },
+        'adept': { us: '/ə·ˈdept/', tip: '능숙한 /어뎁트/' },
+        'advise': { us: '/əd·ˈvaɪz/', tip: '동사 /z/' },
+        'advice': { us: '/əd·ˈvaɪs/', tip: '명사 /s/' },
+        'devise': { us: '/dɪ·ˈvaɪz/', tip: '동사 /z/' },
+        'device': { us: '/dɪ·ˈvaɪs/', tip: '명사 /s/' },
+        'loose': { us: '/luːs/', tip: '느슨한 /s/' },
+        'lose': { us: '/luːz/', tip: '잃다 /z/' },
+        'quiet': { us: '/ˈkwaɪ·ət/', tip: '2음절 (콰이엇)' },
+        'quite': { us: '/kwaɪt/', tip: '1음절 (콰이트)' },
+        'venue': { us: '/ˈve·njuː/', tip: '앞강세 (장소)' },
+        'avenue': { us: '/ˈæ·və·njuː/', tip: '앞강세 (대로)' },
+        'revenue': { us: '/ˈre·və·njuː/', tip: '앞강세 (수익)' },
+        'quote': { us: '/kwoʊt/', tip: '쿼우트' },
+        'quota': { us: '/ˈkwoʊ·tə/', tip: '쿼우터 (할당량)' },
+        'eligible': { us: '/ˈe·lɪ·dʒə·bəl/', tip: '앞강세 (자격있는)' },
+        'proceed': { us: '/prə·ˈsiːd/', tip: '뒤강세 (진행하다)' },
+        'precede': { us: '/prɪ·ˈsiːd/', tip: '뒤강세 (앞서다)' },
+        'council': { us: '/ˈkaʊn·səl/', tip: '의회 · 앞강세' },
+        'counsel': { us: '/ˈkaʊn·səl/', tip: '조언/변호사 · 앞강세' },
+        'principal': { us: '/ˈprɪn·sə·pəl/', tip: '주요한/교장 · 앞강세' },
+        'principle': { us: '/ˈprɪn·sə·pəl/', tip: '원칙 · 앞강세' }
+      };
+
+      function scheduleSaveIpaMap() {
+        clearTimeout(idbIpaSaveTimer);
+        idbIpaSaveTimer = setTimeout(() => {
+          const obj = {};
+          let cnt = 0;
+          ipaCache.forEach((v, k) => {
+            if (v && (v.us || v.uk || v.any) && cnt < 4500) { obj[k] = v; cnt++; }
+          });
+          if (cnt > 0) idbSet(IDB_IPA_MAP_KEY, obj);
+        }, 1200);
+      }
+
+      function hydrateIpaCacheMap(rawObj) {
+        if (!rawObj || typeof rawObj !== 'object') return;
+        Object.keys(rawObj).forEach((k) => {
+          const v = rawObj[k];
+          if (v && typeof v === 'object' && (v.us || v.uk || v.any) && !ipaCache.has(k)) {
+            ipaCache.set(k, v);
+          }
+        });
+      }
+
+      function saveExtractedIpa(cleanWord, dictData) {
+        if (!cleanWord || !Array.isArray(dictData)) return null;
+        let us = '', uk = '', any = '';
+        for (let i = 0; i < dictData.length; i++) {
+          const ent = dictData[i];
+          if (!ent || typeof ent !== 'object') continue;
+          if (!any && ent.phonetic) any = String(ent.phonetic).trim();
+          const phs = Array.isArray(ent.phonetics) ? ent.phonetics : [];
+          for (let j = 0; j < phs.length; j++) {
+            const ph = phs[j];
+            if (!ph || !ph.text) continue;
+            const txt = String(ph.text).trim();
+            if (!txt) continue;
+            if (!any) any = txt;
+            const au = String(ph.audio || '').toLowerCase();
+            if (/-us\.mp3/.test(au) && !us) us = txt;
+            else if (/-uk\.mp3/.test(au) && !uk) uk = txt;
+          }
+        }
+        if (!us && !uk && !any) return null;
+        const val = { us: us || any, uk: (uk && uk !== (us || any)) ? uk : '', any: any || us || uk };
+        ipaCache.set(cleanWord, val);
+        scheduleSaveIpaMap();
+        return val;
+      }
+
+      function getIpaInfoForWord(rawWord, pos) {
+        const clean = cleanEnglishForTts(rawWord).toLowerCase();
+        if (!clean || !/^[a-z]+(?:-[a-z]+)?$/.test(clean)) return null;
+        const cur = TOEIC_IPA_DICT[clean];
+        const cached = ipaCache.get(clean);
+        if (cur) {
+          let us = cur.us || '';
+          if (cur.pos) {
+            const pKey = normPos(pos || '');
+            us = cur.pos[pKey] || cur.pos['n.'] || cur.pos['v.'] || Object.values(cur.pos)[0] || us;
+          }
+          if (!us && cached) us = cached.us || cached.any || '';
+          const uk = (cur.uk && cur.uk !== us) ? cur.uk : (cached && cached.uk && cached.uk !== us ? cached.uk : '');
+          return {
+            us: us || '',
+            uk: uk || '',
+            tip: cur.shift || cur.tip || '',
+            isShift: !!cur.shift,
+            curated: true
+          };
+        }
+        if (cached && (cached.us || cached.any)) {
+          const us = cached.us || cached.any;
+          const uk = (cached.uk && cached.uk !== us) ? cached.uk : '';
+          return { us, uk, tip: '', isShift: false, curated: false };
+        }
+        return null;
+      }
+
+      function ensureIpaForWord(rawWord, pos, onReady) {
+        const hit = getIpaInfoForWord(rawWord, pos);
+        if (hit) return hit;
+        const clean = cleanEnglishForTts(rawWord).toLowerCase();
+        if (!clean || !/^[a-z]+(?:-[a-z]+)?$/.test(clean)) return null;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return null;
+        if (ipaPending.has(clean)) {
+          if (typeof onReady === 'function') {
+            ipaPending.get(clean).then(() => {
+              const info = getIpaInfoForWord(rawWord, pos);
+              if (info) onReady(info);
+            });
+          }
+          return null;
+        }
+        const p = fetchNativeAudioUrls(clean).then(() => getIpaInfoForWord(rawWord, pos)).finally(() => { ipaPending.delete(clean); });
+        ipaPending.set(clean, p);
+        if (typeof onReady === 'function') {
+          p.then((info) => { if (info) onReady(info); });
+        }
+        return null;
+      }
+
+      function formatStressedIpaHtml(rawIpa) {
+        const s = String(rawIpa || '').trim();
+        if (!s) return '';
+        let out = escapeHtml(s);
+        // 1) 점(· 또는 .)이 있는 정밀 음절 구분 IPA: ˈ 다음 음절 경계까지 정확히 하이라이트
+        if (out.includes('·') || out.includes('.')) {
+          out = out.replace(/(ˈ[^·.\sˌ/\]\)]+)/g, '<span class="ipa-stress">$1</span>');
+          out = out.replace(/(ˌ[^·.\sˈ/\]\)]+)/g, '<span class="ipa-sec">$1</span>');
+          return out;
+        }
+        // 2) 점이 없는 API IPA (/ɪkˈspɛnsɪv/ 등): 파찰음(dʒ/tʃ)을 쪼개지 않고 핵심 강세 음절만 하이라이트
+        const V = 'aeiouæɑɒɔəɛɜɪʊʌyøœɚɝɐɨʉɯɤɵɶᵻᵿ';
+        const C = '[^/' + V + '\sˈˌ.\]\)\-ːˑ]';
+        try {
+          const priRe = new RegExp('(ˈ(?:dʒ|tʃ|' + C + '){0,3}[' + V + 'ːˑ]+(?:(?!dʒ|tʃ)' + C + '(?=' + C + '|[/\]\)\s\-]|$)){0,2})', 'g');
+          out = out.replace(priRe, '<span class="ipa-stress">$1</span>');
+          const secRe = new RegExp('(ˌ(?:dʒ|tʃ|' + C + '){0,2}[' + V + 'ːˑ]+)', 'g');
+          out = out.replace(secRe, '<span class="ipa-sec">$1</span>');
+        } catch (e) {}
+        return out;
+      }
+
+      function renderIpaBarInto(containerEl, word, pos, opts) {
+        if (!containerEl) return;
+        const myWordKey = String(word || '').trim().toLowerCase() + '::' + String(pos || '');
+        containerEl.dataset.ipaKey = myWordKey;
+        const paint = (info) => {
+          if (containerEl.dataset.ipaKey !== myWordKey) return;
+          if (!info || !info.us) {
+            containerEl.innerHTML = '';
+            containerEl.classList.add('hidden');
+            return;
+          }
+          const compact = !!(opts && opts.compact);
+          const hasUk = !!(info.uk && info.uk !== info.us);
+          let html =
+            '<button type="button" class="ipa-pill" data-ipa-speak="en-US" title="미국식 발음 듣기">' +
+              (hasUk ? '<span class="ipa-flag">🇺🇸</span>' : '') +
+              '<span>' + formatStressedIpaHtml(info.us) + '</span>' +
+            '</button>';
+          if (hasUk) {
+            html +=
+              '<button type="button" class="ipa-pill uk" data-ipa-speak="en-GB" title="영국식 발음 듣기">' +
+                '<span class="ipa-flag">🇬🇧</span>' +
+                '<span>' + formatStressedIpaHtml(info.uk) + '</span>' +
+              '</button>';
+          }
+          if (info.tip && !compact) {
+            html += '<span class="ipa-tip-badge' + (info.isShift ? ' shift' : '') + '">' + (info.isShift ? '⚡ ' : '') + escapeHtml(info.tip) + '</span>';
+          }
+          containerEl.innerHTML = html;
+          containerEl.classList.remove('hidden');
+          containerEl.querySelectorAll('[data-ipa-speak]').forEach((btn) => {
+            btn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              if (typeof cancelAutoNext === 'function' && sess && sess.active && sess.waitingNext) cancelAutoNext(false);
+              unlockAudio();
+              const lang = btn.dataset.ipaSpeak || 'en-US';
+              speakText(cleanEnglishForTts(word), lang, state.settings.rate || 1.0, { fixedLang: lang });
+            });
+          });
+        };
+
+        const instant = ensureIpaForWord(word, pos, paint);
+        if (instant) paint(instant);
+        else {
+          containerEl.innerHTML = '';
+          containerEl.classList.add('hidden');
+        }
+      }
+
       function fetchNativeAudioUrls(rawWord) {
         const clean = cleanEnglishForTts(rawWord).toLowerCase();
         if (!clean || !/^[a-z]+(?:-[a-z]+)?$/.test(clean)) return Promise.resolve(null);
@@ -6660,6 +7428,7 @@
         })
           .then((res) => (res.ok ? res.json() : null))
           .then((data) => {
+            if (Array.isArray(data)) saveExtractedIpa(clean, data);
             const urls = { us: '', uk: '', au: '', ca: '', any: '' };
             if (Array.isArray(data)) {
               for (let i = 0; i < data.length; i++) {
@@ -7553,6 +8322,8 @@
               if (!base || base.length < 2 || STRAY_ENDINGS.has(base) || GENERIC_SUBSTR_BLOCK.has(base)) return;
               expandKoVerb(base).forEach((v) => {
                 if (v.length < 2 || STRAY_ENDINGS.has(v) || GENERIC_SUBSTR_BLOCK.has(v)) return;
+                // 동사의 '~하다' 어간만 잘린 명사형(예: '보상하다' -> '보상')이 명사 역매칭을 오염시키지 않도록 보호
+                if (c.pos === 'v.' && base.endsWith('하다') && v === base.slice(0, -2)) return;
                 addTo(exactMap, v, c);
                 addTo(phonMap, toKoPhonetic(v) + '|' + v.length, c);
               });
@@ -7614,7 +8385,16 @@
         return out;
       }
 
-      // Phase 1A: 0ms 역매칭 오답 교정 ("그거는 oversee예요!")
+      function inferKoSpokenPos(rawKo) {
+        const s = normKo(stripSpokenFillers(rawKo) || rawKo);
+        if (!s || s.length < 2) return '';
+        if (/(?:하다|시키다|되다|해요|한다|돼요|된다|시켜요|는다|습니다|니다|다)$/.test(s) && s.length >= 2) return 'v.';
+        if (/(?:적으로|하게|스럽게|롭게|히|없이)$/.test(s) && s.length >= 3) return 'ad.';
+        if (/(?:적인|스러운|로운|있는|없는|가능한|한|된|의)$/.test(s) && s.length >= 3) return 'a.';
+        return '';
+      }
+
+      // Phase 1A (v7.9 정밀화): 동일 품사 잠금 + 동일 어근 파생어 제외 + 유사도·발음 하한선 적용
       function findConfusedCardForSpoken(card, spoken, alts) {
         if (!card) return null;
         const list = (Array.isArray(alts) && alts.length ? alts.slice(0, 3) : (spoken ? [spoken] : []))
@@ -7625,12 +8405,14 @@
         const all = getAllCards();
         const emptySingle = new Set();
 
-        // 1순위: card.diff에 명시된 혼동어휘 짝꿍과 의미가 일치하면 100% 최우선 매칭
+        // 1순위: card.diff에 명시된 토익 공식 혼동어휘 짝꿍 (동일 품사 우선 정렬)
         const diffPartners = extractDiffPartnerWords(card);
         if (diffPartners.length) {
           for (let pi = 0; pi < diffPartners.length; pi++) {
             const pw = diffPartners[pi];
-            const pCards = all.filter((x) => x.wordLower === pw && x.deckId !== 'myvocab');
+            const pCards = all
+              .filter((x) => x.wordLower === pw && x.deckId !== 'myvocab')
+              .sort((a, b) => (b.pos === card.pos ? 1 : 0) - (a.pos === card.pos ? 1 : 0));
             for (let ci = 0; ci < pCards.length; ci++) {
               const pc = pCards[ci];
               const pAcc = buildAcceptedSet(pc.meaning, state.settings.synonymAssist !== false);
@@ -7647,15 +8429,18 @@
           }
         }
 
-        // 2순위: 전체 단어장 0ms 역색인 조회 (오탐 차단 3단 정밀 필터)
+        // 2순위: 전체 단어장 0ms 역색인 조회 — 동일 품사 잠금 + 동일 어근 파생어 제외 + 형태/발음 유사도 게이트!
         const rev = getReverseMeaningIndex();
-        const candMap = new Map(); // wordLower -> { card, spokenTerm, score, sim }
-        const matchedWords = new Set();
+        const candMap = new Map();
+        const myRoot = getMorphRoot(card.wordLower);
+        const myPhon = enPhoneticKey(card.wordLower);
+        const myCuratedLc = getLcCuratedMap().get(card.wordLower);
 
         for (let ai = 0; ai < list.length; ai++) {
           const rawT = list[ai];
           if (isPureFillerUtterance(rawT) || isSpokenPassCommand(rawT)) continue;
           const cleanDisp = stripSpokenFillers(rawT) || rawT;
+          const spokenPos = inferKoSpokenPos(cleanDisp);
           const cands = buildInputCandidates(cleanDisp, emptySingle);
           for (let ci = 0; ci < cands.length; ci++) {
             const nk = cands[ci];
@@ -7668,17 +8453,29 @@
             for (let hi = 0; hi < hits.length; hi++) {
               const hc = hits[hi];
               if (hc.wordLower === card.wordLower) continue;
-              matchedWords.add(hc.wordLower);
+              // ① 품사 불일치 비교군 원천 차단! (v. ↔ a., n. ↔ v. 등 금지)
+              if (hc.pos !== card.pos) continue;
+              // ② 사용자가 말한 한국어 어미 품사와 현저히 어긋나면 제외
+              if (spokenPos && spokenPos !== hc.pos && !(spokenPos === 'v.' && hc.pos === 'phr.')) continue;
+              // ③ 같은 어근 파생어(attend ↔ attention 등)는 어근 패밀리 박스에 맡기고 착각 교정에서 제외
+              const oRoot = getMorphRoot(hc.wordLower);
+              if (myRoot && oRoot && myRoot === oRoot) continue;
+
               const sim = wordVisualSim(card.wordLower, hc.wordLower);
+              const isPhonMatch = !!(myPhon && enPhoneticKey(hc.wordLower) === myPhon);
+              const isCuratedLc = !!(myCuratedLc && myCuratedLc.has(hc.wordLower));
+              // ④ 철자·발음 유사성 없는 무관한 단어(furnishings ↔ report 등)는 혼동쌍으로 묶지 않음!
+              if (sim < 0.40 && !isPhonMatch && !isCuratedLc) continue;
+
               const p = readProg(hc.id);
-              const studiedBonus = (p.updatedAt > 0 || p.lv > 0 || p.grad) ? 0.14 : 0;
-              const posBonus = hc.pos === card.pos ? 0.08 : 0;
+              const studiedBonus = (p.updatedAt > 0 || p.lv > 0 || p.grad) ? 0.10 : 0;
               const sameDeckBonus = hc.deckId === card.deckId ? 0.06 : 0;
               const exactBonus = hitsExact.length ? 0.12 : 0;
-              const score = sim * 1.4 + studiedBonus + posBonus + sameDeckBonus + exactBonus;
+              const lcBonus = (isCuratedLc ? 0.35 : 0) + (isPhonMatch ? 0.22 : 0);
+              const score = sim * 1.6 + lcBonus + studiedBonus + sameDeckBonus + exactBonus;
               const prev = candMap.get(hc.wordLower);
               if (!prev || score > prev.score) {
-                candMap.set(hc.wordLower, { card: hc, spokenTerm: cleanDisp, score, sim });
+                candMap.set(hc.wordLower, { card: hc, spokenTerm: cleanDisp, score, sim, isPhonMatch, isCuratedLc });
               }
             }
             if (candMap.size) break;
@@ -7689,15 +8486,7 @@
         if (!candMap.size) return null;
         const ranked = Array.from(candMap.values()).sort((a, b) => b.score - a.score);
         const top = ranked[0];
-
-        // 정밀 게이트: 철자 유사도가 높거나(>=0.42), 해당 한국어 뜻이 1~3개 단어에만 고유하게 매핑될 때만 표시!
-        if (top.sim >= 0.42) {
-          return { card: top.card, spokenTerm: top.spokenTerm, tier: 'sim', sim: top.sim };
-        }
-        if (matchedWords.size <= 3) {
-          return { card: top.card, spokenTerm: top.spokenTerm, tier: 'exact', sim: top.sim };
-        }
-        return null;
+        return { card: top.card, spokenTerm: top.spokenTerm, tier: top.isCuratedLc ? 'diff' : 'sim', sim: top.sim };
       }
 
       function makeConfusionPairKey(w1, w2) {
@@ -10506,7 +11295,7 @@
               history.pushState({ __toeicGuard: true }, '');
               return;
             }
-            const modals = ['confirmModal', 'exWordModal', 'nuanceSheet', 'editModal', 'resultModal', 'insightSheet', 'slotsSheet', 'settingsSheet'];
+            const modals = ['confirmModal', 'exWordModal', 'confusionSheet', 'nuanceSheet', 'editModal', 'resultModal', 'insightSheet', 'slotsSheet', 'settingsSheet'];
             for (let i = 0; i < modals.length; i++) {
               const m = $(modals[i]);
               if (m && !m.classList.contains('hidden')) {
@@ -11545,6 +12334,7 @@
         syncWordbookDeckOptions();
 
         const deckVal = $('wbDeckSel').value || 'all';
+        const sortVal = ($('wbSortSel') && $('wbSortSel').value) || 'default';
         const q = ($('wbSearch').value || '').trim().toLowerCase();
         const st = $('wbStatusSel').value || 'all';
         const now = Date.now();
@@ -11558,8 +12348,37 @@
           if (st === 'wrong' && !isAnyWrong(p)) continue;
           if (st === 'leech' && !p.leech) continue;
           if (st === 'grad' && !p.grad) continue;
-          if (q && !c.wordLower.includes(q) && !c.meaningLower.includes(q) && !c.memoLower.includes(q) && !(c.collocLower && c.collocLower.includes(q)) && !(c.diff && c.diff.toLowerCase().includes(q)) && !(getWhyInsight(c).toLowerCase().includes(q))) continue;
+          if (q && !c.wordLower.includes(q) && !c.meaningLower.includes(q) && !c.memoLower.includes(q) && !(c.example && c.example.toLowerCase().includes(q)) && !(c.collocLower && c.collocLower.includes(q)) && !(c.diff && c.diff.toLowerCase().includes(q)) && !(getWhyInsight(c).toLowerCase().includes(q))) continue;
           filtered.push(c);
+        }
+
+        if (sortVal === 'lapses') {
+          filtered.sort((a, b) => {
+            const pa = readProg(a.id), pb = readProg(b.id);
+            const lDiff = (pb.leech ? 1 : 0) - (pa.leech ? 1 : 0);
+            if (lDiff !== 0) return lDiff;
+            return (pb.lapses || 0) - (pa.lapses || 0);
+          });
+        } else if (sortVal === 'slow') {
+          filtered.sort((a, b) => (Number(readProg(b.id).avgMs) || 0) - (Number(readProg(a.id).avgMs) || 0));
+        } else if (sortVal === 'lvAsc') {
+          filtered.sort((a, b) => {
+            const pa = readProg(a.id), pb = readProg(b.id);
+            const ga = pa.grad ? 99 : (pa.lv || 0);
+            const gb = pb.grad ? 99 : (pb.lv || 0);
+            return ga - gb;
+          });
+        } else if (sortVal === 'lvDesc') {
+          filtered.sort((a, b) => {
+            const pa = readProg(a.id), pb = readProg(b.id);
+            const ga = pa.grad ? 99 : (pa.lv || 0);
+            const gb = pb.grad ? 99 : (pb.lv || 0);
+            return gb - ga;
+          });
+        } else if (sortVal === 'alpha') {
+          filtered.sort((a, b) => a.wordLower.localeCompare(b.wordLower));
+        } else if (sortVal === 'recent') {
+          filtered.sort((a, b) => (Number(readProg(b.id).updatedAt) || 0) - (Number(readProg(a.id).updatedAt) || 0));
         }
 
         $('wbCount').textContent = String(filtered.length);
@@ -11601,12 +12420,17 @@
           const hasRichDetail = !!(c.memo || whyTxt || hasColloc || c.diff || c.example);
           const hasDetail = true;
 
+          const ipaInfo = typeof getIpaInfoForWord === 'function' ? getIpaInfoForWord(c.word, c.pos) : null;
           const enEl = document.createElement('div');
           enEl.className = 'w-row-en';
           const baseBadge = hasColloc && c.example ? '연어·예문 ▾' : (hasColloc ? '연어 ▾' : (c.example ? '예문 ▾' : ((whyTxt || c.diff) ? '직관·비교 ▾' : (c.memo ? '메모 ▾' : (hasRichDetail ? '상세 ▾' : '비교 ▾')))));
           const badgeTxt = wbAiObj ? ('🧠 ' + baseBadge) : baseBadge;
+          const inlineIpaHtml = (ipaInfo && ipaInfo.us)
+            ? ('<span class="wb-inline-ipa">' + formatStressedIpaHtml(ipaInfo.us) + '</span>')
+            : '';
           enEl.innerHTML = escapeHtml(c.word) +
             ' <span style="font-size:11px;color:var(--sub);font-weight:700;">' + escapeHtml(c.pos) + '</span>' +
+            inlineIpaHtml +
             (badgeTxt ? ('<span class="wb-has-tag">' + badgeTxt + '</span>') : '');
 
           const koEl = document.createElement('div');
@@ -11618,12 +12442,19 @@
           info.appendChild(koEl);
           if (hasDetail) {
             row.classList.add('compact-row');
+            row.dataset.cardId = c.id;
             if (wbExpandAll) row.classList.add('expanded');
             row.style.cursor = 'pointer';
             const wrap = document.createElement('div');
             wrap.className = 'wb-detail-wrap';
             const det = document.createElement('div');
             det.className = 'wb-detail-block';
+            const wbIpaStrip = document.createElement('div');
+            wbIpaStrip.className = 'ipa-bar left wb-ipa-strip hidden';
+            wbIpaStrip.dataset.wbIpaWord = c.word;
+            wbIpaStrip.dataset.wbIpaPos = c.pos;
+            if (ipaInfo) renderIpaBarInto(wbIpaStrip, c.word, c.pos);
+            det.appendChild(wbIpaStrip);
             if (whyTxt) {
               const wEl = document.createElement('div');
               wEl.className = 'wb-why-line';
@@ -11656,6 +12487,20 @@
             if (c.example) {
               const eBox = document.createElement('div');
               eBox.className = 'wb-ex-box' + (!whyTxt && !hasColloc && !c.diff && !c.memo ? ' no-top' : '');
+              const eHead = document.createElement('div');
+              eHead.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:3px;';
+              eHead.innerHTML = '<span style="font-size:9.5px;font-weight:800;letter-spacing:0.06em;color:var(--eme);">EXAMPLE · 단어 탭 수집</span>';
+              const eSpk = document.createElement('button');
+              eSpk.type = 'button';
+              eSpk.className = 'ex-spk-mini';
+              eSpk.textContent = '🔊 예문 듣기';
+              eSpk.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                unlockAudio();
+                speakText(cleanEnglishForTts(c.example), 'en-US', state.settings.rate || 1.0);
+              });
+              eHead.appendChild(eSpk);
+              eBox.appendChild(eHead);
               const eEn = document.createElement('div');
               eEn.className = 'wb-ex-en';
               eEn.dataset.cardId = c.id;
@@ -11668,6 +12513,31 @@
                 eBox.appendChild(eKo);
               }
               det.appendChild(eBox);
+            }
+            if (Array.isArray(c.crossDayRefs) && c.crossDayRefs.length) {
+              const crRow = document.createElement('div');
+              crRow.className = 'wb-cross-row';
+              c.crossDayRefs.forEach((rf) => {
+                const cb = document.createElement('button');
+                cb.type = 'button';
+                cb.className = 'wb-cross-chip';
+                const dLbl = rf.dayNum > 0 ? ('DAY ' + rf.dayNum) : rf.deckId.toUpperCase();
+                cb.textContent = '🔗 ' + dLbl + ' (' + rf.pos + ') · ' + rf.meaning.slice(0, 14);
+                cb.addEventListener('click', (ev) => {
+                  ev.stopPropagation();
+                  if ($('wbDeckSel')) $('wbDeckSel').value = rf.deckId;
+                  if ($('wbSearch')) $('wbSearch').value = c.word;
+                  if ($('wbStatusSel')) $('wbStatusSel').value = 'all';
+                  document.querySelectorAll('#wbFilterPills .wb-pill').forEach((p) => p.classList.toggle('active', p.dataset.wbSt === 'all'));
+                  wbLimit = 50;
+                  renderWordbook(true);
+                  const hitRow = $('wbList') && $('wbList').querySelector('.w-row.compact-row');
+                  if (hitRow) hitRow.classList.add('expanded');
+                  showToast('🔗 ' + dLbl + ' "' + c.word + '" (' + rf.pos + ')로 이동했습니다.', 'ok', 2000);
+                });
+                crRow.appendChild(cb);
+              });
+              det.appendChild(crRow);
             }
             const wbNuaRow = document.createElement('div');
             wbNuaRow.style.cssText = 'display:flex;justify-content:flex-end;padding-top:2px;';
@@ -12251,6 +13121,7 @@
         scanWordEl.textContent = c.word;
         void scanWordEl.offsetWidth;
         scanWordEl.classList.add('word-arrive');
+        if ($('scanIpaBar')) renderIpaBarInto($('scanIpaBar'), c.word, c.pos);
         const scanScroll = $('scanStageScroll');
         if (scanScroll) scanScroll.scrollTop = 0;
 
@@ -12443,6 +13314,11 @@
         if (mode === 'plan') {
           const planDay = Math.max(1, Math.min(29, Number(state.planDay) || 1));
           return getAllPlanReviewCards(planDay).cards;
+        }
+        if (mode === 'myvocab') {
+          const mvCards = getDeckCards('myvocab');
+          const activeMv = mvCards.filter((c) => !readProg(c.id).grad);
+          return activeMv.length ? activeMv : mvCards;
         }
         if (mode === 'day') {
           const dk = state.selectedDeck && state.selectedDeck !== 'all'
@@ -12673,6 +13549,7 @@
         wEl.textContent = c.word;
         void wEl.offsetWidth;
         wEl.classList.add('word-arrive');
+        if ($('podIpaBar')) renderIpaBarInto($('podIpaBar'), c.word, c.pos);
         if ($('podStageScroll')) $('podStageScroll').scrollTop = 0;
 
         updateMediaSessionMeta(c.word + ' (' + c.pos + ')', '🎧 ' + (pod.idx + 1) + '/' + pod.queue.length + ' · 🔁' + pod.loopCnt + '회전 · ' + c.meaning, true);
@@ -13117,6 +13994,24 @@ function formatHudProgress() {
           };
         }
 
+        // 0-E2) 예문 수집 단어장(myvocab) 전용 복습
+        if (mode === 'myvocab') {
+          const mvAll = getDeckCards('myvocab');
+          const mvActive = mvAll.filter((c) => !readProg(c.id).grad);
+          const pool = mvActive.length ? mvActive : mvAll;
+          pool.sort((a, b) => {
+            const pa = readProg(a.id), pb = readProg(b.id);
+            const wDiff = (isAnyWrong(pb) ? 1 : 0) - (isAnyWrong(pa) ? 1 : 0);
+            if (wDiff !== 0) return wDiff;
+            return (pa.updatedAt || 0) - (pb.updatedAt || 0);
+          });
+          const batch = pool.slice(0, limit);
+          return {
+            queue: shuffleSpreadCards(batch, 6),
+            summary: batch.length ? ('📌 예문 수집 복습 ' + batch.length + '장 (미졸업 ' + mvActive.length + '장)') : ''
+          };
+        }
+
         // 0-F) 머뭇거림(Hesitation) 스피드 드릴 (Phase 2A)
         if (mode === 'hesitation') {
           const hes = getHesitationCards();
@@ -13190,9 +14085,10 @@ function formatHudProgress() {
             : (m === 'allDue' ? '🎉 현재 기한이 도래한 복습 단어가 없습니다!'
               : (m === 'gradReview' ? '🎓 아직 졸업한 단어가 없습니다.'
                 : (m === 'confusion' ? '⚔️ 대결할 혼동 쌍이 아직 없습니다! (학습 중 헷갈리면 자동 수집)'
-                  : (m === 'hesitation' ? '⚡ 모든 학습 단어가 2초 이내 반사신경! 머뭇거림 0장'
+                  : (m === 'myvocab' ? '📌 예문 수집 단어장에 저장된 단어가 없습니다. 예문 속 모르는 단어를 탭해 수집해 보세요!'
+                    : (m === 'hesitation' ? '⚡ 모든 학습 단어가 2초 이내 반사신경! 머뭇거림 0장'
                     : (m === 'leech' ? '🎉 거머리 단어가 없습니다!'
-                      : (m === 'dayWrong' ? '🎉 틀린 단어가 없습니다!' : '출제할 단어가 없습니다. Day나 필터를 확인하세요.'))))));
+                      : (m === 'dayWrong' ? '🎉 틀린 단어가 없습니다!' : '출제할 단어가 없습니다. Day나 필터를 확인하세요.')))))));
           showToast(emptyMsg, 'ok');
           return;
         }
@@ -13419,6 +14315,7 @@ function formatHudProgress() {
         }
         if (state.blindMode) {
           $('cardEn').classList.add('hidden');
+          if ($('arenaIpaBar')) { $('arenaIpaBar').innerHTML = ''; $('arenaIpaBar').classList.add('hidden'); }
           const ctxTag = ctxP ? ' · 연어 문맥' : '';
           $('cardBlind').textContent = hasMultiPos
             ? (blindPosMode === 'accept'
@@ -13438,6 +14335,7 @@ function formatHudProgress() {
           ce.classList.remove('hidden');
           void ce.offsetWidth;
           ce.classList.add('word-arrive');
+          if ($('arenaIpaBar')) renderIpaBarInto($('arenaIpaBar'), c.word, c.pos);
           $('cardBlind').classList.add('hidden');
         }
 
@@ -14142,6 +15040,7 @@ function formatHudProgress() {
         $('cardEn').classList.remove('w-ctx-chunk');
         $('cardEn').textContent = c.word;
         $('cardEn').classList.remove('hidden');
+        if ($('arenaIpaBar')) renderIpaBarInto($('arenaIpaBar'), c.word, c.pos);
         $('cardBlind').classList.add('hidden');
         $('touchArea').classList.add('hidden');
 
@@ -15544,6 +16443,7 @@ function formatHudProgress() {
 
         $('wbSearch').addEventListener('input', debounce(() => { wbLimit = 50; renderWordbook(true); }, 180));
         $('wbDeckSel').addEventListener('change', () => { wbLimit = 50; renderWordbook(true); });
+        if ($('wbSortSel')) $('wbSortSel').addEventListener('change', () => { wbLimit = 50; renderWordbook(true); });
         $('wbStatusSel').addEventListener('change', () => { wbLimit = 50; renderWordbook(true); });
         $('btnWbHideMean').addEventListener('click', () => {
           wbHideMean = !wbHideMean;
@@ -16093,7 +16993,7 @@ function formatHudProgress() {
         $('btnConfirmCancel').addEventListener('click', () => { $('confirmModal').classList.add('hidden'); confirmCallback = null; });
         $('btnConfirmOk').addEventListener('click', () => { $('confirmModal').classList.add('hidden'); if (confirmCallback) confirmCallback(); confirmCallback = null; });
 
-        const hasOpenOverlay = () => ['confirmModal', 'exWordModal', 'nuanceSheet', 'editModal', 'resultModal', 'insightSheet', 'slotsSheet', 'settingsSheet']
+        const hasOpenOverlay = () => ['confirmModal', 'exWordModal', 'confusionSheet', 'nuanceSheet', 'editModal', 'resultModal', 'insightSheet', 'slotsSheet', 'settingsSheet']
           .some((id) => { const el = $(id); return el && !el.classList.contains('hidden'); });
 
         if ($('btnDeleteMyVocabCard')) $('btnDeleteMyVocabCard').addEventListener('click', () => {
@@ -17352,6 +18252,12 @@ function formatHudProgress() {
         setSub('h1GradSub', resGrad, 'Lv.4 검증');
         setSub('h1ConfuseSub', resConf, activeConfPairs.length ? ('내 혼동 ' + activeConfPairs.length + '쌍') : '토익 혼동어휘');
         setSub('h1HesitSub', resHes, hesCards.length ? ('평균 ' + (readProg(hesCards[0].id).avgMs / 1000).toFixed(1) + 's↑') : easySecLbl);
+
+        const mvCards = getDeckCards('myvocab');
+        const mvActive = mvCards.filter((c) => !readProg(c.id).grad);
+        const resMv = loadResumeFor('myvocab', null, 0, state.scope);
+        if ($('h1MyVocabNum')) $('h1MyVocabNum').textContent = String(mvActive.length);
+        setSub('h1MyVocabSub', resMv, mvCards.length ? ('총 ' + mvCards.length + '단어 중 미졸업 ' + mvActive.length + '장') : '예문 속 모르는 단어 탭 시 자동 수집');
       }
 
       // ===== 격파보드 4종 분석 렌더링 (영토 점령 · Brain Ping · 기억 수익률 · 5일 에빙 파도) =====
@@ -20247,6 +21153,7 @@ function formatHudProgress() {
         const inflectionDefRe = /^(present participle|past tense|past participle|simple past|third-person singular|plural|comparative|superlative|alternative spelling)\s+of\s+([a-z]+(?:-[a-z]+)?)/i;
 
         if (Array.isArray(dictData)) {
+          if (typeof saveExtractedIpa === 'function') saveExtractedIpa(q, dictData);
           dictData.forEach((entry) => {
             if (!entry || typeof entry !== 'object') return;
             if (!apiHeadword && entry.word) {
@@ -20360,7 +21267,10 @@ function formatHudProgress() {
           btn.className = 'ex-var-pill' + (v.word.toLowerCase() === String(exColCtx.activeWord || '').toLowerCase() ? ' active' : '');
           btn.innerHTML = '<span>' + escapeHtml(v.word) + '</span>' + (v.tag ? ('<span class="v-tag">' + escapeHtml(v.tag) + '</span>') : '');
           btn.addEventListener('click', () => {
+            unlockAudio();
+            speakText(cleanEnglishForTts(v.word), 'en-US', state.settings.rate || 1.0);
             if (v.word.toLowerCase() === String(exColCtx.activeWord || '').toLowerCase()) return;
+            exColCtx.userEdited = false;
             loadExColTarget(v.word, { userSwitched: true });
           });
           box.appendChild(btn);
@@ -20442,7 +21352,16 @@ function formatHudProgress() {
         exColCtx.activeWord = w;
         $('exColTitle').textContent = w;
         $('exColWordIn').value = w;
-        if ($('exColPhonetic')) { $('exColPhonetic').textContent = ''; $('exColPhonetic').classList.add('hidden'); }
+        if ($('exColPhonetic')) {
+          const curExIpa = typeof getIpaInfoForWord === 'function' ? getIpaInfoForWord(w, exColCtx.contextPos) : null;
+          if (curExIpa && curExIpa.us) {
+            $('exColPhonetic').innerHTML = formatStressedIpaHtml(curExIpa.us) + (curExIpa.tip ? (' · ' + escapeHtml(curExIpa.tip)) : '');
+            $('exColPhonetic').classList.remove('hidden');
+          } else {
+            $('exColPhonetic').textContent = '';
+            $('exColPhonetic').classList.add('hidden');
+          }
+        }
         renderExColVariants();
 
         const mvHits = findMyVocabEntries(w);
@@ -20493,9 +21412,13 @@ function formatHudProgress() {
                 renderExColVariants();
               }
             }
-            if (rich.phonetic && $('exColPhonetic')) {
-              $('exColPhonetic').textContent = rich.phonetic;
-              $('exColPhonetic').classList.remove('hidden');
+            if ($('exColPhonetic')) {
+              const upIpa = typeof getIpaInfoForWord === 'function' ? getIpaInfoForWord(w, exColCtx.contextPos) : null;
+              const bestTxt = (upIpa && upIpa.us) || rich.phonetic || '';
+              if (bestTxt) {
+                $('exColPhonetic').innerHTML = formatStressedIpaHtml(bestTxt) + (upIpa && upIpa.tip ? (' · ' + escapeHtml(upIpa.tip)) : '');
+                $('exColPhonetic').classList.remove('hidden');
+              }
             }
             if (rich.senses && rich.senses.length) {
               let updatedDef = false;
@@ -20568,9 +21491,13 @@ function formatHudProgress() {
           }
         }
 
-        if (rich && rich.phonetic && $('exColPhonetic')) {
-          $('exColPhonetic').textContent = rich.phonetic;
-          $('exColPhonetic').classList.remove('hidden');
+        if ($('exColPhonetic')) {
+          const upIpa2 = typeof getIpaInfoForWord === 'function' ? getIpaInfoForWord(lookupKeyWord, exColCtx.contextPos) : null;
+          const bestTxt2 = (upIpa2 && upIpa2.us) || (rich && rich.phonetic) || '';
+          if (bestTxt2) {
+            $('exColPhonetic').innerHTML = formatStressedIpaHtml(bestTxt2) + (upIpa2 && upIpa2.tip ? (' · ' + escapeHtml(upIpa2.tip)) : '');
+            $('exColPhonetic').classList.remove('hidden');
+          }
         }
 
         // 사전 결과가 먼저 오면 즉시 표시 (AI 대기 중에도 화면이 비어있지 않게!)
@@ -20750,6 +21677,9 @@ function formatHudProgress() {
 
         // 단수형 독립명사(briefings -> briefing)는 briefing으로 조회, 그 외는 클릭한 단어 그대로 최우선 조회!
         const initialTarget = isLexPluralToSing ? guessedBase : cleaned;
+        // 수집 단어 클릭 시 즉시 원어민 발음 자동 재생!
+        unlockAudio();
+        speakText(cleanEnglishForTts(initialTarget), 'en-US', state.settings.rate || 1.0);
         loadExColTarget(initialTarget, { allowAutoPromoteBase: !isLexPluralToSing });
       }
 
@@ -20887,7 +21817,146 @@ function formatHudProgress() {
         if ($('h1TilePlanRev')) $('h1TilePlanRev').addEventListener('click', openSlotsSheet);
         if ($('h1TileLeech')) $('h1TileLeech').addEventListener('click', () => startRecallSession('leech'));
         if ($('h1TileGrad')) $('h1TileGrad').addEventListener('click', () => startRecallSession('gradReview'));
+
+      // ===== v7.9: 내 혼동 쌍 관리 시트 (조회 · 비교 듣기 · 개별 삭제 · 품사 불일치 일괄 정리) =====
+      function isConfusionPairPolluted(pr) {
+        if (!pr || !pr.cardA || !pr.cardB) return true;
+        const a = pr.cardA, b = pr.cardB;
+        const diffA = extractDiffPartnerWords(a);
+        const diffB = extractDiffPartnerWords(b);
+        if (diffA.includes(b.wordLower) || diffB.includes(a.wordLower)) return false;
+        if (a.pos !== b.pos) return true;
+        const rA = getMorphRoot(a.wordLower), rB = getMorphRoot(b.wordLower);
+        if (rA && rB && rA === rB) return true;
+        const sim = wordVisualSim(a.wordLower, b.wordLower);
+        const samePhon = !!(enPhoneticKey(a.wordLower) && enPhoneticKey(a.wordLower) === enPhoneticKey(b.wordLower));
+        const lcCur = getLcCuratedMap().get(a.wordLower);
+        if (sim < 0.38 && !samePhon && !(lcCur && lcCur.has(b.wordLower))) return true;
+        return false;
+      }
+
+      function renderConfusionMgrSheet() {
+        const list = $('confMgrList');
+        const cntEl = $('confMgrCnt');
+        const subEl = $('confMgrSub');
+        const purgeBtn = $('btnConfMgrPurge');
+        if (!list) return;
+        const pairs = getActiveConfusionPairs();
+        const polluted = pairs.filter(isConfusionPairPolluted);
+        if (cntEl) cntEl.textContent = String(pairs.length);
+        if (subEl) {
+          subEl.textContent = polluted.length
+            ? ('총 ' + pairs.length + '쌍 중 품사 불일치·오염 ' + polluted.length + '쌍 감지됨')
+            : ('총 ' + pairs.length + '쌍 모두 깔끔한 동일 품사 혼동 쌍입니다');
+        }
+        if (purgeBtn) {
+          purgeBtn.textContent = polluted.length ? ('🧹 오염 ' + polluted.length + '쌍 일괄 정리') : '✓ 오염 쌍 없음';
+          purgeBtn.disabled = polluted.length === 0;
+        }
+        list.innerHTML = '';
+        if (!pairs.length) {
+          list.innerHTML = '<div style="padding:28px;text-align:center;color:var(--sub);font-size:13px;">저장된 개인 혼동 쌍이 없습니다.<br/>즉답 중 다른 단어 뜻과 헷갈리면 자동으로 수집됩니다.</div>';
+          return;
+        }
+        const sorted = pairs.slice().sort((x, y) => (isConfusionPairPolluted(y) ? 1 : 0) - (isConfusionPairPolluted(x) ? 1 : 0));
+        const frag = document.createDocumentFragment();
+        sorted.forEach((pr) => {
+          const bad = isConfusionPairPolluted(pr);
+          const row = document.createElement('div');
+          row.className = 'conf-mgr-row';
+          row.innerHTML =
+            '<div class="conf-mgr-main">' +
+              '<div class="conf-mgr-words">' +
+                '<span>' + escapeHtml(pr.cardA.word) + ' <small style="color:var(--sub);font-weight:700;">(' + escapeHtml(pr.cardA.pos) + ')</small></span>' +
+                '<span style="color:var(--mut);">↔</span>' +
+                '<span>' + escapeHtml(pr.cardB.word) + ' <small style="color:var(--sub);font-weight:700;">(' + escapeHtml(pr.cardB.pos) + ')</small></span>' +
+                (bad ? ('<span class="conf-mgr-bad">' + (pr.cardA.pos !== pr.cardB.pos ? '품사 불일치' : '저유사도/파생어') + '</span>') : '') +
+              '</div>' +
+              '<div class="conf-mgr-means">' +
+                escapeHtml(pr.cardA.word) + ': ' + escapeHtml(pr.cardA.meaning) + ' · ' +
+                escapeHtml(pr.cardB.word) + ': ' + escapeHtml(pr.cardB.meaning) +
+              '</div>' +
+            '</div>';
+          const acts = document.createElement('div');
+          acts.className = 'btn-row';
+          acts.style.flexShrink = '0';
+          const spk = document.createElement('button');
+          spk.type = 'button';
+          spk.className = 'mini-pill';
+          spk.textContent = '🔊';
+          spk.title = '두 단어 비교 듣기';
+          spk.addEventListener('click', async () => {
+            unlockAudio();
+            const rate = state.settings.rate || 1.0;
+            await speakText(cleanEnglishForTts(pr.cardA.word), 'en-US', rate);
+            await sleep(320);
+            await speakText(cleanEnglishForTts(pr.cardB.word), 'en-US', rate);
+          });
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'chip ros';
+          del.style.minHeight = '28px';
+          del.style.padding = '2px 8px';
+          del.style.fontSize = '11px';
+          del.textContent = '삭제';
+          del.addEventListener('click', () => {
+            if (state.confusionPairs && state.confusionPairs[pr.key]) {
+              state.confusionPairs[pr.key].clearStreak = 2;
+              state.confusionPairs[pr.key].updatedAt = Date.now();
+              saveLocal(true, false);
+              renderConfusionMgrSheet();
+              renderTrainingTab();
+              showToast('🗑️ 혼동 쌍 삭제됨', 'ok', 1400);
+            }
+          });
+          acts.appendChild(spk);
+          acts.appendChild(del);
+          row.appendChild(acts);
+          frag.appendChild(row);
+        });
+        list.appendChild(frag);
+      }
+
+      function openConfusionMgrSheet() {
+        renderConfusionMgrSheet();
+        if ($('confusionSheet')) $('confusionSheet').classList.remove('hidden');
+      }
+
+        if ($('h1TileMyVocab')) $('h1TileMyVocab').addEventListener('click', () => startRecallSession('myvocab'));
+        if ($('btnOpenConfusionMgr')) $('btnOpenConfusionMgr').addEventListener('click', (e) => {
+          e.stopPropagation();
+          openConfusionMgrSheet();
+        });
         if ($('h1TileConfusion')) $('h1TileConfusion').addEventListener('click', () => startRecallSession('confusion'));
+        if ($('btnCloseConfMgr')) $('btnCloseConfMgr').addEventListener('click', () => $('confusionSheet').classList.add('hidden'));
+        if ($('confusionSheet')) $('confusionSheet').addEventListener('click', (e) => { if (e.target.id === 'confusionSheet') $('confusionSheet').classList.add('hidden'); });
+        if ($('btnConfMgrStart')) $('btnConfMgrStart').addEventListener('click', () => {
+          $('confusionSheet').classList.add('hidden');
+          startRecallSession('confusion');
+        });
+        if ($('btnConfMgrPurge')) $('btnConfMgrPurge').addEventListener('click', async () => {
+          const pairs = getActiveConfusionPairs();
+          const polluted = pairs.filter(isConfusionPairPolluted);
+          if (!polluted.length) { showToast('정리할 오염 쌍이 없습니다.', 'ok'); return; }
+          const nowTs = Date.now();
+          polluted.forEach((pr) => {
+            if (state.confusionPairs && state.confusionPairs[pr.key]) {
+              state.confusionPairs[pr.key].clearStreak = 2;
+              state.confusionPairs[pr.key].updatedAt = nowTs;
+            }
+          });
+          saveLocal(true, true);
+          renderConfusionMgrSheet();
+          renderTrainingTab();
+          if (cloudCfg.url && cloudCfg.key) {
+            const pushRes = await pushCloud(false);
+            showToast(pushRes && pushRes.ok
+              ? ('🧹 품사 불일치·오염 ' + polluted.length + '쌍 정리 + 드라이브 저장 완료!')
+              : ('🧹 ' + polluted.length + '쌍 정리됨 (드라이브 저장 대기)'), 'ok', 2800);
+          } else {
+            showToast('🧹 품사 불일치·오염 ' + polluted.length + '쌍 정리 완료!', 'ok', 2600);
+          }
+        });
         if ($('h1TileHesitation')) $('h1TileHesitation').addEventListener('click', () => startRecallSession('hesitation'));
         if ($('h1TilePodcast')) $('h1TilePodcast').addEventListener('click', () => startPodcastLoop('wrong'));
         if ($('btnExitPodcast')) $('btnExitPodcast').addEventListener('click', exitPodcast);
@@ -21007,6 +22076,12 @@ function formatHudProgress() {
             const row = e.target.closest('.w-row.compact-row');
             if (!row || e.target.closest('button, .masked, .ex-tok')) return;
             row.classList.toggle('expanded');
+            if (row.classList.contains('expanded')) {
+              const strip = row.querySelector('.wb-ipa-strip');
+              if (strip && strip.dataset.wbIpaWord && !strip.innerHTML) {
+                renderIpaBarInto(strip, strip.dataset.wbIpaWord, strip.dataset.wbIpaPos || '');
+              }
+            }
           });
 
         }
@@ -21035,6 +22110,20 @@ function formatHudProgress() {
         if ($('btnExColSpeak')) $('btnExColSpeak').addEventListener('click', () => {
           const w = ($('exColWordIn').value || exColCtx.word || '').trim();
           if (w) { unlockAudio(); speakText(cleanEnglishForTts(w), 'en-US', state.settings.rate || 1.0); }
+        });
+        if ($('exColPhonetic')) {
+          $('exColPhonetic').style.cursor = 'pointer';
+          $('exColPhonetic').title = '탭해서 발음 다시 듣기';
+          $('exColPhonetic').addEventListener('click', () => {
+            const w = ($('exColWordIn').value || exColCtx.word || '').trim();
+            if (w) { unlockAudio(); speakText(cleanEnglishForTts(w), 'en-US', state.settings.rate || 1.0); }
+          });
+        }
+        if ($('btnExColSpeakSrc')) $('btnExColSpeakSrc').addEventListener('click', () => {
+          if (exColCtx && exColCtx.example) {
+            unlockAudio();
+            speakText(cleanEnglishForTts(exColCtx.example), 'en-US', state.settings.rate || 1.0);
+          }
         });
         if ($('btnExColLookup')) $('btnExColLookup').addEventListener('click', () => {
           const customW = ($('exColWordIn').value || '').trim();
@@ -21076,6 +22165,7 @@ function formatHudProgress() {
             if ($('insightSheet')) $('insightSheet').classList.add('hidden');
             if ($('slotsSheet')) $('slotsSheet').classList.add('hidden');
             if ($('exWordModal')) $('exWordModal').classList.add('hidden');
+            if ($('confusionSheet')) $('confusionSheet').classList.add('hidden');
           }
         });
       });
