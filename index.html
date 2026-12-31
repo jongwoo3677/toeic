@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="토익트레이너" />
   <link rel="manifest" href="./manifest.json" />
-  <title>토익 음성 즉답 트레이너 v7.4</title>
+  <title>토익 음성 즉답 트레이너 v7.5</title>
   <style>
     /* =====================================================================
        1. 3-Theme Tokens (Light / Dark / OLED #000000)
@@ -3641,7 +3641,7 @@
     <div class="sheet-box" style="height:84dvh;">
       <div class="sheet-handle"></div>
       <div class="sec-head" style="margin-bottom:10px;">
-        <div class="sec-title">설정 및 데이터 <span style="font-size:11px;font-weight:700;color:var(--pri-ink);margin-left:4px;">v7.4</span></div>
+        <div class="sec-title">설정 및 데이터 <span style="font-size:11px;font-weight:700;color:var(--pri-ink);margin-left:4px;">v7.5</span></div>
         <div class="btn-row">
           <button id="btnSheetFs" class="mini-pill" type="button">전체화면</button>
           <button id="btnCloseSettings" class="mini-pill" type="button">닫기</button>
@@ -4599,7 +4599,7 @@
       const RESUME_MAP_KEY = 'toeic_pwa_resume_map_v1';
       const SCAN_RESUME_KEY = 'toeic_pwa_scan_resume_v1';
       const POD_RESUME_KEY = 'toeic_pwa_pod_resume_v1';
-      const APP_VERSION = 'v7.4';
+      const APP_VERSION = 'v7.5';
       const APP_VER_KEY = 'toeic_pwa_app_ver_v1';
 
       // 15일 완성 에빙하우스: 실제 날짜가 아닌 학습 일차(planDay) 기준 [+1, +3, +7, +14]일차 전 미졸업 전체 복습
@@ -4658,6 +4658,9 @@
           progress: {},
           overrides: {},
           aliases: {},
+          aliasesResetAt: 0,
+          aliasesUpdatedAt: 0,
+          aliasTombstones: {},
           dailyStats: {},
           dailyUnique: {},
           dailyAttempts: {},
@@ -4968,6 +4971,9 @@
           progress: state.progress,
           overrides: state.overrides,
           aliases: state.aliases,
+          aliasesResetAt: Number(state.aliasesResetAt) || 0,
+          aliasesUpdatedAt: Number(state.aliasesUpdatedAt) || 0,
+          aliasTombstones: state.aliasTombstones || {},
           dailyStats: state.dailyStats,
           dailyUnique: state.dailyUnique,
           dailyAttempts: state.dailyAttempts,
@@ -5013,6 +5019,9 @@
           if (rawProg.progress && typeof rawProg.progress === 'object') base.progress = rawProg.progress;
           if (rawProg.overrides && typeof rawProg.overrides === 'object') base.overrides = rawProg.overrides;
           if (rawProg.aliases && typeof rawProg.aliases === 'object') base.aliases = rawProg.aliases;
+          if (typeof rawProg.aliasesResetAt === 'number') base.aliasesResetAt = rawProg.aliasesResetAt;
+          if (typeof rawProg.aliasesUpdatedAt === 'number') base.aliasesUpdatedAt = rawProg.aliasesUpdatedAt;
+          if (rawProg.aliasTombstones && typeof rawProg.aliasTombstones === 'object') base.aliasTombstones = rawProg.aliasTombstones;
           if (rawProg.dailyStats && typeof rawProg.dailyStats === 'object') base.dailyStats = rawProg.dailyStats;
           if (rawProg.dailyUnique && typeof rawProg.dailyUnique === 'object') base.dailyUnique = rawProg.dailyUnique;
           if (rawProg.dailyAttempts && typeof rawProg.dailyAttempts === 'object') base.dailyAttempts = rawProg.dailyAttempts;
@@ -5230,14 +5239,48 @@
         });
         out.overrides = ov;
 
-        // 5) aliases 합집합 병합
+        // 5) aliases 병합 (비우기·백업복원 타임스탬프 및 개별 삭제 톰스톤 존중 — 삭제한 발음 부활 방지)
+        const lAlReset = Number(local.aliasesResetAt) || 0;
+        const rAlReset = Number(remote.aliasesResetAt) || 0;
+        const lAlUpd = Math.max(Number(local.aliasesUpdatedAt) || 0, lAlReset);
+        const rAlUpd = Math.max(Number(remote.aliasesUpdatedAt) || 0, rAlReset);
+        const maxAlReset = Math.max(lAlReset, rAlReset);
+
+        const tomb = {};
+        const tKeys = new Set([
+          ...Object.keys(local.aliasTombstones || {}),
+          ...Object.keys(remote.aliasTombstones || {})
+        ]);
+        tKeys.forEach((k) => {
+          const tv = Math.max(Number((local.aliasTombstones || {})[k]) || 0, Number((remote.aliasTombstones || {})[k]) || 0);
+          if (tv > maxAlReset) tomb[k] = tv;
+        });
+
+        const useLocalAl = !(rAlReset > lAlUpd);
+        const useRemoteAl = !(lAlReset > rAlUpd);
+
         const al = {};
-        const aIds = new Set([...Object.keys(local.aliases || {}), ...Object.keys(remote.aliases || {})]);
+        const aIds = new Set([
+          ...(useLocalAl ? Object.keys(local.aliases || {}) : []),
+          ...(useRemoteAl ? Object.keys(remote.aliases || {}) : [])
+        ]);
         aIds.forEach((id) => {
-          const s = new Set([...((local.aliases || {})[id] || []), ...((remote.aliases || {})[id] || [])]);
+          const rawList = [
+            ...(useLocalAl ? ((local.aliases || {})[id] || []) : []),
+            ...(useRemoteAl ? ((remote.aliases || {})[id] || []) : [])
+          ];
+          const s = new Set();
+          rawList.forEach((v) => {
+            if (!v) return;
+            if (tomb[id + '||' + v]) return;
+            s.add(v);
+          });
           if (s.size) al[id] = Array.from(s);
         });
         out.aliases = al;
+        out.aliasesResetAt = maxAlReset;
+        out.aliasesUpdatedAt = Math.max(lAlUpd, rAlUpd);
+        out.aliasTombstones = tomb;
 
         // 6) dailyStats · dailyUnique · dailyAttempts 병합
         const du = {};
@@ -11563,6 +11606,10 @@
             const next = (state.aliases[it.id] || []).filter((x) => x !== it.alias);
             if (next.length) state.aliases[it.id] = next;
             else delete state.aliases[it.id];
+            if (!state.aliasTombstones || typeof state.aliasTombstones !== 'object') state.aliasTombstones = {};
+            const nowTs = Date.now();
+            state.aliasTombstones[it.id + '||' + it.alias] = nowTs;
+            state.aliasesUpdatedAt = nowTs;
             invalidateGradeCache();
             saveLocal(true, false);
             renderSettingsTab();
@@ -13644,6 +13691,8 @@ function formatHudProgress() {
                     if (!state.aliases[c.id]) state.aliases[c.id] = [];
                     if (!state.aliases[c.id].includes(aiRes.normSpoken)) {
                       state.aliases[c.id].push(aiRes.normSpoken);
+                      if (state.aliasTombstones) delete state.aliasTombstones[c.id + '||' + aiRes.normSpoken];
+                      state.aliasesUpdatedAt = Date.now();
                       aiLearnedAlias = aiRes.normSpoken;
                       invalidateGradeCache();
                     }
@@ -13924,6 +13973,8 @@ function formatHudProgress() {
                 cancelAutoNext(false);
                 if (!state.aliases[c.id]) state.aliases[c.id] = [];
                 if (!state.aliases[c.id].includes(ch.nk)) state.aliases[c.id].push(ch.nk);
+                if (state.aliasTombstones) delete state.aliasTombstones[c.id + '||' + ch.nk];
+                state.aliasesUpdatedAt = Date.now();
                 invalidateGradeCache();
                 aliasChipBox.innerHTML = '';
                 aliasChipBox.classList.add('hidden');
@@ -14037,6 +14088,8 @@ function formatHudProgress() {
             if (!state.aliases[job.card.id]) state.aliases[job.card.id] = [];
             if (!state.aliases[job.card.id].includes(r.normSpoken)) {
               state.aliases[job.card.id].push(r.normSpoken);
+              if (state.aliasTombstones) delete state.aliasTombstones[job.card.id + '||' + r.normSpoken];
+              state.aliasesUpdatedAt = Date.now();
               learnedAlias = r.normSpoken;
               invalidateGradeCache();
             }
@@ -14221,6 +14274,8 @@ function formatHudProgress() {
             if (!state.aliases[c.id]) state.aliases[c.id] = [];
             if (!state.aliases[c.id].includes(r.normSpoken)) {
               state.aliases[c.id].push(r.normSpoken);
+              if (state.aliasTombstones) delete state.aliasTombstones[c.id + '||' + r.normSpoken];
+              state.aliasesUpdatedAt = Date.now();
               if (sess.lastSnapshot) sess.lastSnapshot.aiLearnedAlias = r.normSpoken;
               invalidateGradeCache();
             }
@@ -14759,6 +14814,12 @@ function formatHudProgress() {
           try {
             const d = JSON.parse(await f.text());
             if (!d || typeof d !== 'object') throw new Error('잘못된 파일');
+            if (d.aliases && typeof d.aliases === 'object') {
+              const repTs = Math.max(Date.now(), (Number(state.aliasesUpdatedAt) || 0) + 1, (Number(state.aliasesResetAt) || 0) + 1);
+              d.aliasesResetAt = repTs;
+              d.aliasesUpdatedAt = repTs;
+              d.aliasTombstones = {};
+            }
             state = mergeStates(state, d);
             syncNuanceMapFromState();
             scheduleSaveNuanceAiCache();
@@ -14982,7 +15043,11 @@ function formatHudProgress() {
         $('btnClearAliases').addEventListener('click', () => {
           if (!Object.keys(state.aliases || {}).length) { showToast('등록된 개인 발음이 없습니다.'); return; }
           openConfirm('개인 발음 사전 비우기', '등록된 모든 개인 발음을 삭제할까요?', () => {
+            const nowTs = Math.max(Date.now(), (Number(state.aliasesUpdatedAt) || 0) + 1);
             state.aliases = {};
+            state.aliasTombstones = {};
+            state.aliasesResetAt = nowTs;
+            state.aliasesUpdatedAt = nowTs;
             invalidateGradeCache();
             saveLocal(true, false);
             renderSettingsTab();
@@ -15399,6 +15464,8 @@ function formatHudProgress() {
           if (!c || n.length < 2) return;
           if (!state.aliases[c.id]) state.aliases[c.id] = [];
           if (!state.aliases[c.id].includes(n)) state.aliases[c.id].push(n);
+          if (state.aliasTombstones) delete state.aliasTombstones[c.id + '||' + n];
+          state.aliasesUpdatedAt = Date.now();
           invalidateGradeCache();
           regradeCurrentCard(3);
           showToast('🧠 "' + n + '" 발음이 내 사전에 등록되었습니다!', 'ok');
