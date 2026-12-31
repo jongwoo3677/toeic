@@ -3021,6 +3021,70 @@
     }
     .wave-detail strong { color: var(--txt); }
 
+    /* Compact Scannable Daily/Plan Study Time List (v7.1) */
+    .dt-head-ctrls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .dt-recent-list {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 184px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .dt-recent-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--inp);
+      border: 1px solid var(--bd);
+      font-size: 11.5px;
+      text-align: left;
+      transition: border-color 0.14s, background 0.14s;
+    }
+    .dt-recent-row.selected {
+      background: var(--pri-soft);
+      border-color: var(--pri);
+    }
+    .dt-recent-l {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+    }
+    .dt-recent-date {
+      font-weight: 800;
+      color: var(--txt);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .dt-recent-sub {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--sub);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .dt-recent-val {
+      font-weight: 900;
+      color: var(--pri-ink);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .dt-recent-row.selected .dt-recent-date { color: var(--pri-ink); }
+
   </style>
 </head>
 <body>
@@ -3196,10 +3260,16 @@
           <div class="panel">
             <div class="dt-chart-head">
               <div class="sec-title">⏱️ 일자별 학습 시간</div>
-              <div id="dtRangePills" class="dt-range-pills">
-                <button class="dt-range-btn" data-dt-range="7" type="button">7일</button>
-                <button class="dt-range-btn active" data-dt-range="14" type="button">14일</button>
-                <button class="dt-range-btn" data-dt-range="30" type="button">30일</button>
+              <div class="dt-head-ctrls">
+                <div id="dtModePills" class="dt-range-pills">
+                  <button class="dt-range-btn active" data-dt-mode="date" type="button">날짜별</button>
+                  <button class="dt-range-btn" data-dt-mode="plan" type="button">일차별</button>
+                </div>
+                <div id="dtRangePills" class="dt-range-pills">
+                  <button class="dt-range-btn" data-dt-range="7" type="button">7일</button>
+                  <button class="dt-range-btn active" data-dt-range="14" type="button">14일</button>
+                  <button class="dt-range-btn" data-dt-range="30" type="button">30일</button>
+                </div>
               </div>
             </div>
             <div id="dailyTimeSummary" class="dt-chart-summary num"></div>
@@ -3207,6 +3277,7 @@
               <div id="dailyTimeBars" class="dt-bars"></div>
             </div>
             <div id="dailyTimeDetailCard" class="dt-detail-card hidden"></div>
+            <div id="dailyTimeRecentList" class="dt-recent-list hidden"></div>
           </div>
         </div>
 
@@ -4203,7 +4274,7 @@
         if (warnIfNearFull && used >= STORAGE_WARN_BYTES && !storageNearFullNotified) {
           storageNearFullNotified = true;
           if (typeof showToast === 'function') {
-            showToast('⚠️ 저장 공간 ' + pct + '% 사용 중 (' + mb + 'MB) — 설정에서 백업·정리를 권장해요.', 'err', 4000);
+            showToast('⚠️ 브라우저 localStorage ' + pct + '% 사용 중 (' + mb + 'MB) — 설정에서 기록 정리를 권장해요.', 'err', 4000);
           }
         }
         const idbEl = $('idbStatusTxt');
@@ -4507,6 +4578,7 @@
           planDayUpdatedAt: 0,
           planChecks: {},
           quest: null,
+          questMigratedV7: false,
           dailyMetrics: {},
           scanCursor: {},
           scanStates: {},
@@ -4750,7 +4822,7 @@
             safeStore.remove(SCAN_RESUME_KEY);
           }
         } catch (e) {}
-        renderStorageMeter(false);
+        renderStorageMeter(true);
         updateAudioCacheMeterUI();
       }
 
@@ -4815,6 +4887,7 @@
           planDayUpdatedAt: state.planDayUpdatedAt,
           planChecks: state.planChecks,
           quest: state.quest || null,
+          questMigratedV7: !!state.questMigratedV7,
           dailyMetrics: state.dailyMetrics || {},
           scanCursor: state.scanCursor,
           scanStates: state.scanStates,
@@ -4856,10 +4929,12 @@
           if (rawProg.deckMilestones && typeof rawProg.deckMilestones === 'object') base.deckMilestones = rawProg.deckMilestones;
           if (rawProg.confusionPairs && typeof rawProg.confusionPairs === 'object') base.confusionPairs = rawProg.confusionPairs;
           if (rawProg.nuanceAi && typeof rawProg.nuanceAi === 'object') base.nuanceAi = rawProg.nuanceAi;
-           if (typeof rawProg.planDay === 'number') base.planDay = Math.max(1, Math.min(29, Math.round(rawProg.planDay)));
+          const parsedPlanDay = Number(rawProg.planDay);
+          if (parsedPlanDay >= 1 && parsedPlanDay <= 29) base.planDay = Math.round(parsedPlanDay);
           if (typeof rawProg.planDayUpdatedAt === 'number') base.planDayUpdatedAt = rawProg.planDayUpdatedAt;
           if (rawProg.planChecks && typeof rawProg.planChecks === 'object') base.planChecks = rawProg.planChecks;
           if (rawProg.quest && typeof rawProg.quest === 'object') base.quest = rawProg.quest;
+          if (typeof rawProg.questMigratedV7 === 'boolean') base.questMigratedV7 = rawProg.questMigratedV7;
           if (rawProg.dailyMetrics && typeof rawProg.dailyMetrics === 'object') base.dailyMetrics = rawProg.dailyMetrics;
           if (rawProg.scanCursor && typeof rawProg.scanCursor === 'object') base.scanCursor = rawProg.scanCursor;
           if (rawProg.scanStates && typeof rawProg.scanStates === 'object') base.scanStates = rawProg.scanStates;
@@ -5200,23 +5275,39 @@
         });
         out.nuanceAi = mergedNuance;
 
-        // 7) 15일 완성 + 16~29일 마무리 복습 스텝 병합
+        // 7) 15일 완성 + 16~29일 마무리 복습 스텝 병합 (빈 기기 1일차가 실학습 진도를 덮어쓰지 못하도록 보호)
+        const lProgCnt = Object.keys(local.progress || {}).length;
+        const rProgCnt = Object.keys(remote.progress || {}).length;
+        const lPlanDay = Math.max(1, Math.min(29, Number(local.planDay) || 1));
+        const rPlanDay = Math.max(1, Math.min(29, Number(remote.planDay) || 1));
         const lPlanTs = Number(local.planDayUpdatedAt) || 0;
         const rPlanTs = Number(remote.planDayUpdatedAt) || 0;
-        if (rPlanTs > lPlanTs) {
-          out.planDay = Math.max(1, Math.min(29, Number(remote.planDay) || 1));
+        if (lProgCnt === 0 && rProgCnt > 0 && rPlanDay > 1) {
+          out.planDay = rPlanDay;
+          out.planDayUpdatedAt = Math.max(lPlanTs, rPlanTs);
+        } else if (rProgCnt === 0 && lProgCnt > 0 && lPlanDay > 1) {
+          out.planDay = lPlanDay;
+          out.planDayUpdatedAt = Math.max(lPlanTs, rPlanTs);
+        } else if (rPlanTs > lPlanTs) {
+          out.planDay = rPlanDay;
           out.planDayUpdatedAt = rPlanTs;
         } else if (lPlanTs > rPlanTs) {
-          out.planDay = Math.max(1, Math.min(29, Number(local.planDay) || 1));
+          out.planDay = lPlanDay;
           out.planDayUpdatedAt = lPlanTs;
         } else {
-          out.planDay = Math.max(1, Math.min(29, Math.max(Number(local.planDay) || 1, Number(remote.planDay) || 1)));
+          out.planDay = Math.max(lPlanDay, rPlanDay);
           out.planDayUpdatedAt = Math.max(lPlanTs, rPlanTs);
         }
         out.planChecks = Object.assign({}, remote.planChecks || {}, local.planChecks || {});
         const lQ = local.quest, rQ = remote.quest;
-        if (lQ && rQ) out.quest = (Number(rQ.updatedAt) || 0) > (Number(lQ.updatedAt) || 0) ? rQ : lQ;
+        const lQMatch = !!(lQ && Number(lQ.planDay) === out.planDay);
+        const rQMatch = !!(rQ && Number(rQ.planDay) === out.planDay);
+        if (lQMatch && rQMatch) out.quest = (Number(rQ.updatedAt) || 0) > (Number(lQ.updatedAt) || 0) ? rQ : lQ;
+        else if (rQMatch) out.quest = rQ;
+        else if (lQMatch) out.quest = lQ;
+        else if (lQ && rQ) out.quest = (Number(rQ.updatedAt) || 0) > (Number(lQ.updatedAt) || 0) ? rQ : lQ;
         else out.quest = lQ || rQ || null;
+        out.questMigratedV7 = Boolean(local.questMigratedV7 || remote.questMigratedV7);
         const dailyMetricOut = {};
         const dailyMetricKeys = new Set([...Object.keys(local.dailyMetrics || {}), ...Object.keys(remote.dailyMetrics || {})]);
         dailyMetricKeys.forEach((k) => {
@@ -9580,6 +9671,7 @@
             scheduleSaveNuanceAiCache();
             pruneEmptyProgress();
             invalidateCardCache();
+            if (typeof recoverPlanDayFromProgressIfNeeded === 'function') recoverPlanDayFromProgressIfNeeded(true);
           }
           if (!hadRemoteDecks || (state.decks || []).length !== prevDeckCount) decksDirty = true;
           persistDecksLocal();
@@ -10599,7 +10691,9 @@
         if (typeof renderBoardUpgrades === 'function') renderBoardUpgrades();
       }
       let dailyChartRange = 14;
+      let dailyChartMode = 'date'; // 'date' | 'plan'
       let dailyChartPickedKey = '';
+      let dailyChartPickedPlanDay = 0;
 
       function formatShortChartTime(sec) {
         const s = Math.max(0, Math.floor(Number(sec) || 0));
@@ -10719,6 +10813,14 @@
         const barsEl = $('dailyTimeBars');
         const sumEl = $('dailyTimeSummary');
         if (!barsEl) return;
+        document.querySelectorAll('[data-dt-mode]').forEach((b) => {
+          b.classList.toggle('active', (b.dataset.dtMode || 'date') === dailyChartMode);
+        });
+        if ($('dtRangePills')) $('dtRangePills').classList.toggle('hidden', dailyChartMode !== 'date');
+        if (dailyChartMode === 'plan') {
+          renderPlanDayTimeChart();
+          return;
+        }
         const range = [7, 14, 30].includes(dailyChartRange) ? dailyChartRange : 14;
         const tkNow = todayKey(0);
 
@@ -10812,6 +10914,196 @@
           barsEl.parentElement.scrollLeft = barsEl.parentElement.scrollWidth;
         }
         renderDailyTimeDetailCard();
+        renderDailyTimeRecentList(days);
+      }
+
+      function renderDailyTimeRecentList(days) {
+        const listEl = $('dailyTimeRecentList');
+        if (!listEl) return;
+        const active = (days || []).filter((d) => d.total > 0).slice().reverse();
+        if (!active.length) {
+          listEl.classList.add('hidden');
+          listEl.innerHTML = '';
+          return;
+        }
+        listEl.innerHTML = '';
+        const frag = document.createDocumentFragment();
+        active.forEach((d) => {
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'dt-recent-row' + (d.key === dailyChartPickedKey ? ' selected' : '');
+          const subParts = [];
+          if (d.day > 0) subParts.push('DAY ' + formatDeckDuration(d.day));
+          if (d.eb > 0) subParts.push('에빙 ' + formatDeckDuration(d.eb));
+          if (d.other > 0) subParts.push('기타 ' + formatDeckDuration(d.other));
+          row.innerHTML =
+            '<div class="dt-recent-l">' +
+              '<span class="dt-recent-date">' + escapeHtml(formatKoreanDateWithDow(d.key)) + (d.isToday ? ' · 오늘' : '') + '</span>' +
+              (subParts.length ? ('<span class="dt-recent-sub">' + escapeHtml(subParts.join(' · ')) + '</span>') : '') +
+            '</div>' +
+            '<span class="dt-recent-val">' + escapeHtml(formatDeckDuration(d.total)) + '</span>';
+          row.addEventListener('click', () => {
+            dailyChartPickedKey = d.key;
+            renderDailyTimeChart();
+          });
+          frag.appendChild(row);
+        });
+        listEl.appendChild(frag);
+        listEl.classList.remove('hidden');
+      }
+
+      function renderPlanDayTimeChart() {
+        const barsEl = $('dailyTimeBars');
+        const sumEl = $('dailyTimeSummary');
+        const box = $('dailyTimeDetailCard');
+        const listEl = $('dailyTimeRecentList');
+        if (!barsEl) return;
+
+        const curPlanDay = Math.max(1, Math.min(29, Number(state.planDay) || 1));
+        const maxMaint = Math.max(15, curPlanDay, ...Object.keys(state.planTimeSec || {}).map((k) => Number(k) || 0));
+        const steps = [];
+        let maxSec = 0;
+        let sumSec = 0;
+        let activeSteps = 0;
+
+        for (let s = 1; s <= Math.min(29, maxMaint); s++) {
+          const dayNums = s <= 15 ? getPlanNewDayNums(s) : [];
+          const d1 = dayNums[0] ? findDeckByDayNum(dayNums[0]) : null;
+          const d2 = dayNums[1] ? findDeckByDayNum(dayNums[1]) : null;
+          const d1Sec = d1 ? (Number((state.deckTimeSec || {})[d1.deckId]) || 0) : 0;
+          const d2Sec = d2 ? (Number((state.deckTimeSec || {})[d2.deckId]) || 0) : 0;
+          const daySec = d1Sec + d2Sec;
+          const ebSec = getPlanStepTimeSec(s);
+          const total = daySec + ebSec;
+          if (s > 15 && total === 0 && s !== curPlanDay) continue;
+          if (total > maxSec) maxSec = total;
+          sumSec += total;
+          if (total > 0) activeSteps++;
+          steps.push({
+            step: s,
+            d1Num: dayNums[0] || 0,
+            d2Num: dayNums[1] || 0,
+            d1Sec,
+            d2Sec,
+            day: daySec,
+            eb: ebSec,
+            total,
+            isCur: s === curPlanDay
+          });
+        }
+
+        if (!dailyChartPickedPlanDay || !steps.some((x) => x.step === dailyChartPickedPlanDay)) {
+          dailyChartPickedPlanDay = curPlanDay;
+        }
+
+        if (sumEl) {
+          const avgSec = activeSteps > 0 ? Math.round(sumSec / activeSteps) : 0;
+          sumEl.innerHTML =
+            '<span>누적 일차 합계 <strong>' + (sumSec > 0 ? formatDeckDuration(sumSec) : '0분') + '</strong>' +
+              (avgSec > 0 ? (' · 일차 평균 ' + formatDeckDuration(avgSec)) : '') +
+            '</span>' +
+            '<span class="dt-chart-legend">' +
+              '<span><i style="background:var(--pri);"></i>신규 DAY</span>' +
+              '<span><i style="background:var(--amb);"></i>에빙</span>' +
+            '</span>';
+        }
+
+        barsEl.innerHTML = '';
+        const frag = document.createDocumentFragment();
+        const scaleMax = Math.max(60, maxSec);
+        steps.forEach((st) => {
+          const col = document.createElement('button');
+          col.type = 'button';
+          col.className = 'dt-bar-col' +
+            (st.isCur ? ' today' : '') +
+            (st.step === dailyChartPickedPlanDay ? ' selected' : '') +
+            (st.total === 0 ? ' zero' : '');
+          const totalPct = st.total > 0 ? Math.max(6, Math.round((st.total / scaleMax) * 100)) : 0;
+          const denom = Math.max(1, st.day + st.eb);
+          const dayPct = st.total > 0 ? Math.round((st.day / denom) * totalPct) : 0;
+          const ebPct = st.total > 0 ? Math.max(0, totalPct - dayPct) : 0;
+          col.innerHTML =
+            '<span class="dt-bar-val">' + escapeHtml(formatShortChartTime(st.total)) + '</span>' +
+            '<div class="dt-bar-track">' +
+              (dayPct > 0 ? ('<div class="dt-seg day" style="height:' + dayPct + '%"></div>') : '') +
+              (ebPct > 0 ? ('<div class="dt-seg eb" style="height:' + ebPct + '%"></div>') : '') +
+            '</div>' +
+            '<span class="dt-bar-lbl">' + st.step + '일</span>';
+          col.addEventListener('click', () => {
+            dailyChartPickedPlanDay = st.step;
+            renderDailyTimeChart();
+          });
+          frag.appendChild(col);
+        });
+        barsEl.appendChild(frag);
+
+        const picked = steps.find((x) => x.step === dailyChartPickedPlanDay) || steps[0];
+        if (box && picked) {
+          box.innerHTML = '';
+          const top = document.createElement('div');
+          top.className = 'dt-detail-top';
+          const titleTxt = picked.step <= 15
+            ? ('📅 ' + picked.step + '일차 루틴 (DAY ' + picked.d1Num + ' · DAY ' + picked.d2Num + ')')
+            : ('🔄 유지 ' + picked.step + '일차');
+          top.innerHTML =
+            '<span class="dt-detail-date">' + escapeHtml(titleTxt) + (picked.isCur ? ' · 현재' : '') + '</span>' +
+            '<span class="dt-detail-total">' + (picked.total > 0 ? formatDeckDuration(picked.total) : '0분') + '</span>';
+          box.appendChild(top);
+
+          const pills = document.createElement('div');
+          pills.className = 'dt-detail-pills';
+          if (picked.d1Sec > 0) pills.innerHTML += '<span class="dt-pill day">📘 DAY ' + picked.d1Num + ' · ' + escapeHtml(formatDeckDuration(picked.d1Sec)) + '</span>';
+          if (picked.d2Sec > 0) pills.innerHTML += '<span class="dt-pill day">📘 DAY ' + picked.d2Num + ' · ' + escapeHtml(formatDeckDuration(picked.d2Sec)) + '</span>';
+          if (picked.eb > 0) pills.innerHTML += '<span class="dt-pill eb">🔁 에빙 · ' + escapeHtml(formatDeckDuration(picked.eb)) + '</span>';
+          if (!picked.total) pills.innerHTML = '<span class="dt-pill">이 일차에 누적된 학습 시간이 아직 없습니다.</span>';
+          box.appendChild(pills);
+
+          if (!picked.isCur) {
+            const actRow = document.createElement('div');
+            actRow.style.cssText = 'display:flex;justify-content:flex-end;';
+            const goBtn = document.createElement('button');
+            goBtn.type = 'button';
+            goBtn.className = 'mini-pill on';
+            goBtn.textContent = picked.step + '일차로 이동 →';
+            goBtn.addEventListener('click', () => { setPlanDay(picked.step); showScreen('home'); });
+            actRow.appendChild(goBtn);
+            box.appendChild(actRow);
+          }
+          box.classList.remove('hidden');
+        }
+
+        if (listEl) {
+          const activeList = steps.filter((st) => st.total > 0).slice().reverse();
+          if (!activeList.length) {
+            listEl.classList.add('hidden');
+            listEl.innerHTML = '';
+          } else {
+            listEl.innerHTML = '';
+            const rFrag = document.createDocumentFragment();
+            activeList.forEach((st) => {
+              const row = document.createElement('button');
+              row.type = 'button';
+              row.className = 'dt-recent-row' + (st.step === dailyChartPickedPlanDay ? ' selected' : '');
+              const subs = [];
+              if (st.d1Sec > 0) subs.push('DAY ' + st.d1Num + ' ' + formatDeckDuration(st.d1Sec));
+              if (st.d2Sec > 0) subs.push('DAY ' + st.d2Num + ' ' + formatDeckDuration(st.d2Sec));
+              if (st.eb > 0) subs.push('에빙 ' + formatDeckDuration(st.eb));
+              row.innerHTML =
+                '<div class="dt-recent-l">' +
+                  '<span class="dt-recent-date">' + st.step + '일차' + (st.isCur ? ' · 현재' : '') + '</span>' +
+                  '<span class="dt-recent-sub">' + escapeHtml(subs.join(' · ')) + '</span>' +
+                '</div>' +
+                '<span class="dt-recent-val">' + escapeHtml(formatDeckDuration(st.total)) + '</span>';
+              row.addEventListener('click', () => {
+                dailyChartPickedPlanDay = st.step;
+                renderDailyTimeChart();
+              });
+              rFrag.appendChild(row);
+            });
+            listEl.appendChild(rFrag);
+            listEl.classList.remove('hidden');
+          }
+        }
       }
 
 
@@ -14260,6 +14552,7 @@ function formatHudProgress() {
             scheduleSaveNuanceAiCache();
             pruneEmptyProgress();
             invalidateCardCache();
+            if (typeof recoverPlanDayFromProgressIfNeeded === 'function') recoverPlanDayFromProgressIfNeeded(true);
             saveLocal(true, false, true);
             renderCurrentTab();
             showToast('✅ 백업 데이터를 복원했습니다!', 'ok');
@@ -14289,6 +14582,7 @@ function formatHudProgress() {
             state.planDayUpdatedAt = Date.now();
             state.planChecks = {};
             state.quest = null;
+            state.questMigratedV7 = false;
             state.dailyMetrics = {};
             if (typeof expandedQuestCards !== 'undefined') expandedQuestCards.clear();
             state.scanCursor = {};
@@ -15203,6 +15497,150 @@ function formatHudProgress() {
         };
       }
 
+      function getPlanReviewCoverage(planDay) {
+        const pDay = Math.max(1, Math.min(29, Number(planDay) || 1));
+        const seen = new Set();
+        let activeSlotsCount = 0;
+        let totalCards = 0;
+        let ungradTotal = 0;
+        let reviewedAtStep = 0;
+        const activeOffsets = [];
+        PLAN_SLOTS.forEach((slot) => {
+          const targetStep = pDay - slot.offset;
+          if (targetStep < 1 || targetStep > 15) return;
+          const dayNums = getPlanNewDayNums(targetStep);
+          let slotHasDeck = false;
+          dayNums.forEach((dn) => {
+            const deck = findDeckByDayNum(dn);
+            if (!deck) return;
+            slotHasDeck = true;
+            getDeckCards(deck.deckId).forEach((c) => {
+              if (state.scope !== 'all' && c.section !== state.scope) return;
+              if (seen.has(c.id)) return;
+              seen.add(c.id);
+              totalCards++;
+              const p = readProg(c.id);
+              if (!p.grad) ungradTotal++;
+              if (p.lastReviewedStep === pDay) reviewedAtStep++;
+            });
+          });
+          if (slotHasDeck) {
+            activeSlotsCount++;
+            activeOffsets.push('+' + slot.offset);
+          }
+        });
+        return { activeSlotsCount, totalCards, ungradTotal, reviewedAtStep, activeOffsets };
+      }
+
+      function inferPlanDayFromProgress() {
+        const hasRealDecks = (state.decks || []).some((d) => d && getDeckDayNum(d.deckId) >= 1);
+        if (!hasRealDecks) return 1;
+
+        let maxReviewedStep = 0;
+        const progMap = state.progress || {};
+        Object.keys(progMap).forEach((cid) => {
+          const p = progMap[cid];
+          if (!p) return;
+          const lrs = Number(p.lastReviewedStep) || 0;
+          if (lrs > maxReviewedStep && lrs <= 29) maxReviewedStep = lrs;
+          if (Array.isArray(p.passSteps)) {
+            p.passSteps.forEach((st) => {
+              const n = Number(st) || 0;
+              if (n > maxReviewedStep && n <= 29) maxReviewedStep = n;
+            });
+          }
+        });
+
+        let highestClearedStep = 0;
+        let highestTouchedStep = 0;
+        for (let step = 1; step <= 15; step++) {
+          const dayNums = getPlanNewDayNums(step);
+          const decks = dayNums.map(findDeckByDayNum).filter(Boolean);
+          if (!decks.length) continue;
+          let allCleared = true;
+          let anyTouched = false;
+          decks.forEach((dk) => {
+            const b = getDeckBrief(dk);
+            if (!b.done) allCleared = false;
+            if (b.total > 0 && b.unseen < b.total) anyTouched = true;
+          });
+          if (anyTouched) highestTouchedStep = step;
+          if (allCleared) highestClearedStep = step;
+        }
+
+        const nextAfterCleared = highestClearedStep > 0 ? Math.min(29, highestClearedStep + 1) : 1;
+        return Math.max(1, Math.min(29, Math.max(maxReviewedStep, highestTouchedStep, nextAfterCleared)));
+      }
+
+      function recoverPlanDayFromProgressIfNeeded(silent) {
+        const hasRealDecks = (state.decks || []).some((d) => d && getDeckDayNum(d.deckId) >= 1);
+        if (!hasRealDecks) return false;
+
+        const curDay = Math.max(1, Math.min(29, Number(state.planDay) || 1));
+        const inferred = inferPlanDayFromProgress();
+        const shouldAutoMove = (curDay === 1 && inferred > 1 && (!state.questMigratedV7 || !(Number(state.planDayUpdatedAt) > 0)));
+        if (shouldAutoMove) {
+          state.planDay = inferred;
+          state.questMigratedV7 = true;
+          if (!state.quest || Number(state.quest.planDay) !== inferred) {
+            state.quest = makeEmptyQuestForDay(inferred, []);
+          }
+          syncQuestFromLegacyProgress(state.quest);
+          persistProgLocal();
+          if (!silent && typeof showToast === 'function') {
+            showToast('📅 기존 학습 진도를 반영해 ' + inferred + '일차로 자동 복구했습니다!', 'ok', 3200);
+          }
+          return true;
+        }
+        if (!state.questMigratedV7) {
+          state.questMigratedV7 = true;
+          persistProgLocal();
+        }
+        return false;
+      }
+
+      function syncQuestFromLegacyProgress(q) {
+        if (!q || typeof q !== 'object') return q;
+        const planDay = Math.max(1, Math.min(29, Number(q.planDay) || Number(state.planDay) || 1));
+        if (planDay <= 15) {
+          const dayNums = getPlanNewDayNums(planDay);
+          [
+            { sk: 'd1', dn: dayNums[0] },
+            { sk: 'd2', dn: dayNums[1] }
+          ].forEach((s) => {
+            const deck = s.dn ? findDeckByDayNum(s.dn) : null;
+            if (!deck || !q[s.sk]) return;
+            const brief = getDeckBrief(deck);
+            if (!brief.total) return;
+            const seen = Math.max(0, brief.total - brief.unseen);
+            if (brief.unseen === 0) {
+              q[s.sk].scan = true;
+              q[s.sk].recall = true;
+              if (brief.wrong === 0) {
+                q[s.sk].ex = true;
+                q[s.sk].retest = true;
+              }
+            } else if (seen > 0) {
+              // 구버전에서 이미 일부 단어를 즉답 학습 중이면 스캔 재강요 없이 바로 남은 즉답으로 이어감
+              q[s.sk].scan = true;
+            }
+          });
+        }
+        const planRev = getAllPlanReviewCards(planDay);
+        const cov = getPlanReviewCoverage(planDay);
+        if (cov.activeSlotsCount > 0 && q.eb) {
+          const snapMax = Math.max(Number(q.eb.totalSnap) || 0, planRev.cards.length + cov.reviewedAtStep, cov.ungradTotal);
+          if (snapMax > (Number(q.eb.totalSnap) || 0)) q.eb.totalSnap = snapMax;
+          if (planRev.cards.length === 0) {
+            q.eb.done = true;
+            if (getQuestEbWrongCards().length === 0) q.eb.retest = true;
+          } else {
+            q.eb.done = false;
+          }
+        }
+        return q;
+      }
+
       function ensureQuestState() {
         const planDay = Math.max(1, Math.min(29, Number(state.planDay) || 1));
         if (!state.quest || typeof state.quest !== 'object' || Number(state.quest.planDay) !== planDay) {
@@ -15219,6 +15657,7 @@ function formatHudProgress() {
         });
         if (!q.eb || typeof q.eb !== 'object') q.eb = { done: false, retest: false, totalSnap: 0, wrongIds: [], firstCorrect: 0, firstTotal: 0, finalCorrect: 0, finalTotal: 0 };
         if (!Array.isArray(q.eb.wrongIds)) q.eb.wrongIds = [];
+        syncQuestFromLegacyProgress(q);
         return q;
       }
 
@@ -15595,14 +16034,14 @@ function formatHudProgress() {
         const d2Wrongs = getQuestDeckWrongCards('d2', d2Deck);
 
         const planRev = getAllPlanReviewCards(planDay);
-        const activeEbSlots = planRev.slotsInfo.filter((s) => s.targetStep >= 1);
-        const hasEb = activeEbSlots.length > 0 && (planRev.cards.length > 0 || q.eb.done || q.eb.totalSnap > 0);
-        const ebDone = !hasEb || !!q.eb.done || (planRev.cards.length === 0 && (q.eb.totalSnap > 0 || activeEbSlots.length > 0));
-        if (hasEb && planRev.cards.length === 0 && !q.eb.done && q.eb.totalSnap > 0) q.eb.done = true;
+        const ebCov = getPlanReviewCoverage(planDay);
+        const hasEb = ebCov.activeSlotsCount > 0 && (ebCov.totalCards > 0 || planRev.cards.length > 0 || ebCov.reviewedAtStep > 0 || q.eb.done || q.eb.totalSnap > 0);
+        const ebDone = !hasEb || planRev.cards.length === 0;
+        if (hasEb && planRev.cards.length === 0 && !q.eb.done) q.eb.done = true;
 
         const ebWrongs = getQuestEbWrongCards();
         const hasEbRetest = (hasEb || (q.yLeechFailedIds && q.yLeechFailedIds.length > 0)) && (ebWrongs.length > 0 || !ebDone || q.eb.retest);
-        const ebRetestDone = !hasEbRetest || !!q.eb.retest || (ebDone && ebWrongs.length === 0);
+        const ebRetestDone = !hasEbRetest || (ebDone && ebWrongs.length === 0) || !!q.eb.retest;
 
         const steps = [];
         if (hasYLeech) steps.push({ id: 'yLeech', done: yLeechDone });
@@ -15625,13 +16064,13 @@ function formatHudProgress() {
         const doneSteps = steps.filter((s) => s.done).length;
         const nextStepObj = steps.find((s) => !s.done) || null;
         const allDone = totalSteps > 0 && doneSteps >= totalSteps;
-        if (allDone && !q.completedAt) { q.completedAt = Date.now(); saveLocal(true, true); }
+        if (allDone && !q.completedAt) { q.completedAt = Date.now(); persistProgLocal(); }
 
         return {
           planDay, isMaint, q,
           hasYLeech, yLeechCount: yLeechActive.length, yLeechDone,
           d1Num, d2Num, d1Deck, d2Deck, d1Wrongs, d2Wrongs,
-          hasEb, planRev, ebDone, ebWrongs, hasEbRetest, ebRetestDone,
+          hasEb, planRev, ebCov, ebDone, ebWrongs, hasEbRetest, ebRetestDone,
           totalSteps, doneSteps, nextStepId: nextStepObj ? nextStepObj.id : '', allDone
         };
       }
@@ -15645,15 +16084,25 @@ function formatHudProgress() {
         const todayAttempts = (state.dailyAttempts && Number(state.dailyAttempts[tk])) || 0;
         const todaySec = Number((state.dailyTimeSec || {})[tk]) || 0;
         const todayTimeLbl = formatDeckDuration(todaySec);
+        const m = computeQuestPlanModel();
+        const stepD1Sec = m.d1Deck ? (Number((state.deckTimeSec || {})[m.d1Deck.deckId]) || 0) : 0;
+        const stepD2Sec = m.d2Deck ? (Number((state.deckTimeSec || {})[m.d2Deck.deckId]) || 0) : 0;
+        const stepEbSec = getPlanStepTimeSec(m.planDay);
+        const stepTotalSec = stepD1Sec + stepD2Sec + stepEbSec;
+        const stepTimeLbl = formatDeckDuration(stepTotalSec);
 
         if ($('todayDoneTxt')) $('todayDoneTxt').textContent = String(todayDone);
         if ($('todayAttemptsTxt')) $('todayAttemptsTxt').textContent = todayAttempts > todayDone ? (' (총 ' + todayAttempts + '회)') : '';
-        if ($('todayTimeTxt')) $('todayTimeTxt').textContent = todayTimeLbl ? (' · ' + todayTimeLbl) : '';
+        if ($('todayTimeTxt')) {
+          let tStr = '';
+          if (todayTimeLbl) tStr += ' · ⏱️ ' + todayTimeLbl;
+          if (stepTimeLbl && Math.abs(stepTotalSec - todaySec) >= 60) tStr += ' (' + m.planDay + '일차 ' + stepTimeLbl + ')';
+          else if (!todayTimeLbl && stepTimeLbl) tStr += ' · ' + m.planDay + '일차 ⏱️ ' + stepTimeLbl;
+          $('todayTimeTxt').textContent = tStr;
+        }
         if ($('streakTxt')) $('streakTxt').textContent = String(calcStreak());
         if ($('kpiGrad')) $('kpiGrad').textContent = String(stats.grad);
         if ($('kpiTotal')) $('kpiTotal').textContent = String(stats.total);
-
-        const m = computeQuestPlanModel();
         if ($('qhDayLabel')) $('qhDayLabel').textContent = m.isMaint ? ('유지 ' + m.planDay + '일차') : (m.planDay + '일차 / 15일');
         if ($('qhRatioTxt')) {
           $('qhRatioTxt').textContent = m.totalSteps > 0 ? (m.doneSteps + ' / ' + m.totalSteps) : '준비';
@@ -15771,9 +16220,14 @@ function formatHudProgress() {
             const blockDone = scanDone && recDone && exDone;
             const isBlockActive = (m.nextStepId === s.sk + 'Scan' || m.nextStepId === s.sk + 'Recall' || m.nextStepId === s.sk + 'Ex');
 
+            const dTimeLbl = formatDeckDuration((state.deckTimeSec || {})[s.deck.deckId] || 0);
+            const seenCnt = Math.max(0, brief.total - brief.unseen);
+            const dBaseSub = blockDone
+              ? '완료'
+              : (seenCnt > 0 && brief.unseen > 0 ? ('진행 ' + seenCnt + '/' + brief.total) : (brief.total + '단어'));
             list.appendChild(makeCollapsibleCard(s.sk, {
               title: 'DAY ' + s.dn,
-              sub: blockDone ? '스캔 · 즉답 · 오답 예문 완료' : (brief.total + '단어'),
+              sub: dBaseSub + (dTimeLbl ? (' · ⏱️ ' + dTimeLbl) : ''),
               done: blockDone,
               active: isBlockActive,
               dot: 'pri',
@@ -15783,7 +16237,9 @@ function formatHudProgress() {
                 const resRec = !recDone ? loadResumeFor('quest:' + s.sk + 'Recall', s.deck.deckId, 0, state.scope) : null;
                 const recSub = resRec
                   ? ('이어 ' + Math.max(1, resRec.remaining || (resRec.queue.length - resRec.idx)) + '남음')
-                  : (recDone && qs.firstTotal ? (Math.round(qs.firstCorrect / qs.firstTotal * 100) + '%') : (brief.unseen || brief.total) + '장');
+                  : (recDone
+                    ? (qs.firstTotal ? (Math.round(qs.firstCorrect / qs.firstTotal * 100) + '%') : '완료')
+                    : (seenCnt > 0 && brief.unseen > 0 ? ('남은 ' + brief.unseen + '장') : (brief.total + '장')));
                 row.appendChild(makeStepBtn(s.sk + 'Scan', '스캔', brief.total + '장', scanDone, false, false, () => startQuestScan(s.sk + 'Scan', s.deck.deckId)));
                 row.appendChild(makeStepBtn(s.sk + 'Recall', resRec ? '즉답 이어' : '즉답', recSub, recDone, !!resRec, false, () => startQuestRecall(s.sk + 'Recall', s.deck.deckId)));
                 const exSub = !recDone ? '즉답 후' : (s.wrongs.length > 0 ? ('오답 ' + s.wrongs.length + '장') : '0장 통과');
@@ -15796,16 +16252,19 @@ function formatHudProgress() {
 
         if (m.hasEb) {
           const remEb = m.planRev.cards.length;
-          const totalEb = Math.max(remEb, Number(m.q.eb.totalSnap) || remEb);
+          const ebCov = m.ebCov || { reviewedAtStep: 0, ungradTotal: remEb, activeOffsets: [] };
+          const totalEb = Math.max(remEb + (ebCov.reviewedAtStep || 0), Number(m.q.eb.totalSnap) || 0, ebCov.ungradTotal || remEb);
           const resEb = loadResumeFor('planReview', null, 0, state.scope);
+          const ebTimeLbl = formatDeckDuration(getPlanStepTimeSec(m.planDay));
+          const slotTag = ebCov.activeOffsets && ebCov.activeOffsets.length ? (ebCov.activeOffsets.join('·') + '일차 전') : '+1·+3·+7·+14일차';
           const ebLbl = m.ebDone
             ? '에빙하우스 완료'
-            : (resEb || (totalEb > remEb && remEb > 0)
+            : (resEb || ((ebCov.reviewedAtStep || 0) > 0 && remEb > 0) || (totalEb > remEb && remEb > 0)
               ? ('이어하기 · ' + remEb + ' / ' + totalEb + ' 남음')
               : ('에빙하우스 시작 (' + remEb + '장)'));
           list.appendChild(makeCollapsibleCard('eb', {
             title: '에빙하우스',
-            sub: m.ebDone ? '누적 복습 완료' : ('+1·+3·+7·+14일차'),
+            sub: (m.ebDone ? '누적 복습 완료' : slotTag) + (ebTimeLbl ? (' · ⏱️ ' + ebTimeLbl) : ''),
             done: m.ebDone,
             active: m.nextStepId === 'ebReview',
             dot: 'amb',
@@ -15813,7 +16272,7 @@ function formatHudProgress() {
             buildBody: (body) => {
               const row = document.createElement('div');
               row.className = 'q-steps cols-1';
-              row.appendChild(makeStepBtn('ebReview', ebLbl, '뜻·뉘앙스 위주 · 빠른 인출', m.ebDone, !!resEb, false, () => startQuestRecall('ebReview')));
+              row.appendChild(makeStepBtn('ebReview', ebLbl, '뜻·뉘앙스 위주 · 빠른 인출', m.ebDone, !!resEb || ((ebCov.reviewedAtStep || 0) > 0 && remEb > 0), false, () => startQuestRecall('ebReview')));
               body.appendChild(row);
             }
           }));
@@ -16200,6 +16659,12 @@ function formatHudProgress() {
             renderTerritoryCard();
           });
         });
+        document.querySelectorAll('[data-dt-mode]').forEach((b) => {
+          b.addEventListener('click', () => {
+            dailyChartMode = b.dataset.dtMode === 'plan' ? 'plan' : 'date';
+            renderDailyTimeChart();
+          });
+        });
       }
 
 
@@ -16218,10 +16683,11 @@ function formatHudProgress() {
         if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = loadVoices;
         loadLocalAudioIndex();
         updateCloudBtnUI('ok');
-        renderStorageMeter(true);
+        renderStorageMeter(false);
         showScreen('home');
         initBackGuard();
         hydratePhase3Storage().then(() => {
+          if (typeof recoverPlanDayFromProgressIfNeeded === 'function') recoverPlanDayFromProgressIfNeeded(false);
           renderCurrentTab();
           checkHashAutoConnect();
           if (cloudCfg.url && cloudCfg.key && !window.location.hash.startsWith('#sync=')) {
