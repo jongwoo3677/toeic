@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="토익트레이너" />
   <link rel="manifest" href="./manifest.json" />
-  <title>토익 음성 즉답 트레이너</title>
+  <title>토익 음성 즉답 트레이너 v7.2</title>
   <style>
     /* =====================================================================
        1. 3-Theme Tokens (Light / Dark / OLED #000000)
@@ -3641,7 +3641,7 @@
     <div class="sheet-box" style="height:84dvh;">
       <div class="sheet-handle"></div>
       <div class="sec-head" style="margin-bottom:10px;">
-        <div class="sec-title">설정 및 데이터</div>
+        <div class="sec-title">설정 및 데이터 <span style="font-size:11px;font-weight:700;color:var(--pri-ink);margin-left:4px;">v7.2</span></div>
         <div class="btn-row">
           <button id="btnSheetFs" class="mini-pill" type="button">전체화면</button>
           <button id="btnCloseSettings" class="mini-pill" type="button">닫기</button>
@@ -11522,6 +11522,8 @@
           state.scanStates[key] = {
             mode: scan.mode || 'normal',
             subType: scan.subType || '',
+            questAction: scan.questAction || '',
+            manual: !!scan.manual,
             selectedDeck: scan.deckId || state.selectedDeck,
             scope: scan.scope || state.scope,
             queueIds: scan.queue.map((c) => c.id),
@@ -11562,12 +11564,13 @@
           let adjustedIdx = 0;
           let remCount = 0;
 
+          const isQuestSaved = !!(d.questAction && (d.questAction === 'd1Ex' || d.questAction === 'd2Ex' || d.questAction === 'd1Scan' || d.questAction === 'd2Scan'));
           for (let i = 0; i < d.queueIds.length; i++) {
             const c = map.get(d.queueIds[i]);
             if (!c) continue;
             const p = readProg(c.id);
             if (p.grad) continue;
-            if (m === 'wrong' && !isWrongPending(p)) continue;
+            if (m === 'wrong' && !isQuestSaved && !isWrongPending(p)) continue;
             if (i >= rawIdx) {
               if (m === 'normal' && d.subType === 'unseen' && (p.updatedAt > 0 || p.lv > 0)) continue;
               remCount++;
@@ -11587,13 +11590,16 @@
         }
       }
 
-      function resumeScanSession(saved) {
+      function resumeScanSession(saved, overrideQuestAction) {
         unlockAudio();
+        const qa = overrideQuestAction !== undefined ? String(overrideQuestAction || '') : String(saved.questAction || '');
+        const isQuestEx = (qa === 'd1Ex' || qa === 'd2Ex');
         scan.active = true;
         scan.mode = saved.mode === 'wrong' ? 'wrong' : 'normal';
         scan.subType = saved.subType || '';
+        scan.questAction = qa;
         scan.ephemeral = false;
-        scan.manual = !!state.settings.scanManualMode;
+        scan.manual = isQuestEx ? true : !!state.settings.scanManualMode;
         scan.key = saved.key || getScanKey(saved.selectedDeck, saved.scope, scan.mode);
         scan.deckId = saved.selectedDeck || state.selectedDeck;
         scan.scope = saved.scope || state.scope;
@@ -11602,13 +11608,13 @@
         scan.paused = false;
         scan.finished = false;
         scan.speed = Number(saved.speed) || 1.0;
-        scan.delayReveal = typeof saved.delayReveal === 'boolean'
-          ? saved.delayReveal
-          : state.settings.scanDelayReveal !== false;
+        scan.delayReveal = isQuestEx
+          ? false
+          : (typeof saved.delayReveal === 'boolean' ? saved.delayReveal : state.settings.scanDelayReveal !== false);
         scan.token++;
         markStudyActivity();
         for (let k = 0; k < 3; k++) {
-          if (scan.queue[scan.idx + k]) prefetchNativeAudio(scan.queue[scan.idx + k].word);
+          if (scan.queue[scan.idx + k]) prefetchNativeAudio(scan.queue[scan.idx + k].word, 'scan');
         }
         $('btnScanPause').textContent = '⏸ 일시정지';
         $('scanSpeedBadge').textContent = scan.speed.toFixed(1) + 'x';
@@ -11616,7 +11622,7 @@
         updateScanModeUI();
         showScreen('scan');
         requestWakeLock();
-        const tag = scan.mode === 'wrong' ? '오답 스캔 ' : '스캔 ';
+        const tag = isQuestEx ? '오답 예문 ' : (scan.mode === 'wrong' ? '오답 스캔 ' : '스캔 ');
         showToast('▶️ ' + tag + (scan.idx + 1) + ' / ' + scan.queue.length + '번째 단어부터 이어서 시작합니다.', 'ok', 2600);
         runScanCard();
       }
@@ -14798,7 +14804,7 @@ function formatHudProgress() {
           scan.paused = false;
           scan.idx = 0;
           $('btnScanPause').textContent = '⏸ 일시정지';
-          saveScanResumeState(false);
+          if (!scan.ephemeral) clearScanResumeState(scan.key);
           showToast('↺ 1번 단어부터 다시 스캔합니다.', 'ok', 1800);
           runScanCard();
         });
@@ -14865,6 +14871,7 @@ function formatHudProgress() {
             scan.paused = true;
             $('btnScanPause').textContent = '▶ 처음부터';
             if (!scan.ephemeral) clearScanResumeState(scan.key);
+            if (typeof markQuestScanDone === 'function' && scan.questAction) markQuestScanDone(scan.questAction);
             showToast('⚡ 마지막 단어까지 완료! 바로 즉답으로 넘어가세요.', 'ok', 2800);
             return;
           }
@@ -14889,6 +14896,7 @@ function formatHudProgress() {
           if (!scan.active || !scan.queue.length) return;
           if (scan.idx + 1 >= scan.queue.length) {
             scan.finished = true;
+            if (!scan.ephemeral) clearScanResumeState(scan.key);
             if (typeof markQuestScanDone === 'function' && scan.questAction) {
               markQuestScanDone(scan.questAction);
               showToast('✓ 마지막 단어까지 확인 완료! 아래 버튼으로 넘어가세요.', 'ok', 2200);
@@ -15599,8 +15607,18 @@ function formatHudProgress() {
         return false;
       }
 
+      let _syncingQuestLegacy = false;
       function syncQuestFromLegacyProgress(q) {
         if (!q || typeof q !== 'object') return q;
+        if (_syncingQuestLegacy) return q;
+        _syncingQuestLegacy = true;
+        try {
+          return _syncQuestFromLegacyProgressImpl(q);
+        } finally {
+          _syncingQuestLegacy = false;
+        }
+      }
+      function _syncQuestFromLegacyProgressImpl(q) {
         const planDay = Math.max(1, Math.min(29, Number(q.planDay) || Number(state.planDay) || 1));
         if (planDay <= 15) {
           const dayNums = getPlanNewDayNums(planDay);
@@ -15641,7 +15659,6 @@ function formatHudProgress() {
         return q;
       }
 
-      let _syncingQuestLegacy = false;
       function ensureQuestState() {
         const planDay = Math.max(1, Math.min(29, Number(state.planDay) || 1));
         if (!state.quest || typeof state.quest !== 'object' || Number(state.quest.planDay) !== planDay) {
@@ -15658,10 +15675,7 @@ function formatHudProgress() {
         });
         if (!q.eb || typeof q.eb !== 'object') q.eb = { done: false, retest: false, totalSnap: 0, wrongIds: [], firstCorrect: 0, firstTotal: 0, finalCorrect: 0, finalTotal: 0 };
         if (!Array.isArray(q.eb.wrongIds)) q.eb.wrongIds = [];
-        if (!_syncingQuestLegacy) {
-          _syncingQuestLegacy = true;
-          try { syncQuestFromLegacyProgress(q); } finally { _syncingQuestLegacy = false; }
-        }
+        syncQuestFromLegacyProgress(q);
         return q;
       }
 
@@ -15738,6 +15752,11 @@ function formatHudProgress() {
         if (action === 'd1Scan' || action === 'd2Scan') {
           if (!deckId) { showToast('해당 DAY 단어팩을 먼저 올려주세요.', 'err'); return; }
           state.selectedDeck = deckId;
+          const savedScan = loadScanResumeState(deckId, state.scope, 'normal');
+          if (savedScan && savedScan.idx > 0) {
+            resumeScanSession(savedScan, action);
+            return;
+          }
           const pool = getDeckCards(deckId).filter((c) => (state.scope === 'all' || c.section === state.scope) && !readProg(c.id).grad);
           if (!pool.length) {
             markQuestScanDone(action);
@@ -15749,7 +15768,7 @@ function formatHudProgress() {
           scan.mode = 'normal';
           scan.subType = 'quest';
           scan.questAction = action;
-          scan.ephemeral = true;
+          scan.ephemeral = false;
           scan.manual = !!state.settings.scanManualMode;
           scan.key = getScanKey(deckId, state.scope, 'normal');
           scan.deckId = deckId;
@@ -15776,6 +15795,14 @@ function formatHudProgress() {
         }
 
         if (action === 'd1Ex' || action === 'd2Ex' || action === 'bedtime') {
+          if (action !== 'bedtime' && deckId) {
+            const savedEx = loadScanResumeState(deckId, state.scope, 'wrong');
+            if (savedEx && savedEx.idx > 0) {
+              state.selectedDeck = deckId;
+              resumeScanSession(savedEx, action);
+              return;
+            }
+          }
           const cardMap = getCardMap();
           let pool = [];
           if (action === 'bedtime') {
@@ -15783,7 +15810,7 @@ function formatHudProgress() {
           } else {
             const slotKey = action === 'd1Ex' ? 'd1' : 'd2';
             const deckObj = (state.decks || []).find((d) => d.deckId === deckId);
-            pool = getQuestDeckWrongCards(slotKey, deckObj);
+            pool = getQuestDeckWrongCards(slotKey, deckObj, q);
           }
           if (!pool.length) {
             if (action !== 'bedtime') markQuestScanDone(action);
@@ -15795,7 +15822,7 @@ function formatHudProgress() {
           scan.mode = 'wrong';
           scan.subType = 'wrong';
           scan.questAction = action;
-          scan.ephemeral = true;
+          scan.ephemeral = (action === 'bedtime');
           scan.manual = true;
           scan.delayReveal = false;
           scan.key = getScanKey(deckId || 'all', state.scope, 'wrong');
@@ -16244,10 +16271,17 @@ function formatHudProgress() {
                   : (recDone
                     ? (qs.firstTotal ? (Math.round(qs.firstCorrect / qs.firstTotal * 100) + '%') : '완료')
                     : (seenCnt > 0 && brief.unseen > 0 ? ('남은 ' + brief.unseen + '장') : (brief.total + '장')));
-                row.appendChild(makeStepBtn(s.sk + 'Scan', '스캔', brief.total + '장', scanDone, false, false, () => startQuestScan(s.sk + 'Scan', s.deck.deckId)));
+                const resScan = !scanDone ? loadScanResumeState(s.deck.deckId, state.scope, 'normal') : null;
+                const scanLbl = resScan ? '스캔 이어' : '스캔';
+                const scanSub = resScan ? ((resScan.idx + 1) + '/' + resScan.queue.length + '부터') : (brief.total + '장');
+                row.appendChild(makeStepBtn(s.sk + 'Scan', scanLbl, scanSub, scanDone, !!resScan, false, () => startQuestScan(s.sk + 'Scan', s.deck.deckId)));
                 row.appendChild(makeStepBtn(s.sk + 'Recall', resRec ? '즉답 이어' : '즉답', recSub, recDone, !!resRec, false, () => startQuestRecall(s.sk + 'Recall', s.deck.deckId)));
-                const exSub = !recDone ? '즉답 후' : (s.wrongs.length > 0 ? ('오답 ' + s.wrongs.length + '장') : '0장 통과');
-                row.appendChild(makeStepBtn(s.sk + 'Ex', '오답 예문', exSub, exDone, false, false, () => startQuestScan(s.sk + 'Ex', s.deck.deckId)));
+                const resEx = !exDone ? loadScanResumeState(s.deck.deckId, state.scope, 'wrong') : null;
+                const exLbl = resEx ? '예문 이어' : '오답 예문';
+                const exSub = resEx
+                  ? ((resEx.idx + 1) + '/' + resEx.queue.length + '부터')
+                  : (!recDone ? '즉답 후' : (s.wrongs.length > 0 ? ('오답 ' + s.wrongs.length + '장') : '0장 통과'));
+                row.appendChild(makeStepBtn(s.sk + 'Ex', exLbl, exSub, exDone, !!resEx, false, () => startQuestScan(s.sk + 'Ex', s.deck.deckId)));
                 body.appendChild(row);
               }
             }));
