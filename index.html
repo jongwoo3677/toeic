@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="토익트레이너" />
   <link rel="manifest" href="./manifest.json" />
-  <title>토익 음성 즉답 트레이너 v7.2</title>
+  <title>토익 음성 즉답 트레이너 v7.3</title>
   <style>
     /* =====================================================================
        1. 3-Theme Tokens (Light / Dark / OLED #000000)
@@ -3641,7 +3641,7 @@
     <div class="sheet-box" style="height:84dvh;">
       <div class="sheet-handle"></div>
       <div class="sec-head" style="margin-bottom:10px;">
-        <div class="sec-title">설정 및 데이터 <span style="font-size:11px;font-weight:700;color:var(--pri-ink);margin-left:4px;">v7.2</span></div>
+        <div class="sec-title">설정 및 데이터 <span style="font-size:11px;font-weight:700;color:var(--pri-ink);margin-left:4px;">v7.3</span></div>
         <div class="btn-row">
           <button id="btnSheetFs" class="mini-pill" type="button">전체화면</button>
           <button id="btnCloseSettings" class="mini-pill" type="button">닫기</button>
@@ -4348,6 +4348,98 @@
         return a;
       }
 
+      // 카드 순서를 무작위로 섞되 같은 영단어(다품사 분리 카드)끼리 절대 붙지 않고 멀리 떨어지도록 분산 배치
+      function shuffleSpreadCards(arr, minGap) {
+        const list = shuffle(Array.isArray(arr) ? arr : []);
+        const n = list.length;
+        if (n <= 2) return list;
+
+        const keyOf = (c) => {
+          if (!c || typeof c !== 'object') return String(c || '');
+          return String(c.wordLower || c.word || c.id || '').trim().toLowerCase();
+        };
+
+        const groups = new Map();
+        for (let i = 0; i < n; i++) {
+          const k = keyOf(list[i]);
+          let g = groups.get(k);
+          if (!g) { g = []; groups.set(k, g); }
+          g.push(list[i]);
+        }
+        let maxFreq = 1;
+        groups.forEach((g) => { if (g.length > maxFreq) maxFreq = g.length; });
+        if (maxFreq <= 1) return list;
+
+        const buckets = [];
+        groups.forEach((cards, key) => {
+          buckets.push({ key, cards: shuffle(cards), lastPos: -9999 });
+        });
+
+        const baseGap = Math.max(2, Math.min(Number(minGap) || 6, Math.max(2, Math.floor(n / (maxFreq + 1)))));
+        const out = [];
+
+        for (let pos = 0; pos < n; pos++) {
+          let chosen = null;
+          for (let gTry = baseGap; gTry >= 1 && !chosen; gTry--) {
+            let bestRem = 0;
+            const cands = [];
+            for (let b = 0; b < buckets.length; b++) {
+              const bk = buckets[b];
+              if (!bk.cards.length) continue;
+              if (pos - bk.lastPos < gTry) continue;
+              const rem = bk.cards.length;
+              if (rem > bestRem) {
+                bestRem = rem;
+                cands.length = 0;
+                cands.push(bk);
+              } else if (rem === bestRem) {
+                cands.push(bk);
+              }
+            }
+            if (cands.length) {
+              const remSlots = n - pos;
+              const mustPlaceMulti = bestRem > 1 && remSlots <= (bestRem - 1) * (baseGap + 1) + 2;
+              if (bestRem > 1 && !mustPlaceMulti) {
+                const allValid = buckets.filter((bk) => bk.cards.length > 0 && (pos - bk.lastPos >= gTry));
+                if (allValid.length) chosen = allValid[Math.floor(Math.random() * allValid.length)];
+              }
+              if (!chosen) chosen = cands[Math.floor(Math.random() * cands.length)];
+            }
+          }
+          if (!chosen) {
+            let oldest = null;
+            for (let b = 0; b < buckets.length; b++) {
+              const bk = buckets[b];
+              if (!bk.cards.length) continue;
+              if (!oldest || bk.lastPos < oldest.lastPos) oldest = bk;
+            }
+            chosen = oldest;
+          }
+          out.push(chosen.cards.pop());
+          chosen.lastPos = pos;
+        }
+
+        // 최종 안전 패스: 인접(i, i+1)한 동일 단어가 있으면 멀리 떨어진 카드와 스왑
+        for (let i = 0; i < out.length - 1; i++) {
+          const ki = keyOf(out[i]);
+          if (ki === keyOf(out[i + 1])) {
+            for (let j = 0; j < out.length; j++) {
+              if (Math.abs(j - i) <= 2) continue;
+              const kj = keyOf(out[j]);
+              const leftOk = j === 0 || keyOf(out[j - 1]) !== ki;
+              const rightOk = j === out.length - 1 || keyOf(out[j + 1]) !== ki;
+              const swapLeftOk = i === 0 || keyOf(out[i - 1]) !== kj;
+              const swapRightOk = keyOf(out[i + 1]) !== kj;
+              if (kj !== ki && leftOk && rightOk && swapLeftOk && swapRightOk) {
+                const tmp = out[i]; out[i] = out[j]; out[j] = tmp;
+                break;
+              }
+            }
+          }
+        }
+        return out;
+      }
+
       function escapeHtml(str) {
         return String(str == null ? '' : str)
           .replace(/&/g, '&amp;')
@@ -4506,6 +4598,9 @@
       const RESUME_KEY = 'toeic_pwa_resume_v6';
       const RESUME_MAP_KEY = 'toeic_pwa_resume_map_v1';
       const SCAN_RESUME_KEY = 'toeic_pwa_scan_resume_v1';
+      const POD_RESUME_KEY = 'toeic_pwa_pod_resume_v1';
+      const APP_VERSION = 'v7.3';
+      const APP_VER_KEY = 'toeic_pwa_app_ver_v1';
 
       // 15일 완성 에빙하우스: 실제 날짜가 아닌 학습 일차(planDay) 기준 [+1, +3, +7, +14]일차 전 미졸업 전체 복습
       const PLAN_SLOTS = [
@@ -5401,7 +5496,14 @@
 
       function formatResumeLabel(d) {
         if (!d) return '즉답 훈련';
+        const qa = d.questAction || '';
         const m = d.mode || 'normal';
+        const dk = d.selectedDeck || 'all';
+        const dn = getDeckDayNum(dk);
+        const dayLbl = dk === 'all' ? '전체' : (dn > 0 ? ('DAY ' + dn) : (d.deckTitle || dk.toUpperCase()));
+        if (qa === 'yLeech') return '어제 거머리';
+        if (qa === 'ebRetest') return '에빙 최종 재인출';
+        if (qa === 'd1Retest' || qa === 'd2Retest') return dayLbl + ' 최종 재인출';
         if (m === 'planReview') return '에빙하우스 복습';
         if (m === 'planSlot') return (d.planSlotOffset || 1) + '일 전 복습';
         if (m === 'allDue') return '기한 복습';
@@ -5409,9 +5511,8 @@
         if (m === 'leech') return '거머리 격리';
         if (m === 'confusion') return '혼동 쌍 대결';
         if (m === 'hesitation') return '머뭇거림 드릴';
-        const dk = d.selectedDeck || 'all';
-        const dn = getDeckDayNum(dk);
-        const dayLbl = dk === 'all' ? '전체' : (dn > 0 ? ('DAY ' + dn) : (d.deckTitle || dk.toUpperCase()));
+        if (m === 'wrongMini') return '미해결 오답 재도전';
+        if (m === 'scanBatch') return dayLbl + ' 스캔 즉답';
         if (m === 'dayWrong') return dayLbl + ' 오답';
         return dayLbl + ' 즉답';
       }
@@ -5450,11 +5551,8 @@
         const planDay = Math.max(1, Math.min(29, Number(state.planDay) || 1));
 
         const isQuestSnap = !!d.questAction;
-        // 1) 일회성(scanBatch/wrongMini) 잔여 키나 다른 일차의 퀘스트·에빙하우스 스냅샷은 자동 만료
-        if (
-          (!isQuestSnap && (mode === 'scanBatch' || mode === 'wrongMini')) ||
-          ((isQuestSnap || mode === 'planReview' || mode === 'planSlot') && Number(d.planDay || 0) !== planDay)
-        ) {
+        // 1) 다른 일차의 퀘스트·에빙하우스 스냅샷만 자동 만료 (scanBatch / wrongMini도 중간에 나가면 이어풀기 보존!)
+        if ((isQuestSnap || mode === 'planReview' || mode === 'planSlot') && Number(d.planDay || 0) !== planDay) {
           if (mapObj && key && mapObj[key]) { delete mapObj[key]; writeResumeMap(mapObj); }
           return null;
         }
@@ -5538,8 +5636,6 @@
       function saveResumeState() {
         try {
           if (!sess || !sess.active || !sess.queue || !sess.queue.length) return;
-          // 일회성 스캔직후/미니오답(퀘스트 제외)은 이어풀기 키를 오염시키지 않음
-          if (!sess.questAction && (sess.mode === 'scanBatch' || sess.mode === 'wrongMini')) return;
           const key = sess.resumeKey || getResumeKey(sess.mode, sess.selectedDeck || state.selectedDeck, sess.planSlotOffset, sess.scope || state.scope);
           const nextIdx = sess.waitingNext ? sess.idx + 1 : sess.idx;
           // 아직 1장도 풀지 않고 나간 경우 유령 이어풀기(1/25) 생성 방지
@@ -9736,6 +9832,7 @@
       function flushCloudOnLeave() {
         if (sess.active) saveResumeState();
         if (scan.active && !scan.finished) saveScanResumeState(false);
+        if (typeof pod !== 'undefined' && pod.active) savePodResumeState();
         if (hasUnsyncedChanges && cloudCfg.url && cloudCfg.key) {
           pushCloud(true);
         }
@@ -11564,15 +11661,18 @@
           let adjustedIdx = 0;
           let remCount = 0;
 
-          const isQuestSaved = !!(d.questAction && (d.questAction === 'd1Ex' || d.questAction === 'd2Ex' || d.questAction === 'd1Scan' || d.questAction === 'd2Scan'));
+          const isFlexibleWrong = !!(
+            d.questAction === 'd1Ex' || d.questAction === 'd2Ex' || d.questAction === 'bedtime' ||
+            d.subType === 'wrongExplicit' || deckId === 'bedtime'
+          );
           for (let i = 0; i < d.queueIds.length; i++) {
             const c = map.get(d.queueIds[i]);
             if (!c) continue;
             const p = readProg(c.id);
             if (p.grad) continue;
-            if (m === 'wrong' && !isQuestSaved && !isWrongPending(p)) continue;
+            if (m === 'wrong' && !isFlexibleWrong && !isWrongPending(p)) continue;
             if (i >= rawIdx) {
-              if (m === 'normal' && d.subType === 'unseen' && (p.updatedAt > 0 || p.lv > 0)) continue;
+              if (m === 'normal' && !d.questAction && d.subType === 'unseen' && (p.updatedAt > 0 || p.lv > 0)) continue;
               remCount++;
             } else {
               adjustedIdx++;
@@ -11593,7 +11693,7 @@
       function resumeScanSession(saved, overrideQuestAction) {
         unlockAudio();
         const qa = overrideQuestAction !== undefined ? String(overrideQuestAction || '') : String(saved.questAction || '');
-        const isQuestEx = (qa === 'd1Ex' || qa === 'd2Ex');
+        const isQuestEx = (qa === 'd1Ex' || qa === 'd2Ex' || qa === 'bedtime');
         scan.active = true;
         scan.mode = saved.mode === 'wrong' ? 'wrong' : 'normal';
         scan.subType = saved.subType || '';
@@ -11622,7 +11722,7 @@
         updateScanModeUI();
         showScreen('scan');
         requestWakeLock();
-        const tag = isQuestEx ? '오답 예문 ' : (scan.mode === 'wrong' ? '오답 스캔 ' : '스캔 ');
+        const tag = qa === 'bedtime' ? '눈도장 ' : (isQuestEx ? '오답 예문 ' : (scan.mode === 'wrong' ? '오답 스캔 ' : '스캔 '));
         showToast('▶️ ' + tag + (scan.idx + 1) + ' / ' + scan.queue.length + '번째 단어부터 이어서 시작합니다.', 'ok', 2600);
         runScanCard();
       }
@@ -11694,11 +11794,12 @@
         if (!pool.length) { showToast('스캔할 오답 단어가 없습니다.', 'ok'); return; }
 
         const limit = state.batchSize >= 999 ? pool.length : state.batchSize;
-        const batch = pool.slice(0, limit);
+        const batch = shuffleSpreadCards(pool.slice(0, limit), 6);
         scan.active = true;
         scan.mode = 'wrong';
-        scan.subType = 'wrong';
-        scan.ephemeral = isExplicit;
+        scan.subType = isExplicit ? 'wrongExplicit' : 'wrong';
+        scan.questAction = '';
+        scan.ephemeral = false;
         scan.manual = !!state.settings.scanManualMode;
         scan.key = getScanKey(dk, state.scope, 'wrong');
         scan.deckId = dk;
@@ -11774,12 +11875,13 @@
         scan.active = true;
         scan.mode = 'normal';
         scan.subType = unseenPool.length > 0 ? 'unseen' : 'all';
+        scan.questAction = '';
         scan.ephemeral = false;
         scan.manual = !!state.settings.scanManualMode;
         scan.key = key;
         scan.deckId = state.selectedDeck;
         scan.scope = state.scope;
-        scan.queue = batch;
+        scan.queue = shuffleSpreadCards(batch, 6);
         scan.idx = 0;
         scan.paused = false;
         scan.finished = false;
@@ -12063,19 +12165,69 @@
         }
       }
 
+      function readPodResumeMap() {
+        try {
+          const raw = safeStore.get(POD_RESUME_KEY);
+          const obj = raw ? JSON.parse(raw) : {};
+          return (obj && typeof obj === 'object') ? obj : {};
+        } catch (e) { return {}; }
+      }
+
+      function savePodResumeState() {
+        try {
+          if (!pod.active || !pod.queue || !pod.queue.length) return;
+          const map = readPodResumeMap();
+          const key = (pod.source || 'wrong') + '|' + (state.scope || 'all');
+          const clampedIdx = Math.max(0, Math.min(pod.queue.length - 1, Number(pod.idx) || 0));
+          map[key] = {
+            source: pod.source || 'wrong',
+            scope: state.scope || 'all',
+            queueIds: pod.queue.map((c) => c.id),
+            idx: clampedIdx,
+            loopCnt: Number(pod.loopCnt) || 1,
+            savedAt: Date.now()
+          };
+          safeStore.set(POD_RESUME_KEY, JSON.stringify(map));
+        } catch (e) {}
+      }
+
+      function loadPodResumeState(src) {
+        try {
+          const map = readPodResumeMap();
+          const key = (src || 'wrong') + '|' + (state.scope || 'all');
+          const d = map[key];
+          if (!d || !Array.isArray(d.queueIds) || !d.queueIds.length) return null;
+          const cardMap = getCardMap();
+          const rawIdx = Math.max(0, Number(d.idx) || 0);
+          const queue = [];
+          let adjIdx = 0;
+          for (let i = 0; i < d.queueIds.length; i++) {
+            const c = cardMap.get(d.queueIds[i]);
+            if (!c || readProg(c.id).grad) continue;
+            if (i < rawIdx) adjIdx++;
+            queue.push(c);
+          }
+          if (!queue.length || adjIdx >= queue.length) return null;
+          return { source: src || 'wrong', queue, idx: adjIdx, loopCnt: Number(d.loopCnt) || 1 };
+        } catch (e) { return null; }
+      }
+
       function startPodcastLoop(preferredSrc) {
         unlockAudio();
         let src = preferredSrc || 'wrong';
-        let pool = getPodcastPool(src);
+        let savedPod = loadPodResumeState(src);
+        let pool = savedPod ? savedPod.queue : getPodcastPool(src);
         if (!pool.length && src === 'wrong') {
-          const planPool = getPodcastPool('plan');
+          const savedPlan = loadPodResumeState('plan');
+          const planPool = savedPlan ? savedPlan.queue : getPodcastPool('plan');
           if (planPool.length) {
-            src = 'plan'; pool = planPool;
+            src = 'plan'; savedPod = savedPlan; pool = planPool;
             showToast('오답·거머리가 0장이라 오늘 에빙하우스 복습으로 팟캐스트를 시작합니다!', 'ok', 2600);
           } else {
-            const dayPool = getPodcastPool('day');
+            const savedDay = loadPodResumeState('day');
+            const dayPool = savedDay ? savedDay.queue : getPodcastPool('day');
             if (dayPool.length) {
-              src = 'day'; pool = dayPool;
+              src = 'day'; savedPod = savedDay; pool = dayPool;
               showToast('오답·복습이 0장이라 현재 Day로 팟캐스트를 시작합니다!', 'ok', 2600);
             }
           }
@@ -12086,9 +12238,15 @@
         }
         pod.active = true;
         pod.source = src;
-        pod.queue = pool.slice();
-        pod.idx = 0;
-        pod.loopCnt = 1;
+        if (savedPod && savedPod.idx > 0) {
+          pod.queue = savedPod.queue;
+          pod.idx = savedPod.idx;
+          pod.loopCnt = savedPod.loopCnt || 1;
+        } else {
+          pod.queue = shuffleSpreadCards(pool, 6);
+          pod.idx = 0;
+          pod.loopCnt = 1;
+        }
         pod.paused = false;
         pod.readExample = state.settings.podReadEx !== false;
         pod.gapMs = Number(state.settings.podGapMs) || 1500;
@@ -12096,26 +12254,39 @@
         pod.token++;
         markStudyActivity();
         for (let k = 0; k < 3; k++) {
-          if (pod.queue[k]) prefetchNativeAudio(pod.queue[k].word);
+          if (pod.queue[pod.idx + k]) prefetchNativeAudio(pod.queue[pod.idx + k].word, 'podcast');
         }
         updatePodcastControlsUI();
         showScreen('podcast');
         requestWakeLock();
-        startMediaSessionAnchor({ title: pod.queue[0].word, artist: '🎧 팟캐스트 루프 · 1 / ' + pod.queue.length });
+        const curCard = pod.queue[pod.idx] || pod.queue[0];
+        startMediaSessionAnchor({ title: curCard.word, artist: '🎧 팟캐스트 루프 · ' + (pod.idx + 1) + ' / ' + pod.queue.length });
+        if (savedPod && savedPod.idx > 0) {
+          showToast('▶️ 팟캐스트 ' + (pod.idx + 1) + ' / ' + pod.queue.length + '번째 단어부터 이어듣기!', 'ok', 2200);
+        }
         runPodcastCard();
       }
 
       function switchPodcastSource(nextSrc) {
-        const pool = getPodcastPool(nextSrc);
+        if (pod.active) savePodResumeState();
+        const savedPod = loadPodResumeState(nextSrc);
+        const pool = savedPod ? savedPod.queue : getPodcastPool(nextSrc);
         if (!pool.length) {
           const lbl = nextSrc === 'wrong' ? '오답·거머리' : (nextSrc === 'plan' ? '오늘 복습' : '해당 범위');
           showToast(lbl + ' 단어가 0장입니다.', '', 1800);
           return;
         }
         pod.source = nextSrc;
-        pod.queue = pool.slice();
-        pod.idx = 0;
-        pod.loopCnt = 1;
+        if (savedPod && savedPod.idx > 0) {
+          pod.queue = savedPod.queue;
+          pod.idx = savedPod.idx;
+          pod.loopCnt = savedPod.loopCnt || 1;
+          showToast('▶️ ' + (pod.idx + 1) + ' / ' + pod.queue.length + '번째부터 이어듣기', 'ok', 1800);
+        } else {
+          pod.queue = shuffleSpreadCards(pool, 6);
+          pod.idx = 0;
+          pod.loopCnt = 1;
+        }
         pod.paused = false;
         pod.token++;
         stopTts();
@@ -12145,6 +12316,7 @@
         pod.paused = false;
         pod.token++;
         stopTts();
+        savePodResumeState();
         updatePodcastControlsUI();
         runPodcastCard();
       }
@@ -12154,6 +12326,7 @@
         if (pod.idx >= pod.queue.length) { pod.idx = 0; pod.loopCnt++; }
         const tk = ++pod.token;
         const c = pod.queue[pod.idx];
+        savePodResumeState();
         const p = readProg(c.id);
         markStudyActivity();
 
@@ -12285,7 +12458,8 @@
         if (pod.idx + 1 >= pod.queue.length) {
           pod.idx = 0;
           pod.loopCnt++;
-          pod.queue = shuffle(pod.queue);
+          pod.queue = shuffleSpreadCards(pod.queue, 6);
+          savePodResumeState();
           showToast('🔁 ' + pod.loopCnt + '회전 루프 시작! (셔플됨)', 'ok', 1800);
         } else {
           pod.idx++;
@@ -12294,6 +12468,7 @@
       }
 
       function exitPodcast() {
+        if (pod.active) savePodResumeState();
         exitPocketLock(false);
         pod.active = false;
         pod.paused = false;
@@ -12539,7 +12714,7 @@ function formatHudProgress() {
         if ((mode === 'scanBatch' || mode === 'wrongMini') && Array.isArray(extraParam)) {
           const activeCards = extraParam.filter((c) => c && !readProg(c.id).grad);
           return {
-            queue: shuffle(activeCards),
+            queue: shuffleSpreadCards(activeCards, 6),
             summary: activeCards.length
               ? (mode === 'wrongMini'
                 ? ('미해결 오답 ' + activeCards.length + '장 미니 재도전')
@@ -12552,7 +12727,7 @@ function formatHudProgress() {
           const rev = getAllPlanReviewCards(planDay).cards;
           const batch = rev.slice(0, limit);
           return {
-            queue: shuffle(batch),
+            queue: shuffleSpreadCards(batch, 6),
             summary: batch.length ? ('⏰ ' + planDay + '일 차 복습 ' + batch.length + '장 (남은 ' + rev.length + '장)') : ''
           };
         }
@@ -12564,7 +12739,7 @@ function formatHudProgress() {
           const rev = getPlanSlotReviewCards(planDay, slot).cards;
           const batch = rev.slice(0, limit);
           return {
-            queue: shuffle(batch),
+            queue: shuffleSpreadCards(batch, 6),
             summary: batch.length ? ('⏰ ' + slot.label + ' 복습 ' + batch.length + '장 (남은 ' + rev.length + '장)') : ''
           };
         }
@@ -12574,7 +12749,7 @@ function formatHudProgress() {
           const due = getAllDueCards();
           const batch = due.slice(0, limit);
           return {
-            queue: shuffle(batch),
+            queue: shuffleSpreadCards(batch, 6),
             summary: batch.length ? ('🗓️ 기한 도래 복습 ' + batch.length + '장 (남은 ' + due.length + '장)') : ''
           };
         }
@@ -12584,7 +12759,7 @@ function formatHudProgress() {
           const info = getGradReviewCards();
           const batch = info.cards.slice(0, limit);
           return {
-            queue: shuffle(batch),
+            queue: shuffleSpreadCards(batch, 6),
             summary: batch.length
               ? ('🎓 졸업 단어 ' + batch.length + '장 점검' + (info.staleCount > 0 ? (' (21일+ 경과 ' + info.staleCount + '장 우선)') : ''))
               : ''
@@ -12622,7 +12797,7 @@ function formatHudProgress() {
           const batch = hes.slice(0, limit);
           const easySec = ((state.settings.easyMs || 2000) / 1000).toFixed(1);
           return {
-            queue: shuffle(batch),
+            queue: shuffleSpreadCards(batch, 6),
             summary: batch.length ? ('⚡ 머뭇거림 스피드 드릴 ' + batch.length + '장 (' + easySec + '초 돌파 목표!)') : ''
           };
         }
@@ -12631,7 +12806,7 @@ function formatHudProgress() {
         if (mode === 'leech') {
           const leeches = all.filter((c) => { const p = readProg(c.id); return (state.scope === 'all' || c.section === state.scope) && p.leech && !p.grad; });
           leeches.sort((a, b) => (readProg(a.id).updatedAt || 0) - (readProg(b.id).updatedAt || 0));
-          return { queue: shuffle(leeches.slice(0, limit)), summary: leeches.length ? ('🩸 거머리 격리 ' + Math.min(leeches.length, limit) + '장 (연속 2회 통과 시 탈출)') : '' };
+          return { queue: shuffleSpreadCards(leeches.slice(0, limit), 6), summary: leeches.length ? ('🩸 거머리 격리 ' + Math.min(leeches.length, limit) + '장 (연속 2회 통과 시 탈출)') : '' };
         }
 
         // 2) 오답 모음전 (미해결 오답만 출제 → 맞히면 즉시 0장으로 감소)
@@ -12639,7 +12814,7 @@ function formatHudProgress() {
           const wrongs = getDayWrongCards();
           wrongs.sort((a, b) => (readProg(b.id).lapses || 0) - (readProg(a.id).lapses || 0));
           const titleTag = state.selectedDeck === 'all' ? '🔥 전체 오답 모음전 ' : '🔥 Day 오답 모음전 ';
-          return { queue: shuffle(wrongs.slice(0, limit)), summary: titleTag + Math.min(wrongs.length, limit) + '장' };
+          return { queue: shuffleSpreadCards(wrongs.slice(0, limit), 6), summary: titleTag + Math.min(wrongs.length, limit) + '장' };
         }
 
         // 3) 일반 학습: 미학습 신규 단어(newTier)가 1장이라도 남아 있으면 신규만 깔끔하게 출제!
@@ -12656,15 +12831,15 @@ function formatHudProgress() {
         }
 
         if (newTier.length > 0) {
-          const batch = newTier.slice(0, limit);
-          return { queue: shuffle(batch), summary: '신규 ' + batch.length + '장', subType: 'new' };
+          const batch = shuffleSpreadCards(newTier, 6).slice(0, limit);
+          return { queue: shuffleSpreadCards(batch, 6), summary: '신규 ' + batch.length + '장', subType: 'new' };
         }
 
         // 미학습이 0장일 때만 재복습(오래된 순)
         dueTier.sort((a, b) => (readProg(a.id).dueAt || 0) - (readProg(b.id).dueAt || 0));
         seenTier.sort((a, b) => (readProg(a.id).updatedAt || 0) - (readProg(b.id).updatedAt || 0));
         const picked = dueTier.concat(seenTier).slice(0, limit);
-        return { queue: shuffle(picked), summary: picked.length ? ('재복습 ' + picked.length + '장') : '', subType: 'review' };
+        return { queue: shuffleSpreadCards(picked, 6), summary: picked.length ? ('재복습 ' + picked.length + '장') : '', subType: 'review' };
       }
 
       function startRecallSession(mode, extraParam, opts) {
@@ -12680,7 +12855,7 @@ function formatHudProgress() {
           }
         }
         const built = (opts && Array.isArray(opts.explicitQueue))
-          ? { queue: shuffle(opts.explicitQueue.slice()), summary: (opts.summary || ''), subType: (opts.subType || '') }
+          ? { queue: shuffleSpreadCards(opts.explicitQueue.slice(), 6), summary: (opts.summary || ''), subType: (opts.subType || '') }
           : buildRecallQueue(m, extraParam);
         const q = built.queue;
         if (!q.length) {
@@ -12696,9 +12871,12 @@ function formatHudProgress() {
           return;
         }
         const qaOpt = (opts && opts.questAction) ? String(opts.questAction) : '';
+        const resumeDeck = (opts && opts.resumeDeckId != null)
+          ? String(opts.resumeDeckId)
+          : ((qaOpt === 'yLeech' || qaOpt === 'ebRetest') ? 'all' : (state.selectedDeck || 'all'));
         const rKey = (qaOpt && qaOpt !== 'ebReview')
-          ? getResumeKey('quest:' + qaOpt, state.selectedDeck, 0, state.scope)
-          : getResumeKey(m, state.selectedDeck, slotOff, state.scope);
+          ? getResumeKey('quest:' + qaOpt, resumeDeck, 0, state.scope)
+          : getResumeKey(m, resumeDeck, slotOff, state.scope);
         clearResumeState(rKey);
         showMicDiag('');
         sess.sessionId = (sess.sessionId || 0) + 1;
@@ -12709,7 +12887,7 @@ function formatHudProgress() {
         sess.subType = built.subType || '';
         sess.baseLen = q.length;
         sess.resumeKey = rKey;
-        sess.selectedDeck = state.selectedDeck || 'all';
+        sess.selectedDeck = resumeDeck || 'all';
         sess.scope = state.scope || 'all';
         sess.planSlotOffset = slotOff;
         sess.queue = q;
@@ -14885,6 +15063,8 @@ function formatHudProgress() {
             showToast('첫 번째 단어입니다.', '', 1400);
             return;
           }
+          scan.token++;
+          stopTts();
           scan.finished = false;
           scan.idx--;
           scan.paused = false;
@@ -14894,6 +15074,8 @@ function formatHudProgress() {
         });
         $('btnScanNext').addEventListener('click', () => {
           if (!scan.active || !scan.queue.length) return;
+          scan.token++;
+          stopTts();
           if (scan.idx + 1 >= scan.queue.length) {
             scan.finished = true;
             if (!scan.ephemeral) clearScanResumeState(scan.key);
@@ -15753,11 +15935,14 @@ function formatHudProgress() {
           if (!deckId) { showToast('해당 DAY 단어팩을 먼저 올려주세요.', 'err'); return; }
           state.selectedDeck = deckId;
           const savedScan = loadScanResumeState(deckId, state.scope, 'normal');
-          if (savedScan && savedScan.idx > 0) {
+          if (savedScan) {
             resumeScanSession(savedScan, action);
             return;
           }
-          const pool = getDeckCards(deckId).filter((c) => (state.scope === 'all' || c.section === state.scope) && !readProg(c.id).grad);
+          const pool = shuffleSpreadCards(
+            getDeckCards(deckId).filter((c) => (state.scope === 'all' || c.section === state.scope) && !readProg(c.id).grad),
+            6
+          );
           if (!pool.length) {
             markQuestScanDone(action);
             renderHome();
@@ -15795,13 +15980,12 @@ function formatHudProgress() {
         }
 
         if (action === 'd1Ex' || action === 'd2Ex' || action === 'bedtime') {
-          if (action !== 'bedtime' && deckId) {
-            const savedEx = loadScanResumeState(deckId, state.scope, 'wrong');
-            if (savedEx && savedEx.idx > 0) {
-              state.selectedDeck = deckId;
-              resumeScanSession(savedEx, action);
-              return;
-            }
+          const exDeckKey = action === 'bedtime' ? 'bedtime' : (deckId || 'all');
+          const savedEx = loadScanResumeState(exDeckKey, state.scope, 'wrong');
+          if (savedEx) {
+            if (deckId && action !== 'bedtime') state.selectedDeck = deckId;
+            resumeScanSession(savedEx, action);
+            return;
           }
           const cardMap = getCardMap();
           let pool = [];
@@ -15822,13 +16006,13 @@ function formatHudProgress() {
           scan.mode = 'wrong';
           scan.subType = 'wrong';
           scan.questAction = action;
-          scan.ephemeral = (action === 'bedtime');
+          scan.ephemeral = false;
           scan.manual = true;
           scan.delayReveal = false;
-          scan.key = getScanKey(deckId || 'all', state.scope, 'wrong');
-          scan.deckId = deckId || 'all';
+          scan.key = getScanKey(exDeckKey, state.scope, 'wrong');
+          scan.deckId = exDeckKey;
           scan.scope = state.scope;
-          scan.queue = pool;
+          scan.queue = shuffleSpreadCards(pool, 6);
           scan.idx = 0;
           scan.paused = false;
           scan.finished = false;
@@ -15877,6 +16061,7 @@ function formatHudProgress() {
             fresh: true,
             explicitQueue: cards,
             questAction: 'yLeech',
+            resumeDeckId: 'all',
             noRequeue: true,
             singlePassClear: true,
             hideExampleInTest: true,
@@ -15904,6 +16089,7 @@ function formatHudProgress() {
             fresh: true,
             explicitQueue: target,
             questAction: action,
+            resumeDeckId: deckId,
             noRequeue: true,
             singlePassClear: false,
             hideExampleInTest: true,
@@ -15955,6 +16141,7 @@ function formatHudProgress() {
             fresh: true,
             explicitQueue: cards,
             questAction: action,
+            resumeDeckId: deckId || 'all',
             noRequeue: true,
             singlePassClear: true,
             hideExampleInTest: true,
@@ -15978,6 +16165,7 @@ function formatHudProgress() {
             explicitQueue: cards,
             originMode: 'planReview',
             questAction: 'ebRetest',
+            resumeDeckId: 'all',
             noRequeue: true,
             singlePassClear: true,
             hideExampleInTest: true,
@@ -16194,31 +16382,75 @@ function formatHudProgress() {
           b.type = 'button';
           const isNext = (m.nextStepId === stepId);
           let cls = 'q-step-btn';
-          if (isDone) cls += ' done';
+          if (isResume) cls += ' resume';
+          else if (isDone) cls += ' done';
           else if (isNext) cls += (isLeechAccent ? ' leech-next' : ' next');
-          else if (isResume) cls += ' resume';
           b.className = cls;
-          b.innerHTML = '<span class="qs-lbl">' + (isDone ? '✓ ' : '') + escapeHtml(label) + '</span>' +
+          b.innerHTML = '<span class="qs-lbl">' + (isResume ? '▶ ' : (isDone ? '✓ ' : '')) + escapeHtml(label) + '</span>' +
             (sub ? ('<span class="qs-sub">' + escapeHtml(sub) + '</span>') : '');
           b.addEventListener('click', onClick);
           return b;
         };
 
+        const questOwnedRecallKeys = new Set([
+          getResumeKey('planReview', null, 0, state.scope),
+          getResumeKey('quest:yLeech', 'all', 0, state.scope),
+          getResumeKey('quest:ebRetest', 'all', 0, state.scope)
+        ]);
+        if (m.d1Deck) {
+          questOwnedRecallKeys.add(getResumeKey('quest:d1Recall', m.d1Deck.deckId, 0, state.scope));
+          questOwnedRecallKeys.add(getResumeKey('quest:d1Retest', m.d1Deck.deckId, 0, state.scope));
+        }
+        if (m.d2Deck) {
+          questOwnedRecallKeys.add(getResumeKey('quest:d2Recall', m.d2Deck.deckId, 0, state.scope));
+          questOwnedRecallKeys.add(getResumeKey('quest:d2Retest', m.d2Deck.deckId, 0, state.scope));
+        }
+        const extraResRecall = (() => {
+          const rMap = readResumeMap();
+          const ks = Object.keys(rMap).sort((a, b) => (Number(rMap[b].savedAt) || 0) - (Number(rMap[a].savedAt) || 0));
+          for (let i = 0; i < ks.length; i++) {
+            if (questOwnedRecallKeys.has(ks[i])) continue;
+            const h = hydrateResumeEntry(rMap[ks[i]], ks[i], rMap);
+            if (h) return h;
+          }
+          return null;
+        })();
+        if (extraResRecall) {
+          const rCard = document.createElement('div');
+          rCard.className = 'q-card';
+          rCard.style.cssText = 'padding:10px 13px; border-color:rgba(245,158,11,0.48); background:var(--amb-soft); gap:0;';
+          const rRem = Math.max(1, extraResRecall.remaining || (extraResRecall.queue.length - extraResRecall.idx));
+          rCard.innerHTML =
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+              '<button id="btnQuestExtraResume" type="button" style="flex:1;min-width:0;text-align:left;display:flex;align-items:center;gap:7px;">' +
+                '<span class="q-badge-dot amb"></span>' +
+                '<span style="font-size:13px;font-weight:800;color:var(--amb);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">▶ 이어하기 · ' + escapeHtml(formatResumeLabel(extraResRecall)) + ' (' + rRem + '장 남음)</span>' +
+              '</button>' +
+              '<button id="btnQuestExtraDismiss" class="mini-pill" style="height:24px;padding:0 7px;font-size:10.5px;" type="button" title="이어풀기 지우기">✕</button>' +
+            '</div>';
+          list.appendChild(rCard);
+          const goR = rCard.querySelector('#btnQuestExtraResume');
+          if (goR) goR.addEventListener('click', () => resumeRecallSession(extraResRecall));
+          const delR = rCard.querySelector('#btnQuestExtraDismiss');
+          if (delR) delR.addEventListener('click', () => { clearResumeState(extraResRecall.key); renderQuestHome(); });
+        }
+
         if (m.hasYLeech) {
+          const resY = loadResumeFor('quest:yLeech', 'all', 0, state.scope);
           list.appendChild(makeCollapsibleCard('yLeech', {
             title: '어제 거머리',
-            sub: m.yLeechDone ? '완료' : (m.yLeechCount + '장 · 최우선 처리'),
-            done: m.yLeechDone,
-            active: m.nextStepId === 'yLeech',
+            sub: resY ? ('진행 중 · ' + Math.max(1, resY.remaining || (resY.queue.length - resY.idx)) + '장 남음') : (m.yLeechDone ? '완료' : (m.yLeechCount + '장 · 최우선 처리')),
+            done: m.yLeechDone && !resY,
+            active: m.nextStepId === 'yLeech' || !!resY,
             dot: 'ros',
             buildBody: (body) => {
               const row = document.createElement('div');
               row.className = 'q-steps cols-1';
               row.appendChild(makeStepBtn(
                 'yLeech',
-                m.yLeechDone ? '어제 거머리 다시 치기' : ('어제 거머리 ' + m.yLeechCount + '장 격파'),
+                resY ? ('어제 거머리 이어하기 (' + Math.max(1, resY.remaining || (resY.queue.length - resY.idx)) + '장 남음)') : (m.yLeechDone ? '어제 거머리 다시 치기' : ('어제 거머리 ' + m.yLeechCount + '장 격파')),
                 '1바퀴 컷 · 탈락 시 저녁 에빙 오답 합류',
-                m.yLeechDone, false, true,
+                m.yLeechDone, !!resY, true,
                 () => startQuestRecall('yLeech')
               ));
               body.appendChild(row);
@@ -16248,14 +16480,20 @@ function formatHudProgress() {
             const scanDone = !!qs.scan;
             const recDone = !!qs.recall;
             const exDone = !!qs.ex || (recDone && s.wrongs.length === 0);
-            const blockDone = scanDone && recDone && exDone;
-            const isBlockActive = (m.nextStepId === s.sk + 'Scan' || m.nextStepId === s.sk + 'Recall' || m.nextStepId === s.sk + 'Ex');
+            const resScan = loadScanResumeState(s.deck.deckId, state.scope, 'normal');
+            const resRec = loadResumeFor('quest:' + s.sk + 'Recall', s.deck.deckId, 0, state.scope);
+            const resEx = loadScanResumeState(s.deck.deckId, state.scope, 'wrong');
+            const hasAnyDayResume = !!(resScan || resRec || resEx);
+            const blockDone = scanDone && recDone && exDone && !hasAnyDayResume;
+            const isBlockActive = hasAnyDayResume || (m.nextStepId === s.sk + 'Scan' || m.nextStepId === s.sk + 'Recall' || m.nextStepId === s.sk + 'Ex');
 
             const dTimeLbl = formatDeckDuration((state.deckTimeSec || {})[s.deck.deckId] || 0);
             const seenCnt = Math.max(0, brief.total - brief.unseen);
-            const dBaseSub = blockDone
-              ? '완료'
-              : (seenCnt > 0 && brief.unseen > 0 ? ('진행 ' + seenCnt + '/' + brief.total) : (brief.total + '단어'));
+            const dBaseSub = hasAnyDayResume
+              ? '이어하기 대기'
+              : (blockDone
+                ? '완료'
+                : (seenCnt > 0 && brief.unseen > 0 ? ('진행 ' + seenCnt + '/' + brief.total) : (brief.total + '단어')));
             list.appendChild(makeCollapsibleCard(s.sk, {
               title: 'DAY ' + s.dn,
               sub: dBaseSub + (dTimeLbl ? (' · ⏱️ ' + dTimeLbl) : ''),
@@ -16265,18 +16503,15 @@ function formatHudProgress() {
               buildBody: (body) => {
                 const row = document.createElement('div');
                 row.className = 'q-steps';
-                const resRec = !recDone ? loadResumeFor('quest:' + s.sk + 'Recall', s.deck.deckId, 0, state.scope) : null;
                 const recSub = resRec
                   ? ('이어 ' + Math.max(1, resRec.remaining || (resRec.queue.length - resRec.idx)) + '남음')
                   : (recDone
                     ? (qs.firstTotal ? (Math.round(qs.firstCorrect / qs.firstTotal * 100) + '%') : '완료')
                     : (seenCnt > 0 && brief.unseen > 0 ? ('남은 ' + brief.unseen + '장') : (brief.total + '장')));
-                const resScan = !scanDone ? loadScanResumeState(s.deck.deckId, state.scope, 'normal') : null;
                 const scanLbl = resScan ? '스캔 이어' : '스캔';
                 const scanSub = resScan ? ((resScan.idx + 1) + '/' + resScan.queue.length + '부터') : (brief.total + '장');
                 row.appendChild(makeStepBtn(s.sk + 'Scan', scanLbl, scanSub, scanDone, !!resScan, false, () => startQuestScan(s.sk + 'Scan', s.deck.deckId)));
                 row.appendChild(makeStepBtn(s.sk + 'Recall', resRec ? '즉답 이어' : '즉답', recSub, recDone, !!resRec, false, () => startQuestRecall(s.sk + 'Recall', s.deck.deckId)));
-                const resEx = !exDone ? loadScanResumeState(s.deck.deckId, state.scope, 'wrong') : null;
                 const exLbl = resEx ? '예문 이어' : '오답 예문';
                 const exSub = resEx
                   ? ((resEx.idx + 1) + '/' + resEx.queue.length + '부터')
@@ -16343,7 +16578,7 @@ function formatHudProgress() {
               const row = document.createElement('div');
               row.className = 'q-steps' + (retestItems.length === 1 ? ' cols-1' : (retestItems.length === 2 ? ' cols-2' : ''));
               retestItems.forEach((it) => {
-                const resRt = !it.done ? loadResumeFor('quest:' + it.id, it.deckId || 'all', 0, state.scope) : null;
+                const resRt = loadResumeFor('quest:' + it.id, it.deckId || 'all', 0, state.scope);
                 const rtSub = resRt ? ('이어 ' + Math.max(1, resRt.remaining || (resRt.queue.length - resRt.idx)) + '남음') : it.sub;
                 row.appendChild(makeStepBtn(it.id, it.lbl, rtSub, it.done, !!resRt, false, () => startQuestRecall(it.id, it.deckId)));
               });
@@ -16368,7 +16603,13 @@ function formatHudProgress() {
                 '<button id="btnQuestNextDayGo" class="btn-hero-primary" style="margin-top:4px;height:42px;font-size:14px;" type="button">' +
                   (m.planDay < 29 ? (nextDayNum + '일차 루틴으로 넘어가기 →') : '1일차부터 새 회독 시작 →') +
                 '</button>' +
-                (showBedtime ? ('<button id="btnQuestBedtime" class="q-bedtime-btn" type="button">🌙 자기 전 3분 눈도장 (' + nextCnt + '장 뜻·예문만 훑기)</button>') : '') +
+                (showBedtime ? (() => {
+                  const resBed = loadScanResumeState('bedtime', state.scope, 'wrong');
+                  const bedTxt = resBed
+                    ? ('🌙 눈도장 이어하기 (' + (resBed.idx + 1) + '/' + resBed.queue.length + '부터)')
+                    : ('🌙 자기 전 3분 눈도장 (' + nextCnt + '장 뜻·예문만 훑기)');
+                  return '<button id="btnQuestBedtime" class="q-bedtime-btn" type="button">' + escapeHtml(bedTxt) + '</button>';
+                })() : '') +
               '</div>';
             const btnNext = $('btnQuestNextDayGo');
             if (btnNext) btnNext.addEventListener('click', () => setPlanDay(nextDayNum));
@@ -16399,8 +16640,17 @@ function formatHudProgress() {
         if ($('h1GradNum')) $('h1GradNum').textContent = String(gradInfo.staleCount > 0 ? gradInfo.staleCount : gradInfo.cards.length);
         if ($('h1ConfuseNum')) $('h1ConfuseNum').textContent = String(activeConfPairs.length || builtInConfPairs.length);
         if ($('h1HesitNum')) $('h1HesitNum').textContent = String(hesCards.length);
+        const resPod = loadPodResumeState('wrong') || loadPodResumeState('plan') || loadPodResumeState('day') || loadPodResumeState('all');
         if ($('h1PodNum')) $('h1PodNum').textContent = String(podPool.length);
-        if ($('h1PodSub')) $('h1PodSub').textContent = podPool.length ? '오답·거머리·혼동 무한 청취' : '복습·현재 Day로 청취 가능';
+        if ($('h1PodSub')) {
+          if (resPod && resPod.idx > 0) {
+            $('h1PodSub').textContent = '이어듣기 · ' + (resPod.idx + 1) + ' / ' + resPod.queue.length;
+            $('h1PodSub').classList.add('resume-on');
+          } else {
+            $('h1PodSub').textContent = podPool.length ? '오답·거머리·혼동 무한 청취' : '복습·현재 Day로 청취 가능';
+            $('h1PodSub').classList.remove('resume-on');
+          }
+        }
 
         const setSub = (id, res, defTxt) => {
           const el = $(id);
@@ -16733,6 +16983,17 @@ function formatHudProgress() {
           }
         });
         try {
+          const prevVer = safeStore.get(APP_VER_KEY);
+          if (prevVer !== APP_VERSION) {
+            safeStore.set(APP_VER_KEY, APP_VERSION);
+            if (typeof caches !== 'undefined') {
+              caches.keys().then((names) => {
+                names.forEach((cn) => {
+                  if (cn && cn !== AUDIO_CACHE_NAME) caches.delete(cn).catch(() => {});
+                });
+              }).catch(() => {});
+            }
+          }
           if ('serviceWorker' in navigator && window.location.href.startsWith('https://')) {
             navigator.serviceWorker.register('./sw.js').then((reg) => {
               if (reg && reg.update) reg.update().catch(() => {});
@@ -19978,11 +20239,12 @@ function formatHudProgress() {
         });
         if ($('btnPodShuffle')) $('btnPodShuffle').addEventListener('click', () => {
           if (!pod.active || !pod.queue.length) return;
-          pod.queue = shuffle(pod.queue);
+          pod.queue = shuffleSpreadCards(pod.queue, 6);
           pod.idx = 0;
           pod.paused = false;
           pod.token++;
           stopTts();
+          savePodResumeState();
           updatePodcastControlsUI();
           showToast('🔀 팟캐스트 재생 목록을 섞었습니다!', 'ok', 1500);
           runPodcastCard();
