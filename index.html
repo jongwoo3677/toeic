@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="토익트레이너" />
   <link rel="manifest" href="./manifest.json" />
-  <title>토익 음성 즉답 트레이너 v7.7</title>
+  <title>토익 음성 즉답 트레이너 v7.8</title>
   <style>
     /* =====================================================================
        1. 3-Theme Tokens (Light / Dark / OLED #000000)
@@ -3641,7 +3641,7 @@
     <div class="sheet-box" style="height:84dvh;">
       <div class="sheet-handle"></div>
       <div class="sec-head" style="margin-bottom:10px;">
-        <div class="sec-title">설정 및 데이터 <span style="font-size:11px;font-weight:700;color:var(--pri-ink);margin-left:4px;">v7.7</span></div>
+        <div class="sec-title">설정 및 데이터 <span style="font-size:11px;font-weight:700;color:var(--pri-ink);margin-left:4px;">v7.8</span></div>
         <div class="btn-row">
           <button id="btnSheetFs" class="mini-pill" type="button">전체화면</button>
           <button id="btnCloseSettings" class="mini-pill" type="button">닫기</button>
@@ -4606,7 +4606,7 @@
       const RESUME_MAP_KEY = 'toeic_pwa_resume_map_v1';
       const SCAN_RESUME_KEY = 'toeic_pwa_scan_resume_v1';
       const POD_RESUME_KEY = 'toeic_pwa_pod_resume_v1';
-      const APP_VERSION = 'v7.7';
+      const APP_VERSION = 'v7.8';
       const APP_VER_KEY = 'toeic_pwa_app_ver_v1';
 
       // 15일 완성 에빙하우스: 실제 날짜가 아닌 학습 일차(planDay) 기준 [+1, +3, +7, +14]일차 전 미졸업 전체 복습
@@ -4683,6 +4683,7 @@
           planDayUpdatedAt: 0,
           planChecks: {},
           quest: null,
+          questsByDay: {},
           questMigratedV7: false,
           dailyMetrics: {},
           scanCursor: {},
@@ -4995,6 +4996,7 @@
           planDayUpdatedAt: state.planDayUpdatedAt,
           planChecks: state.planChecks,
           quest: state.quest || null,
+          questsByDay: state.questsByDay || {},
           questMigratedV7: !!state.questMigratedV7,
           dailyMetrics: state.dailyMetrics || {},
           scanCursor: state.scanCursor,
@@ -5044,7 +5046,12 @@
           if (parsedPlanDay >= 1 && parsedPlanDay <= 29) base.planDay = Math.round(parsedPlanDay);
           if (typeof rawProg.planDayUpdatedAt === 'number') base.planDayUpdatedAt = rawProg.planDayUpdatedAt;
           if (rawProg.planChecks && typeof rawProg.planChecks === 'object') base.planChecks = rawProg.planChecks;
-          if (rawProg.quest && typeof rawProg.quest === 'object') base.quest = rawProg.quest;
+          if (rawProg.questsByDay && typeof rawProg.questsByDay === 'object') base.questsByDay = rawProg.questsByDay;
+          if (rawProg.quest && typeof rawProg.quest === 'object') {
+            base.quest = rawProg.quest;
+            const qd = Math.max(1, Math.min(29, Number(rawProg.quest.planDay) || base.planDay || 1));
+            if (!base.questsByDay[String(qd)]) base.questsByDay[String(qd)] = rawProg.quest;
+          }
           if (typeof rawProg.questMigratedV7 === 'boolean') base.questMigratedV7 = rawProg.questMigratedV7;
           if (rawProg.dailyMetrics && typeof rawProg.dailyMetrics === 'object') base.dailyMetrics = rawProg.dailyMetrics;
           if (rawProg.scanCursor && typeof rawProg.scanCursor === 'object') base.scanCursor = rawProg.scanCursor;
@@ -5444,14 +5451,48 @@
           out.planDayUpdatedAt = Math.max(lPlanTs, rPlanTs);
         }
         out.planChecks = Object.assign({}, remote.planChecks || {}, local.planChecks || {});
-        const lQ = local.quest, rQ = remote.quest;
-        const lQMatch = !!(lQ && Number(lQ.planDay) === out.planDay);
-        const rQMatch = !!(rQ && Number(rQ.planDay) === out.planDay);
-        if (lQMatch && rQMatch) out.quest = (Number(rQ.updatedAt) || 0) > (Number(lQ.updatedAt) || 0) ? rQ : lQ;
-        else if (rQMatch) out.quest = rQ;
-        else if (lQMatch) out.quest = lQ;
-        else if (lQ && rQ) out.quest = (Number(rQ.updatedAt) || 0) > (Number(lQ.updatedAt) || 0) ? rQ : lQ;
-        else out.quest = lQ || rQ || null;
+        const mergeSingleQuest = (qa, qb) => {
+          if (!qa && !qb) return null;
+          if (!qa) return Object.assign({}, qb);
+          if (!qb) return Object.assign({}, qa);
+          const aComp = Number(qa.completedAt) || 0;
+          const bComp = Number(qb.completedAt) || 0;
+          // 이미 완료된 일차는 빈/미완료 퀘스트에 의해 절대 덮어쓰이지 않도록 보호
+          let win, lose;
+          if (aComp > 0 && !(bComp > 0)) { win = qa; lose = qb; }
+          else if (bComp > 0 && !(aComp > 0)) { win = qb; lose = qa; }
+          else if ((Number(qb.updatedAt) || 0) > (Number(qa.updatedAt) || 0)) { win = qb; lose = qa; }
+          else { win = qa; lose = qb; }
+          const res = Object.assign({}, win);
+          if ((!Array.isArray(res.nextLeechIds) || !res.nextLeechIds.length) && Array.isArray(lose.nextLeechIds) && lose.nextLeechIds.length) {
+            res.nextLeechIds = lose.nextLeechIds.slice();
+          }
+          if ((!Array.isArray(res.yLeechIds) || !res.yLeechIds.length) && !res.yLeechCleared && Array.isArray(lose.yLeechIds) && lose.yLeechIds.length) {
+            res.yLeechIds = lose.yLeechIds.slice();
+            if (!res.completedAt) res.yLeechDone = false;
+          }
+          return res;
+        };
+        const lQMap = Object.assign({}, (local.questsByDay && typeof local.questsByDay === 'object') ? local.questsByDay : {});
+        const rQMap = Object.assign({}, (remote.questsByDay && typeof remote.questsByDay === 'object') ? remote.questsByDay : {});
+        if (local.quest && Number(local.quest.planDay) >= 1) {
+          const lk = String(Math.round(Number(local.quest.planDay)));
+          lQMap[lk] = mergeSingleQuest(lQMap[lk], local.quest);
+        }
+        if (remote.quest && Number(remote.quest.planDay) >= 1) {
+          const rk = String(Math.round(Number(remote.quest.planDay)));
+          rQMap[rk] = mergeSingleQuest(rQMap[rk], remote.quest);
+        }
+        const mergedQByDay = {};
+        const qDayKeys = new Set([...Object.keys(lQMap), ...Object.keys(rQMap)]);
+        qDayKeys.forEach((k) => {
+          const dn = Math.round(Number(k) || 0);
+          if (dn < 1 || dn > 29) return;
+          const mq = mergeSingleQuest(lQMap[k], rQMap[k]);
+          if (mq) mergedQByDay[String(dn)] = mq;
+        });
+        out.questsByDay = mergedQByDay;
+        out.quest = mergedQByDay[String(out.planDay)] || null;
         out.questMigratedV7 = Boolean(local.questMigratedV7 || remote.questMigratedV7);
         const dailyMetricOut = {};
         const dailyMetricKeys = new Set([...Object.keys(local.dailyMetrics || {}), ...Object.keys(remote.dailyMetrics || {})]);
@@ -15101,7 +15142,103 @@ function formatHudProgress() {
             const d = JSON.parse(await f.text());
             if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('잘못된 파일');
 
-            // aliases 전용 JSON(예: aliases_restored.json)을 백업 복원에 넣어도 안전하게 사전만 덮어쓰기!
+            // 1) 일차 완료 패치 JSON (예: toeic_day5_complete_patch.json) — 단어 레벨(lv)·졸업(grad)·거머리(leech) 무변경!
+            if (d.action === 'markCompletedThroughPlanDay') {
+              const throughDay = Math.max(1, Math.min(29, Number(d.throughDay) || 5));
+              const targetPlanDay = Math.max(1, Math.min(29, Number(d.targetPlanDay) || throughDay));
+              const nowTs = Date.now();
+              const maxDeckDay = Math.min(30, throughDay * 2);
+
+              // ① throughDay 이하 DAY의 묵은 에빙하우스 오답 꼬리표(ebWrongPending)만 해제 (lv · grad · lapses · leech 절대 무변경!)
+              let clearedEb = 0;
+              if (d.clearStaleEbWrong !== false) {
+                Object.keys(state.progress || {}).forEach((cid) => {
+                  const p = state.progress[cid];
+                  if (!p || p.grad || !p.ebWrongPending) return;
+                  const dk = cid.split('::')[0];
+                  const dn = getDeckDayNum(dk);
+                  if (dn >= 1 && dn <= maxDeckDay) {
+                    p.ebWrongPending = false;
+                    p.wrongClearStreak = 0;
+                    p.updatedAt = Math.max(nowTs, (Number(p.updatedAt) || 0) + 1);
+                    clearedEb++;
+                  }
+                });
+              }
+
+              // ② 현재 live 진도에서 throughDay(예: 5일차 = DAY 9·10 + Step 5) 미졸업 거머리 추출 (다음 일차 yLeech로 연동)
+              if (!state.questsByDay || typeof state.questsByDay !== 'object') state.questsByDay = {};
+              const cardMap = getCardMap();
+              const leechSet = new Set();
+              const prevQThrough = state.questsByDay[String(throughDay)] || (state.quest && Number(state.quest.planDay) === throughDay ? state.quest : null);
+              const prevQNext = state.questsByDay[String(throughDay + 1)] || (state.quest && Number(state.quest.planDay) === (throughDay + 1) ? state.quest : null);
+              if (prevQThrough && Array.isArray(prevQThrough.nextLeechIds)) {
+                prevQThrough.nextLeechIds.forEach((id) => { if (cardMap.has(id) && !readProg(id).grad) leechSet.add(id); });
+              }
+              if (prevQNext && Array.isArray(prevQNext.yLeechIds)) {
+                prevQNext.yLeechIds.forEach((id) => { if (cardMap.has(id) && !readProg(id).grad) leechSet.add(id); });
+              }
+              const homeDayNums = getPlanNewDayNums(throughDay);
+              const homeDeckSet = new Set(homeDayNums.map((n) => 'day' + n));
+              Object.keys(state.progress || {}).forEach((cid) => {
+                const p = state.progress[cid];
+                if (!p || p.grad || !p.leech || !cardMap.has(cid)) return;
+                const dk = cid.split('::')[0];
+                if (homeDeckSet.has(dk) || Number(p.lastReviewedStep) === throughDay) {
+                  leechSet.add(cid);
+                }
+              });
+              const carryLeeches = Array.from(leechSet);
+
+              // ③ 1일차 ~ throughDay 모두 100% 완료 표시 고정 (단어 lv · grad 무변경)
+              for (let step = 1; step <= throughDay; step++) {
+                const existing = state.questsByDay[String(step)] || (state.quest && Number(state.quest.planDay) === step ? state.quest : null);
+                const nextIds = (step === throughDay) ? carryLeeches : ((existing && Array.isArray(existing.nextLeechIds)) ? existing.nextLeechIds : []);
+                state.questsByDay[String(step)] = makeCompletedQuestForDay(step, nextIds, existing);
+                getPlanNewDayNums(step).forEach((dn) => cleanupDeckAuxData('day' + dn));
+              }
+              clearPlanResumeEntries();
+
+              // ④ 다음 일차(예: 6일차)에 throughDay 거머리만 깔끔하게 예약
+              if (throughDay < 29) {
+                const nextKey = String(throughDay + 1);
+                const existNext = state.questsByDay[nextKey];
+                if (existNext && typeof existNext === 'object' && Number(existNext.planDay) === (throughDay + 1)) {
+                  if (!(Number(existNext.completedAt) > 0) && !existNext.yLeechCleared) {
+                    existNext.yLeechIds = carryLeeches.slice();
+                    existNext.yLeechDone = carryLeeches.length === 0;
+                    existNext.updatedAt = nowTs;
+                  }
+                } else {
+                  state.questsByDay[nextKey] = makeEmptyQuestForDay(throughDay + 1, carryLeeches);
+                }
+              }
+
+              state.planDay = targetPlanDay;
+              state.planDayUpdatedAt = nowTs;
+              state.quest = state.questsByDay[String(targetPlanDay)] || makeEmptyQuestForDay(targetPlanDay, carryLeeches);
+              state.questsByDay[String(targetPlanDay)] = state.quest;
+              expandedQuestCards.clear();
+              saveLocal(true, true, false);
+              renderCurrentTab();
+              renderSettingsTab();
+              const msgBase = '1~' + throughDay + '일차 완료 처리 (레벨·졸업 유지 · ' + (throughDay + 1) + '일차 거머리 ' + carryLeeches.length + '장)';
+              if (cloudCfg.url && cloudCfg.key) {
+                showToast('⏳ ' + msgBase + ' · 드라이브 저장 중...', '', 2400);
+                const pushRes = await pushCloud(false);
+                if (pushRes && pushRes.ok) {
+                  showToast('✅ ' + msgBase + ' + 드라이브 저장 완료!', 'ok', 4200);
+                } else {
+                  showToast('⚠️ 이 기기 적용됨 · 드라이브 저장 실패(' + ((pushRes && pushRes.error) || '오류') + ')', 'err', 4800);
+                }
+              } else {
+                showToast('✅ ' + msgBase, 'ok', 3800);
+              }
+              e.target.value = '';
+              return;
+            }
+
+            // 2) aliases 전용 JSON(예: aliases_restored.json)을 백업 복원에 넣어도 안전하게 사전만 덮어쓰기!
             const hasFullKeys = Array.isArray(d.decks) || (d.progress && typeof d.progress === 'object') || typeof d.planDay === 'number';
             if (!hasFullKeys && d.aliases && typeof d.aliases === 'object') {
               await applyDirectAliasesOverwrite(d);
@@ -15165,6 +15302,7 @@ function formatHudProgress() {
             state.planDayUpdatedAt = Date.now();
             state.planChecks = {};
             state.quest = null;
+            state.questsByDay = {};
             state.questMigratedV7 = false;
             state.dailyMetrics = {};
             if (typeof expandedQuestCards !== 'undefined') expandedQuestCards.clear();
@@ -16132,12 +16270,44 @@ function formatHudProgress() {
           updatedAt: Date.now(),
           yLeechIds: validLeech,
           yLeechDone: validLeech.length === 0,
+          yLeechCleared: false,
           yLeechFailedIds: [],
           nextLeechIds: [],
           d1: { scan: false, recall: false, ex: false, retest: false, wrongIds: [], firstCorrect: 0, firstTotal: 0, finalCorrect: 0, finalTotal: 0 },
           d2: { scan: false, recall: false, ex: false, retest: false, wrongIds: [], firstCorrect: 0, firstTotal: 0, finalCorrect: 0, finalTotal: 0 },
           eb: { done: false, retest: false, totalSnap: 0, wrongIds: [], firstCorrect: 0, firstTotal: 0, finalCorrect: 0, finalTotal: 0 },
           completedAt: 0
+        };
+      }
+
+      function makeCompletedQuestForDay(planDay, nextLeechIds, existingQ) {
+        const nowTs = Date.now();
+        const d = Math.max(1, Math.min(29, Number(planDay) || 1));
+        const prev = (existingQ && typeof existingQ === 'object') ? existingQ : {};
+        const cardMap = getCardMap();
+        const cleanNext = Array.from(new Set(Array.isArray(nextLeechIds) ? nextLeechIds : []))
+          .filter((id) => {
+            const c = cardMap.get(id);
+            return c && !readProg(id).grad;
+          });
+        const keepStats = (obj) => ({
+          firstCorrect: Number(obj && obj.firstCorrect) || 0,
+          firstTotal: Number(obj && obj.firstTotal) || 0,
+          finalCorrect: Number(obj && obj.finalCorrect) || 0,
+          finalTotal: Number(obj && obj.finalTotal) || 0
+        });
+        return {
+          planDay: d,
+          updatedAt: nowTs,
+          yLeechIds: [],
+          yLeechDone: true,
+          yLeechCleared: true,
+          yLeechFailedIds: [],
+          nextLeechIds: cleanNext,
+          d1: Object.assign({ scan: true, recall: true, ex: true, retest: true, wrongIds: [] }, keepStats(prev.d1)),
+          d2: Object.assign({ scan: true, recall: true, ex: true, retest: true, wrongIds: [] }, keepStats(prev.d2)),
+          eb: Object.assign({ done: true, retest: true, totalSnap: Number(prev.eb && prev.eb.totalSnap) || 0, wrongIds: [] }, keepStats(prev.eb)),
+          completedAt: Number(prev.completedAt) || nowTs
         };
       }
 
@@ -16226,9 +16396,13 @@ function formatHudProgress() {
         if (shouldAutoMove) {
           state.planDay = inferred;
           state.questMigratedV7 = true;
-          if (!state.quest || Number(state.quest.planDay) !== inferred) {
+          if (!state.questsByDay || typeof state.questsByDay !== 'object') state.questsByDay = {};
+          if (state.questsByDay[String(inferred)]) {
+            state.quest = state.questsByDay[String(inferred)];
+          } else if (!state.quest || Number(state.quest.planDay) !== inferred) {
             state.quest = makeEmptyQuestForDay(inferred, []);
           }
+          state.questsByDay[String(inferred)] = state.quest;
           syncQuestFromLegacyProgress(state.quest);
           persistProgLocal();
           if (!silent && typeof showToast === 'function') {
@@ -16255,6 +16429,8 @@ function formatHudProgress() {
         }
       }
       function _syncQuestFromLegacyProgressImpl(q) {
+        // 이미 완료된 일차는 이후 7·8·9·15일차에서 단어 lastReviewedStep이 바뀌어도 절대 미완료로 되돌리지 않음!
+        if (Number(q.completedAt) > 0) return q;
         const planDay = Math.max(1, Math.min(29, Number(q.planDay) || Number(state.planDay) || 1));
         if (planDay <= 15) {
           const dayNums = getPlanNewDayNums(planDay);
@@ -16288,40 +16464,86 @@ function formatHudProgress() {
           if (planRev.cards.length === 0) {
             q.eb.done = true;
             if (getQuestEbWrongCards(q).length === 0) q.eb.retest = true;
-          } else {
-            q.eb.done = false;
           }
+          // 주의: 이미 완료(q.eb.done === true)된 에빙하우스는 다른 일차 복습으로 lastReviewedStep이 변해도 다시 false로 되돌리지 않음
         }
         return q;
       }
 
       function ensureQuestState() {
         const planDay = Math.max(1, Math.min(29, Number(state.planDay) || 1));
-        if (!state.quest || typeof state.quest !== 'object' || Number(state.quest.planDay) !== planDay) {
-          const carry = (state.quest && Array.isArray(state.quest.nextLeechIds)) ? state.quest.nextLeechIds : [];
-          state.quest = makeEmptyQuestForDay(planDay, carry);
+        if (!state.questsByDay || typeof state.questsByDay !== 'object') state.questsByDay = {};
+        if (state.quest && typeof state.quest === 'object' && Number(state.quest.planDay) >= 1) {
+          const curK = String(Math.round(Number(state.quest.planDay)));
+          if (!state.questsByDay[curK]) state.questsByDay[curK] = state.quest;
         }
-        const q = state.quest;
+        const dayKey = String(planDay);
+        const prevQ = planDay > 1 ? state.questsByDay[String(planDay - 1)] : null;
+        let q = state.questsByDay[dayKey];
+        if (!q || typeof q !== 'object' || Number(q.planDay) !== planDay) {
+          const carry = (prevQ && Array.isArray(prevQ.nextLeechIds)) ? prevQ.nextLeechIds.slice() : [];
+          q = makeEmptyQuestForDay(planDay, carry);
+          state.questsByDay[dayKey] = q;
+        } else if (
+          prevQ && Array.isArray(prevQ.nextLeechIds) && prevQ.nextLeechIds.length > 0 &&
+          !(Number(q.completedAt) > 0) && !q.yLeechCleared &&
+          (!Array.isArray(q.yLeechIds) || q.yLeechIds.length === 0)
+        ) {
+          const cardMap = getCardMap();
+          const validCarry = Array.from(new Set(prevQ.nextLeechIds)).filter((id) => cardMap.has(id) && !readProg(id).grad);
+          if (validCarry.length) {
+            q.yLeechIds = validCarry;
+            q.yLeechDone = false;
+          }
+        }
         if (!Array.isArray(q.yLeechIds)) q.yLeechIds = [];
         if (!Array.isArray(q.yLeechFailedIds)) q.yLeechFailedIds = [];
         if (!Array.isArray(q.nextLeechIds)) q.nextLeechIds = [];
+        if (typeof q.yLeechCleared !== 'boolean') q.yLeechCleared = !!(q.completedAt || (q.yLeechDone && q.yLeechIds.length > 0));
         ['d1', 'd2'].forEach((k) => {
           if (!q[k] || typeof q[k] !== 'object') q[k] = { scan: false, recall: false, ex: false, retest: false, wrongIds: [], firstCorrect: 0, firstTotal: 0, finalCorrect: 0, finalTotal: 0 };
           if (!Array.isArray(q[k].wrongIds)) q[k].wrongIds = [];
         });
         if (!q.eb || typeof q.eb !== 'object') q.eb = { done: false, retest: false, totalSnap: 0, wrongIds: [], firstCorrect: 0, firstTotal: 0, finalCorrect: 0, finalTotal: 0 };
         if (!Array.isArray(q.eb.wrongIds)) q.eb.wrongIds = [];
+        state.quest = q;
+        state.questsByDay[dayKey] = q;
         syncQuestFromLegacyProgress(q);
         return q;
       }
 
       function transitionQuestPlanDay(prevDay, nextDay) {
-        const prevQ = state.quest;
-        const carry = (nextDay > prevDay && prevQ && Array.isArray(prevQ.nextLeechIds))
-          ? prevQ.nextLeechIds.slice()
-          : [];
+        if (!state.questsByDay || typeof state.questsByDay !== 'object') state.questsByDay = {};
+        if (state.quest && typeof state.quest === 'object' && Number(state.quest.planDay) === prevDay) {
+          state.questsByDay[String(prevDay)] = state.quest;
+        }
         expandedQuestCards.clear();
-        state.quest = makeEmptyQuestForDay(nextDay, carry);
+        const nextKey = String(nextDay);
+        const existingNext = state.questsByDay[nextKey];
+        const prevStepQ = nextDay > 1 ? state.questsByDay[String(nextDay - 1)] : null;
+        if (existingNext && typeof existingNext === 'object' && Number(existingNext.planDay) === nextDay) {
+          // 기존 일차 완료 기록·거머리 보존 (절대 초기화 금지!)
+          if (
+            prevStepQ && Array.isArray(prevStepQ.nextLeechIds) && prevStepQ.nextLeechIds.length > 0 &&
+            !(Number(existingNext.completedAt) > 0) && !existingNext.yLeechCleared &&
+            (!Array.isArray(existingNext.yLeechIds) || existingNext.yLeechIds.length === 0)
+          ) {
+            const cardMap = getCardMap();
+            const validCarry = Array.from(new Set(prevStepQ.nextLeechIds)).filter((id) => cardMap.has(id) && !readProg(id).grad);
+            if (validCarry.length) {
+              existingNext.yLeechIds = validCarry;
+              existingNext.yLeechDone = false;
+            }
+          }
+          state.quest = existingNext;
+        } else {
+          const carry = (prevStepQ && Array.isArray(prevStepQ.nextLeechIds))
+            ? prevStepQ.nextLeechIds.slice()
+            : [];
+          const freshQ = makeEmptyQuestForDay(nextDay, carry);
+          state.questsByDay[nextKey] = freshQ;
+          state.quest = freshQ;
+        }
       }
 
       function ensureDailyMetric(dateKey) {
@@ -16364,11 +16586,6 @@ function formatHudProgress() {
         };
         (q.eb.wrongIds || []).forEach(addId);
         (q.yLeechFailedIds || []).forEach(addId);
-        const all = getAllCards();
-        for (let i = 0; i < all.length; i++) {
-          const p = readProg(all[i].id);
-          if (!p.grad && p.ebWrongPending) addId(all[i].id);
-        }
         return out;
       }
 
@@ -16638,6 +16855,7 @@ function formatHudProgress() {
 
         if (qa === 'yLeech') {
           q.yLeechDone = true;
+          q.yLeechCleared = true;
           if (wrongIds.length) {
             const merged = new Set([...(q.yLeechFailedIds || []), ...wrongIds]);
             q.yLeechFailedIds = Array.from(merged);
@@ -16679,11 +16897,21 @@ function formatHudProgress() {
           if (wrongIds.length) {
             const nextSet = new Set([...(q.nextLeechIds || []), ...wrongIds]);
             q.nextLeechIds = Array.from(nextSet);
+            if (planDay < 29 && state.questsByDay && state.questsByDay[String(planDay + 1)]) {
+              const nq = state.questsByDay[String(planDay + 1)];
+              if (!(Number(nq.completedAt) > 0) && !nq.yLeechCleared) {
+                const nSet = new Set([...(nq.yLeechIds || []), ...wrongIds]);
+                nq.yLeechIds = Array.from(nSet);
+                nq.yLeechDone = nq.yLeechIds.length === 0;
+              }
+            }
           }
           if (qa === 'ebRetest') q.yLeechFailedIds = [];
         }
 
         q.updatedAt = Date.now();
+        if (!state.questsByDay || typeof state.questsByDay !== 'object') state.questsByDay = {};
+        state.questsByDay[String(planDay)] = q;
         sess.questAction = '';
       }
 
@@ -16706,31 +16934,32 @@ function formatHudProgress() {
         const d1Wrongs = getQuestDeckWrongCards('d1', d1Deck, q);
         const d2Wrongs = getQuestDeckWrongCards('d2', d2Deck, q);
 
+        const isDayCompleted = Number(q.completedAt) > 0;
         const planRev = getAllPlanReviewCards(planDay);
         const ebCov = getPlanReviewCoverage(planDay);
         const hasEb = ebCov.activeSlotsCount > 0 && (ebCov.totalCards > 0 || planRev.cards.length > 0 || ebCov.reviewedAtStep > 0 || q.eb.done || q.eb.totalSnap > 0);
-        const ebDone = !hasEb || planRev.cards.length === 0;
-        if (hasEb && planRev.cards.length === 0 && !q.eb.done) q.eb.done = true;
+        const ebDone = !hasEb || isDayCompleted || !!q.eb.done || planRev.cards.length === 0;
+        if (hasEb && (isDayCompleted || planRev.cards.length === 0) && !q.eb.done) q.eb.done = true;
 
-        const ebWrongs = getQuestEbWrongCards(q);
+        const ebWrongs = isDayCompleted ? [] : getQuestEbWrongCards(q);
         const hasEbRetest = (hasEb || (q.yLeechFailedIds && q.yLeechFailedIds.length > 0)) && (ebWrongs.length > 0 || !ebDone || q.eb.retest);
-        const ebRetestDone = !hasEbRetest || (ebDone && ebWrongs.length === 0) || !!q.eb.retest;
+        const ebRetestDone = !hasEbRetest || isDayCompleted || (ebDone && ebWrongs.length === 0) || !!q.eb.retest;
 
         const steps = [];
-        if (hasYLeech) steps.push({ id: 'yLeech', done: yLeechDone });
+        if (hasYLeech) steps.push({ id: 'yLeech', done: isDayCompleted || yLeechDone });
         if (!isMaint && d1Deck) {
-          steps.push({ id: 'd1Scan', done: !!q.d1.scan });
-          steps.push({ id: 'd1Recall', done: !!q.d1.recall });
-          steps.push({ id: 'd1Ex', done: !!q.d1.ex || (!!q.d1.recall && d1Wrongs.length === 0) });
+          steps.push({ id: 'd1Scan', done: isDayCompleted || !!q.d1.scan });
+          steps.push({ id: 'd1Recall', done: isDayCompleted || !!q.d1.recall });
+          steps.push({ id: 'd1Ex', done: isDayCompleted || !!q.d1.ex || (!!q.d1.recall && d1Wrongs.length === 0) });
         }
         if (!isMaint && d2Deck) {
-          steps.push({ id: 'd2Scan', done: !!q.d2.scan });
-          steps.push({ id: 'd2Recall', done: !!q.d2.recall });
-          steps.push({ id: 'd2Ex', done: !!q.d2.ex || (!!q.d2.recall && d2Wrongs.length === 0) });
+          steps.push({ id: 'd2Scan', done: isDayCompleted || !!q.d2.scan });
+          steps.push({ id: 'd2Recall', done: isDayCompleted || !!q.d2.recall });
+          steps.push({ id: 'd2Ex', done: isDayCompleted || !!q.d2.ex || (!!q.d2.recall && d2Wrongs.length === 0) });
         }
         if (hasEb) steps.push({ id: 'ebReview', done: ebDone });
-        if (!isMaint && d1Deck) steps.push({ id: 'd1Retest', done: !!q.d1.retest || (!!q.d1.recall && d1Wrongs.length === 0) });
-        if (!isMaint && d2Deck) steps.push({ id: 'd2Retest', done: !!q.d2.retest || (!!q.d2.recall && d2Wrongs.length === 0) });
+        if (!isMaint && d1Deck) steps.push({ id: 'd1Retest', done: isDayCompleted || !!q.d1.retest || (!!q.d1.recall && d1Wrongs.length === 0) });
+        if (!isMaint && d2Deck) steps.push({ id: 'd2Retest', done: isDayCompleted || !!q.d2.retest || (!!q.d2.recall && d2Wrongs.length === 0) });
         if (hasEbRetest) steps.push({ id: 'ebRetest', done: ebRetestDone });
 
         const totalSteps = steps.length;
@@ -16930,13 +17159,14 @@ function formatHudProgress() {
               return;
             }
             const qs = m.q[s.sk];
+            const dayComp = Number(m.q.completedAt) > 0;
             const brief = getDeckBrief(s.deck);
-            const scanDone = !!qs.scan;
-            const recDone = !!qs.recall;
-            const exDone = !!qs.ex || (recDone && s.wrongs.length === 0);
-            const resScan = loadScanResumeState(s.deck.deckId, state.scope, 'normal');
-            const resRec = loadResumeFor('quest:' + s.sk + 'Recall', s.deck.deckId, 0, state.scope);
-            const resEx = loadScanResumeState(s.deck.deckId, state.scope, 'wrong');
+            const scanDone = dayComp || !!qs.scan;
+            const recDone = dayComp || !!qs.recall;
+            const exDone = dayComp || !!qs.ex || (recDone && s.wrongs.length === 0);
+            const resScan = dayComp ? null : loadScanResumeState(s.deck.deckId, state.scope, 'normal');
+            const resRec = dayComp ? null : loadResumeFor('quest:' + s.sk + 'Recall', s.deck.deckId, 0, state.scope);
+            const resEx = dayComp ? null : loadScanResumeState(s.deck.deckId, state.scope, 'wrong');
             const hasAnyDayResume = !!(resScan || resRec || resEx);
             const blockDone = scanDone && recDone && exDone && !hasAnyDayResume;
             const isBlockActive = hasAnyDayResume || (m.nextStepId === s.sk + 'Scan' || m.nextStepId === s.sk + 'Recall' || m.nextStepId === s.sk + 'Ex');
@@ -16999,7 +17229,7 @@ function formatHudProgress() {
             buildBody: (body) => {
               const row = document.createElement('div');
               row.className = 'q-steps cols-1';
-              row.appendChild(makeStepBtn('ebReview', ebLbl, '뜻·뉘앙스 위주 · 빠른 인출', m.ebDone, !!resEb || ((ebCov.reviewedAtStep || 0) > 0 && remEb > 0), false, () => startQuestRecall('ebReview')));
+              row.appendChild(makeStepBtn('ebReview', ebLbl, '뜻·뉘앙스 위주 · 빠른 인출', m.ebDone, !m.ebDone && (!!resEb || ((ebCov.reviewedAtStep || 0) > 0 && remEb > 0)), false, () => startQuestRecall('ebReview')));
               body.appendChild(row);
             }
           }));
