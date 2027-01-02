@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="토익트레이너" />
   <link rel="manifest" href="./manifest.json" />
-  <title>토익 음성 즉답 트레이너 v8.8</title>
+  <title>토익 음성 즉답 트레이너 v8.9</title>
   <style>
     /* =====================================================================
        1. 3-Theme Tokens (Light / Dark / OLED #000000)
@@ -3430,6 +3430,28 @@
       color: var(--sub);
       word-break: keep-all;
     }
+    .nua-q-axis {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--cya);
+      padding-bottom: 4px;
+      margin-bottom: 2px;
+      border-bottom: 1px dashed rgba(6, 182, 212, 0.28);
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+    .nua-q-row.is-cur {
+      padding: 3px 6px;
+      margin: 0 -6px;
+      border-radius: 7px;
+      background: rgba(99, 102, 241, 0.14);
+    }
+    html[data-theme="light"] .nua-q-row.is-cur {
+      background: rgba(79, 70, 229, 0.10);
+    }
+    .nua-q-row.is-cur .nua-q-w {
+      color: var(--pri-ink);
+    }
 
     /* =====================================================================
        16. v8.8 Zero-Scroll 1-Screen Conquer Board (Pinned Strip + TOP 5 Nav)
@@ -4318,7 +4340,7 @@
     <div class="sheet-box" style="height:84dvh;">
       <div class="sheet-handle"></div>
       <div class="sec-head" style="margin-bottom:10px;">
-        <div class="sec-title">설정 및 데이터 <span style="font-size:11px;font-weight:700;color:var(--pri-ink);margin-left:4px;">v8.8</span></div>
+        <div class="sec-title">설정 및 데이터 <span style="font-size:11px;font-weight:700;color:var(--pri-ink);margin-left:4px;">v8.9</span></div>
         <div class="btn-row">
           <button id="btnSheetFs" class="mini-pill" type="button">전체화면</button>
           <button id="btnCloseSettings" class="mini-pill" type="button">닫기</button>
@@ -5328,7 +5350,7 @@
       const RESUME_MAP_KEY = 'toeic_pwa_resume_map_v1';
       const SCAN_RESUME_KEY = 'toeic_pwa_scan_resume_v1';
       const POD_RESUME_KEY = 'toeic_pwa_pod_resume_v1';
-      const APP_VERSION = 'v8.8';
+      const APP_VERSION = 'v8.9';
       const APP_VER_KEY = 'toeic_pwa_app_ver_v1';
 
       // 15일 완성 에빙하우스: 실제 날짜가 아닌 학습 일차(planDay) 기준 [+1, +3, +7, +14]일차 전 미졸업 전체 복습
@@ -13513,6 +13535,10 @@
         runScanCard();
       }
 
+      function isWrongScanContext() {
+        return !!(scan && (scan.mode === 'wrong' || scan.questAction === 'd1Ex' || scan.questAction === 'd2Ex' || scan.questAction === 'bedtime'));
+      }
+
       async function runScanCard() {
         if (!scan.active || scan.paused) return;
         if (!scan.queue.length) return;
@@ -13578,7 +13604,7 @@
             $('btnScanNuance').textContent = aiObj ? '⚖️ 뉘앙스 (저장됨)' : '⚖️ 뉘앙스 비교';
             $('btnScanNuance').className = 'chip ' + (aiObj ? 'cya' : 'amb');
           }
-          const isWrongScan = !!scan.isWrongOnly;
+          const isWrongScan = isWrongScanContext();
           const imgOrWhy = (aiObj && aiObj.image) ? aiObj.image : whyTxt;
           if (wBox) {
             if (isWrongScan && imgOrWhy) {
@@ -13607,8 +13633,19 @@
           }
           const snq = $('scanNuanceQuick');
           if (snq) {
-            if (isWrongScan) renderQuickNuanceStripInto(snq, c);
-            else { snq.innerHTML = ''; snq.classList.add('hidden'); }
+            if (isWrongScan) {
+              renderQuickNuanceStripInto(snq, c, { expanded: true });
+              if (!aiObj && isAiJudgeReady() && state.settings && state.settings.autoFetchNuanceAi) {
+                fetchAiNuanceForCard(c, false).then((r) => {
+                  if (r && r.data && scan.active && scan.token === tk && scan.queue[scan.idx] && scan.queue[scan.idx].id === c.id) {
+                    refreshCardNuanceBadges();
+                  }
+                }).catch(() => {});
+              }
+            } else {
+              snq.innerHTML = '';
+              snq.classList.add('hidden');
+            }
           }
           if (dBox) {
             if (diffTxt) {
@@ -19903,27 +19940,36 @@ function formatHudProgress() {
           if (scan && scan.active && scan.queue[scan.idx]) {
             const sc = scan.queue[scan.idx];
             const aiObj = getSavedAiNuanceForCard(sc);
+            const wrongScanNow = isWrongScanContext();
             if ($('btnScanNuance')) {
-              $('btnScanNuance').textContent = aiObj ? '🧠 AI 저장됨' : '🧠 AI 뉘앙스';
+              $('btnScanNuance').textContent = aiObj ? '⚖️ 뉘앙스 (저장됨)' : '⚖️ 뉘앙스 비교';
               $('btnScanNuance').className = 'chip ' + (aiObj ? 'cya' : 'amb');
             }
             const wBox = $('scanWhyBox');
             const whyTxt = getWhyInsight(sc);
+            const imgOrWhy = (aiObj && aiObj.image) ? aiObj.image : whyTxt;
             if (wBox) {
-              if (whyTxt) {
-                wBox.innerHTML = '<span class="ed-kicker" style="color:var(--vio);">' + (aiObj && aiObj.why ? '🧠 AI 직관 · 왜 이 뜻?' : '💡 왜 이 뜻? · 원어민 직관') + '</span>' + renderWhyHtml(whyTxt);
+              if (wrongScanNow && imgOrWhy) {
+                wBox.innerHTML = (aiObj && aiObj.image)
+                  ? ('<span class="ed-kicker" style="color:var(--vio);">💡 원어민 이미지</span><div class="why-lead">' + escapeHtml(aiObj.image) + '</div>')
+                  : ('<span class="ed-kicker" style="color:var(--vio);">💡 왜 이 뜻? · 원어민 직관</span>' + renderWhyHtml(whyTxt));
                 wBox.classList.remove('hidden');
-              } else {
+              } else if (!wrongScanNow) {
                 wBox.innerHTML = '';
                 wBox.classList.add('hidden');
               }
+            }
+            const snq = $('scanNuanceQuick');
+            if (snq) {
+              if (wrongScanNow) renderQuickNuanceStripInto(snq, sc, { expanded: true });
+              else { snq.innerHTML = ''; snq.classList.add('hidden'); }
             }
           }
           if (sess && sess.active && sess.queue[sess.idx]) {
             const ac = sess.queue[sess.idx];
             const hasAi = !!getSavedAiNuanceForCard(ac);
             if ($('btnFbNuance')) {
-              $('btnFbNuance').textContent = hasAi ? '🧠 AI 뉘앙스 (저장됨)' : '🧠 AI 뉘앙스·회화';
+              $('btnFbNuance').textContent = hasAi ? '⚖️ 뉘앙스 (저장됨)' : '⚖️ 뉘앙스 비교';
               $('btnFbNuance').className = 'chip ' + (hasAi ? 'cya' : 'amb');
             }
             if (sess.waitingNext) syncCollocSlot();
@@ -20590,28 +20636,53 @@ function formatHudProgress() {
         return div;
       }
 
-      function renderQuickNuanceStripInto(el, card) {
+      function renderQuickNuanceStripInto(el, card, opts) {
         if (!el || !card) return false;
+        const expanded = !!(opts && opts.expanded);
         const aiObj = getSavedAiNuanceForCard(card);
         const items = buildAmplifiedNuanceItems(card, aiObj);
-        const peers = items.filter((it) => it.w.toLowerCase() !== card.wordLower).slice(0, 2);
+        const maxPeers = expanded ? 4 : 2;
+        const maxRows = expanded ? 5 : 3;
+        const peers = items.filter((it) => it.w.toLowerCase() !== card.wordLower).slice(0, maxPeers);
         const selfRow = items.find((it) => it.w.toLowerCase() === card.wordLower);
-        if (!peers.length) {
+        const axisTxt = (aiObj && aiObj.axis) ? String(aiObj.axis).trim() : '';
+        const selfExtraNote = (selfRow && selfRow.note && selfRow.note !== (aiObj && aiObj.image)) ? selfRow.note : '';
+
+        if (!peers.length && !axisTxt && !selfExtraNote) {
+          if (expanded && !aiObj && isAiJudgeReady()) {
+            const autoMsg = (state.settings && state.settings.autoFetchNuanceAi)
+              ? '⏳ AI 뉘앙스 비교 자동 분석 중...'
+              : '탭해서 AI 4~5단어 뉘앙스 비교 생성 ›';
+            el.innerHTML =
+              '<span class="ed-kicker" style="color:var(--cya);margin-bottom:0;"><span>⚖️ 뉘앙스 비교</span><span class="ed-hint">' + autoMsg + '</span></span>';
+            el.classList.remove('hidden');
+            return true;
+          }
           el.innerHTML = '';
           el.classList.add('hidden');
           return false;
         }
+
         const rows = [];
-        if (selfRow && selfRow.note) rows.push(selfRow);
+        if (selfRow && (selfRow.note || selfRow.mean)) rows.push(selfRow);
         peers.forEach((p) => rows.push(p));
+
+        const titleLbl = peers.length
+          ? ('⚖️ 유사 뉘앙스 비교 (' + items.length + '단어)')
+          : '⚖️ 뉘앙스 핵심 포인트';
+        const axisHtml = (expanded && axisTxt)
+          ? ('<div class="nua-q-axis">🎯 ' + escapeHtml(axisTxt) + '</div>')
+          : '';
         el.innerHTML =
-          '<span class="ed-kicker" style="color:var(--cya);margin-bottom:2px;"><span>⚖️ 유사 뉘앙스 비교 (' + items.length + '단어)</span><span class="ed-hint">전체 비교 ›</span></span>' +
-          rows.slice(0, 3).map((r) =>
-            '<div class="nua-q-row">' +
+          '<span class="ed-kicker" style="color:var(--cya);margin-bottom:2px;"><span>' + titleLbl + '</span><span class="ed-hint">전체 비교 ›</span></span>' +
+          axisHtml +
+          rows.slice(0, maxRows).map((r) => {
+            const isCur = r.w.toLowerCase() === card.wordLower;
+            return '<div class="nua-q-row' + (isCur ? ' is-cur' : '') + '">' +
               '<span class="nua-q-w">' + escapeHtml(r.w) + '</span>' +
               '<span class="nua-q-n">' + escapeHtml(r.note || r.mean) + '</span>' +
-            '</div>'
-          ).join('');
+            '</div>';
+          }).join('');
         el.classList.remove('hidden');
         return true;
       }
