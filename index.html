@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="토익트레이너" />
   <link rel="manifest" href="./manifest.json" />
-  <title>토익 음성 즉답 트레이너 v8.3</title>
+  <title>토익 음성 즉답 트레이너 v8.5</title>
   <style>
     /* =====================================================================
        1. 3-Theme Tokens (Light / Dark / OLED #000000)
@@ -3938,7 +3938,7 @@
     <div class="sheet-box" style="height:84dvh;">
       <div class="sheet-handle"></div>
       <div class="sec-head" style="margin-bottom:10px;">
-        <div class="sec-title">설정 및 데이터 <span style="font-size:11px;font-weight:700;color:var(--pri-ink);margin-left:4px;">v8.3</span></div>
+        <div class="sec-title">설정 및 데이터 <span style="font-size:11px;font-weight:700;color:var(--pri-ink);margin-left:4px;">v8.5</span></div>
         <div class="btn-row">
           <button id="btnSheetFs" class="mini-pill" type="button">전체화면</button>
           <button id="btnCloseSettings" class="mini-pill" type="button">닫기</button>
@@ -4941,7 +4941,7 @@
       const RESUME_MAP_KEY = 'toeic_pwa_resume_map_v1';
       const SCAN_RESUME_KEY = 'toeic_pwa_scan_resume_v1';
       const POD_RESUME_KEY = 'toeic_pwa_pod_resume_v1';
-      const APP_VERSION = 'v8.3';
+      const APP_VERSION = 'v8.5';
       const APP_VER_KEY = 'toeic_pwa_app_ver_v1';
 
       // 15일 완성 에빙하우스: 실제 날짜가 아닌 학습 일차(planDay) 기준 [+1, +3, +7, +14]일차 전 미졸업 전체 복습
@@ -5123,7 +5123,7 @@
       const IDB_IPA_MAP_KEY = 'ipa_map_v1';
       const IDB_NUANCE_AI_KEY = 'nuance_ai_cache_v1';
       const IDB_REF_DICT_KEY = 'ref_dict_v1';
-      const IDB_STATIC_PACKS_KEY = 'static_packs_v3';
+      const IDB_STATIC_PACKS_KEY = 'static_packs_v4';
       let externalRefDictItems = [];
       let staticPacksLoaded = false;
       let idbPromise = null;
@@ -5287,8 +5287,10 @@
           if (cachedPack && applyStaticPacksData(cachedPack)) updateStaticPacksStatusUI();
         } catch (e) {}
         try {
-          const res = await fetch('./static_packs.json', { cache: 'no-cache' });
-          if (res.ok) {
+          let res = null;
+          try { res = await fetch('./static_packs.json?v=4', { cache: 'no-store' }); } catch (e0) {}
+          if (!res || !res.ok) res = await fetch('./static_packs.json', { cache: 'no-cache' });
+          if (res && res.ok) {
             const json = await res.json();
             if (applyStaticPacksData(json)) {
               idbSet(IDB_STATIC_PACKS_KEY, json);
@@ -7302,6 +7304,42 @@
         return val;
       }
 
+      // v8.5: 구버전 static_packs.json 캐시가 남아 있어도 발음 팁에서 한국어 뜻 스포일러를 런타임 100% 제거
+      const IPA_PURE_PHON_RE = /(?:강세|음절|묵음|발음|유성|무성|장모음|단모음|동음|동형|혼용|예외|구분|이동|명사|동사|형용사|부사|미\s*\/|영\s*\/|\/[^/]+\/|ch=|-[a-z]+)/;
+      const IPA_MEANING_LEAK_RE = /(?:하다|되다|적인|하는|있는|없는|요금|잉여|소매|전망|생산량|감독|간과|기본값|체납|문서|농산물|생산|반대|내용|만족|결함|이탈|불량품|거절|이력서|재개|주소|속성|대표자|위임|경사|사막|디저트|환자|생방송|눈물|수익금|정지한|문구류|가뭄|자치구|휴직|기념판|사기|도덕|능숙한|느슨한|장소|대로|수익|할당량|의회|조언|변호사|주요한|교장|원칙|무료)/;
+      function sanitizeIpaTip(cleanWord, rawTip) {
+        const s = String(rawTip || '').trim();
+        if (!s) return '';
+        const allC = (typeof getAllCards === 'function') ? getAllCards() : [];
+        const meaningToks = [];
+        for (let i = 0; i < allC.length; i++) {
+          const c = allC[i];
+          if (c && c.wordLower === cleanWord && c.meaning) {
+            String(c.meaning).split(/[,;/()\s]+/).forEach((t) => {
+              const tt = t.trim();
+              if (tt.length >= 2 && /[가-힣]{2,}/.test(tt)) meaningToks.push(tt);
+            });
+          }
+        }
+        const parts = s.split(/\s*·\s*/).map((seg) => {
+          const p = seg.trim();
+          if (!p) return '';
+          const hasMeaningTok = meaningToks.some((mt) => p.includes(mt));
+          if (hasMeaningTok) {
+            const slashPart = p.match(/\/[^/]+\//g);
+            if (slashPart && slashPart.length) return slashPart.join(' ');
+            const stripped = p.replace(/\([^)]*[가-힣][^)]*\)/g, '').trim();
+            if (stripped && IPA_PURE_PHON_RE.test(stripped) && !meaningToks.some((mt) => stripped.includes(mt))) return stripped;
+            return '';
+          }
+          if (/[가-힣]{2,}/.test(p) && !IPA_PURE_PHON_RE.test(p) && IPA_MEANING_LEAK_RE.test(p)) {
+            return '';
+          }
+          return p;
+        }).filter(Boolean);
+        return parts.join(' · ');
+      }
+
       function getIpaInfoForWord(rawWord, pos) {
         const clean = cleanEnglishForTts(rawWord).toLowerCase();
         if (!clean || !/^[a-z]+(?:-[a-z]+)?$/.test(clean)) return null;
@@ -7315,10 +7353,11 @@
           }
           if (!us && cached) us = cached.us || cached.any || '';
           const uk = (cur.uk && cur.uk !== us) ? cur.uk : (cached && cached.uk && cached.uk !== us ? cached.uk : '');
+          const cleanTip = sanitizeIpaTip(clean, cur.shift || cur.tip || '');
           return {
             us: us || '',
             uk: uk || '',
-            tip: cur.shift || cur.tip || '',
+            tip: cleanTip,
             isShift: !!cur.shift,
             curated: true
           };
@@ -7668,56 +7707,6 @@
         });
       }
 
-      // ===== v8.3: 품사별 강세·발음 이동어(Heteronyms) 정밀 음성 분리 엔진 =====
-      const POS_SHIFT_FALLBACK_SET = new Set([
-        'project', 'record', 'contract', 'present', 'conduct', 'permit', 'refund', 'increase', 'decrease',
-        'discount', 'progress', 'export', 'import', 'transport', 'produce', 'object', 'subject', 'survey',
-        'transfer', 'upgrade', 'update', 'conflict', 'content', 'contrast', 'convert', 'defect', 'extract',
-        'reject', 'resume', 'address', 'attribute', 'detail', 'impact', 'insert', 'offset', 'overhaul',
-        'recall', 'refill', 'segment', 'separate', 'alternate', 'appropriate', 'associate', 'certificate',
-        'deliberate', 'duplicate', 'elaborate', 'estimate', 'delegate', 'advocate', 'coordinate',
-        'complement', 'compliment', 'implement', 'supplement', 'document', 'compact', 'frequent',
-        'incline', 'desert', 'minute', 'invalid', 'live', 'bow', 'house', 'close', 'use', 'tear',
-        'upset', 'subcontract', 'rebound', 'subordinate', 'abstract', 'approximate', 'moderate',
-        'graduate', 'compound', 'protest', 'suspect', 'excuse', 'refuse', 'research'
-      ]);
-
-      const POS_SPEECH_CUSTOM_FRAME = {
-        'resume|n.': 'the résumé',
-        'minute|n.': 'one minute',
-        'minute|a.': 'very minute',
-        'live|a.': 'going live',
-        'close|a.': 'so close',
-        'present|a.': 'currently present',
-        'alternate|a.': 'an alternate',
-        'duplicate|a.': 'a duplicate',
-        'subject|a.': 'be subject',
-        'tear|n.': 'one tear'
-      };
-
-      function hasPosPronDifference(cleanWord) {
-        if (!cleanWord || cleanWord.includes(' ')) return false;
-        const entry = TOEIC_IPA_DICT[cleanWord];
-        if (entry && entry.pos && typeof entry.pos === 'object') {
-          const uniq = new Set(Object.values(entry.pos).filter(Boolean));
-          if (uniq.size >= 2) return true;
-        }
-        return POS_SHIFT_FALLBACK_SET.has(cleanWord);
-      }
-
-      function buildPosSpeechFrame(rawStr, pos) {
-        const clean = cleanEnglishForTts(rawStr).toLowerCase();
-        if (!clean || !pos || !/^[a-z]+(?:-[a-z]+)?$/.test(clean)) return '';
-        if (!hasPosPronDifference(clean)) return '';
-        const pKey = normPos(pos);
-        const custom = POS_SPEECH_CUSTOM_FRAME[clean + '|' + pKey];
-        if (custom) return custom;
-        if (pKey === 'v.') return 'to ' + clean;
-        if (pKey === 'n.') return 'the ' + clean;
-        if (pKey === 'a.') return 'very ' + clean;
-        return '';
-      }
-
       async function speakText(text, lang, rate, opts) {
         const str = String(text || '').trim();
         if (!str) return;
@@ -7730,14 +7719,6 @@
         const reqCode = isEn ? langToAccentCode(targetLang) : '';
         const strictUs = isEn && reqCode === 'us' && !(opts && opts.allowNonUsFallback);
         const earlyMs = (opts && Number(opts.earlyResolveMs)) || 0;
-
-        // v8.3: 명사/동사/형용사에 따라 강세·발음이 달라지는 단어는 단일 MP3 대신 품사 문맥 TTS로 정확 발음!
-        const posFrame = (isEn && opts && opts.pos) ? buildPosSpeechFrame(str, opts.pos) : '';
-        if (posFrame) {
-          const wrappedMeta = onMeta ? (m) => onMeta(Object.assign({}, m, { source: '품사강세' })) : null;
-          await speakBrowserTts(posFrame, targetLang, rate, wrappedMeta);
-          return;
-        }
 
         if (isEn && state.settings.nativeAudio !== false) {
           // 1순위: 로컬 edge-tts MP3 팩 (./audio/index.json)
@@ -9338,22 +9319,33 @@
 
       // ===== 하이브리드 2차 AI 의미 판정기 v6.9.7 (5단 무료 모델 폴백 · 400 영구 기억 · JSON 복구) =====
       const aiJudgeCache = new Map();
-      const AI_NOTHINK_KEY = 'toeic_pwa_ai_nothink_v1';
+      const AI_NOTHINK_KEY = 'toeic_pwa_ai_nothink_v3';
+      const AI_BEST_MODEL_KEY = 'toeic_pwa_ai_best_model_v1';
+      // v8.5: 공식 검증 모델 + alias 폴백 + 성공 모델 자동 1순위 학습 (불필요한 404/400 왕복 제거)
       const AI_V6_MODELS = [
         {
           id: 'gc:gemini-2.5-flash-lite',
           label: '2.5-flash-lite',
+          thinkingMode: 'budget',
           url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent'
         },
         {
           id: 'gc:gemini-flash-lite-latest',
           label: 'flash-lite-latest',
+          thinkingMode: 'budget',
           url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent'
         },
         {
           id: 'gc:gemini-2.5-flash',
           label: '2.5-flash',
+          thinkingMode: 'budget',
           url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent'
+        },
+        {
+          id: 'gc:gemini-flash-latest',
+          label: 'flash-latest',
+          thinkingMode: 'level',
+          url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent'
         }
       ];
 
@@ -9362,6 +9354,7 @@
       let lastAiModel = '';
       let lastAiCooldownWaitSec = 0;
       let activeAiAbortCtrl = null;
+      let preferredAiModelId = String(safeStore.get(AI_BEST_MODEL_KEY) || '');
       const aiEndpointCooldown = new Map();
       const aiEndpointDeadSet = new Set();
       const aiNoThinkingSet = new Set((() => {
@@ -9371,6 +9364,24 @@
           return Array.isArray(arr) ? arr : [];
         } catch (e) { return []; }
       })());
+
+      function rememberBestAiModel(modelId) {
+        if (!modelId || preferredAiModelId === modelId) return;
+        preferredAiModelId = modelId;
+        try { safeStore.set(AI_BEST_MODEL_KEY, modelId); } catch (e) {}
+      }
+
+      function getOrderedAliveAiModels() {
+        const alive = AI_V6_MODELS.filter((a) => !aiEndpointDeadSet.has(a.id));
+        const pool = alive.length ? alive : AI_V6_MODELS.slice();
+        if (!preferredAiModelId) return pool;
+        const idx = pool.findIndex((a) => a.id === preferredAiModelId);
+        if (idx > 0) {
+          const best = pool.splice(idx, 1)[0];
+          pool.unshift(best);
+        }
+        return pool;
+      }
 
       function rememberNoThinkingModel(modelId) {
         if (!modelId || aiNoThinkingSet.has(modelId)) return;
@@ -9487,14 +9498,18 @@
         return 'HTTP ' + status + (msg ? (': ' + msg) : '');
       }
 
-      function buildGeminiBody(promptStr, useThinkingZero, maxTok) {
-        const baseTok = Math.max(120, Number(maxTok) || 160);
+      function buildGeminiBody(promptStr, thinkingMode, maxTok) {
+        const mode = (thinkingMode === 'level' || thinkingMode === 'budget')
+          ? thinkingMode
+          : (thinkingMode === true ? 'budget' : 'none');
+        const baseTok = Math.max(160, Number(maxTok) || 200);
         const genCfg = {
           temperature: 0,
-          maxOutputTokens: useThinkingZero ? baseTok : Math.max(512, baseTok * 2),
+          maxOutputTokens: mode !== 'none' ? baseTok : Math.max(640, baseTok * 2),
           responseMimeType: 'application/json'
         };
-        if (useThinkingZero) genCfg.thinkingConfig = { thinkingBudget: 0 };
+        if (mode === 'level') genCfg.thinkingConfig = { thinkingLevel: 'MINIMAL' };
+        else if (mode === 'budget') genCfg.thinkingConfig = { thinkingBudget: 0 };
         return {
           contents: [{ parts: [{ text: promptStr }] }],
           generationConfig: genCfg
@@ -9573,8 +9588,7 @@
         const startedAt = Date.now();
         const now = startedAt;
 
-        const alive = AI_V6_MODELS.filter((a) => !aiEndpointDeadSet.has(a.id));
-        const pool = alive.length ? alive : AI_V6_MODELS.slice();
+        const pool = getOrderedAliveAiModels();
         const ready = pool.filter((a) => (aiEndpointCooldown.get(a.id) || 0) <= now);
         if (!ready.length) {
           const minUntil = Math.min(...pool.map((a) => aiEndpointCooldown.get(a.id) || (now + 30000)));
@@ -9592,7 +9606,7 @@
           if (remBudget < 1000) break;
           const att = ready[i];
           const tryMs = Math.min(perModelCapMs, remBudget);
-          let useThinkingZero = !aiNoThinkingSet.has(att.id);
+          let curThinkMode = aiNoThinkingSet.has(att.id) ? 'none' : (att.thinkingMode || 'level');
 
           for (let sub = 0; sub < 2; sub++) {
             const subRem = totalBudgetMs - (Date.now() - startedAt);
@@ -9605,13 +9619,13 @@
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
                 signal: ctrl ? ctrl.signal : undefined,
-                body: JSON.stringify(buildGeminiBody(promptStr, useThinkingZero, maxTok))
+                body: JSON.stringify(buildGeminiBody(promptStr, curThinkMode, maxTok))
               });
               if (killer) clearTimeout(killer);
               if (!res.ok) {
-                if (res.status === 400 && useThinkingZero) {
+                if (res.status === 400 && curThinkMode !== 'none') {
                   rememberNoThinkingModel(att.id);
-                  useThinkingZero = false;
+                  curThinkMode = 'none';
                   continue;
                 }
                 if (res.status === 401 || res.status === 403) {
@@ -9641,6 +9655,7 @@
                 lastAiErrorShort = '';
                 lastAiCooldownWaitSec = 0;
                 aiEndpointCooldown.delete(att.id);
+                rememberBestAiModel(att.id);
                 return parsed;
               }
               if (!had429) lastAiErrorShort = '응답 파싱 오류';
@@ -9704,20 +9719,22 @@
         const startedAt = Date.now();
         const now = startedAt;
 
-        // 쿨다운이 아닌 모델 우선 시도. 404 미지원 모델은 제외하되 전부 쿨다운이면 가장 먼저 풀릴 1개 시도
-        const aliveDirect = AI_V6_MODELS.filter((a) => !aiEndpointDeadSet.has(a.id));
-        const directPool = aliveDirect.length ? aliveDirect : AI_V6_MODELS.slice();
+        // v8.4: 404 영구 제외 모델 스킵 + 전체 모델 쿨다운 시 강제 호출(429 연쇄 지연) 금지 → 0ms 즉시 로컬 판정
+        const directPool = getOrderedAliveAiModels();
         let attempts;
         if (ignoreCooldown) {
           attempts = directPool.slice();
         } else {
           const ready = directPool.filter((a) => (aiEndpointCooldown.get(a.id) || 0) <= now);
-          if (ready.length) {
-            attempts = ready;
-          } else {
-            const oldest = directPool.slice().sort((a, b) => (aiEndpointCooldown.get(a.id) || 0) - (aiEndpointCooldown.get(b.id) || 0))[0];
-            attempts = oldest ? [oldest] : directPool.slice();
+          if (!ready.length) {
+            const minUntil = Math.min(...directPool.map((a) => aiEndpointCooldown.get(a.id) || (now + 30000)));
+            const waitSec = Math.max(1, Math.ceil((minUntil - now) / 1000));
+            lastAiCooldownWaitSec = waitSec;
+            lastAiError = '전체 모델 쿨다운 대기 중 (' + waitSec + '초 후 자동 재개)';
+            lastAiErrorShort = 'AI 쿨다운(' + waitSec + 's) · 로컬 판정';
+            return null;
           }
+          attempts = ready;
         }
 
         const isBg = !!(opts && opts.background);
@@ -9735,7 +9752,7 @@
 
             const att = attempts[i];
             const tryMs = Math.min(perModelCapMs, remBudget);
-            let useThinkingZero = !aiNoThinkingSet.has(att.id);
+            let curThinkMode = aiNoThinkingSet.has(att.id) ? 'none' : (att.thinkingMode || 'level');
 
             for (let subTry = 0; subTry < 2; subTry++) {
               if (budgetCtrl && budgetCtrl.signal.aborted) break;
@@ -9757,7 +9774,7 @@
                     'x-goog-api-key': key
                   },
                   signal: ctrl ? ctrl.signal : undefined,
-                  body: JSON.stringify(buildGeminiBody(promptStr, useThinkingZero))
+                  body: JSON.stringify(buildGeminiBody(promptStr, curThinkMode, 200))
                 });
                 if (killer) clearTimeout(killer);
                 if (budgetCtrl) budgetCtrl.signal.removeEventListener('abort', onBudgetAbort);
@@ -9766,9 +9783,9 @@
                   let errBody = '';
                   try { errBody = await res.text(); } catch (e) {}
                   // HTTP 400 시 thinkingConfig 비호환 가능성 → 해당 모델 영구 기억 후 thinkingConfig 제거해 즉시 재시도
-                  if (res.status === 400 && useThinkingZero) {
+                  if (res.status === 400 && curThinkMode !== 'none') {
                     rememberNoThinkingModel(att.id);
-                    useThinkingZero = false;
+                    curThinkMode = 'none';
                     if ((totalBudgetMs - (Date.now() - startedAt)) >= 800) continue;
                   }
                   const errSummary = summarizeApiError(res.status, errBody);
@@ -9803,12 +9820,13 @@
                   lastAiErrorShort = '';
                   lastAiModel = att.label;
                   aiEndpointCooldown.delete(att.id);
+                  rememberBestAiModel(att.id);
                   return parsed;
                 }
                 // JSON 잘림/파싱 실패 시 thinkingConfig가 원인이면 1회 해제 재시도
-                if (useThinkingZero && (totalBudgetMs - (Date.now() - startedAt)) >= 1000) {
+                if (curThinkMode !== 'none' && (totalBudgetMs - (Date.now() - startedAt)) >= 1000) {
                   rememberNoThinkingModel(att.id);
-                  useThinkingZero = false;
+                  curThinkMode = 'none';
                   continue;
                 }
                 failTrail.push(att.label + ':parse');
@@ -9958,7 +9976,7 @@
         '  var apiKey = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");',
         '  if (!apiKey) return ContentService.createTextOutput(JSON.stringify({ ok: false, judged: false, error: "NO_KEY" })).setMimeType(ContentService.MimeType.JSON);',
         '  var prompt = "엄정한 토익 구두시험 채점관. 영어 " + payload.word + " (" + payload.pos + ", 뜻: " + payload.meaning + ")에 대해 한국어 발화 \\"" + payload.spoken + "\\"가 토익 문장에 그대로 통하는 실질 동의어·정확한 구어체 의역·명백한 STT 오인식이면 ok:true. 어원 쪼개기 직역(예: distributor<-나누어주는 사람, executive<-실행하는 사람)·비즈니스 핵심개념 누락·상위어·주체혼동·반대말·음차반복은 반드시 ok:false. JSON만 응답: {\\"ok\\":true|false,\\"reason\\":\\"12자이내\\"}";',
-        '  var models = ["gemini-flash-lite-latest", "gemini-flash-latest"];',
+        '  var models = ["gemini-2.5-flash-lite", "gemini-flash-lite-latest", "gemini-2.5-flash"];',
         '  var r = null, code = 0, usedModel = "";',
         '  for (var m = 0; m < models.length; m++) {',
         '    usedModel = models[m];',
@@ -12768,10 +12786,16 @@
             $('aiJudgeStatusTxt').textContent = '꺼짐 (로컬 정밀 어근 채점만 사용 중)';
             $('aiJudgeStatusTxt').style.color = 'var(--mut)';
           } else if (isAiJudgeReady()) {
-            $('aiJudgeStatusTxt').textContent = aiCfg.mode === 'proxy'
-              ? '✅ 준비됨 · Apps Script 프록시 경유 (키 노출 없음)'
-              : '✅ 준비됨 · Gemini 5단 폴백 · 실전 토익 기준 (이 기기 전용)';
-            $('aiJudgeStatusTxt').style.color = 'var(--eme)';
+            if (lastAiError) {
+              $('aiJudgeStatusTxt').textContent = '⚠️ 최근 오류: ' + lastAiError;
+              $('aiJudgeStatusTxt').style.color = 'var(--amb)';
+            } else {
+              const mInfo = lastAiModel ? (' · 활성: ' + lastAiModel) : '';
+              $('aiJudgeStatusTxt').textContent = aiCfg.mode === 'proxy'
+                ? ('✅ 준비됨 · Apps Script 프록시 경유' + mInfo)
+                : ('✅ 준비됨 · Gemini Flash-Lite 고속 폴백' + mInfo);
+              $('aiJudgeStatusTxt').style.color = 'var(--eme)';
+            }
           } else {
             $('aiJudgeStatusTxt').textContent = aiCfg.mode === 'proxy'
               ? '⚠️ 동기화 탭에서 구글 Apps Script URL·비밀번호를 먼저 연결하세요.'
@@ -14906,7 +14930,7 @@ function formatHudProgress() {
                 $('speechBubble').style.color = '#67e8f9';
                 let aiRes = null;
                 try {
-                  aiRes = await runAiSemanticJudge(c, cleanForAi || res.text, alts, { totalBudgetMs: 7500, perModelMs: 4200, proxyTimeoutMs: 8000 });
+                  aiRes = await runAiSemanticJudge(c, cleanForAi || res.text, alts, { totalBudgetMs: 4500, perModelMs: 2800, proxyTimeoutMs: 5500 });
                 } finally {
                   if (evalId === evalLockToken) sess.evaluatingAi = false;
                 }
@@ -15321,9 +15345,9 @@ function formatHudProgress() {
       async function launchBackgroundAiRescue(job) {
         if (!job || !job.card || !job.spoken || !isAiJudgeReady()) return;
         const r = await runAiSemanticJudge(job.card, job.spoken, job.alts, {
-          totalBudgetMs: 6500,
-          perModelMs: 4000,
-          proxyTimeoutMs: 7500,
+          totalBudgetMs: 4800,
+          perModelMs: 2600,
+          proxyTimeoutMs: 6000,
           background: true
         });
 
@@ -16458,7 +16482,9 @@ function formatHudProgress() {
             return;
           }
           showToast('🧠 테스트 중: reimburse ← "돈 돌려주다"...', '', 2500);
-          aiJudgeCache.delete('__test__::돈돌려주다');
+          aiEndpointDeadSet.clear();
+          aiEndpointCooldown.clear();
+          aiJudgeCache.clear();
           const t0 = performance.now();
           const r = await runAiSemanticJudge({ id: '__test__', word: 'reimburse', pos: 'v.', meaning: '환급하다, 변제하다' }, '돈 돌려주다', ['돈 돌려주다'], { totalBudgetMs: 8000, perModelMs: 4500, proxyTimeoutMs: 9000, ignoreCooldown: true, bypassCache: true });
           const dt = ((performance.now() - t0) / 1000).toFixed(2);
